@@ -106,7 +106,21 @@ DOWNLOAD_TIMEOUT = 15 * 60.0
 LOCK_FILE = OUT_DIR / "running.lock"
 LOCK_SINCE = OUT_DIR / "running-since.txt"
 STUCK_HOURS = 3             # a full run took under an hour (2026-11-18): longer is stuck
+# The log-on task is stopped by Windows after 1 hour (its ExecutionTimeLimit,
+# PT1H, seen 2026-11-28): a run killed there wrote nothing and said nothing
+# (the quality check's own hunt, round 1). The daily run keeps to this much,
+# then stops starting tests and saves what it has.
+RUN_BUDGET = 30 * 60
+# Everything after the tests (the publish, Claude's review: up to 10 min)
+# must end before this, or Windows' kill lands inside it (round 2).
+HARD_LIMIT = 55 * 60
+# The daily run waits this long for a check started by hand -- inside its
+# own hour: RUN_BUDGET counts from the task's start, not from the lock.
+LOCK_WAIT = 15 * 60
+_deadline: float | None = None      # time.monotonic() when the daily run must stop starting tests
+_unfinished = ""                    # the start of an earlier run that never wrote its line
 _lock_handle = None                 # held open while this run lives: Windows frees it at exit
+_probe_why = ""                     # why the last _ffprobe gave None
 # A codec's family from yt-dlp's vcodec ("av01.0.08M…" -> "av01"), and its
 # usual name for the report.
 _FAMILY = {"vp9": "vp09", "h264": "avc1", "avc3": "avc1", "hev1": "hvc1", "h265": "hvc1"}
@@ -161,6 +175,63 @@ def _error_of(text: str) -> str:
     return cookies.redact(chosen)[:240]
 
 
+# Numbers, not only words: Windows' texts are in the PC's language (a French
+# Windows says "Espace insuffisant sur le disque") -- round 6.
+_DISK_FULL = re.compile(r"No space left on device|Errno 28\b|WinError 112\b|not enough space on the disk",
+                        re.IGNORECASE)
+# Our own test file held (an antivirus, an indexer: WinError 32 on rename),
+# refused (WinError 5, Errno 13), or not openable for writing.
+_FILE_HELD = re.compile(r"unable to open for writing|Permission denied|Errno 13\b|WinError (?:5|32)\b",
+                        re.IGNORECASE)
+
+
+def _our_side(error: str, raw: str = "") -> str:
+    """Why a failure is this PC's and not the site's or the program's, or "".
+    Only what can be checked: the disk full, or no internet just after the
+    failure (the hunt: a Wi-Fi still connecting at log-on failed the first
+    sites every day, and two days made a warning for every user)."""
+    if _DISK_FULL.search(error or ""):
+        return "this PC's disk is full"
+    # Our own test file refused (held by another program, the folder gone):
+    # the site never saw it (round 5, probed: counted as the site's).
+    # Only when the words name OUR folder: a site saying "Permission denied"
+    # (a private post) was called ours, re-run at every log-on and never
+    # warned about (round 6, probed).
+    # The folder is looked for in the RAW words when given: the washing hides
+    # a forward-slash path whole, and the 240-letter cut can drop it (round
+    # 7). FFmpeg's merge writes only into our folder: its refusal is ours.
+    # On the SAME line: every download prints its target folder, so the
+    # whole output named it and any "Permission denied" became ours (round 8).
+    for line in f"{raw}\n{error}".splitlines():
+        # On an error line only: a post's text printed by a program could
+        # hold the words (round 9).
+        if _DISK_FULL.search(line) and re.search(r"error", line, re.IGNORECASE):
+            return "this PC's disk is full"
+        if _FILE_HELD.search(line) and (
+                OUT_DIR.name.lower() in line.lower()
+                or re.search(r"Postprocessing|Conversion failed|Error opening output", line, re.IGNORECASE)):
+            return "a test file could not be written on this PC"
+    # FFmpeg's merge on a full disk says only "Conversion failed!": the free
+    # space is asked itself (round 3) -- for a WRITING failure only: asked for
+    # any error, a real failure ("Failed to retrieve posts data") was called
+    # "disk full" on every low-space day (round 4, probed).
+    if re.search(r"Conversion failed|Postprocessing|unable to write|could not write|write error",
+                 error or "", re.IGNORECASE):
+        try:
+            if shutil.disk_usage(OUT_DIR).free < 500 * 1024 * 1024:
+                return "this PC's disk is (nearly) full"
+        except OSError:
+            pass
+    if not _online():
+        return "no internet at that moment"
+    return ""
+
+
+def _broken_here(error: str, why: str) -> dict:
+    """A failure on our side: said, never counted as the site's result."""
+    return {"ok": False, "check_broken": True, "error": f"{error} — on this PC's side: {why}"[:300]}
+
+
 def read(url: str, cookie_file: Path | None, prefer: str = "") -> dict:
     """One title read, as the app does it, plus yt-dlp's own "missing" line.
     `prefer`: the codec the app prefers on this site (needs.ytdlp_prefer) --
@@ -178,10 +249,13 @@ def read(url: str, cookie_file: Path | None, prefer: str = "") -> dict:
     ]
     try:
         finished = ytdlp._run(command, TIMEOUT)
-    except subprocess.TimeoutExpired:
-        return {"ok": False, "error": f"no answer in {int(TIMEOUT)} s"}
     except Exception as problem:            # the check must say it, not stop
-        return {"ok": False, "error": cookies.redact(f"{type(problem).__name__}: {problem}")[:240]}
+        # (ytdlp._run turns its timeout into DownloadFailed: caught here.)
+        # No answer in 90 s, or yt-dlp not starting (replaced by an update,
+        # held by an antivirus): nothing is known about the site -- ours, as
+        # in fetch (round 2 of the quality check's hunt).
+        text = cookies.redact(f"{type(problem).__name__}: {problem}")[:240]
+        return _broken_here(text, _our_side(text) or "yt-dlp gave no answer here")
 
     said = "\n".join([finished.stderr or ""] + [line for line in (finished.stdout or "").splitlines()
                                                  if not line.startswith("{")])
@@ -191,7 +265,10 @@ def read(url: str, cookie_file: Path | None, prefer: str = "") -> dict:
         # "Asks for a log-in" is a result, not a broken check: Reddit and
         # Vimeo answered that on every link, 2026-11-15. The app's own narrow
         # rule decides it (cookies.needs_login, only words seen).
-        return {"ok": False, "error": error, "needs_login": cookies.needs_login(error)}
+        if cookies.needs_login(error):
+            return {"ok": False, "error": error, "needs_login": True}
+        why = _our_side(error, (finished.stderr or "") + (finished.stdout or ""))
+        return _broken_here(error, why) if why else {"ok": False, "error": error, "needs_login": False}
     try:
         data = json.loads(next(line for line in finished.stdout.splitlines() if line.startswith("{")))
     except (StopIteration, ValueError):
@@ -310,24 +387,41 @@ def _ffprobe(path: Path) -> tuple[float, int, str] | None:
     165 of 284 there, 284 of 284 whole. A file whose index gives no count
     (.webm, .ts) is judged on its length only.
     """
+    global _probe_why
     ffmpeg = ytdlp.find_tool("ffmpeg")
     probe = ffmpeg.with_name("ffprobe.exe") if ffmpeg else None
     if probe is None or not probe.is_file():
+        _probe_why = "ffprobe is not there"
         return None
+    asked = None
     try:
         asked = subprocess.run(
             [str(probe), "-v", "error", "-count_packets", "-show_entries",
-             "format=duration:stream=codec_type,height,nb_frames,nb_read_packets",
+             "format=duration:stream=codec_type,height,nb_frames,nb_read_packets:stream_disposition=attached_pic",
              "-of", "json", str(path)],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         data = json.loads(asked.stdout or "{}")
         seconds = float(data["format"]["duration"])
-    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError):
+    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError) as problem:
+        # Why, kept for the result: "could not read" alone hid a file held by
+        # an antivirus as well as a broken one (the hunt).
+        said = ((asked.stderr or "").strip().splitlines() or [""])[-1] if asked is not None else ""
+        # Its END kept: "<long path>: Permission denied" lost the reason at
+        # the cut (round 8).
+        # And its START: a long post title as the file name cut our folder's
+        # name off the front, and the folder test failed (round 9, probed).
+        whole = cookies.redact(said or f"{type(problem).__name__}: {problem}")
+        head = max(80, len(str(OUT_DIR)) + 10)     # our folder's whole path, however deep
+        _probe_why = whole if len(whole) <= head + 120 else whole[:head] + " … " + whole[-120:]
         return None
     streams = data.get("streams") or []
+    # A cover picture is a "video" stream with attached_pic=1 (ffprobe 9.0.2,
+    # docs/BELIEFS.md): not a picture height -- sound with a cover counted as
+    # a video (the hunt; the app's ytdlp.has_video already knew).
     heights = [s.get("height") for s in streams
-               if s.get("codec_type") == "video" and isinstance(s.get("height"), int)]
+               if s.get("codec_type") == "video" and isinstance(s.get("height"), int)
+               and not (s.get("disposition") or {}).get("attached_pic")]
     cut = ""
     for s in streams:
         try:
@@ -342,12 +436,19 @@ def _ffprobe(path: Path) -> tuple[float, int, str] | None:
 
 def fetch(url: str, rule: list[str], cookie_file: Path | None, seconds: float | None) -> dict:
     """Download once with `rule` (yt-dlp's -f …) into a folder of its own,
-    look at the file with ffprobe, delete it. {"ok": True} only for one whole file."""
+    look at the file with ffprobe, delete it. {"ok": True} only for one whole file.
+    A failure on this PC's side (the folder, the time, the disk, the
+    internet) is "check_broken": said, never counted as the site's (the hunt)."""
+    left = _time_left()
+    if left is not None and left < 3 * 60:
+        return {"ok": False, "check_broken": True, "error": "not tried: the day's run had used its time"}
+    limit = DOWNLOAD_TIMEOUT if left is None else min(DOWNLOAD_TIMEOUT, left - 2 * 60)
     folder = DOWNLOADS / uuid.uuid4().hex
     try:
         folder.mkdir(parents=True)
     except OSError as problem:
-        return {"ok": False, "error": f"the test folder could not be made: {problem.strerror or problem}"}
+        return {"ok": False, "check_broken": True,
+                "error": f"the test folder could not be made: {problem.strerror or problem}"}
     try:
         try:
             command = [
@@ -360,24 +461,40 @@ def fetch(url: str, rule: list[str], cookie_file: Path | None, seconds: float | 
                 "-o", str(folder).replace("%", "%%") + "\\test.%(ext)s",
                 url,
             ]
-            finished = ytdlp._run(command, DOWNLOAD_TIMEOUT)
-        except Exception as problem:            # a timeout, FFmpeg missing: said, not a stop
-            return {"ok": False, "error": cookies.redact(f"{type(problem).__name__}: {problem}")[:240]}
+            finished = ytdlp._run(command, limit)
+        except Exception as problem:
+            # Our timeout (a file too slow to test here: Twitch's 4-hour VOD,
+            # 2026-11-18) or FFmpeg missing -- this PC's side, not the site's.
+            text = cookies.redact(f"{type(problem).__name__}: {problem}")[:240]
+            # The full 15 minutes used: a file too slow for this test, which
+            # must not take the day's whole time again tomorrow (round 2).
+            # (Not when the internet dropped meanwhile: no false week of rest -- round 5.)
+            slow = limit >= DOWNLOAD_TIMEOUT and "did not answer within" in text and _online()
+            return {"ok": False, "check_broken": True, "error": text, **({"too_slow": True} if slow else {})}
         try:
             files = [f for f in folder.iterdir() if f.is_file()]
             got = sum(f.stat().st_size for f in files)
         except OSError as problem:
-            return {"ok": False, "error": f"the test folder could not be read: {problem.strerror or problem}"}
+            return {"ok": False, "check_broken": True,
+                    "error": f"the test folder could not be read: {problem.strerror or problem}"}
         if finished.returncode != 0:
-            return {"ok": False, "bytes": got,
-                    "error": _error_of(finished.stderr or finished.stdout or "")}
+            error = _error_of(finished.stderr or finished.stdout or "")
+            why = _our_side(error, (finished.stderr or "") + (finished.stdout or ""))
+            return {**_broken_here(error, why), "bytes": got} if why else {"ok": False, "bytes": got, "error": error}
         if len(files) != 1:
-            return {"ok": False, "bytes": got,
-                    "error": f"yt-dlp said done, but left {len(files)} files: "
-                             + ", ".join(f.name for f in files)[:160]}
+            said = f"yt-dlp said done, but left {len(files)} files: " + ", ".join(f.name for f in files)[:160]
+            # One file plus the merge's own pieces (".f137.", ".temp.", ".part")
+            # that could not be deleted -- held on this PC (Defender scanning):
+            # ours, not the site's (round 8: 25 false "fails" on such a day).
+            pieces = [f for f in files if re.search(r"\.f\d+\.|\.temp\.|\.part$|\.ytdl$", f.name)]
+            if files and len(files) - len(pieces) == 1:
+                return {**_broken_here(said, "pieces of the merge were left behind on this PC"), "bytes": got}
+            return {"ok": False, "bytes": got, "error": said}
         looked = _ffprobe(files[0])
         if looked is None:
-            return {"ok": False, "bytes": got, "error": "ffprobe could not read the file"}
+            said = f"ffprobe could not read the file ({_probe_why})"
+            why = _our_side(_probe_why)     # the file held by an antivirus: ours (round 7)
+            return {**_broken_here(said, why), "bytes": got} if why else {"ok": False, "bytes": got, "error": said}
         length, height, cut = looked
         if cut:
             return {"ok": False, "bytes": got, "height": height, "error": cut}
@@ -419,20 +536,40 @@ def test_download(url: str, state: dict, cookie_file: Path | None, site: str = "
                                f" (over {MAX_UNSIZED_MINUTES} minutes, the {MAX_MB} MB limit cannot be checked)"}
     best, seconds = state.get("best"), state.get("seconds")
     first = fetch(url, ["-f", state["format_id"]], cookie_file, seconds)
+    # Broken on our side: nothing is known about the site's files today --
+    # "not downloaded", said, the test stays due (the hunt).
+    broken = lambda got: {"skipped": f"the check broke on this PC's side: {got['error']}", "check_broken": True,
+                          **({"too_slow": True} if got.get("too_slow") else {})}
+
+    def pictured(got: dict, height: int | None) -> dict:
+        # A file with no picture where the read promised one is not "whole"
+        # (sound with a cover counted as a video, the hunt).
+        if got.get("ok") and height and not got.get("height"):
+            return {**got, "ok": False, "error": "the file has no picture (sound only)"}
+        return got
+    first = pictured(first, best)
+    if first.get("check_broken"):
+        return broken(first)
     result = {"format": state["format_id"], "codec": state.get("codec"), "height": best, **first}
     if first["ok"] or not best:
         return result
     tries = []
     for alt in state.get("alternatives") or []:
         rule = ["-f", alt["id"] if alt["audio"] else f"{alt['id']}+bestaudio[ext=m4a]/{alt['id']}+bestaudio"]
-        got = fetch(url, rule, cookie_file, seconds)
+        got = pictured(fetch(url, rule, cookie_file, seconds), best)
+        if got.get("check_broken"):
+            # "Best" failed for real: kept and said, with the rest not tried --
+            # a half test makes no sign (round 4: the real failure vanished).
+            return {**result, "instead": tries, "partial": got["error"]}
         tries.append({"format": alt["id"], "codec": alt["codec"], "height": best, **got})
         if got["ok"]:
             break
     else:
         lower = [h for h in state.get("heights") or [] if h < best]
         if lower:
-            got = fetch(url, _app_rule(lower[-1], site), cookie_file, seconds)
+            got = pictured(fetch(url, _app_rule(lower[-1], site), cookie_file, seconds), lower[-1])
+            if got.get("check_broken"):
+                return {**result, "instead": tries, "partial": got["error"]}
             tries.append({"format": f"the app's {lower[-1]}p rule", "codec": None,
                           "height": lower[-1], **got})
     result["instead"] = tries
@@ -452,6 +589,8 @@ def test_avoided(url: str, picked: dict) -> dict:
     if plain_pick.get("format_id") == picked.get("format_id"):
         return {"same": True}       # nothing avoided on this video
     got = fetch(url, ["-f", plain_pick["format_id"]], None, plain_pick.get("seconds"))
+    if got.get("ok") and plain_pick.get("best") and not got.get("height"):
+        got = {**got, "ok": False, "error": "the file has no picture (sound only)"}   # as test_download
     return {"format": plain_pick["format_id"], "codec": plain_pick.get("codec"),
             "height": plain_pick.get("best"), **got}
 
@@ -487,7 +626,10 @@ NOT_TESTED = {
     "n-m3u8dl-re": "no site of its own, and no stable public link",
 }
 PROGRAM_LINKS = 2               # links tried per program before "fails on every link"
-_PICTURES = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".heic")
+# Pictures a post can hold: never sent to ffprobe, which gives an image no
+# length and "could not read" made a real download "fail" (the hunt: .avif,
+# .bmp, .jfif were missing).
+_PICTURES = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".heic", ".heif", ".avif", ".bmp", ".jfif", ".tif", ".tiff")
 
 
 def program_pairs(links: dict) -> list[tuple[str, str]]:
@@ -510,12 +652,18 @@ def program_version(tool: str) -> str:
 
 def run_program(tool: str, url: str, cookie_file: Path | None, header: bool) -> dict:
     """One download through the app's own runner, into a folder of its own;
-    every file looked at with ffprobe, then deleted."""
+    every file looked at with ffprobe, then deleted. A failure on this PC's
+    side is "check_broken", never the program's (the hunt)."""
+    left = _time_left()
+    if left is not None and left < 3 * 60:
+        return {"ok": False, "check_broken": True, "error": "not tried: the day's run had used its time"}
+    limit = DOWNLOAD_TIMEOUT if left is None else min(DOWNLOAD_TIMEOUT, left - 2 * 60)
     folder = DOWNLOADS / uuid.uuid4().hex
     try:
         folder.mkdir(parents=True)
     except OSError as problem:
-        return {"ok": False, "error": f"the test folder could not be made: {problem.strerror or problem}"}
+        return {"ok": False, "check_broken": True,
+                "error": f"the test folder could not be made: {problem.strerror or problem}"}
     stop = threading.Event()
     started: list[subprocess.Popen] = []
 
@@ -524,7 +672,18 @@ def run_program(tool: str, url: str, cookie_file: Path | None, header: bool) -> 
         for process in started:
             children.stop_tree(process)
 
-    timer = threading.Timer(DOWNLOAD_TIMEOUT, give_up)
+    def timed_out() -> dict:
+        # The full 15 minutes without an end is the program's own result (a
+        # hang: XHS-Downloader crashing in a loop) -- counted as "this PC's
+        # side" it could never be warned about (round 3). Cut shorter by the
+        # day's time left, it is ours.
+        if limit >= DOWNLOAD_TIMEOUT:
+            if not _online():       # the internet dropped meanwhile: ours (round 4)
+                return _broken_here(f"no end in {int(DOWNLOAD_TIMEOUT // 60)} minutes", "no internet at that moment")
+            return {"ok": False, "hung": True, "error": f"no end in {int(DOWNLOAD_TIMEOUT // 60)} minutes"}
+        return {"ok": False, "check_broken": True, "error": "stopped: the day's run had no more time"}
+
+    timer = threading.Timer(limit, give_up)
     timer.start()
     try:
         request = runners.Request(url=url, out_dir=folder, mode="mp4", quality="best",
@@ -534,15 +693,24 @@ def run_program(tool: str, url: str, cookie_file: Path | None, header: bool) -> 
             result = runners.run(tool, request, on_start=started.append)
         except Exception as problem:
             if stop.is_set():
-                return {"ok": False, "error": f"no end in {int(DOWNLOAD_TIMEOUT / 60)} minutes"}
+                return timed_out()
             text = cookies.redact(f"{problem}")[:240]
             # Port 5555 / 5557 held -- by the app's own server during a
             # download, or another program: the check is broken, not the program.
-            return {"ok": False, "error": text, "port_taken": text.startswith("Port ")}
+            if text.startswith("Port "):
+                return {"ok": False, "error": text, "port_taken": True}
+            why = _our_side(text, str(problem))     # raw words too (round 8)
+            return _broken_here(text, why) if why else {"ok": False, "error": text}
+        if stop.is_set():
+            # The runner can also return normally after our timer stopped it
+            # (no file, or pieces): still our time limit (round 2 of the hunt).
+            return timed_out()
         if result.nothing_downloaded:
             # Washed: it can be the program's own words (silent-failure hunt, 2026-11-22).
-            return {"ok": False, "error": cookies.redact(result.skip_reason)[:240] if result.skip_reason
-                    else "the program wrote no file"}
+            text = (cookies.redact(result.skip_reason)[:240] if result.skip_reason
+                    else "the program wrote no file")
+            why = _our_side(text, result.skip_reason or "")     # raw words too (round 8)
+            return _broken_here(text, why) if why else {"ok": False, "error": text}
         videos, pictures, total, top = 0, 0, 0, 0
         for path in result.files:
             try:
@@ -554,10 +722,16 @@ def run_program(tool: str, url: str, cookie_file: Path | None, header: bool) -> 
                 continue
             looked = _ffprobe(path)
             if looked is None:
-                return {"ok": False, "bytes": total, "error": f"ffprobe could not read {path.suffix} file"}
+                said = f"ffprobe could not read {path.suffix} file ({_probe_why})"
+                why = _our_side(_probe_why)     # held by an antivirus: ours (round 7)
+                return {**_broken_here(said, why), "bytes": total} if why else {"ok": False, "bytes": total, "error": said}
             length, height, cut = looked
             if cut or length <= 0:
                 return {"ok": False, "bytes": total, "error": cut or "a file of 0 seconds"}
+            if not height and path.suffix.lower() in (".mp4", ".mkv", ".webm", ".mov", ".flv"):
+                # An MP4 test: sound with (or without) a cover is no video
+                # (round 2: counted "whole: 1 video").
+                return {"ok": False, "bytes": total, "error": f"the {path.suffix} file has no picture (sound only)"}
             videos += 1
             top = max(top, height)
         done = {"ok": True, "bytes": total, "videos": videos, "pictures": pictures, "height": top}
@@ -602,6 +776,22 @@ def check_program(site: str, tool: str, links: list[str], cookies_on: bool | Non
         if plain.get("port_taken"):
             result.update(broken=True, port_taken=plain["error"])
             return result
+        if plain.get("check_broken") and str(plain.get("error", "")).startswith(("stopped:", "not tried")):
+            # The day's time is used: the next link or state would not run
+            # either (round 3). A real failure on an earlier link is kept in
+            # the words, not dropped (round 4).
+            earlier = "; ".join(f"before it, link {f['number']}: {_program_said(f['no_cookies'])}"
+                                for f in result["failed_links"])
+            result.update(broken=True, check_broken=plain["error"] + (f" ({earlier})" if earlier else ""))
+            return result
+        if plain.get("hung"):
+            # It did not end in 15 minutes: the next link and the cookies run
+            # would take as long -- one program took the day's whole time
+            # (round 3). Said as its failure; no sign from one link.
+            result["failed_links"].append({"number": number, "url": url, "no_cookies": plain,
+                                           "your_cookies": {"skipped": "not tried: the run without cookies did not end"}})
+            result["fails"] = True
+            return result
         # yutto works without a log-in, but at 480p (runners.TOP_WITHOUT_LOGIN):
         # its log-in is what gives the 1080p, so that run is not "not needed".
         if plain["ok"] and not runners.top_height(tool, False):
@@ -625,10 +815,23 @@ def check_program(site: str, tool: str, links: list[str], cookies_on: bool | Non
                         "error": cookies.redact(f"{type(problem).__name__}: {problem}")[:240]}
         if mine.get("port_taken"):      # the port held between the two runs: ours, said as broken (round 9)
             mine = {**mine, "check_broken": True}
+        if mine.get("hung") and not plain.get("ok"):
+            # The cookies run did not end either: link 2 would cost another
+            # 15 minutes (round 4).
+            result["failed_links"].append({"number": number, "url": url, "no_cookies": plain, "your_cookies": mine})
+            result["fails"] = True
+            return result
         if plain["ok"] or mine.get("ok"):
             result.update(link=url, link_number=number, no_cookies=plain, your_cookies=mine)
             return result
         result["failed_links"].append({"number": number, "url": url, "no_cookies": plain, "your_cookies": mine})
+    # Every run without cookies broke on this PC's side: nothing is known
+    # about the program today -- "broken", as a taken port, never "fails"
+    # (round 2 of the quality check's hunt).
+    # (No link at all crashed here on [-1]: round 4.)
+    if result["failed_links"] and all((f["no_cookies"] or {}).get("check_broken") for f in result["failed_links"]):
+        result.update(broken=True, check_broken=result["failed_links"][-1]["no_cookies"].get("error", "?"))
+        return result
     result["fails"] = True
     return result
 
@@ -665,6 +868,13 @@ def due_programs(pairs: list[tuple[str, str]], table: dict,
         key, entry = f"{site}|{tool}", old.get(f"{site}|{tool}") or {}
         if not entry.get("checked"):
             due[key] = "never tested"
+        # (Not for "not installed": that waits for an install, by its version
+        # -- due daily it wrote a report every day for nothing, round 6.)
+        elif (entry.get("last_failure") or {}).get("checked", "") > entry["checked"] \
+                and (entry.get("last_failure") or {}).get("why") != "not installed":
+            # The last real result kept, today's run could not test it (our
+            # side, the port, not installed): due again, not in a week (round 5).
+            due[key] = f"its last test could not run ({entry['last_failure'].get('why', '?')[:80]})"
         elif (entry.get("broken") or entry.get("fails")
               # Worked without, failed or ignored the log-in with your
               # cookies (yutto's 1080p lost): daily too (hunt round 8).
@@ -673,7 +883,9 @@ def due_programs(pairs: list[tuple[str, str]], table: dict,
             due[key] = "its last test failed"
         # Not installed: due again only when its version changes (installed),
         # not every day -- that would be a daily message for nothing.
-        elif entry.get("version") != program_version(tool):
+        # A removed program reads "" now: not "updated" every day (round 7).
+        elif entry.get("version") != program_version(tool) \
+                and not ((entry.get("last_failure") or {}).get("why") == "not installed" and not program_version(tool)):
             due[key] = "the program was updated"
         elif entry.get("not_installed"):
             pass
@@ -700,7 +912,9 @@ def _read_changed(before: dict | None, now: dict) -> bool:
 def _carried(before_state: dict | None, on: str | None) -> dict | None:
     """The last full test's result, kept on a day with none -- marked with its date."""
     old = (before_state or {}).get("download")
-    if not old or not on:
+    # A test broken on our side is no result to keep: carried, it said "not
+    # done" and counted a broken check every day for a week (round 4, probed).
+    if not old or not on or old.get("check_broken"):
         return None
     return {**old, "from": old.get("from") or on}
 
@@ -720,9 +934,14 @@ def check_site(site: str, links: list[str], cookies_on: bool | None, download: b
         if plain["ok"] or plain.get("needs_login"):
             result.update(link=url, link_number=number, no_cookies=plain)
             break
-        result["failed_links"].append({"number": number, "error": plain["error"]})
+        result["failed_links"].append({"number": number, "error": plain["error"],
+                                       **({"check_broken": True} if plain.get("check_broken") else {})})
     else:
         result["broken"] = True
+        # Every failure ours (no internet, the disk): not the site's result.
+        # (A site with no link at all is not "ours": round 4.)
+        if result["failed_links"] and all(f.get("check_broken") for f in result["failed_links"]):
+            result["check_broken"] = True
         return result
     same_link = before.get("link") == result["link"]
     if not full_test and same_link and _read_changed(before.get("no_cookies"), plain):
@@ -750,8 +969,18 @@ def check_site(site: str, links: list[str], cookies_on: bool | None, download: b
     elif sign == "none":
         result["your_cookies"] = {"skipped": "no cookies for this site"}
     else:
-        result["your_cookies"] = with_my_cookies(result["link"], download, plain.get("format_id"), prefer, site)
-        if not download and same_link and _carried(before.get("your_cookies"), result["downloaded"]):
+        # "The same file as without cookies" only when that file came whole:
+        # after a failure the cookies download is the one that says whether a
+        # log-in is the way out (round 5: it was skipped, and a "fails" sign
+        # could follow for logged-in users too).
+        # (A file too slow without cookies is as slow with them: not twice.)
+        whole = bool((plain.get("download") or {}).get("ok") or (plain.get("download") or {}).get("too_slow"))
+        result["your_cookies"] = with_my_cookies(result["link"], download,
+                                                 plain.get("format_id") if whole else None, prefer, site)
+        # Not beside a read that failed today: an old "whole" there was a
+        # stale success (round 6).
+        if not download and same_link and result["your_cookies"].get("ok") \
+                and _carried(before.get("your_cookies"), result["downloaded"]):
             result["your_cookies"]["download"] = _carried(before.get("your_cookies"), result["downloaded"])
     # Due, but no file was tried (the read asks for a log-in and none is
     # used, or no file picked): not stamped "tested today" -- that pushed the
@@ -779,12 +1008,35 @@ def check_site(site: str, links: list[str], cookies_on: bool | None, download: b
         else:
             why += "; with your cookies: the read picked no file"
         result["full_test_none"] = f"{result.pop('full_test_why')}, but nothing was downloaded: {why}"
+        if any((d or {}).get("check_broken") for d in (plain.get("download"), mine.get("download"))):
+            result["full_test_broken"] = True       # our side: the test is still due
         result["downloaded"] = before.get("downloaded") if same_link else None
         if same_link:
             for state, holder in (("no_cookies", plain), ("your_cookies", mine)):
                 carried = _carried(before.get(state), result["downloaded"])
                 if carried and holder is not None and "skipped" not in holder and not holder.get("download"):
                     holder["download"] = carried
+    # Either state's test broken on our side, or only half done: not "tested"
+    # (round 3: a broken no-cookies test counted as done when the cookies one ran).
+    # Today's tests only: a half test carried from an earlier day raised these
+    # on a day with no test (round 6).
+    if any(((d or {}).get("check_broken") or (d or {}).get("partial")) and not (d or {}).get("from")
+           for d in (plain.get("download"), mine.get("download"))):
+        result["full_test_broken"] = True
+        # A mark of the site's own: the table swaps a broken cell for the last
+        # real test (_keep_tested_download), and the "broke on this PC's side"
+        # reason never fired when an older test existed (round 5, probed).
+        result["retest_due"] = True
+    # A file too slow for the test rests a week (it took the day's whole time
+    # every day: round 2 of the hunt); carried on the days between.
+    if any((d or {}).get("too_slow") for d in (plain.get("download"), mine.get("download"))):
+        result["too_slow"] = time.strftime("%Y-%m-%d")
+    elif same_link and str(before.get("too_slow", "")) > _days_ago(WEEK_DAYS):
+        result["too_slow"] = before["too_slow"]
+    # A retest owed is kept on a day with no test (no download test today,
+    # ffprobe missing): dropped, it waited a week (round 6).
+    if not download and same_link and before.get("retest_due"):
+        result["retest_due"] = True
     return result
 
 
@@ -844,8 +1096,14 @@ def full_test_reasons(sites: list[str], table: dict, read_reasons: dict[str, str
     for site in sites:
         entry, why = old.get(site) or {}, read_reasons.get(site, "")
         last = [(entry.get(s) or {}).get("download") or {} for s in ("no_cookies", "your_cookies")]
+        if str(entry.get("too_slow", "")) > _days_ago(WEEK_DAYS) and not why.startswith("yt-dlp "):
+            continue    # too slow for the test this week: read only (said in the table)
         if not entry.get("downloaded"):
             reasons[site] = "never tested by a download"
+        elif entry.get("retest_due") or any(d.get("check_broken") or d.get("partial") for d in last):
+            # Broken on our side last time: due the next day, as the comments
+            # always said -- nothing made it so (round 4).
+            reasons[site] = "its last download test broke on this PC's side"
         elif any("ok" in d and not d["ok"] for d in last):
             # Retested at once, as the programs are: a site fixed the next day
             # was noticed up to a week late (hunt, 2026-11-17).
@@ -914,6 +1172,18 @@ def due_sites(sites: list[str], table: dict, notes_seen: str) -> tuple[dict[str,
         # calendar day, not 24 hours -- the first log-on moves.
         if checked[:10] < time.strftime("%Y-%m-%d"):
             due[site] = f"last read on {checked[:10]}"
+        # A release's test that could not run (out of time, our side): still
+        # owed to this site, whatever the notes say now (round 3).
+        if entry.get("release_pending"):
+            due[site] = entry["release_pending"]
+
+    def changed(site: str, why: str) -> None:
+        # A change replaces the plain date: since reads are daily every site
+        # had "last read on ..." first, and the change -- the only reason that
+        # starts its download test -- never won (the quality check's hunt,
+        # round 2, probed: a release naming YouTube tested nothing).
+        if site not in due or due[site].startswith("last read on"):
+            due[site] = why
 
     newest = notes_seen
     try:
@@ -922,11 +1192,11 @@ def due_sites(sites: list[str], table: dict, notes_seen: str) -> tuple[dict[str,
             # More releases than one page of notes: the older ones were not
             # read, so any site may have changed -- all of them are read.
             for site in sites:
-                due.setdefault(site, "more than 30 yt-dlp releases since the last run")
+                changed(site, "more than 30 yt-dlp releases since the last run")
         for tag, named in releases:
             newest = tag
             for site in sorted(named & set(sites)):
-                due.setdefault(site, f"yt-dlp {tag} changed its code for this site")
+                changed(site, f"yt-dlp {tag} changed its code for this site")
     except Exception as problem:            # said in the report, never silent
         problems.append(f"yt-dlp's release notes could not be read: {type(problem).__name__}: {problem}")
 
@@ -944,8 +1214,8 @@ def due_sites(sites: list[str], table: dict, notes_seen: str) -> tuple[dict[str,
             continue
         expected = "account" if (before.get("no_cookies") or {}).get("needs_login") else "none"
         if seen.get("need") != expected:
-            due.setdefault(site, f"a download on this PC learned “{seen.get('need')}” "
-                                 f"on {seen.get('seen')}; the table says “{expected}”")
+            changed(site, f"a download on this PC learned “{seen.get('need')}” "
+                          f"on {seen.get('seen')}; the table says “{expected}”")
     return due, newest, problems
 
 
@@ -971,10 +1241,25 @@ def tell(title: str, text: str, report_file: Path | None) -> None:
             # lost with no line here (silent-failure hunt, 2026-11-22).
             log_run(f"MESSAGE NOT SHOWN ({title}): Windows refused the message window · {text[:120]}")
             return
+        # Windows' box holds 255 letters (notify.py): a long message lost its
+        # end, "Click to..." or "say review" (the hunt). The last sentence kept.
+        if len(text) > 250:
+            head, dot, tail = text.rpartition(". ")
+            tail = (dot + tail) if dot and len(tail) < 120 else ""
+            text = text[:249 - len(tail)].rstrip() + "…" + tail
+        from teleloadzai import console
+        _, mark = console.since(0)
         notify._shows.put((title, text))
         notify._wake()
         time.sleep(12)          # the icon lives only with its box: closing ends it
         notify.close()
+        # A refused tray icon is said only on the app's Console, which this
+        # script has not: read here, or the message was lost with no line.
+        said, _ = console.since(mark)
+        refused = [line.get("text", "") for line in said if "did not" in line.get("text", "")]
+        if refused:
+            # Our own words: the app's sentence speaks of its download list (round 3).
+            log_run(f"MESSAGE NOT SHOWN ({title}): Windows refused the tray message · {text[:160]}")
     except Exception as problem:
         # Under pythonw.exe a print goes nowhere: the log keeps it (hunt,
         # 2026-11-15). Not a "PROBLEM" line -- a lost message is no reason
@@ -1012,6 +1297,8 @@ def _take_lock() -> bool:
     _lock_handle = handle
     import teleloadzai.paths as app_paths
     app_paths.THIS_IS_THE_CHECK = True      # its own lock is not "another check"
+    global _unfinished
+    _unfinished = _unfinished_before()
     try:                    # when this run began: a stuck run is said by the next one
         LOCK_SINCE.write_text(str(time.time()), encoding="utf-8")
     except OSError:
@@ -1019,6 +1306,48 @@ def _take_lock() -> bool:
         with contextlib.suppress(OSError):
             LOCK_SINCE.unlink(missing_ok=True)
     return True
+
+
+def _unfinished_before() -> str:
+    """The start of the last run, when its marker is still there: a run that
+    ends by itself removes it (_ended), so only a run stopped from outside
+    (Windows' 1-hour limit, a log-off, a shut-down) leaves it. "" otherwise.
+    (Comparing with runs.log was fooled by any line written after the start:
+    a SKIPPED, a PUBLISHED, the run's own line before a kill -- round 2.)"""
+    try:
+        began = float(LOCK_SINCE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    return time.strftime("%Y-%m-%d %H:%M", time.localtime(began))
+
+
+def _time_left() -> float | None:
+    """Seconds left before the daily run must stop starting tests; None
+    for a run by hand (Windows does not stop it)."""
+    return None if _deadline is None else _deadline - time.monotonic()
+
+
+def _hard_left() -> float | None:
+    """Seconds left before HARD_LIMIT (the daily run only), else None."""
+    return None if _deadline is None else _deadline - RUN_BUDGET + HARD_LIMIT - time.monotonic()
+
+
+def _days_since_full_run() -> int | None:
+    """Days since the last daily run that read sites (a finished one), or None."""
+    try:
+        lines = RUNS_LOG.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None
+    days = [line[:10] for line in lines if re.match(r"\d{4}-\d\d-\d\d ", line) and " read (" in line
+            and "PARTIAL" not in line and not line[:10] == time.strftime("%Y-%m-%d")]
+    if not days:
+        return None
+    import datetime
+    try:
+        last = datetime.date.fromisoformat(max(days))
+    except ValueError:
+        return None
+    return (datetime.date.today() - last).days
 
 
 def _stuck_since() -> str:
@@ -1103,6 +1432,8 @@ def _download_said(d: dict | None) -> str:
     text = (f"(full test of {d['from']}) " if d.get("from") else "") + _one_try(d)
     for t in d.get("instead") or []:
         text += f" → {_one_try(t)}"
+    if d.get("partial"):
+        return text + f" → the next file was not tried (this PC's side: {d['partial']})"
     if not d.get("ok") and not d.get("instead"):
         text += " → nothing else to try"
     return text
@@ -1110,7 +1441,9 @@ def _download_said(d: dict | None) -> str:
 
 def _download_key(d: dict | None) -> tuple | None:
     """What a change of the download test is; None when there is nothing to compare."""
-    if not d or d.get("same") or d.get("skipped"):
+    # A half test is not compared: it read as a change, and the next full
+    # day as the change back (round 5).
+    if not d or d.get("same") or d.get("skipped") or d.get("partial"):
         return None
     return (d.get("format"), bool(d.get("ok")),
             tuple((t.get("format"), bool(t.get("ok"))) for t in d.get("instead") or []))
@@ -1141,15 +1474,22 @@ def report(new: dict, old: dict, header: list[str],
         label = f"**{names.get(site, site)}** · {tool_name(tool)}"
         if now.get("port_taken"):
             broken.append(f"- {label}: not tested — {now['port_taken']}")
+        elif now.get("check_broken"):
+            broken.append(f"- {label}: not tested — on this PC's side: {now['check_broken']}")
         elif now.get("fails"):
             tries = "; ".join(f"link {f['number']}: no cookies {_program_said(f['no_cookies'])}, "
                               f"your cookies {_program_said(f['your_cookies'])}" for f in now["failed_links"])
+            need = (signs.get("before_download", site, tool) or {}).get("need")
+            quiet = (" No warning sign is proposed: its need is already a log-in (your session may "
+                     "have ended, or the program broke — look yourself)." if need in ("login", "asked") else "")
             fails.append(f"- {label}: failed on every link tried — the program, the site or "
-                         f"the links. {tries}")
+                         f"the links. {tries}{quiet}")
             new_fails += not (old_programs.get(key) or {}).get("fails")
         before = old_programs.get(key) or {}
         if now.get("link"):
-            if now.get("link_number", 1) > 1:       # as yt-dlp's: said, not hidden
+            # As yt-dlp's: said, not hidden -- on the day it changes, not as a
+            # "broken check" every day while link 1 stays dead (round 7).
+            if now.get("link_number", 1) > 1 and before.get("link_number", 1) != now["link_number"]:
                 broken.append(f"- {label}: link 1 failed, link {now['link_number']} used. "
                               + "; ".join(f"link {f['number']}: no cookies {_program_said(f['no_cookies'])}"
                                           for f in now["failed_links"]))
@@ -1196,13 +1536,21 @@ def report(new: dict, old: dict, header: list[str],
                 table_lines.append(f"- **{name}** · {label}: the avoided file could not be checked today "
                                    f"— its read failed: {avoided.get('error', '')}")
                 broken.append(f"- **{name}**: the avoided file was not checked — its read failed")
+            elif avoided and avoided.get("check_broken"):
+                # Not tried, or broken on our side: no "still fails" (round 3).
+                broken.append(f"- **{name}**: the avoided file was not checked — on this PC's side: "
+                              f"{avoided.get('error', '')}")
             elif avoided and not avoided.get("same"):
                 entry = needs.download_fail(site, "yt-dlp") or {}
                 what = _one_try(avoided)
                 if avoided.get("ok"):
                     table_lines.append(f"- **{name}** · {label}: the avoided file came WHOLE — {what}. "
                                        f"The table's line (avoid {entry.get('avoid', '?')}) can be removed.")
-                    changed.append(f"- **{name}**: the file the table avoids came whole — its line can be removed")
+                    # A change on its first day only: after a decline it was
+                    # "1 change to review" every day (round 8).
+                    was = ((((before or {}).get(state) or {}).get("download") or {}).get("avoided") or {})
+                    if not was.get("ok"):
+                        changed.append(f"- **{name}**: the file the table avoids came whole — its line can be removed")
                 else:
                     table_lines.append(f"- **{name}** · {label}: the avoided file still fails — {what}")
         if now.get("broken"):
@@ -1212,16 +1560,30 @@ def report(new: dict, old: dict, header: list[str],
             # availability of every tool"); every site failing is the network.
             if all(n.get("broken") for n in new.values()) and len(new) > 1:
                 broken.append(f"- **{name}**: no link could be read — the site, the links or the network. {errors}")
+            elif now.get("check_broken"):
+                # Every failure on this PC's side: no result about the site
+                # (round 2 of the quality check's hunt: said as a new failure).
+                broken.append(f"- **{name}**: not read — on this PC's side. {errors}")
             else:
                 fails.append(f"- **{name}** · yt-dlp: failed on every link tried — the program, the site "
                              f"or the links. {errors}")
                 new_fails += not ((before or {}).get("broken") or (before or {}).get("retry"))
             continue
-        if now.get("link_number", 1) > 1:
+        if now.get("link_number", 1) > 1 and (before or {}).get("link_number", 1) != now["link_number"]:
             broken.append(f"- **{name}**: link 1 failed, link {now['link_number']} used. "
                           + "; ".join(f"link {f['number']}: {f['error']}" for f in now["failed_links"]))
         if (now.get("your_cookies") or {}).get("check_broken"):
             broken.append(f"- **{name}** · your cookies: not read — {now['your_cookies']['error']}")
+        # A download test broken on our side, and a file resting its week:
+        # counted and said, not only in the header (round 3).
+        for state in ("no_cookies", "your_cookies"):
+            d = (now.get(state) or {}).get("download") or {}
+            if d.get("check_broken"):
+                broken.append(f"- **{name}** · {'no cookies' if state == 'no_cookies' else 'your cookies'}: "
+                              f"download test not done — {d.get('skipped', '')}")
+        if now.get("too_slow") and not (before or {}).get("too_slow"):
+            broken.append(f"- **{name}**: its test file is too slow for the 15-minute test — read only "
+                          f"until {now['too_slow']} + 7 days, unless yt-dlp changes the site")
         if not before or before.get("broken"):
             continue
         if before.get("link") != now.get("link"):
@@ -1288,6 +1650,8 @@ def report(new: dict, old: dict, header: list[str],
                 lines.append(first + "| — | not installed: not tested | — |")
             elif now.get("port_taken"):
                 lines.append(first + "| — | not tested (port taken) | — |")
+            elif now.get("check_broken"):   # round 3: this shape crashed the report (KeyError)
+                lines.append(first + "| — | not tested (this PC's side) | — |")
             elif now.get("fails"):
                 lines.append(first + f"| none worked ({len(now['failed_links'])} tried) | FAILED | FAILED |")
             else:
@@ -1365,14 +1729,20 @@ def _observe(new: dict, new_programs: dict, listed: dict | None = None) -> dict[
         return str(state.get("error") or state.get("skipped") or "not run")[:160]
 
     for key, now in new_programs.items():
-        if now.get("port_taken") or now.get("not_installed"):
+        if now.get("port_taken") or now.get("not_installed") or now.get("check_broken"):
             continue
         plain, mine = now.get("no_cookies") or {}, now.get("your_cookies") or {}
         if now.get("link"):
-            seen[f"fails|{key}"] = ("works", f"link {now.get('link_number', 1)} downloaded whole")
+            # "Works" only from a run without cookies: whole with the
+            # developer's log-in alone is a need, not "works" for every user
+            # -- the Reddit + gallery-dl warning could be removed (round 6).
+            if plain.get("ok"):
+                seen[f"fails|{key}"] = ("works", f"link {now.get('link_number', 1)} downloaded whole with no cookies")
             if plain.get("ok"):
                 seen[f"needs|{key}"] = ("none", "downloaded with no cookies")
-            elif mine.get("ok") and not mine.get("login_unused"):
+            # Not when the no-cookies run broke on our side (Wi-Fi still
+            # connecting): that is no need (round 3).
+            elif mine.get("ok") and not mine.get("login_unused") and not plain.get("check_broken"):
                 seen[f"needs|{key}"] = ("cookies", f"no cookies: {err(plain)}; worked with your cookies")
         elif now.get("fails"):
             runs = [f.get("your_cookies") or {} for f in now.get("failed_links") or []]
@@ -1383,16 +1753,30 @@ def _observe(new: dict, new_programs: dict, listed: dict | None = None) -> dict[
             # page" on 2026-11-19 -- our state, the known need, not a failure.
             site, _, tool = key.partition("|")
             need = ((listed or {}).get("before_download") or {}).get(key, {}).get("need")
-            known_need = need in ("login", "asked") and login.site_state(site) != "logged_in"
-            if runs and not known_need and all(("ok" in r and not r.get("check_broken"))
-                                               or str(r.get("skipped", "")).startswith("this program takes no cookies")
-                                               for r in runs):
+            # Whatever the badge says: Kuaishou's server can end the session
+            # while its undated badge still reads "logged in", and the only
+            # Kuaishou program was about to get a warning for every user
+            # (round 7). A known need with failing cookies is not "fails".
+            known_need = need in ("login", "asked")
+            # Nor when a run without cookies broke on our side (the hunt).
+            plain_broken = any((f.get("no_cookies") or {}).get("check_broken") for f in now["failed_links"])
+            if runs and not known_need and not plain_broken and all(
+                    # A cookies run that hung is no full result either: as the
+                    # no-cookies hang, no sign from it (round 5).
+                    ("ok" in r and not r.get("check_broken") and not r.get("hung"))
+                    or str(r.get("skipped", "")).startswith("this program takes no cookies")
+                    for r in runs):
+                # Both runs' words: the review must see that the cookies run
+                # failed too (round 7: it saw only the no-cookies errors).
                 seen[f"fails|{key}"] = ("fails", "; ".join(
-                    f"link {f['number']}: {err(f.get('no_cookies'))}" for f in now["failed_links"]))
+                    f"link {f['number']}: no cookies {err(f.get('no_cookies'))}; your cookies {err(f.get('your_cookies'))}"
+                    for f in now["failed_links"]))
     for site, now in new.items():
         key = f"{site}|yt-dlp"
         if now.get("broken"):
-            if not network:         # every site failing is the network, not yt-dlp
+            # Every site failing is the network, not yt-dlp; and a site whose
+            # every failure was this PC's side is no result (the hunt).
+            if not network and not now.get("check_broken"):
                 seen[f"fails|{key}"] = ("fails", "no link could be read: " + "; ".join(
                     f"link {f['number']}: {str(f.get('error', ''))[:160]}" for f in now.get("failed_links") or []))
             continue
@@ -1401,7 +1785,10 @@ def _observe(new: dict, new_programs: dict, listed: dict | None = None) -> dict[
             seen[f"needs|{key}"] = ("none", "read with no cookies")
         # A skipped cookie read (log-ins off, no cookie file) tested nothing:
         # it was counted as "asked" (silent-failure hunt, 2026-11-22).
-        elif plain.get("needs_login") and not mine.get("check_broken") and not mine.get("skipped"):
+        # An expired log-in is the developer's state, not the site's answer:
+        # it was recorded as "asked" and cancelled an accepted sign (round 6).
+        elif plain.get("needs_login") and not mine.get("check_broken") and not mine.get("skipped") \
+                and not (now.get("sign") == "expired" and not mine.get("ok")):
             # What the cookies were is the site's sign: "login" only from a real
             # log-in, "visit" when a visit's cookies were enough -- an expired
             # log-in is not one (hunt 2026-11-18).
@@ -1416,15 +1803,20 @@ def _observe(new: dict, new_programs: dict, listed: dict | None = None) -> dict[
                 ("set", "with your log-in, missing: " + "; ".join(f"{g['names']} ({g['why']})" for g in gaps))
                 if gaps else ("none", "nothing missing with your log-in"))
         d = plain.get("download")
-        if not d or d.get("same") or d.get("skipped") or d.get("from"):
+        if not d or d.get("same") or d.get("skipped") or d.get("from") or d.get("partial"):
             continue                # no download test today
         tries = d.get("instead") or []
         good = next((t for t in tries if t.get("ok")), None)
+        if not (d.get("ok") or good) and ((mine.get("download") or {}).get("ok")):
+            # Failed without cookies, whole with them: a need, not "yt-dlp
+            # fails" for every user (round 5).
+            continue
         seen[f"fails|{key}"] = ("works" if d.get("ok") or good else "fails", _download_said(d))
         entry = needs.download_fail(site, "yt-dlp") or {}
         if entry.get("prefer"):
             avoided = d.get("avoided")
-            if avoided and not avoided.get("same") and not avoided.get("read_failed"):
+            if avoided and not avoided.get("same") and not avoided.get("read_failed") \
+                    and not avoided.get("check_broken"):
                 seen[f"codec|{key}"] = ("none" if avoided.get("ok") else _codec_value(entry),
                                         f"the avoided file: {_one_try(avoided)}")
         elif d.get("ok"):
@@ -1457,16 +1849,38 @@ def _sign_now(kind: str, site: str, program: str, listed: dict) -> str:
 
 def _online() -> bool:
     """Is the internet there now? Asked only when a failure was seen: no
-    internet at log-on made every program "fail" (hunt 2026-11-18)."""
-    try:
-        request = urllib.request.Request("https://github.com", method="HEAD",
-                                         headers={"User-Agent": "Teleloadzai quality check"})
-        with urllib.request.urlopen(request, timeout=15):
-            return True
-    except urllib.error.HTTPError:
-        return True                 # an answer is an answer
-    except Exception:
+    internet at log-on made every program "fail" (hunt 2026-11-18). Two
+    addresses: GitHub alone, blocked or slow, turned a real site failure into
+    "no internet" (round 2 of the quality check's hunt); the second is the one
+    Windows itself asks to show "No internet". Only "offline" is kept, for
+    30 s: with no internet, 20 s per failure used most of the day's time
+    (round 3); a kept "online" hid a drop the next minute, and a long-kept
+    "offline" blamed us for real failures after it came back (round 4)."""
+    global _online_seen
+    if _online_seen and time.monotonic() - _online_seen < 30:
         return False
+    if _ask_online():
+        _online_seen = None
+        return True
+    _online_seen = time.monotonic()
+    return False
+
+
+_online_seen: float | None = None      # when "offline" was last answered
+
+
+def _ask_online() -> bool:
+    for address in ("https://github.com", "http://www.msftconnecttest.com/connecttest.txt"):
+        try:
+            request = urllib.request.Request(address, method="HEAD",
+                                             headers={"User-Agent": "Teleloadzai quality check"})
+            with urllib.request.urlopen(request, timeout=10):
+                return True
+        except urllib.error.HTTPError:
+            return True             # an answer is an answer
+        except Exception:
+            continue
+    return False
 
 
 def _agrees(kind: str, seen: str, now: str) -> bool:
@@ -1521,6 +1935,16 @@ def signs_to_review(new: dict, new_programs: dict, today: str) -> tuple[list, li
                 line["count"] = line.get("count", 1) + 1
             line.update(last=today, evidence=evidence)
         else:
+            kind, _, pair = key.partition("|")
+            site, _, program = pair.partition("|")
+            if line and line.get("accepted") and not line.get("declined") \
+                    and not _agrees(kind, line["value"], _sign_now(kind, site, program, listed)):
+                # Its "accepted" goes with the old line: said, not lost in
+                # silence (the quality check's hunt, round 1) -- unless the
+                # list already holds it: published the day before, and the
+                # message said "not published" (round 2, probed).
+                problems.append(f"a sign Claude accepted was seen the other way today, so it is not "
+                                f"published: {key} ({line.get('value')} → {value})")
             data[key] = {"value": value, "count": 1, "first": today, "last": today, "evidence": evidence}
     waiting = []
     for key, line in data.items():
@@ -1528,7 +1952,7 @@ def signs_to_review(new: dict, new_programs: dict, today: str) -> tuple[list, li
         site, _, program = pair.partition("|")
         now = _sign_now(kind, site, program, listed)
         if _agrees(kind, line["value"], now):
-            for field in ("told", "declined", "declined_by", "accepted", "accepted_by"):
+            for field in ("told", "declined", "declined_by", "accepted", "accepted_by", "reviewed_evidence"):
                 line.pop(field, None)
         elif line.get("count", 1) >= 2 and not line.get("declined"):
             waiting.append((key, line, now))
@@ -1599,6 +2023,12 @@ def auto_review(waiting: list, report_file: Path) -> tuple[Path | None, str]:
     program = claude_program()
     if not program:
         return None, "Claude Code is not installed on this PC"
+    timeout = CLAUDE_TIMEOUT
+    left = _hard_left()
+    if left is not None:
+        if left < 3 * 60:
+            return None, "no time left today for it (Windows stops the check at 60 minutes)"
+        timeout = min(CLAUDE_TIMEOUT, left - 60)
     keys = ", ".join(key for key, _, _ in waiting)
     # Numbered: the answer is washed before it is saved, and the washing
     # hides any key of 24 letters or more ("fails|instagram|gallery-dl" ->
@@ -1637,11 +2067,11 @@ Rules: never guess a cause; write "unknown" when the files do not show it. The e
         return None, f"Claude Code could not start: {problem.strerror or problem}"
     children.bind(process)          # dies with this script, whatever happens
     try:
-        out, err = process.communicate(timeout=CLAUDE_TIMEOUT)
+        out, err = process.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
         children.stop_tree(process)
         process.communicate()
-        return None, f"Claude took more than {CLAUDE_TIMEOUT // 60} minutes and was stopped"
+        return None, f"Claude took more than {int(timeout // 60)} minutes and was stopped"
     answer = cookies.redact((out or "").strip())
     if process.returncode != 0 or not answer:
         said = cookies.redact(((err or "").strip() or answer or "no words").splitlines()[-1])
@@ -1710,9 +2140,11 @@ def review_verdicts(answer: str, keys: list[str]) -> dict[str, str]:
             continue
         key = keys[number - 1]
         site, _, program = key.partition("|")[2].partition("|")
-        said = first.lower()
-        if not (any(n.lower() in said for n in (site, names.get(site, site)))
-                and any(n.lower() in said for n in (program, tool_name(program)))):
+        # Whole words: "ted" was found inside "limited", "archive" inside
+        # "archived" (round 1 of the quality check's hunt, probed).
+        word = lambda n: re.search(r"(?<![\w-])" + re.escape(n.lower()) + r"(?![\w-])", first.lower())
+        if not (any(word(n) for n in (site, names.get(site, site)))
+                and any(word(n) for n in (program, tool_name(program)))):
             continue
         verdicts = _VERDICT.findall(block)
         if len(verdicts) == 1 and len(_ANY_VERDICT.findall(block)) == 1:
@@ -1724,7 +2156,7 @@ def _why_text(line: dict, by: str) -> str:
     """The evidence, for a PUBLIC file: words from websites and programs,
     washed (cookies.redact), and this PC's home folder hidden -- its name is
     the developer's (the doubt review, 2026-11-28)."""
-    evidence = cookies.redact(str(line.get("evidence", "")))
+    evidence = cookies.redact(str(line.get("reviewed_evidence") or line.get("evidence", "")))
     home = str(Path.home())
     for form in (home, home.replace("\\", "/"), home.replace("\\", "\\\\")):
         evidence = re.sub(re.escape(form), "~", evidence, flags=re.IGNORECASE)
@@ -1912,7 +2344,10 @@ def record_verdicts(review_file: Path, waiting: list, today: str) -> tuple[list[
             if why:
                 asked.append(f"{said} (accepted, but {why})")
             else:
-                line.update(accepted=today, accepted_by=f"Claude's review {review_file.name}")
+                # The evidence Claude read is what gets published: "evidence"
+                # is replaced by each later day's (the hunt, round 1).
+                line.update(accepted=today, accepted_by=f"Claude's review {review_file.name}",
+                            reviewed_evidence=line.get("evidence", ""))
                 accepted.append(said)
                 together.append((key, line))
         else:
@@ -1941,19 +2376,27 @@ def _git(*args: str, wash: bool = True) -> tuple[int, str]:
     look like the same commit (seen 2026-11-28)."""
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}
     try:
-        done = subprocess.run(["git", "-C", str(ROOT), *args], stdin=subprocess.DEVNULL,
-                              capture_output=True, text=True, encoding="utf-8", errors="replace",
-                              timeout=GIT_TIMEOUT, env=env,
-                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    except subprocess.TimeoutExpired:
-        return 124, f"git {args[0]} took more than {GIT_TIMEOUT} s"
+        process = subprocess.Popen(["git", "-C", str(ROOT), *args], stdin=subprocess.DEVNULL,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                   text=True, encoding="utf-8", errors="replace", env=env,
+                                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except OSError as problem:
         return 127, f"git could not start: {problem.strerror or problem}"
+    # The whole family dies with this script and at the time limit: killing
+    # git.exe alone left its helpers holding the pipes, and the wait after
+    # subprocess.run's timeout has no limit (the hunt, round 1).
+    children.bind(process)
+    try:
+        out, err = process.communicate(timeout=GIT_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        children.stop_tree(process)
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            process.communicate(timeout=10)
+        return 124, f"git {args[0]} took more than {GIT_TIMEOUT} s"
     # A success answers with what it printed, never its warnings: a warning
     # on stderr made "main" read as another branch (the second review).
-    words = ((done.stdout or "") if done.returncode == 0
-             else (done.stdout or "") + (done.stderr or "")).strip()
-    return done.returncode, cookies.redact(words) if wash else words
+    words = ((out or "") if process.returncode == 0 else (out or "") + (err or "")).strip()
+    return process.returncode, cookies.redact(words) if wash else words
 
 
 def _next_stamp(old: str) -> str:
@@ -1983,9 +2426,23 @@ def publish_accepted(today: str) -> tuple[list[tuple[str, str]], str]:
     # runs): a day with no test of it is no permission (the second review).
     due = {k: l for k, l in data.items() if isinstance(l, dict) and isinstance(l.get("accepted"), str)
            and l["accepted"] < today and l.get("last") == today and not l.get("declined")}
+    # Never a sign the list already holds: published by an earlier run today,
+    # a second log-on pushed it again or said "not published" (round 10).
+    listed_now, _ = signs._file(SIGNS_FILE)     # the file this publishes, cleaned as the app reads it
+    if listed_now:
+        def held_already(key: str, line: dict) -> bool:
+            kind, _, pair = key.partition("|")
+            site, _, program = pair.partition("|")
+            return _agrees(kind, line["value"], _sign_now(kind, site, program, listed_now))
+        due = {k: l for k, l in due.items() if not held_already(k, l)}
     if not due:
         return [], ""
     held = "accepted signs were not published"
+    left = _hard_left()
+    if left is not None and left < 12 * 60:
+        # Up to a dozen git steps of 2 minutes each must end before Windows'
+        # kill: a push cut in the middle said nothing (round 2 of the hunt).
+        return [], f"{held}: no time left today (the next daily run does it)"
     if not shutil.which("git"):
         return [], f"{held}: git is not on this PC's PATH"
     # Where a push really goes (a pushurl may differ from the fetch address),
@@ -2008,7 +2465,8 @@ def publish_accepted(today: str) -> tuple[list[tuple[str, str]], str]:
     behind, _, ahead = counts.partition("\t")
     if code or (behind, ahead) != ("0", "0"):
         return [], (f"{held}: your main branch is not the same as GitHub's "
-                    f"({ahead.strip() or '?'} commit(s) not pushed, {behind or '?'} not pulled)")
+                    f"({ahead.strip() or '?'} commit(s) not pushed, {behind or '?'} not pulled): "
+                    "push or pull, and the next daily run publishes")
     code, base = _git("rev-parse", "origin/main", wash=False)
     if code or not re.fullmatch(r"[0-9a-f]{40}", base):
         return [], f"{held}: GitHub's last commit could not be read"
@@ -2130,6 +2588,15 @@ def publish_accepted(today: str) -> tuple[list[tuple[str, str]], str]:
         _, there = _git("rev-parse", "origin/main", wash=False)
         if there != sha:
             return [], f"{held}: git could not push to GitHub ({said[-100:]})" + undo(sha)
+    # Published: no longer "accepted" (round 10: still marked, a second log-on
+    # the same day published it again).
+    for key, line in made:
+        line.pop("accepted", None)
+        line["published"] = today
+    try:
+        _write(PROPOSALS_FILE, json.dumps(data, ensure_ascii=False, indent=1))
+    except OSError:
+        pass        # the list now agrees: the "held already" rule above keeps it from a second push
     return [(k, said_of(k, l)) for k, l in made], (
         f"accepted signs not published, they wait for you: {'; '.join(skipped)}" if skipped else "")
 
@@ -2161,7 +2628,16 @@ def main() -> int:
     runners.WORK_LIST = OUT_DIR / "work-folders.txt"
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    if not _take_lock():
+    task_start = time.monotonic()   # Windows' hour starts here, not at the lock
+    taken = _take_lock()
+    # The daily run waits for a check started by hand (up to 30 minutes):
+    # giving up lost the whole day with a SKIPPED line only (round 2 of the
+    # hunt). The task runs only at log-on, so nothing would retry it.
+    waited_until = time.monotonic() + LOCK_WAIT
+    while not taken and args.due and time.monotonic() < waited_until and not _stuck_since():
+        time.sleep(30)
+        taken = _take_lock()
+    if not taken:
         stuck = _stuck_since()
         if stuck:
             # Skipping every day behind a hung run would be a check that
@@ -2171,10 +2647,32 @@ def main() -> int:
             print(text)
             tell("Quality check: a problem", text[:200], None)
             return 0
-        log_run("SKIPPED: another quality check was already running")
+        log_run("SKIPPED: another quality check was already running"
+                + (f" (waited {LOCK_WAIT // 60} minutes)" if args.due else ""))
         print("Another quality check is already running: this one stops.")
+        if args.due:
+            tell("Quality check: a problem", "The daily check did not run: another check (started by hand?) "
+                 f"was still running after {LOCK_WAIT // 60} minutes. The next log-on runs it, unless "
+                 "that check was a full one.", None)
         return 0
     problems: list[str] = []
+    global _deadline
+    if args.due:
+        _deadline = task_start + RUN_BUDGET
+    # Said in the log, the report and the message, but no reason to run the
+    # day again (a PROBLEM line makes the next log-on read every site again).
+    notes: list[str] = []
+    if _unfinished:
+        notes.append(f"the run started {_unfinished} never finished: it was stopped from outside "
+                     "(Windows stops the task after 1 hour; a log-off or a shut-down does too), "
+                     "and what it had not saved yet is lost")
+    # A day with no log-on has no run, and nothing else would say it (the
+    # hunt: no line at all on 2026-11-27). Not beside a killed run's note
+    # (that run did start), and not again on a day that already ran (round 2).
+    gap = _days_since_full_run() if args.due and not _unfinished and not _ran_today() else None
+    # Friday to Monday is no gap; three days between other weekdays is (round 8).
+    if gap is not None and (gap > 3 or (gap == 3 and time.localtime().tm_wday != 0)):
+        notes.append(f"the last full daily run was {gap} days ago: the check runs only at a log-on")
     # The app's own run copies (yutto's log-in file, yt-dlp's saved reading)
     # go to OUR folder: the app empties data/cookie-runs at its start and
     # close, and took a file this check was using (round 35 of the hunt).
@@ -2192,14 +2690,53 @@ def main() -> int:
         for leftover in DOWNLOADS.iterdir():
             if leftover.is_dir():
                 _remove_test_folder(leftover)
+    # Our own work list: lines of folders now gone are dropped (a killed run
+    # left them forever -- round 2 of the hunt).
+    try:
+        for line in (runners.WORK_LIST.read_text(encoding="utf-8").splitlines()
+                     if runners.WORK_LIST.is_file() else []):
+            if line and not Path(line).exists():
+                runners._note_work(Path(line), False)
+    except OSError as problem:
+        problems.append(f"the check's work list could not be read: {problem.strerror or problem}")
     table: dict = {}
     if TABLE_FILE.is_file():
-        table = json.loads(TABLE_FILE.read_text(encoding="utf-8"))
+        try:
+            table = json.loads(TABLE_FILE.read_text(encoding="utf-8"))
+            if not (isinstance(table, dict) and isinstance(table.get("sites", {}), dict)
+                    and isinstance(table.get("programs", {}), dict)):
+                raise ValueError("not a table of results")
+        except (ValueError, RecursionError) as error:
+            # Damaged (a power cut, a hand edit): the check crashed at every
+            # log-on, for good (round 10). Kept aside, never written over,
+            # and the check starts again from nothing -- said.
+            aside = TABLE_FILE.with_name(f"table.bad-{time.strftime('%Y%m%d-%H%M%S')}.json")
+            try:
+                os.replace(TABLE_FILE, aside)
+            except OSError as problem:
+                raise RuntimeError(f"table.json is damaged ({error}) and could not be set aside "
+                                   f"({problem.strerror or problem})") from error    # the crash path says it
+            problems.append(f"table.json was damaged ({str(error)[:80]}): set aside as {aside.name}; "
+                            "every site and program starts again as never tested")
+            table = {}
     old: dict = table.get("sites", {})
     old_programs: dict = table.get("programs", {})
 
-    asked = subprocess.run([str(ytdlp.require_ytdlp()), "--version"], capture_output=True,
-                           text=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    # A time limit: a hung yt-dlp here waited for Windows' 1-hour kill, in
+    # silence (the hunt); a timeout goes to the crash path, which says it.
+    # The whole family, bound and stopped at the limit: subprocess.run's
+    # timeout kills only yt-dlp's launcher, then waits without end on its
+    # helper (round 3, as _git and ytdlp._run already do).
+    process = subprocess.Popen([str(ytdlp.require_ytdlp()), "--version"], stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    children.bind(process)
+    try:
+        out, err = process.communicate(timeout=120)
+    except subprocess.TimeoutExpired:
+        children.stop_tree(process)
+        raise RuntimeError("yt-dlp --version gave no answer in 120 s")    # the crash path says it
+    asked = subprocess.CompletedProcess(process.args, process.returncode, out, err)
     version = (asked.stdout or "").strip()
     if asked.returncode != 0 or not _tag(version):
         # Never go on with an empty version: every release would look new
@@ -2212,6 +2749,22 @@ def main() -> int:
     reasons: dict[str, str] = {}
     if args.due and _ran_today():
         print("Already ran today.")
+        # What the start found is still said (the hunt: a cookie copy that
+        # could not be deleted was dropped here, in silence).
+        problems += [f"a download test folder was left: {left}" for left in _LEFT_BEHIND]
+        # A full run by hand counted today's results: an accepted sign seen
+        # again is still published by the daily run (round 9: it waited a day).
+        published, publish_problem = publish_accepted(time.strftime("%Y-%m-%d"))
+        if published:
+            log_run("PUBLISHED to every user's app: " + "; ".join(s for _, s in published))
+            notes.append(f"{len(published)} sign change{'s' if len(published) != 1 else ''} published")
+        if publish_problem:
+            problems.append(publish_problem)
+        if problems or notes:
+            log_run("already ran today" + "".join(f" · PROBLEM: {p}" for p in problems)
+                    + "".join(f" · NOTE: {n}" for n in notes))
+            # All of them, cut to fit the box (round 10: only the first was sent).
+            tell("Quality check: a problem" if problems else "Quality check", "; ".join(problems + notes)[:240], None)
         return 0
     # A run by hand on some sites, or with no download test, is not the day's
     # check: it stopped the log-on run with no line (silent-failure hunt,
@@ -2223,7 +2776,10 @@ def main() -> int:
     failed_pairs = new_failures(table, rows)
     # Every pair a test can cover: a failed row of another pair is "seen" at
     # once (nothing would ever test it).
-    testable = {f"{s}|yt-dlp" for s in sites} | {f"{s}|{t}" for s, t in program_pairs(links)}
+    # From every site with a link, not the --site list: a hand run on one site
+    # marked another site's failed rows "seen", untested (the hunt, probed).
+    testable = ({f"{s}|yt-dlp" for s in links if s in served}
+                | {f"{s}|{t}" for s, t in program_pairs(links)})
     # ffprobe missing: every download test would say "could not read the
     # file" -- one problem said instead of twenty false failures (hunt).
     probe_tool = ytdlp.find_tool("ffmpeg")
@@ -2249,19 +2805,38 @@ def main() -> int:
             # A test folder Windows refused to delete at the start is said
             # on a quiet day too (hunt, 2026-11-17).
             problems += [f"a download test folder was left: {left}" for left in _LEFT_BEHIND]
-            log_run("nothing due" + "".join(f" · PROBLEM: {p}" for p in problems))
+            log_run("nothing due" + "".join(f" · PROBLEM: {p}" for p in problems)
+                    + "".join(f" · NOTE: {n}" for n in notes))
             table["notes_seen"] = notes_seen
             table["failed_jobs_seen"] = seen_after(table, rows, set(), testable)
             _write(TABLE_FILE, json.dumps({**table, "sites": old}, ensure_ascii=False, indent=1))
-            if problems:
-                tell("Quality check: a problem", problems[0][:200], None)
-            print("Nothing due." + "".join(f"\n{p}" for p in problems))
+            if problems or notes:
+                # All of them, not only the first (the hunt): cut to fit the box.
+                tell("Quality check: a problem", "; ".join(problems + notes)[:240], None)
+            print("Nothing due." + "".join(f"\n{p}" for p in problems + notes))
             return 0
     cookies_on = _cookies_on()
     if cookies_on is None:
         problems.append("the app's settings file could not be read, so no read used your cookies")
+    elif not cookies_on:
+        # Off: every log-in result reads as a change, programs needing one as
+        # failures -- the cause said with them (round 10).
+        notes.append("“Use my log-ins” is off in the app: today's tests ran without your log-ins, "
+                     "so their changes come from that")
+    elif cookies_on and not cookies.COOKIE_FILE.is_file():
+        # After "Forget them": every log-in result turned "skipped" and read as
+        # changes and new failures, with no word of the cause (round 9).
+        notes.append("“Use my log-ins” is on but the cookie file is gone (“Forget them”?): today's tests "
+                     "ran without your log-ins, so their changes come from that")
     new: dict = {}
+    # The daily run keeps inside its time (RUN_BUDGET): what is left stays due
+    # and is said; the next log-on does it (the hunt: a kill saved nothing).
+    out_of_time: list[str] = []
     for site in sites:
+        left = _time_left()
+        if left is not None and left < 5 * 60:
+            out_of_time.append(site)
+            continue
         started = time.monotonic()
         new[site] = check_site(site, links[site], cookies_on, not args.no_download,
                                old.get(site), full_tests.get(site, ""))
@@ -2274,6 +2849,10 @@ def main() -> int:
                 print(f"{'':12}   download ({state}): {_download_said(now[state]['download'])}", flush=True)
     new_programs: dict = {}
     for site, tool in pairs:
+        left = _time_left()
+        if left is not None and left < 5 * 60:
+            out_of_time.append(f"{site}|{tool}")
+            continue
         started = time.monotonic()
         key = f"{site}|{tool}"
         # Checked just before each run: our list, never the app's (a module
@@ -2287,6 +2866,107 @@ def main() -> int:
                 else "FAILED on every link" if now.get("fails")
                 else f"{_program_said(now.get('no_cookies'))}  |  {_program_said(now.get('your_cookies'))}")
         print(f"{key:30} {time.monotonic() - started:5.1f}s  {said}", flush=True)
+    if out_of_time:
+        problems.append(f"not checked today, the run used its {RUN_BUDGET // 60} minutes (Windows stops "
+                        f"it at 60): {', '.join(out_of_time)} — the next log-on does them")
+    sites = [s for s in sites if s in new]
+    pairs = [(s, t) for s, t in pairs if f"{s}|{t}" in new_programs]
+    # Every read failing is this PC's network, not 25 sites: a PROBLEM, so the
+    # next log-on today tries again (the hunt: the day was used up).
+    if len(new) > 1 and all(n.get("broken") for n in new.values()):
+        problems.append("no site could be read: the internet was probably down; the next log-on tries again")
+    else:
+        # Some sites lost on our side (the internet down a few minutes): a
+        # PROBLEM, so a later log-on today reads them -- only them, the others
+        # are read today (round 4).
+        ours = [s for s, n in new.items() if n.get("broken") and n.get("check_broken")]
+        if ours:
+            problems.append(f"not read on this PC's side: {', '.join(ours)} — the next log-on tries them again")
+    # The same for programs (round 5: a day with no internet lost every
+    # program test until its weekly date, in silence).
+    ours_programs = [k for k, n in new_programs.items() if n.get("check_broken")]
+    if ours_programs:
+        problems.append(f"not tested on this PC's side: {', '.join(ours_programs)} — the next log-on tries them again")
+    # The day's results saved first: a crash in the signs or the report below
+    # lost every read of the day (the hunt).
+    # The pairs really tested by a download in this run: their failed rows
+    # are now seen; the others stay new for the next run. A site due but
+    # impossible to test today (full_test_none) counts as covered -- unless
+    # our side broke the test (a timeout, the disk, the run's time): that
+    # cause is passing (hunt round 6; the quality check's hunt, round 2).
+    ours = lambda s: (s.get("your_cookies") or {}).get("check_broken") or (s.get("no_cookies") or {}).get("check_broken")
+    tested_now = ({f"{s}|yt-dlp" for s, n in new.items() if (n.get("full_test_why") and not n.get("full_test_broken")) or (
+                       n.get("full_test_none") and not n.get("full_test_broken")
+                       and not (n.get("your_cookies") or {}).get("check_broken"))}
+                  | {k for k, n in new_programs.items() if not n.get("not_installed") and not n.get("port_taken")
+                     and not n.get("check_broken")
+                     # nor a pair whose run broke on our side (round 10)
+                     and not any(ours(s) for s in [n, *(n.get("failed_links") or [])])})
+    merged = dict(old)
+    for site, now in new.items():
+        before = old.get(site)
+        if now.get("broken") and before and not before.get("broken"):
+            # A failed read never replaces the last good one: that baseline
+            # is what the next read is compared with, and the site stays due
+            # until a read works (hunt, 2026-11-15).
+            merged[site] = {**before, "retry": True,
+                            "last_failure": {"checked": now["checked"], "failed_links": now["failed_links"]}}
+        else:
+            merged[site] = _keep_tested_download(_keep_good_cookie_state(now, before), before)
+    programs_kept = dict(old_programs)
+    for key, now in new_programs.items():
+        before = old_programs.get(key)
+        untested = lambda n: n.get("not_installed") or n.get("port_taken") or n.get("check_broken")
+        if untested(now) and before and not untested(before):
+            # Not tested is not a result: the last real one stays the
+            # baseline, as a site's failed read does (the hunt, rounds 1-2).
+            programs_kept[key] = {**before, "last_failure": {
+                "checked": now["checked"], "why": "not installed" if now.get("not_installed")
+                else f"port taken: {now.get('port_taken')}" if now.get("port_taken")
+                else f"broken on this PC's side: {now.get('check_broken')}"}}
+        else:
+            programs_kept[key] = _keep_good_cookie_state(now, before)
+    # A release's site not tested today (out of time, broken on our side)
+    # keeps its reason on its own line, "release_pending" (round 2 rewound the
+    # notes for all instead: a slow site named by one release was retested
+    # every day and the sites after it starved -- round 3). A file too slow
+    # for the test rests its week instead.
+    # Kept until a real test, whatever today's reason was: "its last read
+    # failed" or ffprobe missing dropped it (round 4).
+    for site in list(merged):
+        why = reasons.get(site, "")
+        owed = why if why.startswith(("yt-dlp ", "more than 30")) else (old.get(site) or {}).get("release_pending")
+        if not owed:
+            continue
+        now = new.get(site)
+        # A test day where nothing could be downloaded (a log-in asked, too
+        # big) spends the release too: owed forever otherwise (round 5).
+        tested = bool(now) and bool(now.get("full_test_why") or now.get("full_test_none")) \
+            and not now.get("full_test_broken")
+        if not tested and not (now or {}).get("too_slow"):
+            merged[site] = {**merged[site], "release_pending": owed}
+    # A program with a known log-in need makes no "fails" sign (round 7): a
+    # real break was told on its first day only, then silent for weeks
+    # (round 8). After 3 days of failing, said once more, in the message.
+    for key, now in new_programs.items():
+        if not now.get("fails") or key not in programs_kept:
+            continue
+        before = old_programs.get(key) or {}
+        since = (before.get("fails_since") if before.get("fails") else None) or time.strftime("%Y-%m-%d")
+        programs_kept[key] = {**programs_kept[key], "fails_since": since}
+        site, _, tool = key.partition("|")
+        need = (signs.get("before_download", site, tool) or {}).get("need")
+        if need in ("login", "asked") and since <= _days_ago(3):
+            if before.get("fails_told"):
+                programs_kept[key]["fails_told"] = True
+            else:
+                notes.append(f"{tool_name(tool)} on {site} has failed on every link since {since}; no warning "
+                             "sign is proposed while its need is a log-in — look yourself")
+                programs_kept[key]["fails_told"] = True
+    table_text = json.dumps({"ytdlp": version, "notes_seen": notes_seen, "sites": merged,
+                             "programs": programs_kept,
+                             "failed_jobs_seen": seen_after(table, rows, tested_now, testable)},
+                            ensure_ascii=False, indent=1)
 
     problems += [f"a download test folder was left: {left}" for left in _LEFT_BEHIND]
     problems += [f"a copy of your cookie file could not be deleted (the next run deletes it): {left}"
@@ -2344,47 +3024,25 @@ def main() -> int:
         fresh = [w for w in fresh if w[0] not in {k for k, _ in published}]
     if waiting:
         header.append(f"- **Signs to review: {len(waiting)}** — {REVIEW_FILE.name} (say \"review\" to Claude)")
-    header += [f"- ⚠️ {p}" for p in problems]
+    header += [f"- ⚠️ {p}" for p in problems] + [f"- ℹ️ {n}" for n in notes]
     text, changed, broken, fails, new_fails = report(new, {s: old[s] for s in new if s in old}, header,
                                           new_programs, old_programs)
     report_file = OUT_DIR / f"report-{time.strftime('%Y-%m-%d-%H%M%S')}.md"
     _write(report_file, text)
-    # The pairs really tested by a download in this run: their failed rows
-    # are now seen; the others stay new for the next run.
-    # A site due but impossible to test today (full_test_none) counts as
-    # covered: its reason is in the report, and no test could ever turn its
-    # failed row into a result (hunt round 2).
-    # Not when our own check broke: that cause is passing (hunt round 6).
-    tested_now = ({f"{s}|yt-dlp" for s, n in new.items() if n.get("full_test_why") or (
-                       n.get("full_test_none") and not (n.get("your_cookies") or {}).get("check_broken"))}
-                  | {k for k, n in new_programs.items() if not n.get("not_installed") and not n.get("port_taken")
-                     # nor a pair whose cookie run broke on our side (round 10)
-                     and not any((s.get("your_cookies") or {}).get("check_broken")
-                                 for s in [n, *(n.get("failed_links") or [])])})
-    merged = dict(old)
-    for site, now in new.items():
-        before = old.get(site)
-        if now.get("broken") and before and not before.get("broken"):
-            # A failed read never replaces the last good one: that baseline
-            # is what the next read is compared with, and the site stays due
-            # until a read works (hunt, 2026-11-15).
-            merged[site] = {**before, "retry": True,
-                            "last_failure": {"checked": now["checked"], "failed_links": now["failed_links"]}}
-        else:
-            merged[site] = _keep_tested_download(_keep_good_cookie_state(now, before), before)
-    programs_kept = {**old_programs, **{k: _keep_good_cookie_state(n, old_programs.get(k))
-                                        for k, n in new_programs.items()}}
-    _write(TABLE_FILE, json.dumps({"ytdlp": version, "notes_seen": notes_seen, "sites": merged,
-                                   "programs": programs_kept,
-                                   "failed_jobs_seen": seen_after(table, rows, tested_now, testable)},
-                                  ensure_ascii=False, indent=1))
+    # The day's results saved once the report holds what changed: saved
+    # before it, a crash in the report lost the day's changes for good, and
+    # the next run found nothing due (round 4); now such a crash is said and
+    # the next log-on does the day again, report included. (Round 1 had it
+    # the other way; the changes matter more than the reads.)
+    _write(TABLE_FILE, table_text)
     log_run(("PARTIAL (by hand) · " if partial else "")
             + f"{len(sites)} read ({', '.join(sites)}) · {len(pairs)} program tests"
             + (f" ({', '.join(f'{s}|{t}' for s, t in pairs)})" if pairs else "")
             + f" · {changed} changed · {broken} broken"
             + f" · {fails} not downloading"
             + (f" · {len(fresh)} new sign{'s' if len(fresh) != 1 else ''} to review" if fresh else "")
-            + "".join(f" · PROBLEM: {p}" for p in problems) + f" · {report_file.name}")
+            + "".join(f" · PROBLEM: {p}" for p in problems)
+            + "".join(f" · NOTE: {n}" for n in notes) + f" · {report_file.name}")
     print(f"\nReport: {report_file}")
     # A NEW sign to review: Claude reads the evidence by itself (2026-11-22).
     # Only the NEW signs go to Claude: the others were reviewed before.
@@ -2403,7 +3061,7 @@ def main() -> int:
         except (OSError, ValueError) as problem:
             review_problem = f"Claude's verdicts could not be recorded: {problem}"
             log_run(f"automatic review: {review_file.name} · VERDICTS NOT RECORDED: {problem}")
-    if changed or broken or problems or new_fails or fresh or published:
+    if changed or broken or problems or notes or new_fails or fresh or published:
         parts = [f"{len(published)} sign change{'s' if len(published) != 1 else ''} published "
                  "(in the report)"] if published else []
         if review_file and not review_problem:
@@ -2416,7 +3074,10 @@ def main() -> int:
         parts += [f"{new_fails} new download failure{'s' if new_fails != 1 else ''}"] if new_fails else []
         parts += [f"{changed} change{'s' if changed != 1 else ''} to review"] if changed else []
         parts += [f"{broken} broken check{'s' if broken != 1 else ''}"] if broken else []
-        parts += ["a problem"] if problems else []
+        # The held publish is the one thing to act on: named, not "a problem" (round 4).
+        parts += [publish_problem[:110]] if publish_problem else []
+        parts += ["a problem"] if [p for p in problems if p != publish_problem] else []
+        parts += [notes[0][:100]] if notes else []
         if review_file and review_problem:
             tell("Quality check", ", ".join(parts) + f". {review_problem[:80]}: say \"review\" to Claude. "
                  "Click to read the review.", review_file)
@@ -2436,12 +3097,24 @@ def _crashed() -> int:
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         crash_file = OUT_DIR / f"crash-{time.strftime('%Y-%m-%d-%H%M%S')}.txt"
         crash_file.write_text(details, encoding="utf-8")
-        log_run(f"CRASHED: {details.strip().splitlines()[-1][:200]} · {crash_file.name}")
+        log_run(f"CRASHED: {details.strip().splitlines()[-1][:200]} · {crash_file.name}"
+                # The earlier killed run is said even now: its marker goes
+                # with this run's end (round 2 of the hunt).
+                + (f" · NOTE: the run started {_unfinished} never finished" if _unfinished else ""))
     except OSError:
         crash_file = None
     print(details)
     tell("Quality check crashed", details.strip().splitlines()[-1][:200], crash_file)
     return 1
+
+
+def _ended() -> None:
+    """A run that ends by itself -- done, nothing due, already ran, crashed
+    (said) -- removes its start: only a run stopped from outside leaves it,
+    and the next run says so (_unfinished_before)."""
+    if _lock_handle is not None:
+        with contextlib.suppress(OSError):
+            LOCK_SINCE.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
@@ -2451,3 +3124,5 @@ if __name__ == "__main__":
         raise
     except BaseException:
         sys.exit(_crashed())
+    finally:
+        _ended()
