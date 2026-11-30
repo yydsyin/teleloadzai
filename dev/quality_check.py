@@ -458,6 +458,10 @@ def fetch(url: str, rule: list[str], cookie_file: Path | None, seconds: float | 
                 "--merge-output-format", "mp4",
                 *ytdlp._ffmpeg_arguments(),
                 *(["--cookies", str(cookie_file)] if cookie_file else []),
+                # As the app downloads (ytdlp.download, 2026-11-21): the test
+                # fetched HLS sites one piece at a time, not as users get them
+                # (round 15).
+                "--concurrent-fragments", "4",
                 "-o", str(folder).replace("%", "%%") + "\\test.%(ext)s",
                 url,
             ]
@@ -486,7 +490,9 @@ def fetch(url: str, rule: list[str], cookie_file: Path | None, seconds: float | 
             # One file plus the merge's own pieces (".f137.", ".temp.", ".part")
             # that could not be deleted -- held on this PC (Defender scanning):
             # ours, not the site's (round 8: 25 false "fails" on such a day).
-            pieces = [f for f in files if re.search(r"\.f\d+\.|\.temp\.|\.part$|\.ytdl$", f.name)]
+            # .part-FragN too: with 4 pieces at once, a held HLS piece is
+            # "test.mp4.part-Frag3" (round 17, probed).
+            pieces = [f for f in files if re.search(r"\.f\d+\.|\.temp\.|\.part$|\.part-Frag\d+$|\.ytdl$", f.name)]
             if files and len(files) - len(pieces) == 1:
                 return {**_broken_here(said, "pieces of the merge were left behind on this PC"), "bytes": got}
             return {"ok": False, "bytes": got, "error": said}
@@ -686,9 +692,13 @@ def run_program(tool: str, url: str, cookie_file: Path | None, header: bool) -> 
     timer = threading.Timer(limit, give_up)
     timer.start()
     try:
+        # force: "Download again" -- XHS-Downloader keeps a history of every
+        # note it fetched and skips one seen before, so a note that came down
+        # one day read "failed" the next (round 13); gallery-dl's --no-skip
+        # changes nothing in a new empty folder.
         request = runners.Request(url=url, out_dir=folder, mode="mp4", quality="best",
                                   limit_minutes=5, cookie_file=cookie_file,
-                                  cookie_header=header, stop=stop)
+                                  cookie_header=header, stop=stop, force=True)
         try:
             result = runners.run(tool, request, on_start=started.append)
         except Exception as problem:
@@ -699,6 +709,13 @@ def run_program(tool: str, url: str, cookie_file: Path | None, header: bool) -> 
             # download, or another program: the check is broken, not the program.
             if text.startswith("Port "):
                 return {"ok": False, "error": text, "port_taken": True}
+            # TikTokDownloader's or KS-Downloader's server not starting (a cold
+            # start at a busy log-on, a proxy): nothing is known about the
+            # post, and two days warned every user (round 13).
+            if re.search(r"while starting|did not start within|was not started", text):
+                # A flag, not the words: the cut to 300 letters dropped the
+                # marker after a crashed server's last words (round 15, probed).
+                return {**_broken_here(text, _SERVER_START), "server_start": True}
             why = _our_side(text, str(problem))     # raw words too (round 8)
             return _broken_here(text, why) if why else {"ok": False, "error": text}
         if stop.is_set():
@@ -755,6 +772,9 @@ def check_program(site: str, tool: str, links: list[str], cookies_on: bool | Non
         result["not_installed"] = True
         return result
     takes_file, takes_site = tool in cookies.FILE_CAPABLE, cookies.takes_site_cookies(tool)
+    # What "your cookies" were: a visit's failing is no proof the program
+    # fails for a logged-in user (round 13).
+    result["sign"] = login.site_state(site)
     if cookies_on is None:
         mine_skip = "the app's settings file could not be read"
     elif not cookies_on:
@@ -831,6 +851,8 @@ def check_program(site: str, tool: str, links: list[str], cookies_on: bool | Non
     # (No link at all crashed here on [-1]: round 4.)
     if result["failed_links"] and all((f["no_cookies"] or {}).get("check_broken") for f in result["failed_links"]):
         result.update(broken=True, check_broken=result["failed_links"][-1]["no_cookies"].get("error", "?"))
+        if all((f["no_cookies"] or {}).get("server_start") for f in result["failed_links"]):
+            result["server_start"] = True       # its own server never started (round 15)
         return result
     result["fails"] = True
     return result
@@ -919,6 +941,14 @@ def _carried(before_state: dict | None, on: str | None) -> dict | None:
     return {**old, "from": old.get("from") or on}
 
 
+# A cookie read not tried for a reason on OUR side (the developer's switch,
+# his file): no sign may come from the run without cookies alone (round 11).
+_NO_SETTINGS = "the app's settings file could not be read"
+_LOGINS_OFF = "“Use my log-ins” is off in the app"
+_NO_COOKIE_FILE = "no cookie file"
+_COOKIES_NOT_TRIED = (_NO_SETTINGS, _LOGINS_OFF, _NO_COOKIE_FILE)
+
+
 def check_site(site: str, links: list[str], cookies_on: bool | None, download: bool = True,
                before: dict | None = None, full_test: str = "") -> dict:
     """The day's read; the full download test only for a reason -- `full_test`
@@ -961,11 +991,11 @@ def check_site(site: str, links: list[str], cookies_on: bool | None, download: b
         plain["download"] = _carried(before.get("no_cookies"), result["downloaded"])
 
     if cookies_on is None:
-        result["your_cookies"] = {"skipped": "the app's settings file could not be read"}
+        result["your_cookies"] = {"skipped": _NO_SETTINGS}
     elif not cookies_on:
-        result["your_cookies"] = {"skipped": "“Use my log-ins” is off in the app"}
+        result["your_cookies"] = {"skipped": _LOGINS_OFF}
     elif not cookies.COOKIE_FILE.is_file():
-        result["your_cookies"] = {"skipped": "no cookie file"}
+        result["your_cookies"] = {"skipped": _NO_COOKIE_FILE}
     elif sign == "none":
         result["your_cookies"] = {"skipped": "no cookies for this site"}
     else:
@@ -1134,14 +1164,18 @@ def releases_since(seen: str) -> tuple[list[tuple[str, set[str]]], bool]:
         "User-Agent": "quality-check", "Accept": "application/vnd.github+json"})
     with urllib.request.urlopen(request, timeout=30) as answer:
         rows = json.load(answer)
-    tags = [_tag(row.get("tag_name") or "") for row in rows]
+    # A row with no tag gave (), smaller than all: "complete" always (round 17, probed).
+    tags = [t for t in (_tag(row.get("tag_name") or "") for row in rows) if t]
     complete = not tags or not _tag(seen) or min(tags) <= _tag(seen)
     found = []
     for row in rows:
         tag, body = row.get("tag_name") or "", row.get("body") or ""
         if _tag(tag) <= _tag(seen):
             continue
-        start = body.find("Extractor changes")
+        # Any case: "Extractor Changes" named no site and the tests after a
+        # yt-dlp fix never started, in silence (round 17, probed).
+        heading = re.search(r"extractor changes", body, re.IGNORECASE)
+        start = heading.start() if heading else -1
         names = []
         if start >= 0:
             end = body.find("\n#### ", start)
@@ -1338,8 +1372,11 @@ def _days_since_full_run() -> int | None:
         lines = RUNS_LOG.read_text(encoding="utf-8").splitlines()
     except OSError:
         return None
+    # Not a day where no link answered ("0 read ()"): several offline days
+    # in a row reset the gap note (round 15).
     days = [line[:10] for line in lines if re.match(r"\d{4}-\d\d-\d\d ", line) and " read (" in line
-            and "PARTIAL" not in line and not line[:10] == time.strftime("%Y-%m-%d")]
+            and "PARTIAL" not in line and not re.search(r"\s0 read \(", line)
+            and not line[:10] == time.strftime("%Y-%m-%d")]
     if not days:
         return None
     import datetime
@@ -1717,6 +1754,39 @@ def _codec_value(entry: dict) -> str:
     return f"avoid {entry['avoid']} -> {entry['prefer']} at {entry['height']}p"
 
 
+_NO_LINK_READ = "no link could be read: "
+
+
+# A local server that did not start: counted as no result, never a sign -- the
+# cause is not known (a busy log-on, a proxy, or a broken new version), so
+# after 3 days it is said once more (round 14).
+_SERVER_START = "its local server did not start (the cause is not known)"
+
+
+def _weak_login(program_state: dict, need: str | None) -> bool:
+    """The cookies run of a program test was not a real log-in (a visit, an
+    expired one), and the program takes cookies: its failure is no "fails"
+    sign (round 13) -- unless the list says a visit is all it needs, as
+    TikTokDownloader on Douyin and TikTok: a visit failing there fails for
+    every user (round 14, probed: never warned about). Results saved before
+    the cookie state was kept count as a log-in, as before."""
+    runs = [f.get("your_cookies") or {} for f in program_state.get("failed_links") or []]
+    takes_none = runs and all(str(r.get("skipped", "")).startswith("this program takes no cookies") for r in runs)
+    sign = program_state.get("sign", "logged_in")
+    if need == "visit" and sign == "visited":
+        return False
+    return not takes_none and sign != "logged_in"
+
+
+def _real_version(tool: str) -> str:
+    """The version the app reads (needs.applies compares with it), or "" --
+    never a file's stamp, which would match no user's copy."""
+    try:
+        return tools.installed_version(tool) or ""
+    except Exception:
+        return ""
+
+
 def _observe(new: dict, new_programs: dict, listed: dict | None = None) -> dict[str, tuple[str, str]]:
     """"kind|site|program" -> (what this run saw, its evidence): only what it
     really tested -- never a skipped test, a result carried from another day,
@@ -1757,7 +1827,7 @@ def _observe(new: dict, new_programs: dict, listed: dict | None = None) -> dict[
             # while its undated badge still reads "logged in", and the only
             # Kuaishou program was about to get a warning for every user
             # (round 7). A known need with failing cookies is not "fails".
-            known_need = need in ("login", "asked")
+            known_need = need in ("login", "asked") or _weak_login(now, need)
             # Nor when a run without cookies broke on our side (the hunt).
             plain_broken = any((f.get("no_cookies") or {}).get("check_broken") for f in now["failed_links"])
             if runs and not known_need and not plain_broken and all(
@@ -1769,7 +1839,8 @@ def _observe(new: dict, new_programs: dict, listed: dict | None = None) -> dict[
                 # Both runs' words: the review must see that the cookies run
                 # failed too (round 7: it saw only the no-cookies errors).
                 seen[f"fails|{key}"] = ("fails", "; ".join(
-                    f"link {f['number']}: no cookies {err(f.get('no_cookies'))}; your cookies {err(f.get('your_cookies'))}"
+                    f"link {f['number']}: no cookies {err(f.get('no_cookies'))}; your cookies "
+                    f"({now.get('sign', '?')}) {err(f.get('your_cookies'))}"
                     for f in now["failed_links"]))
     for site, now in new.items():
         key = f"{site}|yt-dlp"
@@ -1777,7 +1848,7 @@ def _observe(new: dict, new_programs: dict, listed: dict | None = None) -> dict[
             # Every site failing is the network, not yt-dlp; and a site whose
             # every failure was this PC's side is no result (the hunt).
             if not network and not now.get("check_broken"):
-                seen[f"fails|{key}"] = ("fails", "no link could be read: " + "; ".join(
+                seen[f"fails|{key}"] = ("fails", _NO_LINK_READ + "; ".join(
                     f"link {f['number']}: {str(f.get('error', ''))[:160]}" for f in now.get("failed_links") or []))
             continue
         plain, mine = now.get("no_cookies") or {}, now.get("your_cookies") or {}
@@ -1788,7 +1859,18 @@ def _observe(new: dict, new_programs: dict, listed: dict | None = None) -> dict[
         # An expired log-in is the developer's state, not the site's answer:
         # it was recorded as "asked" and cancelled an accepted sign (round 6).
         elif plain.get("needs_login") and not mine.get("check_broken") and not mine.get("skipped") \
-                and not (now.get("sign") == "expired" and not mine.get("ok")):
+                and not (now.get("sign") == "expired" and not mine.get("ok")) \
+                and not (mine.get("ok") and (login.tried_unproven(site) or (
+                    # An imported cookies.txt leaves no log-in history: on a
+                    # site with no known log-in cookie, "visited" can be a
+                    # real log-in (round 16).
+                    now.get("sign") == "visited" and site not in login._BADGES))) \
+                and "not a bot" not in str(plain.get("error", "")).lower():
+            # Not after a log-in still "blue until proven" (decision 36): a
+            # success then says nothing about the need, and "a visit is
+            # enough" went to every user (round 15, probed). Nor a bot check
+            # ("confirm you're not a bot"): it can be this PC's address, not
+            # the site's need (round 15).
             # What the cookies were is the site's sign: "login" only from a real
             # log-in, "visit" when a visit's cookies were enough -- an expired
             # log-in is not one (hunt 2026-11-18).
@@ -1809,7 +1891,14 @@ def _observe(new: dict, new_programs: dict, listed: dict | None = None) -> dict[
         good = next((t for t in tries if t.get("ok")), None)
         if not (d.get("ok") or good) and ((mine.get("download") or {}).get("ok")):
             # Failed without cookies, whole with them: a need, not "yt-dlp
-            # fails" for every user (round 5).
+            # fails" for every user (round 5) -- and not "needs nothing"
+            # either, from the read alone (round 15, probed).
+            seen.pop(f"needs|{key}", None)
+            continue
+        if not (d.get("ok") or good) and mine.get("skipped") in _COOKIES_NOT_TRIED:
+            # The log-ins off (or their file gone) on OUR side: nothing tells
+            # a need from a failure, and two such days could warn every user
+            # (round 11, probed).
             continue
         seen[f"fails|{key}"] = ("works" if d.get("ok") or good else "fails", _download_said(d))
         entry = needs.download_fail(site, "yt-dlp") or {}
@@ -1930,10 +2019,24 @@ def signs_to_review(new: dict, new_programs: dict, today: str) -> tuple[list, li
         problems.append("no internet at the end of the check: no failure was counted for the signs")
     for key, (value, evidence) in seen.items():
         line = data.get(key)
+        kind, _, pair = key.partition("|")
+        program = pair.partition("|")[2]
+        version = _real_version(program) if kind == "fails" and program != "yt-dlp" else ""
+        # A failure on 2.8 then on 2.9 is not 2 days of one failure, and a
+        # published warning must name its version or it stays on every later
+        # one for every user (round 13).
+        if line and version and line.get("version") and line.get("version") != version:
+            if line.get("accepted") and not line.get("declined"):
+                problems.append(f"a sign Claude accepted is not published: the program changed version "
+                                f"since ({line['version']} → {version}): {key}")
+            line = None
+            data.pop(key, None)
         if line and line.get("value") == value:
             if line.get("last") != today:
                 line["count"] = line.get("count", 1) + 1
             line.update(last=today, evidence=evidence)
+            if version:
+                line["version"] = version
         else:
             kind, _, pair = key.partition("|")
             site, _, program = pair.partition("|")
@@ -1945,7 +2048,22 @@ def signs_to_review(new: dict, new_programs: dict, today: str) -> tuple[list, li
                 # message said "not published" (round 2, probed).
                 problems.append(f"a sign Claude accepted was seen the other way today, so it is not "
                                 f"published: {key} ({line.get('value')} → {value})")
-            data[key] = {"value": value, "count": 1, "first": today, "last": today, "evidence": evidence}
+            data[key] = {"value": value, "count": 1, "first": today, "last": today, "evidence": evidence,
+                         **({"version": version} if version else {})}
+    # A site read today undoes "no link could be read": the days counted
+    # need not follow each other, and a site flaking once a week (Odysee's
+    # timeouts, 2026-11-30) would reach 2 days and a warning for every user
+    # (round 11, probed).
+    for site, now in new.items():
+        key = f"fails|{site}|yt-dlp"
+        line = data.get(key)
+        if (now.get("broken") or key in seen or not line or line.get("value") != "fails"
+                or not line.get("evidence", "").startswith(_NO_LINK_READ)):
+            continue
+        if line.get("accepted") and not line.get("declined"):
+            problems.append(f"a sign Claude accepted was seen the other way today, so it is not "
+                            f"published: {key} (the site was read today)")
+        del data[key]
     waiting = []
     for key, line in data.items():
         kind, _, pair = key.partition("|")
@@ -2200,7 +2318,8 @@ def sign_change(key: str, line: dict, data: dict, by: str) -> str:
         if value == "fails":
             if entry is not None:
                 return "a line for this program is already there (a codec, or another version)"
-            fails[pair] = {"fails": True, "seen": seen, "next": FAILS_NEXT, "why": why}
+            fails[pair] = {"fails": True, "seen": seen, "next": FAILS_NEXT, "why": why,
+                           **({"version": line["version"]} if isinstance(line.get("version"), str) else {})}
             return ""
         if value == "works":
             if not (isinstance(entry, dict) and entry.get("fails") is True):
@@ -2425,7 +2544,7 @@ def publish_accepted(today: str) -> tuple[list[tuple[str, str]], str]:
     # Seen the same way TODAY too (signs_to_review sets "last" before this
     # runs): a day with no test of it is no permission (the second review).
     due = {k: l for k, l in data.items() if isinstance(l, dict) and isinstance(l.get("accepted"), str)
-           and l["accepted"] < today and l.get("last") == today and not l.get("declined")}
+           and isinstance(l.get("value"), str) and l["accepted"] < today and l.get("last") == today and not l.get("declined")}
     # Never a sign the list already holds: published by an earlier run today,
     # a second log-on pushed it again or said "not published" (round 10).
     listed_now, _ = signs._file(SIGNS_FILE)     # the file this publishes, cleaned as the app reads it
@@ -2593,12 +2712,15 @@ def publish_accepted(today: str) -> tuple[list[tuple[str, str]], str]:
     for key, line in made:
         line.pop("accepted", None)
         line["published"] = today
+    not_saved = ""
     try:
         _write(PROPOSALS_FILE, json.dumps(data, ensure_ascii=False, indent=1))
-    except OSError:
-        pass        # the list now agrees: the "held already" rule above keeps it from a second push
-    return [(k, said_of(k, l)) for k, l in made], (
-        f"accepted signs not published, they wait for you: {'; '.join(skipped)}" if skipped else "")
+    except OSError as problem:
+        # Harmless (the list now agrees: the "held already" rule above keeps
+        # it from a second push) -- but said (round 11).
+        not_saved = f"published, but the review list could not be saved: {problem.strerror or problem}"
+    waits = f"accepted signs not published, they wait for you: {'; '.join(skipped)}" if skipped else ""
+    return [(k, said_of(k, l)) for k, l in made], "; ".join(t for t in (waits, not_saved) if t)
 
 
 def main() -> int:
@@ -2704,7 +2826,15 @@ def main() -> int:
         try:
             table = json.loads(TABLE_FILE.read_text(encoding="utf-8"))
             if not (isinstance(table, dict) and isinstance(table.get("sites", {}), dict)
-                    and isinstance(table.get("programs", {}), dict)):
+                    and isinstance(table.get("programs", {}), dict)
+                    # One entry wrong inside crashed every day too (round 11).
+                    and all(isinstance(v, dict) for part in ("sites", "programs")
+                            for v in (table.get(part) or {}).values())
+                    and all(isinstance(v, dict) for part in ("sites", "programs")
+                            for e in (table.get(part) or {}).values()
+                            for f, v in e.items() if f in ("no_cookies", "your_cookies"))
+                    and isinstance(table.get("failed_jobs_seen", []), list)
+                    and isinstance(table.get("cut_by_time", []), list)):
                 raise ValueError("not a table of results")
         except (ValueError, RecursionError) as error:
             # Damaged (a power cut, a hand edit): the check crashed at every
@@ -2782,10 +2912,11 @@ def main() -> int:
                 | {f"{s}|{t}" for s, t in program_pairs(links)})
     # ffprobe missing: every download test would say "could not read the
     # file" -- one problem said instead of twenty false failures (hunt).
+    no_probe = False
     probe_tool = ytdlp.find_tool("ffmpeg")
     if not args.no_download and not (probe_tool and probe_tool.with_name("ffprobe.exe").is_file()):
         problems.append("ffprobe is missing (it comes with FFmpeg), so no download test ran")
-        args.no_download = True
+        args.no_download = no_probe = True
         pairs = []
     # By hand (no --due): every site read gets its full test, as before.
     full_tests: dict[str, str] = {s: "run by hand" for s in sites}
@@ -2832,11 +2963,24 @@ def main() -> int:
     # The daily run keeps inside its time (RUN_BUDGET): what is left stays due
     # and is said; the next log-on does it (the hunt: a kill saved nothing).
     out_of_time: list[str] = []
-    for site in sites:
+    # What the time cut last run goes FIRST: in the fixed order, the same tail
+    # (the programs, after 25 sites and their download tests) was cut every
+    # day, and four gallery-dl tests waited for good (hunt round 11, seen in
+    # the real run of 2026-11-30). Kept in table.json as "cut_by_time".
+    exists = set(links) | {f"{s}|{t}" for s, t in program_pairs(links)}   # a removed site is not owed
+    cut_before = [k for k in table.get("cut_by_time") or [] if isinstance(k, str) and k in exists]
+    work = [("site", s) for s in sites] + [("program", f"{s}|{t}") for s, t in pairs]
+    work.sort(key=lambda w: 0 if w[1] in cut_before else 1)    # stable: the rest keeps its order
+    new_programs: dict = {}
+    for kind, item in work:
         left = _time_left()
         if left is not None and left < 5 * 60:
-            out_of_time.append(site)
+            out_of_time.append(item)
             continue
+        if kind == "program":
+            _run_one_program(item, links, cookies_on, new_programs)
+            continue
+        site = item
         started = time.monotonic()
         new[site] = check_site(site, links[site], cookies_on, not args.no_download,
                                old.get(site), full_tests.get(site, ""))
@@ -2847,28 +2991,16 @@ def main() -> int:
         for state in ("no_cookies", "your_cookies"):
             if (now.get(state) or {}).get("download"):
                 print(f"{'':12}   download ({state}): {_download_said(now[state]['download'])}", flush=True)
-    new_programs: dict = {}
-    for site, tool in pairs:
-        left = _time_left()
-        if left is not None and left < 5 * 60:
-            out_of_time.append(f"{site}|{tool}")
-            continue
-        started = time.monotonic()
-        key = f"{site}|{tool}"
-        # Checked just before each run: our list, never the app's (a module
-        # reload once put a test's paths back to the real ones, 2026-11-15).
-        if runners.WORK_LIST.parent != OUT_DIR:
-            raise RuntimeError(f"runners.WORK_LIST points at {runners.WORK_LIST}, not inside {OUT_DIR}")
-        if cookies.RUN_DIR != RUN_COPIES:       # the same guard for the run copies (round 36)
-            raise RuntimeError(f"cookies.RUN_DIR points at {cookies.RUN_DIR}, not at {RUN_COPIES}")
-        new_programs[key] = now = check_program(site, tool, links[site], cookies_on)
-        said = ("not installed" if now.get("not_installed") else "BROKEN (port taken)" if now.get("port_taken")
-                else "FAILED on every link" if now.get("fails")
-                else f"{_program_said(now.get('no_cookies'))}  |  {_program_said(now.get('your_cookies'))}")
-        print(f"{key:30} {time.monotonic() - started:5.1f}s  {said}", flush=True)
+    # The report keeps the usual order, whatever ran first.
+    new = {s: new[s] for s in sites if s in new}
+    new_programs = {f"{s}|{t}": new_programs[f"{s}|{t}"] for s, t in pairs if f"{s}|{t}" in new_programs}
+    # What is still owed: last run's cut not reached today, then today's cut.
+    # A hand run on one site keeps the rest of the list (it tests only that).
+    done = set(new) | set(new_programs)
+    cut_by_time = list(dict.fromkeys([k for k in cut_before if k not in done] + out_of_time))
     if out_of_time:
         problems.append(f"not checked today, the run used its {RUN_BUDGET // 60} minutes (Windows stops "
-                        f"it at 60): {', '.join(out_of_time)} — the next log-on does them")
+                        f"it at 60): {', '.join(out_of_time)} — the next run does them first")
     sites = [s for s in sites if s in new]
     pairs = [(s, t) for s, t in pairs if f"{s}|{t}" in new_programs]
     # Every read failing is this PC's network, not 25 sites: a PROBLEM, so the
@@ -2956,15 +3088,70 @@ def main() -> int:
         programs_kept[key] = {**programs_kept[key], "fails_since": since}
         site, _, tool = key.partition("|")
         need = (signs.get("before_download", site, tool) or {}).get("need")
-        if need in ("login", "asked") and since <= _days_ago(3):
+        if (need in ("login", "asked") or _weak_login(now, need)) and since <= _days_ago(3):
             if before.get("fails_told"):
                 programs_kept[key]["fails_told"] = True
             else:
+                why = ("its need is a log-in" if need in ("login", "asked")
+                       else f"your cookies there are not a log-in ({now.get('sign')})")
                 notes.append(f"{tool_name(tool)} on {site} has failed on every link since {since}; no warning "
-                             "sign is proposed while its need is a log-in — look yourself")
+                             f"sign is proposed while {why} — look yourself")
                 programs_kept[key]["fails_told"] = True
+    # A server that does not start is no result (the cause is not known): a
+    # broken new version would hide there for good, said only as "broken"
+    # each day. After 3 days, said once more (round 14).
+    for key, now in new_programs.items():
+        if key not in programs_kept:
+            continue
+        before = old_programs.get(key) or {}
+        if not now.get("server_start"):
+            # Undone only by a real result: a day broken for another reason
+            # (no internet, a port taken) restarted the count (round 15).
+            if not (now.get("check_broken") or now.get("port_taken") or now.get("not_installed")):
+                programs_kept[key].pop("start_fails_since", None)
+                programs_kept[key].pop("start_fails_told", None)
+            continue
+        since = before.get("start_fails_since") or time.strftime("%Y-%m-%d")
+        programs_kept[key]["start_fails_since"] = since
+        if before.get("start_fails_told"):
+            programs_kept[key]["start_fails_told"] = True
+        elif since <= _days_ago(3):
+            site, _, tool = key.partition("|")
+            notes.append(f"{tool_name(tool)}'s server has not started for its {site} test since {since} "
+                         "— a broken version is possible; start it once in the app and look")
+            programs_kept[key]["start_fails_told"] = True
+    # Read with no cookies, failing with yours: told once under "Changed",
+    # then silent -- YouTube with the developer's log-in failed from 11-25
+    # to 11-30 (yt-dlp's JS challenge), the app's own downloads with it
+    # too (round 11). After 3 days, said once more, as a program's failure.
+    for site, now in new.items():
+        if site not in merged or now.get("broken"):
+            continue
+        plain, mine = now.get("no_cookies") or {}, now.get("your_cookies") or {}
+        before = old.get(site) or {}
+        if not (plain.get("ok") and mine.get("ok") is False and not mine.get("check_broken")):
+            # Undone only by a cookie read that WORKED: a day it was not
+            # tried (a network blip, log-ins off) restarted the count, and a
+            # told note came back 3 days later (round 12).
+            if mine.get("ok") is True:
+                merged[site].pop("cookies_fail_since", None)
+                merged[site].pop("cookies_fail_told", None)
+            else:       # today's entry is new: the count is carried over
+                for field in ("cookies_fail_since", "cookies_fail_told"):
+                    if field in before:
+                        merged[site][field] = before[field]
+            continue
+        since = before.get("cookies_fail_since") or time.strftime("%Y-%m-%d")
+        merged[site]["cookies_fail_since"] = since
+        if before.get("cookies_fail_told"):
+            merged[site]["cookies_fail_told"] = True
+        elif since <= _days_ago(3):
+            name = next((p.name for p in PLATFORMS if p.id == site), site)
+            notes.append(f"{name}: read with no cookies, but failing with your log-in since {since} "
+                         f"(try one download in the app with your log-in): {str(mine.get('error', ''))[:120]}")
+            merged[site]["cookies_fail_told"] = True
     table_text = json.dumps({"ytdlp": version, "notes_seen": notes_seen, "sites": merged,
-                             "programs": programs_kept,
+                             "programs": programs_kept, "cut_by_time": cut_by_time,
                              "failed_jobs_seen": seen_after(table, rows, tested_now, testable)},
                             ensure_ascii=False, indent=1)
 
@@ -2985,9 +3172,15 @@ def main() -> int:
                 problems.append(f"a test's log-in or reading file could not be deleted (the next "
                                 f"run deletes it): {leftover.name}: {problem.strerror or problem}")
     switch = "unknown (settings unreadable)" if cookies_on is None else ("on" if cookies_on else "off")
-    header = [f"- yt-dlp {version} · “Use my log-ins” {switch} · {len(sites)} sites read"
-              f" · {len(pairs)} other program tests",
-              "- Download test: off (--no-download)" if args.no_download else
+    # Read = a link answered: "25 read" counted Odysee and Snapchat, which no
+    # link answered (round 14, the real report of 2026-11-30).
+    read_ok = [s for s in sites if not new[s].get("broken")]
+    unread = [s for s in sites if new[s].get("broken")]
+    header = [f"- yt-dlp {version} · “Use my log-ins” {switch} · {len(read_ok)} sites read"
+              + (f", {len(unread)} not read ({', '.join(unread)})" if unread else "")
+              + f" · {len(pairs)} other program tests",
+              ("- Download test: off — ffprobe is missing" if no_probe else
+               "- Download test: off (--no-download)") if args.no_download else
               f"- Download test: on — the file \"Best\" picks, checked with ffprobe, then deleted; "
               f"not over {MAX_MB} MB"]
     if missing_links:
@@ -3036,10 +3229,14 @@ def main() -> int:
     # the other way; the changes matter more than the reads.)
     _write(TABLE_FILE, table_text)
     log_run(("PARTIAL (by hand) · " if partial else "")
-            + f"{len(sites)} read ({', '.join(sites)}) · {len(pairs)} program tests"
+            + f"{len(read_ok)} read ({', '.join(read_ok)})"
+            + (f" · {len(unread)} not read ({', '.join(unread)})" if unread else "")
+            + f" · {len(pairs)} program tests"
             + (f" ({', '.join(f'{s}|{t}' for s, t in pairs)})" if pairs else "")
             + f" · {changed} changed · {broken} broken"
-            + f" · {fails} not downloading"
+            # Failed reads, programs and downloads, one per cookie state:
+            # "6 not downloading" counted two failed reads (round 14).
+            + f" · {fails} failure{'s' if fails != 1 else ''}"
             + (f" · {len(fresh)} new sign{'s' if len(fresh) != 1 else ''} to review" if fresh else "")
             + "".join(f" · PROBLEM: {p}" for p in problems)
             + "".join(f" · NOTE: {n}" for n in notes) + f" · {report_file.name}")
@@ -3050,6 +3247,13 @@ def main() -> int:
     declined, accepted, asked = [], [], []
     if review_problem:
         log_run(f"AUTOMATIC REVIEW NOT DONE: {review_problem}")
+        # Not "told" any more: told before the review, a failed one was
+        # never tried again, and the sign waited with no word (round 12,
+        # probed). The next run reviews it and says it again.
+        untold = _untell([key for key, _, _ in fresh])
+        if untold:      # after the run's line: logged itself, or only "a problem" said it (round 13)
+            problems.append(untold)
+            log_run(f"PROBLEM: {untold}")
     elif review_file:
         try:
             declined, accepted, asked, note = record_verdicts(review_file, fresh, time.strftime("%Y-%m-%d"))
@@ -3061,9 +3265,16 @@ def main() -> int:
         except (OSError, ValueError) as problem:
             review_problem = f"Claude's verdicts could not be recorded: {problem}"
             log_run(f"automatic review: {review_file.name} · VERDICTS NOT RECORDED: {problem}")
+            untold = _untell([key for key, _, _ in fresh])      # reviewed again next run (round 12)
+            if untold:
+                problems.append(untold)
+                log_run(f"PROBLEM: {untold}")
     if changed or broken or problems or notes or new_fails or fresh or published:
-        parts = [f"{len(published)} sign change{'s' if len(published) != 1 else ''} published "
-                 "(in the report)"] if published else []
+        # The held publish first: the one thing to act on, and the box's cut
+        # dropped it when it came after the counts (round 12, probed).
+        parts = [publish_problem[:110]] if publish_problem else []
+        parts += [f"{len(published)} sign change{'s' if len(published) != 1 else ''} published "
+                  "(in the report)"] if published else []
         if review_file and not review_problem:
             parts += [f"Claude declined {len(declined)}"] if declined else []
             parts += [f"Claude accepted {len(accepted)}: reaches users at a later check that sees it again, "
@@ -3074,8 +3285,6 @@ def main() -> int:
         parts += [f"{new_fails} new download failure{'s' if new_fails != 1 else ''}"] if new_fails else []
         parts += [f"{changed} change{'s' if changed != 1 else ''} to review"] if changed else []
         parts += [f"{broken} broken check{'s' if broken != 1 else ''}"] if broken else []
-        # The held publish is the one thing to act on: named, not "a problem" (round 4).
-        parts += [publish_problem[:110]] if publish_problem else []
         parts += ["a problem"] if [p for p in problems if p != publish_problem] else []
         parts += [notes[0][:100]] if notes else []
         if review_file and review_problem:
@@ -3088,6 +3297,38 @@ def main() -> int:
                       if review_problem else "")
             tell("Quality check", ", ".join(parts) + missed + ". Click to open the report.", report_file)
     return 0
+
+
+def _untell(keys: list[str]) -> str:
+    """Takes "told" off these review lines; a problem in words, or ""."""
+    if not keys:
+        return ""
+    try:
+        data = json.loads(PROPOSALS_FILE.read_text(encoding="utf-8"))
+        for key in keys:
+            if isinstance(data.get(key), dict):
+                data[key].pop("told", None)
+        _write(PROPOSALS_FILE, json.dumps(data, ensure_ascii=False, indent=1))
+    except (OSError, ValueError, AttributeError) as problem:
+        return f"the signs to review could not be marked for a new review tomorrow: {problem}"
+    return ""
+
+
+def _run_one_program(key: str, links: dict, cookies_on: bool | None, new_programs: dict) -> None:
+    """One program test of the day's run, its line printed."""
+    site, _, tool = key.partition("|")
+    started = time.monotonic()
+    # Checked just before each run: our list, never the app's (a module
+    # reload once put a test's paths back to the real ones, 2026-11-15).
+    if runners.WORK_LIST.parent != OUT_DIR:
+        raise RuntimeError(f"runners.WORK_LIST points at {runners.WORK_LIST}, not inside {OUT_DIR}")
+    if cookies.RUN_DIR != RUN_COPIES:       # the same guard for the run copies (round 36)
+        raise RuntimeError(f"cookies.RUN_DIR points at {cookies.RUN_DIR}, not at {RUN_COPIES}")
+    new_programs[key] = now = check_program(site, tool, links[site], cookies_on)
+    said = ("not installed" if now.get("not_installed") else "BROKEN (port taken)" if now.get("port_taken")
+            else "FAILED on every link" if now.get("fails")
+            else f"{_program_said(now.get('no_cookies'))}  |  {_program_said(now.get('your_cookies'))}")
+    print(f"{key:30} {time.monotonic() - started:5.1f}s  {said}", flush=True)
 
 
 def _crashed() -> int:
