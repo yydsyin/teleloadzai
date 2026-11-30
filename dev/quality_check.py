@@ -2826,7 +2826,7 @@ def main() -> int:
     elif cookies_on and not cookies.COOKIE_FILE.is_file():
         # After "Forget them": every log-in result turned "skipped" and read as
         # changes and new failures, with no word of the cause (round 9).
-        notes.append("“Use my log-ins” is on but the cookie file is gone (“Forget them”?): today's tests "
+        notes.append("“Use my log-ins” is on but the cookie file is gone: today's tests "
                      "ran without your log-ins, so their changes come from that")
     new: dict = {}
     # The daily run keeps inside its time (RUN_BUDGET): what is left stays due
