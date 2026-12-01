@@ -347,6 +347,20 @@ _COOKIE_LINE = re.compile(r"((?:set-)?cookie['\"]?\s*[:=]\s*|(?:proxy-)?authoriz
 
 _HIDDEN = "[hidden]"
 
+# A SHORT pass as "name=value": under 24 characters, "SESSDATA=abc123def456"
+# (Bilibili's log-in) reached the screen whole (the quality check's hunt,
+# round 20, probed). The value after a known pass name always goes; after ":"
+# only when it looks like a pass (no space, a digit in it) -- "Signature: not
+# found" keeps its words (round 21). Not \b before the name: "access_token"
+# has no word edge before "token".
+_PASS_NAMES = (r"sessdata|bili_jct|dedeuserid|sid|ssid|sessionid|session_id|session|token|xsec_token|"
+               r"access_token|refresh_token|mstoken|ttwid|sig|lsig|signature|key|api_key|auth|csrf|csrftoken|"
+               r"ct0|auth_token|li_at|jsessionid|web_session|a1|passport_csrf_token|s_v_web_id|uid|"
+               r"password|passwd|secret")
+_PASS_PAIR = re.compile(r"(?i)(?<![A-Za-z-])(" + _PASS_NAMES + r")(\s*=\s*)[^&\s;,'\"<>)]+")
+_PASS_COLON = re.compile(r"(?i)(?<![A-Za-z-])(" + _PASS_NAMES + r"|bearer)(\s*:\s*)"
+                         r"(?=[^\s'\"<>]*\d)[^\s;,'\"<>)]{6,}")
+
 
 def redact(text: str) -> str:
     """Remove anything that could be a cookie value from text we will show.
@@ -364,6 +378,8 @@ def redact(text: str) -> str:
     if not text:
         return text
     cleaned = _COOKIE_LINE.sub(lambda m: m.group(1) + _HIDDEN, text)
+    cleaned = _PASS_PAIR.sub(lambda m: m.group(1) + m.group(2) + _HIDDEN, cleaned)
+    cleaned = _PASS_COLON.sub(lambda m: m.group(1) + m.group(2) + _HIDDEN, cleaned)
     return _LONG_TOKEN.sub(_HIDDEN, cleaned)
 
 
