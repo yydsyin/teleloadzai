@@ -114,8 +114,7 @@ def open_window(port: int, httpd=None) -> int:
         import webview
     except ImportError:
         print("The window engine (pywebview) is missing -- using the browser.")
-        serve(port=port, open_browser=True, httpd=httpd)
-        return 0
+        return serve_and_close(port, True, httpd)
 
     httpd, url = start_background(port, httpd)
     failed = False
@@ -134,6 +133,12 @@ def open_window(port: int, httpd=None) -> int:
             maximized=True,
         )
         window.events.closing += ask_before_closing
+        # The log-in window goes with it: pywebview ends only when its LAST
+        # window is gone (winforms on_close, 6.2.1), and closing the main one
+        # during a log-in left downloads, servers and cookies running, the
+        # close-down never reached (round 27 of the final hunt).
+        # Keeping what it had read, as a window closed by hand does (round 28).
+        window.events.closed += lambda: login.close_keeping()
 
         def to_front() -> None:
             """A click on the end-of-download message brings the window back
@@ -164,40 +169,58 @@ def open_window(port: int, httpd=None) -> int:
     finally:
         # "Forget when I close Teleloadzai" happens HERE, after the window
         # engine has stopped -- the one moment Windows releases the profile.
-        # TikTokDownloader's and KS-Downloader's servers must not outlive us.
-        # Both bind 0.0.0.0 and ask for no token, so one left running is a
-        # door open on the network -- exactly what decision 21 forbids for
-        # our own.
-        # Every download first: one left running went on unseen, and yt-dlp
-        # wrote its cookie jar back AFTER the forget below (2026-10-18).
-        stopped = QUEUE.stop_all()
-        if stopped:
-            print(f"{stopped} download(s) stopped.")
-        # The Console's command too: only Windows' job object ended it, and
-        # one Windows refused to bind went on after the app (round 17).
-        try:
-            if commands.stop():
-                print("The Console's command was stopped.")
-        except Exception as problem:            # never block the shutdown
-            print(f"Could not stop the Console's command: {problem}")
-        notify.close()          # no icon may stay in the notification area
-        for server in toolservers.ALL:
-            if server.stop_now():
-                print(f"{server.name}'s server stopped.")
-        # The per-run cookie copies of reads and downloads still running:
-        # their own clean-up never runs once the app is closing. A title read
-        # left a whole jar there on 2026-11-05, kept 4 days until the next
-        # start (found 2026-11-10). Downloads are stopped above, first.
-        cookies.clear_run_copies()
-        try:
-            forget_if_once()
-        except Exception as problem:            # never block the shutdown
-            print(f"Could not forget the log-ins: {problem}")
-            # The console closes at once on a clean exit, so this line could
-            # never be read: a non-zero code makes Teleloadzai.bat pause.
-            failed = True
+        failed = close_down()
         httpd.shutdown()
         httpd.server_close()
+    return 1 if failed else 0
+
+
+def close_down() -> bool:
+    """What closing does, in the window and in browser mode alike (browser
+    mode skipped it all: "Forget when I close" kept the log-ins -- final
+    hunt, 2026-12-02). True when the log-ins could not be forgotten."""
+    failed = False
+    # TikTokDownloader's and KS-Downloader's servers must not outlive us.
+    # Both bind 0.0.0.0 and ask for no token, so one left running is a
+    # door open on the network -- exactly what decision 21 forbids for
+    # our own.
+    # Every download first: one left running went on unseen, and yt-dlp
+    # wrote its cookie jar back AFTER the forget below (2026-10-18).
+    stopped = QUEUE.stop_all()
+    if stopped:
+        print(f"{stopped} download(s) stopped.")
+    # The Console's command too: only Windows' job object ended it, and
+    # one Windows refused to bind went on after the app (round 17).
+    try:
+        if commands.stop():
+            print("The Console's command was stopped.")
+    except Exception as problem:            # never block the shutdown
+        print(f"Could not stop the Console's command: {problem}")
+    notify.close()          # no icon may stay in the notification area
+    for server in toolservers.ALL:
+        if server.stop_now():
+            print(f"{server.name}'s server stopped.")
+    # The per-run cookie copies of reads and downloads still running:
+    # their own clean-up never runs once the app is closing. A title read
+    # left a whole jar there on 2026-11-05, kept 4 days until the next
+    # start (found 2026-11-10). Downloads are stopped above, first.
+    cookies.clear_run_copies()
+    try:
+        forget_if_once()
+    except Exception as problem:            # never block the shutdown
+        print(f"Could not forget the log-ins: {problem}")
+        # The console closes at once on a clean exit, so this line could
+        # never be read: a non-zero code makes Teleloadzai.bat pause.
+        failed = True
+    return failed
+
+
+def serve_and_close(port: int, open_browser: bool, httpd=None) -> int:
+    """Browser mode: the tab's server until Ctrl+C, then the same close."""
+    try:
+        serve(port=port, open_browser=open_browser, httpd=httpd)
+    finally:
+        failed = close_down()
     return 1 if failed else 0
 
 
@@ -296,13 +319,9 @@ def main() -> int:
                 pass
     QUEUE.rescued([(owner, path) for owner, path in rescued if owner], stuck)
 
-    if args.no_browser:
-        serve(port=args.port, open_browser=False, httpd=httpd)
-    elif args.browser:
-        serve(port=args.port, open_browser=True, httpd=httpd)
-    else:
-        return open_window(args.port, httpd)
-    return 0
+    if args.no_browser or args.browser:
+        return serve_and_close(args.port, args.browser, httpd)
+    return open_window(args.port, httpd)
 
 
 if __name__ == "__main__":

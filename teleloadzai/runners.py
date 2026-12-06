@@ -847,12 +847,25 @@ def _to_mp3(video: Path, target: Path, quality: str = "best", remove: bool = Tru
     labels = [arg for key, value in (tags or {}).items() for arg in ("-metadata", f"{key}={value}")]
     # Written as `.tmp`, renamed once whole (as `_repackage_to_mp4`).
     partial = target.with_name(target.name + ".tmp")
-    process = subprocess.Popen(
-        [str(ffmpeg), "-y", "-i", str(video), *picture, "-c:a", "libmp3lame",
-         *rate, *labels, "-id3v2_version", "3", "-f", "mp3", str(partial)],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        stdin=subprocess.DEVNULL, creationflags=_NO_WINDOW,
-    )
+    try:
+        process = subprocess.Popen(
+            [str(ffmpeg), "-y", "-i", str(video), *picture, "-c:a", "libmp3lame",
+             *rate, *labels, "-id3v2_version", "3", "-f", "mp3", str(partial)],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            stdin=subprocess.DEVNULL, creationflags=_NO_WINDOW,
+        )
+    except OSError as problem:
+        # FFmpeg removed or blocked after the check above: Windows' raw
+        # "[WinError 2]" reached the row and the cover stayed (round 28).
+        if cover:
+            try:
+                cover.unlink(missing_ok=True)
+            except OSError:
+                pass
+        raise RunnerError(
+            f"The video was downloaded ({video.name}), but FFmpeg could not be started "
+            f"({problem.strerror or problem}), so it could not be turned into an MP3. "
+            "The video is kept.") from problem
     if on_start:
         on_start(process)
     try:
@@ -1161,6 +1174,25 @@ def _move_out(pairs: list[tuple[Path, str]], request: Request,
     return moved, already
 
 
+class _CookieStaysOnSite(urllib.request.HTTPRedirectHandler):
+    """Follows redirects, but drops our Cookie header when the next address
+    is not on `site`: Python copies every header onto a redirect, so a file
+    link answering 302 to another host received the user's session cookie
+    (round 26 of the final hunt, seen with two local servers; hard rule 1)."""
+
+    def __init__(self, site: str) -> None:
+        super().__init__()
+        self.site = site.lower()
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None:
+            host = (urllib.parse.urlsplit(new.full_url).hostname or "").lower()
+            if not (host == self.site or host.endswith("." + self.site)):
+                new.remove_header("Cookie")
+        return new
+
+
 def _with_page_cookies(page: str, cookie: str) -> str:
     """Add the cookies TikTok hands out with the video's own page.
 
@@ -1186,7 +1218,8 @@ def _with_page_cookies(page: str, cookie: str) -> str:
     if not (host == "tiktok.com" or host.endswith(".tiktok.com")):
         return cookie           # never send TikTok's cookies anywhere else
     jar = http.cookiejar.CookieJar()
-    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar),
+                                         _CookieStaysOnSite("tiktok.com"))
     headers = {"User-Agent": _BROWSER}
     if cookie:
         headers["Cookie"] = cookie
@@ -1271,7 +1304,7 @@ def _fetch(address: str, target: Path, site: str,
     make_folder(target.parent)
     partial = target.with_suffix(target.suffix + ".part")
     try:
-        with urllib.request.urlopen(request, timeout=60) as answer:
+        with urllib.request.build_opener(_CookieStaysOnSite(site)).open(request, timeout=60) as answer:
             total = int(answer.headers.get("Content-Length") or 0)
             done = 0
             with open(partial, "wb") as out:
@@ -1308,6 +1341,12 @@ def _fetch(address: str, target: Path, site: str,
             if target.exists():     # the user's file, held: not the folder's fault (round 6)
                 raise RunnerError(_held_sentence(target)) from problem
             raise
+    except urllib.error.HTTPError as problem:
+        _drop(partial)
+        # Its `reason` alone said "Forbidden": the 403 the user can search
+        # for, or report, was dropped (round 28).
+        raise RunnerError(f"The video could not be downloaded: the server answered "
+                          f"HTTP {problem.code} ({problem.reason}).") from problem
     except urllib.error.URLError as problem:
         _drop(partial)                      # never leave half a file behind
         raise RunnerError(f"The video could not be downloaded: {problem.reason}") from problem
@@ -1315,7 +1354,9 @@ def _fetch(address: str, target: Path, site: str,
         # Cut DURING the fetch (Wi-Fi lost, the site closed the line): Python's
         # bare words reached the row, with no step (silent-failure hunt, 2026-11-22).
         _drop(partial)
-        raise RunnerError(f"The connection was lost during the download ({str(problem) or type(problem).__name__}). "
+        # Washed: http.client's InvalidURL quotes the signed file link, which
+        # reached the row and jobs.json whole (round 29).
+        raise RunnerError(f"The connection was lost during the download ({cookies.redact(str(problem)) or type(problem).__name__}). "
                           "Nothing was kept: try again.") from problem
     except OSError as problem:
         # The folder refused the file (read-only, a full disk): Windows' bare
@@ -1331,7 +1372,7 @@ def _fetch(address: str, target: Path, site: str,
                    or getattr(problem, "winerror", None) in (3, 5, 32, 39, 112))
         if not on_disk:
             raise RunnerError(f"The connection was lost during the download "
-                              f"({str(problem) or type(problem).__name__}). Nothing was kept: try again.") from problem
+                              f"({cookies.redact(str(problem)) or type(problem).__name__}). Nothing was kept: try again.") from problem
         raise RunnerError(f"The video could not be saved in the folder ({problem.strerror or problem}). "
                           "Check that the folder can be written to and the disk has room.") from problem
     except Exception:
@@ -1459,7 +1500,14 @@ def _child_environment(module: str, work: Path | None = None) -> dict:
     env["PYTHONUTF8"] = "1"
     if module:
         libs = str(tools.libs_dir())
-        env["PYTHONPATH"] = libs + os.pathsep + env.get("PYTHONPATH", "")
+        # Never an empty entry: "pylibs;" ends with one, and Python reads it as
+        # the folder the tool runs in. A Console command runs in the download
+        # folder, and a json.py lying there was run instead of Python's own
+        # (final hunt, 2026-12-02, seen). PYTHONSAFEPATH stops `-m` putting
+        # that folder first too (Python 3.11+).
+        env["PYTHONPATH"] = os.pathsep.join(
+            part for part in [libs, *env.get("PYTHONPATH", "").split(os.pathsep)] if part)
+        env["PYTHONSAFEPATH"] = "1"
     if module == "yutto" and work is not None:
         # yutto reads `yutto.toml` from where it runs, else from
         # XDG_CONFIG_HOME (or ~/.config) -- and its saved log-in from there

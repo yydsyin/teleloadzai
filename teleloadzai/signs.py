@@ -327,7 +327,13 @@ def changes() -> dict:
         if why:
             _say(f"what changed in the sign list cannot be followed: {SEEN.name} could not be written ({why}).")
         return {"changes": [], "date": signs["updated"]}
-    except (OSError, ValueError, RecursionError) as problem:
+    except OSError as problem:
+        # Held for a moment (an antivirus): said, and the file KEPT -- saved
+        # over, the changes not yet seen were lost, never shown (round 28).
+        _say(f"{SEEN.name} could not be read ({problem.strerror or problem}): "
+             "what changed in the sign list is shown when it can be read again.")
+        return {"changes": [], "date": signs["updated"]}
+    except (ValueError, RecursionError) as problem:
         # Damaged: said, and started again from the list in use (nothing
         # here is the user's work -- it only marks what was seen).
         _say(f"{SEEN.name} could not be read ({getattr(problem, 'strerror', None) or problem}): "

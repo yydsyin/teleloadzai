@@ -354,7 +354,10 @@ KNOWN: tuple[Known, ...] = (
               "150-character folder was refused in words before starting."),
     ),
     Known(
-        words=("did not start", "over proxy"),
+        # curl's own words, not ours: our sentence changed ("could not connect
+        # while starting, and did not go on") and this stopped matching
+        # (final hunt, 2026-12-02).
+        words=("curl: (7)", "over proxy"),
         tools=("tiktokdownloader",),
         title="TikTokDownloader could not reach the internet through this PC's proxy.",
         next_step="If you use a VPN or a proxy program, check that it is running.",

@@ -98,8 +98,23 @@ _LIVE_TEMPLATE = f"before_dl:{_LIVE_TAG}\t%(is_live)s"
 # once are added with no title read first (a read takes 3-10 s a link), and
 # their rows showed nothing to recognise (several links, 2026-10-24).
 _TITLE_TAG = "TLZ_T"
-_TITLE_TEMPLATE = f"before_dl:{_TITLE_TAG}\t%(title)s"
+# As JSON (`j`): one line whatever the title holds. Printed as it is, a title
+# with line breaks gave lines of its own -- a website's "TLZ_F\t<path>" was
+# taken as our finished file, its "[download] Destination: <path>" as a piece
+# a Stop deletes (final hunt, 2026-12-02, seen with yt-dlp 2026.11.24).
+_TITLE_TEMPLATE = f"before_dl:{_TITLE_TAG}\t%(title)j"
 _DESTINATION = "[download] Destination: "
+
+
+def _printed_title(printed: str) -> str:
+    """The title from `_TITLE_TEMPLATE`'s JSON, on one line; "" for none."""
+    try:
+        title = json.loads(printed)
+    except ValueError:
+        title = printed                 # not JSON: an older yt-dlp's plain text
+    if not isinstance(title, str) or title == "NA":
+        return ""
+    return " ".join(title.split())
 # The files yt-dlp writes AFTER the download, under their final names. A Stop
 # during these steps left a half MP3 that the next try called "already
 # there" (silent-failure hunt, 2026-10-18). The two lines, as yt-dlp prints
@@ -280,6 +295,8 @@ class DownloadResult:
     # this we would report a success that never happened (bug of 2026-09-20,
     # found again on 2026-09-21 on the path where the user is not asked).
     skipped: list[Path] = field(default_factory=list)
+    # Why, when "nothing downloaded" needs more words (as runners.RunResult).
+    skip_reason: str = ""
 
     @property
     def nothing_downloaded(self) -> bool:
@@ -996,8 +1013,8 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
             if on_live and line.split("\t", 1)[-1].strip() == "True":
                 on_live()
         elif line.startswith(_TITLE_TAG):
-            title = line.split("\t", 1)[-1].strip()
-            if on_title and title and title != "NA":
+            title = _printed_title(line.split("\t", 1)[-1].strip())
+            if on_title and title:
                 on_title(title)
         elif line.startswith(_FILE_TAG):
             finished = Path(line.split("\t", 1)[1].strip())
@@ -1118,6 +1135,7 @@ def _untag(files: list[Path], tail: list[str], out_path: Path | None,
     """
     final: list[Path] = []
     already: list[Path] = []
+    stray: list[Path] = []          # our new copy that Windows kept us from removing
     for path in files:
         if tag not in path.name or not path.is_file():
             final.append(path)
@@ -1133,13 +1151,32 @@ def _untag(files: list[Path], tail: list[str], out_path: Path | None,
             try:
                 path.unlink()
             except OSError:
-                pass            # held a moment (an antivirus): his file is what counts
+                # Held (an antivirus): his file is what counts, but ours stays
+                # beside it -- said on the row, not left unsaid (round 25).
+                stray.append(path)
             already.append(target)
         except OSError as problem:
+            if not (force or asked) and target.exists():
+                # OUR new copy held at the rename (an antivirus scanning it):
+                # nothing was to be replaced, his file stays -- "already
+                # there", not "close your player" (round 25, seen).
+                try:
+                    path.unlink()
+                except OSError:
+                    stray.append(path)
+                already.append(target)
+                final.append(target)
+                continue
             if isinstance(problem, PermissionError) and target.exists():
-                # The old MP3 held or read-only (round 7 of the hunt).
-                failure = DownloadFailed(f"{held_sentence(target)} The new one is in the folder as "
-                                         f"\"{path.name}\".")
+                if _opens_for_writing(target):
+                    # His file is free: the held one is our new copy (round 25).
+                    failure = DownloadFailed(
+                        f"The new MP3 is held by another program, so it could not replace "
+                        f"\"{target.name}\". It is in the folder as \"{path.name}\". Try again in a moment.")
+                else:
+                    # The old MP3 held or read-only (round 7 of the hunt).
+                    failure = DownloadFailed(f"{held_sentence(target)} The new one is in the folder as "
+                                             f"\"{path.name}\".")
             else:
                 failure = DownloadFailed(
                     f"\"{target.name}\" was made, but could not be given its name: "
@@ -1152,7 +1189,36 @@ def _untag(files: list[Path], tail: list[str], out_path: Path | None,
             failure.saved = failure.kept        # what the worker lists on a failed row
             raise failure from problem
         final.append(target)
+    if stray:
+        return DownloadResult(final, tail, already, skip_reason=(
+            # " but ": the page shows a reason only then (skipInFolder, round 26).
+            "The MP3 was already in this folder and was not replaced, but the new copy could not "
+            "be removed (another program holds it): it is in the folder as "
+            + ", ".join(f"\"{p.name}\"" for p in stray) + "."))
     return DownloadResult(final, tail, already)
+
+
+def _opens_for_writing(target: Path) -> bool:
+    """Could the user's file be replaced (nothing done to it)? False when it
+    is read-only, or another program holds it without letting it be deleted
+    -- a player reading it does, and still lets it be opened for writing, so
+    Windows is asked for DELETE access, what a replace needs (round 25)."""
+    if not os.access(target, os.W_OK):
+        return False                    # read-only
+    if os.name != "nt":
+        return True
+    import ctypes
+    from ctypes import wintypes
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateFileW.restype = wintypes.HANDLE
+    kernel32.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
+                                     wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    delete, share_all, open_existing = 0x00010000, 0x7, 3
+    handle = kernel32.CreateFileW(str(target), delete, share_all, None, open_existing, 0, None)
+    if handle is None or handle == wintypes.HANDLE(-1).value:
+        return False                    # held
+    kernel32.CloseHandle(handle)
+    return True
 
 
 def held_sentence(target: Path) -> str:

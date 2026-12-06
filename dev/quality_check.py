@@ -253,7 +253,7 @@ def read(url: str, cookie_file: Path | None, prefer: str = "") -> dict:
     tested Bilibili's AV1, which the app no longer takes)."""
     sort = f"res,vcodec:{prefer},{ytdlp.MP4_SORT}" if prefer else f"res,{ytdlp.MP4_SORT}"
     command = [
-        str(ytdlp.require_ytdlp()),
+        "",                     # yt-dlp's path, asked inside the try below (round 29)
         "--dump-single-json", "--no-playlist",
         "--encoding", "utf-8", "--no-colors",
         "--no-quiet",           # the app's read is quiet; the "missing" line needs this
@@ -262,6 +262,9 @@ def read(url: str, cookie_file: Path | None, prefer: str = "") -> dict:
         url,
     ]
     try:
+        # Asked here: missing for a moment (the app updating it at log-on),
+        # it crashed the whole day's run (round 29, probed).
+        command[0] = str(ytdlp.require_ytdlp())
         finished = ytdlp._run(command, TIMEOUT)
     except Exception as problem:            # the check must say it, not stop
         # (ytdlp._run turns its timeout into DownloadFailed: caught here.)
@@ -269,7 +272,11 @@ def read(url: str, cookie_file: Path | None, prefer: str = "") -> dict:
         # held by an antivirus): nothing is known about the site -- ours, as
         # in fetch (round 2 of the quality check's hunt).
         text = cookies.redact(f"{type(problem).__name__}: {problem}")[:240]
-        return _broken_here(text, _our_side(text) or "yt-dlp gave no answer here")
+        why = _our_side(text)
+        # No known reason: a site that hangs is one cause, this PC another --
+        # no result, but no side named either (round 28; decision 38).
+        return _broken_here(text, why) if why else {"ok": False, "check_broken": True,
+                                                    "error": f"{text} (the cause is not known)"}
 
     said = "\n".join([finished.stderr or ""] + [line for line in (finished.stdout or "").splitlines()
                                                  if not line.startswith("{")])
@@ -495,7 +502,12 @@ def fetch(url: str, rule: list[str], cookie_file: Path | None, seconds: float | 
             # must not take the day's whole time again tomorrow (round 2).
             # (Not when the internet dropped meanwhile: no false week of rest -- round 5.)
             slow = limit >= DOWNLOAD_TIMEOUT and "did not answer within" in text and _online()
-            return {"ok": False, "check_broken": True, "error": text, **({"too_slow": True} if slow else {})}
+            why = "" if slow else _our_side(text)
+            # Its side named only when known: a timeout was "the check broke on
+            # this PC's side" while the site may have hung (round 28).
+            said = text if slow else (f"{text} — on this PC's side: {why}" if why
+                                      else f"{text} (the cause is not known)")[:300]
+            return {"ok": False, "check_broken": True, "error": said, **({"too_slow": True} if slow else {})}
         try:
             files = [f for f in folder.iterdir() if f.is_file()]
             got = sum(f.stat().st_size for f in files)
@@ -516,6 +528,12 @@ def fetch(url: str, rule: list[str], cookie_file: Path | None, seconds: float | 
             pieces = [f for f in files if re.search(r"\.f\d+\.|\.temp\.|\.part$|\.part-Frag\d+$|\.ytdl$", f.name)]
             if files and len(files) - len(pieces) == 1:
                 return {**_broken_here(said, "pieces of the merge were left behind on this PC"), "bytes": got}
+            # Done with no file at all: an antivirus taking it is one way, the
+            # site another -- not known, so no result, never the site's
+            # failure (final hunt, 2026-12-02).
+            if not files:
+                return {"ok": False, "check_broken": True, "bytes": got,
+                        "error": f"{said.rstrip(': ')} (the cause is not known)"}
             return {"ok": False, "bytes": got, "error": said}
         looked = _ffprobe(files[0])
         if looked is None:
@@ -570,8 +588,12 @@ def test_download(url: str, state: dict, cookie_file: Path | None, site: str = "
     first = fetch(url, ["-f", state["format_id"]], cookie_file, seconds, bool(state.get("sound")))
     # Broken on our side: nothing is known about the site's files today --
     # "not downloaded", said, the test stays due (the hunt).
-    broken = lambda got: {"skipped": f"the check broke on this PC's side: {got['error']}", "check_broken": True,
-                          **({"too_slow": True} if got.get("too_slow") else {})}
+    # "On this PC's side" only when that is known: "done with 0 files (the
+    # cause is not known)" names no side (round 26; decision 38).
+    broken = lambda got: {"skipped": (f"the check broke: {got['error']}" if "(the cause is not known)"
+                                      in str(got.get("error", "")) else
+                                      f"the check broke on this PC's side: {got['error']}"),
+                          "check_broken": True, **({"too_slow": True} if got.get("too_slow") else {})}
 
     def pictured(got: dict, height: int | None) -> dict:
         # A file with no picture where the read promised one is not "whole"
@@ -762,7 +784,10 @@ def run_program(tool: str, url: str, cookie_file: Path | None, header: bool) -> 
             # Offline when it started: that is the known cause, not "a server
             # that does not start" counting toward "a broken version" (round 22).
             # Asked AFTER too: the internet can drop while it starts (round 23, probed).
-            if re.search(r"while starting|did not start within|was not started", text) and not offline_at_start \
+            # "could not be started": Windows refused it (blocked, quarantined)
+            # -- the app's sentence since round 27, ours not the program's (round 28).
+            if re.search(r"while starting|did not start within|was not started|could not be started", text) \
+                    and not offline_at_start \
                     and _online():
                 # A flag, not the words: the cut to 300 letters dropped the
                 # marker after a crashed server's last words (round 15, probed).
@@ -916,9 +941,20 @@ def check_program(site: str, tool: str, links: list[str], cookies_on: bool | Non
                 run = f.get(s) or {}
                 if run.get("ok") is False and not run.get("check_broken") and _net_worded(run):
                     f[s] = {**run, "check_broken": True}
-    if result["failed_links"] and all((f["no_cookies"] or {}).get("check_broken") for f in result["failed_links"]):
-        result.update(broken=True, check_broken=result["failed_links"][-1]["no_cookies"].get("error", "?"))
-        if all((f["no_cookies"] or {}).get("server_start") for f in result["failed_links"]):
+    # ANY link lost on our side, as for the sites (round 26: the report said
+    # "failed on every link tried" for one dead link + one lost to the Wi-Fi).
+    ours = [f for f in result["failed_links"] if (f["no_cookies"] or {}).get("check_broken")]
+    if result["failed_links"] and ours:
+        # The real failures are said too: link 1's own words were lost behind
+        # link 2's "no internet" (round 27).
+        real = [f"link {f['number']} failed: {_program_said(f['no_cookies'])}"
+                for f in result["failed_links"] if f not in ours]
+        result.update(broken=True, check_broken="; ".join(
+            [str(ours[-1]["no_cookies"].get("error", "?"))] + real))
+        # Of the links lost on OUR side, each one's server never started --
+        # not "all failed links" (round 27: one real failure beside it made
+        # the pair "this PC's side" with "the cause is not known").
+        if all((f["no_cookies"] or {}).get("server_start") for f in ours):
             result["server_start"] = True       # its own server never started (round 15)
         return result
     result["fails"] = True
@@ -1036,9 +1072,12 @@ def check_site(site: str, links: list[str], cookies_on: bool | None, download: b
                                        **({"check_broken": True} if plain.get("check_broken") else {})})
     else:
         result["broken"] = True
-        # Every failure ours (no internet, the disk): not the site's result.
+        # A failure ours (no internet, the disk): not the site's result. ANY,
+        # not every: link 1 removed and link 2 lost to the Wi-Fi is not
+        # "failed on every link tried" -- the report said "1 new failure" and
+        # nothing tried again that day (round 25; the programs do the same).
         # (A site with no link at all is not "ours": round 4.)
-        if result["failed_links"] and all(f.get("check_broken") for f in result["failed_links"]):
+        if result["failed_links"] and any(f.get("check_broken") for f in result["failed_links"]):
             result["check_broken"] = True
         return result
     same_link = before.get("link") == result["link"]
@@ -1201,7 +1240,8 @@ def full_test_reasons(sites: list[str], table: dict, read_reasons: dict[str, str
         elif entry.get("retest_due") or any(d.get("check_broken") or d.get("partial") for d in last):
             # Broken on our side last time: due the next day, as the comments
             # always said -- nothing made it so (round 4).
-            reasons[site] = "its last download test broke on this PC's side"
+            # No side named: "done with 0 files" has no known cause (round 27).
+            reasons[site] = "its last download test could not be judged"
         elif any("ok" in d and not d["ok"] for d in last):
             # Retested at once, as the programs are: a site fixed the next day
             # was noticed up to a week late (hunt, 2026-11-17).
@@ -1224,21 +1264,29 @@ def _tag(text: str) -> tuple[int, ...]:
     return tuple(int(part) for part in re.findall(r"\d+", text or ""))
 
 
-def releases_since(seen: str) -> tuple[list[tuple[str, set[str]]], bool]:
-    """yt-dlp releases newer than `seen`, each with the sites its notes name,
-    and whether the list reaches back to `seen` -- False when more releases
-    came out than the page holds (30): the older ones' notes were not read."""
+def releases_since(seen: str, upto: str = "") -> tuple[list[tuple[str, set[str]]], bool]:
+    """yt-dlp releases newer than `seen` and not newer than `upto` (the yt-dlp
+    installed), each with the sites its notes name, and whether the list
+    reaches back to `seen` -- False when more releases came out than the page
+    holds (30): the older ones' notes were not read."""
     request = urllib.request.Request(NOTES_URL, headers={
         "User-Agent": "quality-check", "Accept": "application/vnd.github+json"})
     with urllib.request.urlopen(request, timeout=30) as answer:
         rows = json.load(answer)
     # A row with no tag gave (), smaller than all: "complete" always (round 17, probed).
     tags = [t for t in (_tag(row.get("tag_name") or "") for row in rows) if t]
-    complete = not tags or not _tag(seen) or min(tags) <= _tag(seen)
+    complete = (not tags or not _tag(seen) or min(tags) <= _tag(seen)
+                or bool(_tag(upto)) and _tag(seen) >= _tag(upto))
     found = []
     for row in rows:
         tag, body = row.get("tag_name") or "", row.get("body") or ""
         if _tag(tag) <= _tag(seen):
+            continue
+        # A release newer than the yt-dlp on this PC is not tested by today's
+        # run: counting it spent its notes, and when yt-dlp really updated
+        # nothing was tested again (round 28: the 10:11 run of 2026-12-06 had
+        # 2026.11.24 and marked 2026.12.06's notes seen).
+        if _tag(upto) and _tag(tag) > _tag(upto):
             continue
         # Any case: "Extractor Changes" named no site and the tests after a
         # yt-dlp fix never started, in silence (round 17, probed).
@@ -1254,7 +1302,8 @@ def releases_since(seen: str) -> tuple[list[tuple[str, set[str]]], bool]:
     return sorted(found, key=lambda pair: _tag(pair[0])), complete
 
 
-def due_sites(sites: list[str], table: dict, notes_seen: str) -> tuple[dict[str, str], str, list[str]]:
+def due_sites(sites: list[str], table: dict, notes_seen: str,
+              installed: str = "") -> tuple[dict[str, str], str, list[str]]:
     """{site: why it is due}, the newest release read, and problems to say."""
     due: dict[str, str] = {}
     problems: list[str] = []
@@ -1289,7 +1338,7 @@ def due_sites(sites: list[str], table: dict, notes_seen: str) -> tuple[dict[str,
 
     newest = notes_seen
     try:
-        releases, complete = releases_since(notes_seen)
+        releases, complete = releases_since(notes_seen, installed)
         if not complete:
             # More releases than one page of notes: the older ones were not
             # read, so any site may have changed -- all of them are read.
@@ -1543,7 +1592,7 @@ def _download_said(d: dict | None) -> str:
     for t in d.get("instead") or []:
         text += f" → {_one_try(t)}"
     if d.get("partial"):
-        return text + f" → the next file was not tried (this PC's side: {d['partial']})"
+        return text + f" → the next file was not tried ({d['partial']})"
     if not d.get("ok") and not d.get("instead"):
         text += " → nothing else to try"
     return text
@@ -1585,7 +1634,9 @@ def report(new: dict, old: dict, header: list[str],
         if now.get("port_taken"):
             broken.append(f"- {label}: not tested — {now['port_taken']}")
         elif now.get("check_broken"):
-            broken.append(f"- {label}: not tested — on this PC's side: {now['check_broken']}")
+            # The text says its own side ("— on this PC's side: …", or "the
+            # cause is not known"): never a side added here (round 27).
+            broken.append(f"- {label}: not tested — {now['check_broken']}")
         elif now.get("fails"):
             tries = "; ".join(f"link {f['number']}: no cookies {_program_said(f['no_cookies'])}, "
                               f"your cookies {_program_said(f['your_cookies'])}" for f in now["failed_links"])
@@ -1648,7 +1699,7 @@ def report(new: dict, old: dict, header: list[str],
                 broken.append(f"- **{name}**: the avoided file was not checked — its read failed")
             elif avoided and avoided.get("check_broken"):
                 # Not tried, or broken on our side: no "still fails" (round 3).
-                broken.append(f"- **{name}**: the avoided file was not checked — on this PC's side: "
+                broken.append(f"- **{name}**: the avoided file was not checked — "
                               f"{avoided.get('error', '')}")
             elif avoided and not avoided.get("same"):
                 entry = needs.download_fail(site, "yt-dlp") or {}
@@ -1673,7 +1724,11 @@ def report(new: dict, old: dict, header: list[str],
             elif now.get("check_broken"):
                 # Every failure on this PC's side: no result about the site
                 # (round 2 of the quality check's hunt: said as a new failure).
-                broken.append(f"- **{name}**: not read — on this PC's side. {errors}")
+                # One link lost on our side beside a real failure: not "this
+                # PC's side" for the site as a whole (round 27).
+                mixed = not all(f.get("check_broken") for f in now.get("failed_links") or [])
+                broken.append(f"- **{name}**: not judged — one link gave no result, another "
+                              f"failed. {errors}" if mixed else f"- **{name}**: not read — no result this time. {errors}")
             else:
                 fails.append(f"- **{name}** · yt-dlp: failed on every link tried — the program, the site "
                              f"or the links. {errors}")
@@ -1761,7 +1816,7 @@ def report(new: dict, old: dict, header: list[str],
             elif now.get("port_taken"):
                 lines.append(first + "| — | not tested (port taken) | — |")
             elif now.get("check_broken"):   # round 3: this shape crashed the report (KeyError)
-                lines.append(first + "| — | not tested (this PC's side) | — |")
+                lines.append(first + "| — | not tested (see Check broken) | — |")
             elif now.get("fails"):
                 lines.append(first + f"| none worked ({len(now['failed_links'])} tried) | FAILED | FAILED |")
             else:
@@ -1928,7 +1983,11 @@ def _observe(new: dict, new_programs: dict, listed: dict | None = None) -> dict[
         if now.get("broken"):
             # Every site failing is the network, not yt-dlp; and a site whose
             # every failure was this PC's side is no result (the hunt).
-            if not network and not now.get("check_broken"):
+            # Nor when ANY link was lost on our side, as for the programs:
+            # link 1 removed and link 2 lost to the Wi-Fi made "failed on every
+            # link tried" (final hunt, 2026-12-02).
+            ours = any(f.get("check_broken") for f in now.get("failed_links") or [])
+            if not network and not now.get("check_broken") and not ours:
                 seen[f"fails|{key}"] = ("fails", _NO_LINK_READ + "; ".join(
                     f"link {f['number']}: {str(f.get('error', ''))[:160]}" for f in now.get("failed_links") or []))
             continue
@@ -2310,8 +2369,8 @@ Rules: never guess a cause; write "unknown" when the files do not show it. The e
             f"# Claude's review — {time.strftime('%Y-%m-%d %H:%M')}", "",
             f"Started by the quality check for {len(waiting)} sign{'s' if len(waiting) != 1 else ''} "
             f"({keys}). Claude could only read files. What it declines is recorded; what it "
-            f"accepts reaches users at the next daily check, unless you say no to Claude in a "
-            f"session before. What the check did is at the end. Report: {report_file.name}",
+            f"agrees with WAITS FOR YOUR YES (say it to Claude in a session) -- nothing reaches "
+            f"users before. What the check did is at the end. Report: {report_file.name}",
             "", "---", "", answer, ""]))
     except OSError as problem:
         return None, f"the review could not be saved: {problem.strerror or problem}"
@@ -2405,6 +2464,14 @@ def _why_text(line: dict, by: str) -> str:
     evidence = _SECRET_PAIR.sub(lambda m: f"{m.group(1)}=[hidden]", evidence)
     evidence = _SECRET_COLON.sub(lambda m: f"{m.group(1)}: [hidden]", evidence)
     evidence = re.sub(r"\?[^\s'\"<>)]+", "?[hidden]", evidence)
+    # Which sites the developer is logged in on stays here: the evidence's
+    # "your cookies (logged_in)" went to the public list whole (final hunt,
+    # 2026-12-02). The review still reads it in proposals.json.
+    evidence = re.sub(r"\s*\((?:logged_in|visited|expired|none|\?)\)", "", evidence)
+    # ...and the words around them: "your cookies not run (no cookies for this
+    # site)" said he has none there, "your cookies" that he has one (round 29, probed).
+    evidence = re.sub(r";?\s*(?:with )?your cookies:?[^;]*\(no cookies for this site\)", "", evidence)
+    evidence = re.sub(r"\byour cookies\b", "cookies", evidence, flags=re.IGNORECASE)
     text = (f"Quality check, seen on {line.get('count', 1)} days ({line.get('first')} → {line.get('last')}): "
             f"{evidence}")
     return text[:1800] + f" Accepted by {by}."
@@ -2434,15 +2501,32 @@ def sign_change(key: str, line: dict, data: dict, by: str) -> str:
     fails = parts["download_fails"]
     if kind == "fails":
         entry = fails.get(pair)
+        codec_only = (isinstance(entry, dict) and entry.get("prefer") and "fails" not in entry
+                      and "version" not in entry and not isinstance(line.get("version"), str))
         if value == "fails":
+            if codec_only:
+                # The warning ADDED to the codec line, never in its place: the
+                # app reads "fails" and "prefer" apart, and Bilibili's H.264
+                # rule must stay (2026-12-06, the user's yes). The codec's own
+                # date and evidence are kept beside it, put back by "works".
+                fails[pair] = {**entry, "fails": True, "seen": seen, "next": FAILS_NEXT, "why": why,
+                               "codec_seen": entry.get("seen"), "codec_why": entry.get("why")}
+                return ""
             if entry is not None:
-                return "a line for this program is already there (a codec, or another version)"
+                return "a line for this program is already there (another version, or a codec with one)"
             fails[pair] = {"fails": True, "seen": seen, "next": FAILS_NEXT, "why": why,
                            **({"version": line["version"]} if isinstance(line.get("version"), str) else {})}
             return ""
         if value == "works":
             if not (isinstance(entry, dict) and entry.get("fails") is True):
                 return "no warning line to remove"
+            if entry.get("prefer"):
+                # Only the warning goes: the codec line stays as it was.
+                kept = {k: v for k, v in entry.items()
+                        if k not in ("fails", "next", "codec_seen", "codec_why", "seen", "why")}
+                fails[pair] = {**kept, "seen": entry.get("codec_seen") or entry["seen"],
+                               **({"why": entry["codec_why"]} if entry.get("codec_why") else {})}
+                return ""
             del fails[pair]
             return ""
     elif kind == "codec":
@@ -2584,16 +2668,17 @@ def record_verdicts(review_file: Path, waiting: list, today: str) -> tuple[list[
             else:
                 # The evidence Claude read is what gets published: "evidence"
                 # is replaced by each later day's (the hunt, round 1).
-                line.update(accepted=today, accepted_by=f"Claude's review {review_file.name}",
+                # Claude's yes is not the user's: recorded, never published
+                # until he says yes in a session (decision 43, changed
+                # 2026-12-06 at his word: "wait for my yes").
+                line.update(claude_agrees=today, claude_agrees_by=f"Claude's review {review_file.name}",
                             reviewed_evidence=line.get("evidence", ""))
-                accepted.append(said)
-                together.append((key, line))
+                asked.append(f"{said} (Claude agrees: waits for your yes)")
         else:
             asked.append(f"{said} ({'Claude asks you' if verdict else 'no verdict could be matched to it'})")
     end = ["", "---", "", f"## What the quality check did ({time.strftime('%Y-%m-%d %H:%M')})", ""]
     end += [f"- Declined, recorded: {d}" for d in declined]
-    end += [f"- Accepted: {a}. Reaches users at the next daily check where it is seen the same way, "
-            "unless you say no to Claude before." for a in accepted]
+    end += [f"- Accepted: {a}." for a in accepted]
     end += [f"- Waits for you: {a}" for a in asked]
     text = review_file.read_text(encoding="utf-8").rstrip("\n") + "\n" + "\n".join(end) + "\n"
     # The verdicts first: once they are saved, a review file that cannot be
@@ -2648,6 +2733,57 @@ def _next_stamp(old: str) -> str:
             + datetime.timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M")
 
 
+def _save_lines(data: dict, keys: list[str], change) -> None:
+    """`change(line)` for `keys`, written into proposals.json as it is NOW:
+    the git steps take minutes, and the developer's "declined" typed on
+    another line meanwhile was written over by the old copy (final hunt,
+    2026-12-02). `data` gets the change too, for what is said after."""
+    try:
+        fresh = _read_proposals()
+    except FileNotFoundError:
+        fresh = data                # gone meanwhile: the copy read at the start
+    except ValueError as problem:
+        # Damaged meanwhile -- the developer's hand edit with a typo, his
+        # "declined" in it: never written over by the old copy (round 25).
+        # Said by the callers, as a save that failed.
+        raise OSError(f"proposals.json was changed and cannot be read ({problem}); "
+                      "it was left as it is") from problem
+    for key in keys:
+        for lines in {id(fresh): fresh, id(data): data}.values():
+            if isinstance(lines.get(key), dict):
+                change(lines[key])
+    _write(PROPOSALS_FILE, json.dumps(fresh, ensure_ascii=False, indent=1))
+
+
+def _signs_not_on_github() -> str:
+    """"" when this PC's signs.json is GitHub's (as last fetched; nothing
+    asked on the network), else said: a push that hung or failed was said
+    once, and the next day the sign was dropped as "held already" -- users
+    never got it, and nothing said so again (final hunt, 2026-12-02)."""
+    if not shutil.which("git"):
+        return ""
+    # COMMITTED on main only: the developer's own edit not yet committed, or
+    # another branch, is not "a sign that did not reach users" -- it fired at
+    # every log-on (round 25). A NOTE, not a PROBLEM: a PROBLEM makes every
+    # later log-on run the whole check again (`_ran_today`).
+    code, branch = _git("rev-parse", "--abbrev-ref", "HEAD")
+    if code or branch != "main":
+        return ""
+    # Behind GitHub only (HEAD inside origin/main): nothing of ours is missing
+    # there -- "users do not have it yet" was false (round 27).
+    code, _ = _git("merge-base", "--is-ancestor", "HEAD", "origin/main")
+    if code == 0:
+        return ""
+    code, _ = _git("diff", "--quiet", "origin/main", "HEAD", "--", SIGNS_PATH)
+    if code == 1:
+        return (_NOTE + f"the sign list committed on this PC is not on GitHub (as last seen): "
+                "users do not have it yet. Push it (git push), or pull.")
+    return ""                       # the same, or git could not compare: nothing known
+
+
+_NOTE = "note: "                    # a publish sentence that is a NOTE, not a PROBLEM
+
+
 def publish_accepted(today: str) -> tuple[list[tuple[str, str]], str]:
     """Publishes the signs Claude accepted on an EARLIER day and the user did
     not decline: ([(key, what was published)], "" or what was not) or
@@ -2674,7 +2810,7 @@ def publish_accepted(today: str) -> tuple[list[tuple[str, str]], str]:
             return _agrees(kind, line["value"], _sign_now(kind, site, program, listed_now))
         due = {k: l for k, l in due.items() if not held_already(k, l)}
     if not due:
-        return [], ""
+        return [], _signs_not_on_github()
     held = "accepted signs were not published"
     left = _hard_left()
     if left is not None and left < 12 * 60:
@@ -2733,13 +2869,11 @@ def publish_accepted(today: str) -> tuple[list[tuple[str, str]], str]:
 
     new, made, not_made = _apply(old, list(due.items()))
     skipped = [f"{said_of(k, l)} ({why})" for k, l, why in not_made]
-    for _, line, _ in not_made:
-        # It can no longer be written by a script (the list changed since):
-        # it waits for the developer, and is not tried every day.
-        line.pop("accepted", None)
+    # It can no longer be written by a script (the list changed since):
+    # it waits for the developer, and is not tried every day.
     if not_made:
         try:
-            _write(PROPOSALS_FILE, json.dumps(data, ensure_ascii=False, indent=1))
+            _save_lines(data, [k for k, _, _ in not_made], lambda line: line.pop("accepted", None))
         except OSError:
             pass                    # tried again tomorrow, and said again
     if not made:
@@ -2828,12 +2962,12 @@ def publish_accepted(today: str) -> tuple[list[tuple[str, str]], str]:
             return [], f"{held}: git could not push to GitHub ({said[-100:]})" + undo(sha)
     # Published: no longer "accepted" (round 10: still marked, a second log-on
     # the same day published it again).
-    for key, line in made:
+    def published(line: dict) -> None:
         line.pop("accepted", None)
         line["published"] = today
     not_saved = ""
     try:
-        _write(PROPOSALS_FILE, json.dumps(data, ensure_ascii=False, indent=1))
+        _save_lines(data, [k for k, _ in made], published)
     except OSError as problem:
         # Harmless (the list now agrees: the "held already" rule above keeps
         # it from a second push) -- but said (round 11).
@@ -2995,6 +3129,12 @@ def main() -> int:
     # The release notes already taken into account: at first, the yt-dlp the
     # table was made with.
     notes_seen = table.get("notes_seen") or table.get("ytdlp") or version
+    # Notes are never spent past the yt-dlp a run really had: the last run's
+    # (a table written before round 28 may hold newer ones, counted while an
+    # older yt-dlp was installed) nor the one installed now.
+    for limit in (table.get("ytdlp"), version):
+        if _tag(limit or "") and _tag(notes_seen) > _tag(limit):
+            notes_seen = limit
     reasons: dict[str, str] = {}
     if args.due and _ran_today():
         print("Already ran today.")
@@ -3007,7 +3147,9 @@ def main() -> int:
         if published:
             log_run("PUBLISHED to every user's app: " + "; ".join(s for _, s in published))
             notes.append(f"{len(published)} sign change{'s' if len(published) != 1 else ''} published")
-        if publish_problem:
+        if publish_problem.startswith(_NOTE):
+            notes.append(publish_problem[len(_NOTE):])
+        elif publish_problem:
             problems.append(publish_problem)
         if problems or notes:
             log_run("already ran today" + "".join(f" · PROBLEM: {p}" for p in problems)
@@ -3040,7 +3182,7 @@ def main() -> int:
     # By hand (no --due): every site read gets its full test, as before.
     full_tests: dict[str, str] = {s: "run by hand" for s in sites}
     if args.due:
-        reasons, newest, found = due_sites(sites, table, notes_seen)
+        reasons, newest, found = due_sites(sites, table, notes_seen, version)
         problems += found
         # With --site, the other sites a release named were not read: their
         # release stays unspent for the next full run (hunt round 2).
@@ -3058,6 +3200,9 @@ def main() -> int:
             log_run("nothing due" + "".join(f" · PROBLEM: {p}" for p in problems)
                     + "".join(f" · NOTE: {n}" for n in notes))
             table["notes_seen"] = notes_seen
+            # The notes were taken into account with this yt-dlp: kept beside
+            # them, or the next start would put them back (round 28).
+            table["ytdlp"] = version
             table["failed_jobs_seen"] = seen_after(table, rows, set(), testable)
             _write(TABLE_FILE, json.dumps({**table, "sites": old}, ensure_ascii=False, indent=1))
             if problems or notes:
@@ -3134,8 +3279,13 @@ def main() -> int:
         # PROBLEM, so a later log-on today reads them -- only them, the others
         # are read today (round 4).
         ours = [s for s, n in new.items() if n.get("broken") and n.get("check_broken")]
-        if ours:
-            problems.append(f"not read on this PC's side: {', '.join(ours)} — the next log-on tries them again")
+        mixed = [s for s in ours if not all(f.get("check_broken") for f in new[s].get("failed_links") or [])]
+        if [s for s in ours if s not in mixed]:
+            problems.append(f"not read (no result this time): {', '.join(s for s in ours if s not in mixed)} "
+                            "— the next log-on tries them again")
+        if mixed:       # round 27: one link lost here, another really failed
+            problems.append(f"not judged (one link gave no result): {', '.join(mixed)} "
+                            "— the next log-on tries them again")
     # No site could be read (the network): a program's failure the same run
     # is no result either. The real run of 2026-12-01 06:18 said "4 failures"
     # and "Weibo · gallery-dl: worked → fails now" with no internet, and the
@@ -3161,7 +3311,10 @@ def main() -> int:
         problems.append(f"not tested, its server did not start (the cause is not known): {', '.join(unstarted)} "
                         "— the next log-on tries again")
     if ours_programs:
-        problems.append(f"not tested on this PC's side: {', '.join(ours_programs)} — the next log-on tries them again")
+        # "Not judged": a real failure beside the lost link is said in the
+        # report, not called this PC's side (round 27).
+        problems.append(f"not judged (a test gave no result): {', '.join(ours_programs)} "
+                        "— the next log-on tries them again")
     # The day's results saved first: a crash in the signs or the report below
     # lost every read of the day (the hunt).
     # The pairs really tested by a download in this run: their failed rows
@@ -3200,7 +3353,7 @@ def main() -> int:
                 else f"port taken: {now.get('port_taken')}" if now.get("port_taken")
                 else str(now.get("check_broken"))   # already says "its server did not start…" (round 23)
                 if now.get("server_start")      # no cause named (decision 38, round 22)
-                else f"broken on this PC's side: {now.get('check_broken')}"}}
+                else f"not judged: {now.get('check_broken')}"}}     # the text names its side (round 27)
         else:
             programs_kept[key] = _keep_good_cookie_state(now, before)
     # A release's site not tested today (out of time, broken on our side)
@@ -3300,8 +3453,8 @@ def main() -> int:
             programs_kept[key]["ours_told"] = True
         elif since <= _days_ago(7):
             site, _, tool = key.partition("|")
-            notes.append(f"{tool_name(tool)} on {site} has had no real result since {since}: every test broke "
-                         "on this PC's side — look yourself (a proxy, a firewall, or the program)")
+            notes.append(f"{tool_name(tool)} on {site} has had no real result since {since}: no test could be "
+                         "judged (see the report's Check broken) — look yourself (a proxy, a firewall, or the program)")
             programs_kept[key]["ours_told"] = True
     # Read with no cookies, failing with yours: told once under "Changed",
     # then silent -- YouTube with the developer's log-in failed from 11-25
@@ -3390,7 +3543,9 @@ def main() -> int:
     # verdict was pushed first). The daily run only: by hand, never a push.
     published, publish_problem = (publish_accepted(time.strftime("%Y-%m-%d"))
                                   if args.due and not partial and counted else ([], ""))
-    if publish_problem:
+    if publish_problem.startswith(_NOTE):
+        notes.append(publish_problem[len(_NOTE):])
+    elif publish_problem:
         problems.append(publish_problem)
     if published:
         # Logged at once: the push is public now, whatever happens next.
@@ -3441,7 +3596,7 @@ def main() -> int:
         try:
             declined, accepted, asked, note = record_verdicts(review_file, fresh, time.strftime("%Y-%m-%d"))
             log_run(f"automatic review: {review_file.name} · {len(declined)} declined · "
-                    f"{len(accepted)} accepted (published at the next daily check) · {len(asked)} wait for you"
+                    f"{len(asked)} wait for your yes"
                     + (f" · PROBLEM: {note}" if note else ""))
             if note:
                 problems.append(note)
@@ -3455,14 +3610,13 @@ def main() -> int:
     if changed or broken or problems or notes or new_fails or fresh or published:
         # The held publish first: the one thing to act on, and the box's cut
         # dropped it when it came after the counts (round 12, probed).
-        parts = [publish_problem[:110]] if publish_problem else []
+        # A NOTE goes with the notes below: twice in the box, it cut the counts (round 26).
+        parts = [publish_problem[:110]] if publish_problem and not publish_problem.startswith(_NOTE) else []
         parts += [f"{len(published)} sign change{'s' if len(published) != 1 else ''} published "
                   "(in the report)"] if published else []
         if review_file and not review_problem:
             parts += [f"Claude declined {len(declined)}"] if declined else []
-            parts += [f"Claude accepted {len(accepted)}: reaches users at a later check that sees it again, "
-                      "unless you say no"] if accepted else []
-            parts += [f"{len(asked)} sign{'s' if len(asked) != 1 else ''} wait for you"] if asked else []
+            parts += [f"{len(asked)} sign{'s' if len(asked) != 1 else ''} wait for your yes"] if asked else []
         else:
             parts += [f"{len(fresh)} sign{'s' if len(fresh) != 1 else ''} to review"] if fresh else []
         parts += [f"{new_fails} new download failure{'s' if new_fails != 1 else ''}"] if new_fails else []
@@ -3481,7 +3635,40 @@ def main() -> int:
             missed = (f". No automatic review ({review_problem[:80]}): say \"review\" to Claude"
                       if review_problem else "")
             tell("Quality check", ", ".join(parts) + missed + ". Click to open the report.", report_file)
+    show_waiting()
     return 0
+
+
+def show_waiting() -> None:
+    """A sign that waits for the user's yes OPENS on his screen at each daily
+    run until he answers (decision 43, 2026-12-06: one quiet message was missed
+    and Bilibili's warning waited 3 days unseen). Never from a test's folder."""
+    if OUT_DIR.resolve() != (Path(__file__).resolve().parent.parent / "data" / "quality-check").resolve():
+        return
+    try:
+        data = _read_proposals()
+    except (OSError, ValueError):
+        return              # said by the run itself
+    keys = [k for k, l in data.items() if isinstance(l, dict) and l.get("told") and not l.get("declined")
+            and not isinstance(l.get("accepted"), str)]
+    if not keys:
+        return
+    for review in sorted(OUT_DIR.glob("review-*.md"), reverse=True):    # the names sort by date
+        try:
+            text = review.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        if any(key in text for key in keys):
+            try:
+                os.startfile(review)
+                log_run(f"OPENED for you: {review.name} · {len(keys)} sign{'s' if len(keys) != 1 else ''} "
+                        f"wait for your yes ({', '.join(keys)})")
+            except OSError as problem:
+                log_run(f"WAITING SIGNS NOT OPENED ({review.name}): {problem.strerror or problem} · "
+                        f"{', '.join(keys)} wait for your yes")
+            return
+    log_run(f"{len(keys)} sign{'s' if len(keys) != 1 else ''} wait for your yes, but no review names them: "
+            f"{', '.join(keys)}")
 
 
 def _untell(keys: list[str]) -> str:

@@ -1714,18 +1714,38 @@ const $ =(id) => document.getElementById(id);
 // (seen 2026-10-31: 176 silent errors in the Console). Once only: the
 // message itself goes to the Console through api(), and is refused too.
 let tokenRefused = false;
+let lostSaid = "";              // the "stopped answering" sentence on screen, if any
 async function api(path, body) {
   const options = { method: body ? "POST" : "GET", headers: { "X-App-Token": TOKEN } };
   if (body) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
   }
-  const response = await fetch(path, options);
-  if (response.status === 403 && !tokenRefused) {
+  // No answer, or one that is not ours: said here, once for every caller. A
+  // thrown error nobody said left Download on "Choose where to save it…" and
+  // a button grey with no word (final hunt, 2026-12-02).
+  const lost = (text) => {
+    // Once: rewritten every poll, a screen reader read it again and again,
+    // and a click to close it brought it back (round 27).
+    if ($("status-text").textContent !== text || $("status").classList.contains("hidden")) setStatus(text);
+    lostSaid = text;
+    const stop = new Error(text); stop.said = true; return stop;
+  };
+  let response;
+  try { response = await fetch(path, options); }
+  catch { throw lost(`${APP_NAME} stopped answering. Close it and open it again.`); }
+  // Answering again: that sentence is no longer true (round 25).
+  if (lostSaid && $("status-text").textContent === lostSaid) setStatus("");
+  lostSaid = "";
+  // A refused token: every caller stops here, said. Returned as an answer,
+  // a switch then said "Saved: …" and the folder box emptied (round 26).
+  if (response.status === 403) {
     tokenRefused = true;
-    setStatus("Teleloadzai restarted. Reload this page (F5) to continue.");
+    throw lost("Teleloadzai restarted. Reload this page (F5) to continue.");
   }
-  const answer = await response.json();
+  let answer;
+  try { answer = await response.json(); }
+  catch { throw lost(`${APP_NAME} gave an answer this page cannot read (${response.status}). Reload the page (F5).`); }
   // A settings change the server could not write: said here, once for
   // every caller, and the caller stops -- its "Saved: …" would be false
   // (hunt of 2026-11-08).
@@ -2379,7 +2399,12 @@ const setStatus = (text) => {
   $("status").classList.toggle("hidden", !text);
   // Kept in the Console too, after it fades (the user, 2026-10-26). A lost
   // line is not worth a message about it: the message itself is on screen.
-  if (text) api("/api/console/note", { text }).catch(() => {});
+  // Not through api(): api() says a lost answer with setStatus, and a dead
+  // app looped here without end (round 25 of the final hunt).
+  if (text) fetch("/api/console/note", {
+    method: "POST", headers: { "X-App-Token": TOKEN, "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+  }).catch(() => {});
 };
 
 /** A confirmation ("Saved…"): said, then gone after 4 s. */
@@ -3099,12 +3124,24 @@ function failButtons(job) {
  *  stays, so the link still says which video. */
 function reportLink(url) {
   try {
-    const link = new URL(url);
+    // A link typed without "https://" is kept as typed: new URL() refused it
+    // and the raw link, pass and all, went to the clipboard (round 28).
+    const link = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(url) ? url : "https://" + url);
+    const secret = /token|sign|auth|key|sess|expire|pass|secret/i;
     for (const key of [...link.searchParams.keys()]) {
-      if (/token|sign|auth|key|sess|expire|pass|secret/i.test(key)) link.searchParams.set(key, "[hidden]");
+      // Vimeo's "?h=…" is a private video's pass (round 25).
+      if (secret.test(key) || key === "h") link.searchParams.set(key, "[hidden]");
     }
+    // "user:pass@" and a "#sign=…" part were copied whole (final hunt,
+    // 2026-12-02): the name and pass go, a part after # with a pass goes.
+    if (link.username || link.password) { link.username = ""; link.password = ""; }
+    // An unlisted Vimeo video's pass is its second path part: vimeo.com/ID/HASH (round 26).
+    if (/(^|\.)vimeo\.com$/i.test(link.hostname)) {
+      link.pathname = link.pathname.replace(/^(\/\d+)\/[0-9a-f]{6,}(?=\/|$)/i, "$1/[hidden]");
+    }
+    if (link.hash && (secret.test(link.hash) || /=/.test(link.hash))) link.hash = "[hidden]";
     return link.toString().replace(/%5Bhidden%5D/g, "[hidden]");
-  } catch { return url; }
+  } catch { return String(url).split(/[?#]/)[0] + " [the rest hidden]"; }   // unreadable: no pass copied (round 28)
 }
 
 /** A failed row's report: what a bug report needs, the program's words
@@ -3692,7 +3729,8 @@ function jobRow(job) {
 
   const stop = row.querySelector(".cancel");
   if (stop) stop.addEventListener("click", async () => {
-    await api("/api/job/" + job.id + "/cancel", {});
+    const answer = await api("/api/job/" + job.id + "/cancel", {});
+    if (answer.error) setStatus("Error: " + answer.error);   // said, not lost (final hunt)
     refresh();
   });
   return row;
@@ -4434,7 +4472,10 @@ async function waitForInstall(id) {
     }
     if (!answer || !answer.progress) return { state: "error", error: (answer && answer.error) || `${APP_NAME} did not answer` };
     const progress = answer.progress[id];
-    if (!progress || progress.state !== "running") return progress || null;
+    // No entry: the install never started -- not "no answer after 30 minutes",
+    // which callers say for null (final hunt, 2026-12-02).
+    if (!progress) return { state: "error", error: "it did not start" };
+    if (progress.state !== "running") return progress;
     await new Promise((resolve) => setTimeout(resolve, 800));
   }
   return null;
@@ -4886,7 +4927,12 @@ async function pollConsoleOnce() {
   const epoch = consoleEpoch;
   try { data = await api("/api/console?since=" + consoleNext); } catch { return; }
   if (epoch !== consoleEpoch) return;     // cleared meanwhile: these lines are gone
-  if (data.error) return;     // refused: api() has said it; the lines shown stay
+  // A refusal is thrown and said by api(); an error answer is said here, once
+  // (it was "api() has said it" -- it had not, round 28). The lines shown stay.
+  if (data.error) {
+    if ($("status-text").textContent !== data.error) setStatus(data.error);
+    return;
+  }
   const box = $("con-box");
   // A line number the server no longer has (Teleloadzai restarted): start again.
   if (data.next < consoleNext) { box.textContent = ""; consoleNext = 0; return pollConsoleOnce(); }
@@ -4992,7 +5038,7 @@ $("con-bar").addEventListener("submit", async (event) => {
   consoleEpoch++;
   if (commandRunning) {
     try { await api("/api/console/stop", {}); }
-    catch { setStatus(silent); return; }
+    catch (problem) { if (!(problem && problem.said)) setStatus(silent); return; }
     pollConsole();
     return;
   }
@@ -5000,7 +5046,7 @@ $("con-bar").addEventListener("submit", async (event) => {
   if (!tool) { setStatus("Install a program on Programs first."); return; }
   let answer;
   try { answer = await api("/api/console/run", { tool, args: $("con-args").value }); }
-  catch { setStatus(silent); return; }
+  catch (problem) { if (!(problem && problem.said)) setStatus(silent); return; }
   if (answer.error) { setStatus(answer.error); return; }
   showCommand(answer.command);
   pollConsole();
@@ -5023,7 +5069,7 @@ $("con-clear").addEventListener("click", () => twoClicks($("con-clear"), "Clear 
   let answer;
   // Our server gone: the click said nothing (round 35 of the hunt).
   try { answer = await api("/api/console/clear", {}); }
-  catch { setStatus(`${APP_NAME} did not answer, so the Console was not cleared. Restart ${APP_NAME}.`); return; }
+  catch (problem) { if (!(problem && problem.said)) setStatus(`${APP_NAME} did not answer, so the Console was not cleared. Restart ${APP_NAME}.`); return; }
   if (answer.error) return;   // not cleared on the server: the lines stay shown, api() said why
   // Raised again: a look sent between the first raise and the server's
   // clear carried the new number and could bring old lines back (round 13).
@@ -5039,7 +5085,7 @@ $("con-copy").addEventListener("click", async () => {
 $("con-save").addEventListener("click", async () => {
   let answer;
   try { answer = await api("/api/console/save", {}); }
-  catch { setStatus(`${APP_NAME} did not answer, so nothing was saved. Restart ${APP_NAME}.`); return; }
+  catch (problem) { if (!(problem && problem.said)) setStatus(`${APP_NAME} did not answer, so nothing was saved. Restart ${APP_NAME}.`); return; }
   if (answer.error) setStatus("Not saved: " + answer.error);
   else if (!answer.cancelled) notify(`Saved: ${answer.path}`);
 });
@@ -5057,6 +5103,7 @@ for (const item of document.querySelectorAll(".side [data-go]")) {
 
 async function loadToolChoices() {
   const data = await api("/api/tool-choices");
+  if (data.error) { setStatus(data.error); return; }      // not an empty Sites page (round 28)
   siteTools = data.sites || [];
   renderSites();
 }
@@ -5123,12 +5170,14 @@ $("probe-update").addEventListener("click", async () => {
   const id = $("probe-update").dataset.tool;
   $("probe-update").disabled = true;
   $("probe-update").textContent = "Updating…";
-  await installTool(id);
+  // A lost answer (said by api) left it grey on "Updating…" (round 26).
+  try { await installTool(id); }
+  catch { $("probe-update").disabled = false; $("probe-update").textContent = "Update failed. Try again"; return; }
   const result = await waitForInstall(id);
   $("probe-update").disabled = false;
   if (!result || result.state === "error") {
     $("probe-update").textContent = "Update failed. Try again";
-    setStatus(`The update did not finish: ${(result && result.error) || "no answer after 6 minutes"}.`);
+    setStatus(`The update did not finish: ${(result && result.error) || "no answer after 30 minutes"}.`);
     return;
   }
   read();                     // the same link, with the new version
@@ -5138,7 +5187,12 @@ $("need-tool-install").addEventListener("click", async () => {
   const id = $("need-tool-install").dataset.tool;
   $("need-tool-install").disabled = true;
   $("need-tool-text").textContent = "Installing… this can take a moment.";
-  await installTool(id);
+  try { await installTool(id); }
+  catch {                                     // said by api; not left grey (round 26)
+    $("need-tool-install").disabled = false;
+    $("need-tool-text").textContent = "The install could not be started. Try again.";
+    return;
+  }
   const result = await waitForInstall(id);
   $("need-tool-install").disabled = false;
   if (result && result.state === "error") {
@@ -5201,7 +5255,8 @@ async function useClipboard(asked) {
   try {
     answer = await api("/api/clipboard", { asked });
   } catch (problem) {
-    if (asked) setStatus(`${APP_NAME} did not answer. Restart ${APP_NAME}.`);
+    // api() already said a lost answer (reload, or restart): not overwritten (round 27).
+    if (asked && !(problem && problem.said)) setStatus(`${APP_NAME} did not answer. Restart ${APP_NAME}.`);
     return;
   }
   if (answer.error) { if (asked) setStatus(answer.error); return; }
@@ -5720,13 +5775,20 @@ async function readEach() {
   const mine = ++eachRead;
   const todo = batch.filter((i) => i.tool && i.info === undefined);
   let next = 0;
+  let lostEach = "";
   const worker = async () => {
     while (next < todo.length) {
       const item = todo[next++];
       if (!(item.found && item.found.read_by)) { item.info = null; continue; }
       let info;
-      try { info = await api("/api/probe", { url: item.url, row: true }); }
-      catch (problem) { info = { error: String(problem) }; }
+      if (lostEach) info = { error: lostEach };       // stopped answering: not asked again (round 27)
+      else {
+        try { info = await api("/api/probe", { url: item.url, row: true }); }
+        catch (problem) {
+          if (problem && problem.said) lostEach = "Teleloadzai stopped answering";
+          info = { error: lostEach || String(problem) };
+        }
+      }
       if (mine !== eachRead) return;
       item.info = info.error ? null : info;
       item.titleFailed = Boolean(info.error);
@@ -5862,11 +5924,18 @@ async function readMany(links) {
   // Four at a time: each may follow a short link over the network.
   const items = batch;
   let next = 0;
+  // A lost answer (said once by api) stops the reading: the rest are marked
+  // "not read" without asking 50 more times (round 27).
+  let gone = "";
   const worker = async () => {
     while (next < items.length) {
       const item = items[next++];
+      if (gone) { item.found = { error: gone }; continue; }
       try { item.found = await api("/api/detect", { url: item.url }); }
-      catch (problem) { item.found = { error: String(problem) }; }
+      catch (problem) {
+        if (problem && problem.said) gone = "not read: Teleloadzai stopped answering";
+        item.found = { error: gone || String(problem) };
+      }
       if (mine === readNumber) renderBatch();
     }
   };
@@ -6104,8 +6173,9 @@ $("batch-folder-change").addEventListener("click", async () => {
   const button = $("batch-folder-change");
   button.disabled = true;
   setStatus("Choose the folder for these downloads…");
-  const chosen = await api("/api/pick-folder", {});
-  button.disabled = false;
+  let chosen;
+  try { chosen = await api("/api/pick-folder", {}); }
+  finally { button.disabled = false; }       // a lost answer left it grey (round 26)
   if (chosen.error) { setStatus("Error: " + chosen.error); return; }
   setStatus("");
   if (chosen.cancelled || !chosen.folder) return;
@@ -6737,7 +6807,21 @@ function renderSites() {
           for (const other of pick.children) other.setAttribute("aria-pressed", String(other === button));
           site.tools.chosen = tool.id;
           sayWhy();
-          await api("/api/settings", { tool_choice: { [site.id]: tool.id } });
+          const saved = await api("/api/settings", { tool_choice: { [site.id]: tool.id } });
+          // An error answer said "Saved" (final hunt, 2026-12-02): the
+          // buttons go back to what the server holds, and the reason is said.
+          if (saved.error) { setStatus("Not saved: " + saved.error); loadToolChoices(); return; }
+          // The server drops a program it no longer offers and still answers:
+          // "Saved" only when the list it holds says so.
+          const held = await api("/api/tool-choices");
+          const now = (held.sites || []).find((s) => s.id === site.id);
+          // Another button pressed since: its own press says what it saved
+          // (a false "Not saved" on a quick second press, round 25).
+          if (site.tools.chosen !== tool.id) return;
+          if (!now || now.chosen !== tool.id) {
+            setStatus(`Not saved: ${tool.name} is no longer offered for ${site.name}. The list is shown again.`);
+            siteTools = held.sites || []; renderSites(); return;
+          }
           notify(`Saved: ${site.name} uses ${tool.name}.`);
         });
         pick.appendChild(button);
@@ -6870,8 +6954,11 @@ async function watchLogin(name) {
   const mine = ++loginWatch;
   // A look with no answer ended this watcher with no word, "Waiting for
   // you" left up (round 62): a few misses are retried, then it is said.
-  const lost = () => setStatus("Teleloadzai stopped answering while the log-in window was open. "
-    + "Reload the page (F5) to see whether the log-in worked.");
+  const lost = () => {
+    setStatus("Teleloadzai stopped answering while the log-in window was open. "
+      + "Reload the page (F5) to see whether the log-in worked.");
+    $("login-waiting").classList.add("hidden");   // its "closes by itself" was no longer true (round 26)
+  };
   // Start from the outcome already known, or a second log-in in the same
   // session would announce the FIRST one's result.
   const before = await loopCall("/api/login/state", {});
@@ -6947,9 +7034,12 @@ function loginMessage(result, name) {
 $("login-done").addEventListener("click", async () => {
   $("login-done").disabled = true;
   $("login-waiting-text").textContent = "Taking the cookies…";
-  const result = await api("/api/login/finish", {});
-  $("login-done").disabled = false;
-  $("login-waiting").classList.add("hidden");
+  let result;
+  try { result = await api("/api/login/finish", {}); }
+  finally {                                   // a lost answer left it on "Taking the cookies…" (round 26)
+    $("login-done").disabled = false;
+    $("login-waiting").classList.add("hidden");
+  }
   if (result.error) { cookieError(result.error); return; }
   if (!result.kept) {
     cookieError("No cookies came back: the log-in may not have finished. Try again.");
@@ -7018,6 +7108,8 @@ const NEED_WORDS = { visit: "A visit is enough", none: "Works without a log-in",
 
 async function loadCookies() {
   const result = await api("/api/cookies");
+  // An error answer drew "None saved" and hid Forget (round 28): said, the page left as it was.
+  if (result.error) { setStatus(result.error); return; }
   siteNeeds = result.needs || {};
   renderCookies(result.cookies);
   renderLogin(result.login_platforms || [], result.login_blocked);
@@ -7116,6 +7208,8 @@ function showSettings(settings, start = true) {
     ? `Works with ${sites.slice(0, 5).join(", ")} and ${sites.length - 5} other sites.` : "";
   fillQualities();
   const settings = await api("/api/settings");
+  // Not read at all: said, not a page of defaults with an empty folder box (round 28).
+  if (settings.error) setStatus(`The settings could not be read: ${settings.error}`);
   // A damaged settings file: said, never a silent return to the defaults.
   if (settings.load_problem) {
     setStatus(settings.load_problem);

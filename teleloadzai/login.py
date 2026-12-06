@@ -282,6 +282,30 @@ def prove(platform_id: str, refused_for_login: bool) -> bool:
     return True
 
 
+def close_keeping() -> int:
+    """The app is closing during a log-in: the cookies the window's watcher
+    already read are kept, as when the user closes the window by hand
+    (decision 36), then the window is shut. Returns how many were kept."""
+    global _window, _open_for
+    with _lock:
+        window, platform_id, read = _window, _open_for, list(_last_read)
+        _window, _open_for = None, ""
+        _last_read.clear()
+    if window is None:
+        return 0
+    kept = 0
+    try:
+        kept = cookies.merge_lines(read) if read else 0
+        _report(platform_id, kept, "closed")
+    except Exception as problem:
+        _report(platform_id, 0, "closed", cookies.redact(str(problem)))
+    try:
+        window.destroy()
+    except Exception:
+        pass                            # already gone
+    return kept
+
+
 def site_state(platform_id: str) -> str:
     """One site's state now, by the same rule as its sign: "logged_in",
     "expired", "visited" or "none" (`needs.py` reads it after a download)."""
@@ -569,6 +593,10 @@ def home_url(platform_id: str) -> str:
 
 _window = None                  # the login window, while one is open
 _open_for = ""                  # which platform it belongs to
+# The open window's cookies as last read by its watcher (memory only): the
+# app closing during a log-in keeps them, as closing the window by hand does
+# (round 28 -- the round-27 close threw them away).
+_last_read: list[str] = []
 
 
 def open_for(platform_id: str) -> dict:
@@ -597,6 +625,7 @@ def open_for(platform_id: str) -> dict:
         if _window is not None:
             raise LoginError("a log-in window is already open. Finish that one first")
         name = next((p.name for p in PLATFORMS if p.id == platform_id), platform_id)
+        _last_read.clear()              # never an earlier window's cookies
         # A non-main thread after start(): pywebview then creates the window
         # at once. The HTTP handler that calls this IS such a thread.
         _window = webview.create_window(
@@ -829,6 +858,9 @@ def _watch(window, platform_id: str, start: str, closed: threading.Event) -> Non
         if on_site:
             try:
                 latest = _only_site(_netscape_lines(window.get_cookies() or []), platform_id)
+                with _lock:
+                    if _window is window:
+                        _last_read[:] = latest
             except Exception:
                 pass            # a page still loading; the next look will do
             logged_in = any(f"\t{name}\t" in line for name in session for line in latest)
@@ -837,6 +869,14 @@ def _watch(window, platform_id: str, start: str, closed: threading.Event) -> Non
                 try:
                     kept = finish()
                 except Exception as problem:
+                    # Closed by hand at that very instant: the cookies already
+                    # read are kept, as when it is closed by hand (round 27).
+                    if closed.is_set() and latest:
+                        try:
+                            _report(platform_id, cookies.merge_lines(latest), "closed")
+                            return
+                        except Exception:
+                            pass
                     _report(platform_id, 0, "auto", cookies.redact(str(problem)))
                     return
                 _report(platform_id, kept, "auto")
@@ -891,10 +931,12 @@ def finish() -> int:
             # The window closes below in every case: the old advice ("leave
             # the window open… press the button again") could not be
             # followed (silent-failure hunt, 2026-11-22).
+            # No cause given: any failure of the window's engine lands here,
+            # not only a slow site (final hunt, 2026-12-02; decision 38).
             raise LoginError(
-                "The site took too long to answer, so the cookies could not be "
-                "read, and the log-in window was closed. Open the log-in again "
-                "on the Sites page: you may need to log in once more."
+                "The cookies could not be read from the log-in window "
+                f"({type(problem).__name__}), and the window was closed. Open the "
+                "log-in again on the Sites page: you may need to log in once more."
             ) from problem
 
         fresh = _only_site(_netscape_lines(jar), platform_id)
