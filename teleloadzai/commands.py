@@ -204,7 +204,10 @@ def run(tool_id: str, text: str, folder: Path) -> None:
             raise CommandError(f"{shown} could not start: {problem.strerror or problem}.") from problem
         _tool = tool_id
         process = _process
-    children.bind(process)
+    if not children.bind(process):
+        # Said, not assumed (round 25): untied, it goes on after a crash.
+        console.add(LINE, "Teleloadzai: Windows refused to tie this command to Teleloadzai. "
+                    "Stop it before closing: if Teleloadzai crashes, it goes on.", "err")
     threading.Thread(target=_read, args=(process, shown), daemon=True).start()
 
 

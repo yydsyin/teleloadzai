@@ -43,6 +43,7 @@ _lock = threading.Lock()
 _timer: threading.Timer | None = None
 _shows: "queue.Queue[tuple[str, str]]" = queue.Queue()
 _started = False
+_closed = False         # the app is closing: no new icon (round 28)
 
 
 def set_app_id() -> None:
@@ -137,7 +138,7 @@ def _flush() -> None:
         wanted = enabled()
     except Exception:
         wanted = True
-    if ends and wanted and not window_in_front():
+    if ends and wanted and not window_in_front() and not _closed:
         _start()
         _shows.put(words(ends))
         _wake()
@@ -292,6 +293,14 @@ def _loop(ready: threading.Event) -> None:
 def close() -> None:
     """When the app closes: no icon may stay in the notification area. The
     loop's own thread removes it; we wait for that, a little."""
+    global _closed, _timer
+    # A grouping timer still running made a NEW icon after this, left behind
+    # when the process ended (round 28): stopped, and nothing starts again.
+    with _lock:
+        _closed = True
+        if _timer is not None:
+            _timer.cancel()
+            _timer = None
     if _hwnd:
         ctypes.windll.user32.PostMessageW(ctypes.c_void_p(_hwnd), _STOP, 0, 0)
     if _thread is not None:

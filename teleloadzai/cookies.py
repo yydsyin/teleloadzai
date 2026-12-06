@@ -147,7 +147,16 @@ def for_one_run(path: Path | None) -> Iterator[Path | None]:
             try:
                 if (_generation == started and COOKIE_FILE.is_file()
                         and copy.is_file() and _whole_jar(copy)):
-                    copy.replace(COOKIE_FILE)
+                    # Only our sites come back: a tool's jar with a Google or
+                    # ad site's cookies went into ours whole, until the next
+                    # start (round 29, probed; decision 36).
+                    rows = _rows(copy.read_text(encoding="utf-8").splitlines())
+                    known = known_domains()
+                    keep = [raw for domain, _when, raw in rows if _known_match(domain, known) is not None]
+                    if len(keep) == len(rows):
+                        copy.replace(COOKIE_FILE)
+                    else:
+                        _write_store(keep)
                     _changed()          # a second run's older jar must not win
             except OSError:
                 pass                    # ours stays as it was: nothing lost
@@ -341,8 +350,14 @@ _LONG_TOKEN = re.compile(r"[A-Za-z0-9_\-+/=.%|]{24,}")
 # A quote may close the name ({'Authorization': 'Bearer …'}, JSON); an "x-"
 # header starts a word, so HLS's "#EXT-X-KEY:" and "max-keyint=" keep their
 # words (round 36).
-_COOKIE_LINE = re.compile(r"((?:set-)?cookie['\"]?\s*[:=]\s*|(?:proxy-)?authorization['\"]?\s*[:=]\s*"
-                          r"|(?<![\w-])x-[a-z0-9-]*(?:token|key|auth)[a-z0-9-]*['\"]?\s*[:=]\s*).*",
+# "cookies" too, as a quoted key or with "=": KS-Downloader's field is
+# "cookies", and a 422 echo of it kept every value after the first (round 26,
+# probed). Never a bare "cookies:" -- our own words ("no cookies: <error>").
+# A backslash allowed before the quote: JSON inside a log line,
+# \"Cookie\":\"a=…\", showed the pass whole (round 28).
+_COOKIE_LINE = re.compile(r"((?:set-)?cookie(?:\\?['\"])?\s*[:=]\s*|cookies(?:\\?['\"]\s*[:=]|\s*=)\s*"
+                          r"|(?:proxy-)?authorization(?:\\?['\"])?\s*[:=]\s*"
+                          r"|(?<![\w-])x-[a-z0-9-]*(?:token|key|auth)[a-z0-9-]*(?:\\?['\"])?\s*[:=]\s*).*",
                           re.IGNORECASE)
 
 _HIDDEN = "[hidden]"
@@ -356,10 +371,38 @@ _HIDDEN = "[hidden]"
 _PASS_NAMES = (r"sessdata|bili_jct|dedeuserid|sid|ssid|sessionid|session_id|session|token|xsec_token|"
                r"access_token|refresh_token|mstoken|ttwid|sig|lsig|signature|key|api_key|auth|csrf|csrftoken|"
                r"ct0|auth_token|li_at|jsessionid|web_session|a1|passport_csrf_token|s_v_web_id|uid|"
-               r"password|passwd|secret")
+               r"password|passwd|secret|"
+               # camelCase and suffixed spellings (round 25, probed): the
+               # lookbehind keeps "Token" in "accessToken" from matching alone.
+               r"accesstoken|refreshtoken|authtoken|apikey|sessionid_ss|sessionkey")
 _PASS_PAIR = re.compile(r"(?i)(?<![A-Za-z-])(" + _PASS_NAMES + r")(\s*=\s*)[^&\s;,'\"<>)]+")
 _PASS_COLON = re.compile(r"(?i)(?<![A-Za-z-])(" + _PASS_NAMES + r"|bearer)(\s*:\s*)"
                          r"(?=[^\s'\"<>]*\d)[^\s;,'\"<>)]{6,}")
+# Three shapes the final hunt (2026-12-02) saw pass whole, each probed:
+# the name in quotes (JSON, a Python dict: {"sessdata": "abc123def"}), a bare
+# "Bearer abc12345" with no header before it, and a link's own log-in
+# ("https://bob:hunter2@proxy:8080", pip's words behind a proxy).
+# A quoted value goes to its closing quote, spaces and \" included ("my
+# secret pass" left " secret pass"); an unquoted one stops before { or [, so
+# "auth": {...} is not cut up (round 25).
+# A line cut before the closing quote ('"token": "abc123' at a width limit)
+# hides to the end of the line (round 26).
+# The quotes may be escaped too: {\"token\": \"abc\"}, a body quoted inside
+# another program's error (round 27).
+_PASS_QUOTED = re.compile(r"(?i)(\\?['\"])(" + _PASS_NAMES + r")\1(\s*[:=]\s*)"
+                          r"(?:(\\?['\"])(?:(?!\4)\\.|(?!\4)[^\n])*(?:\4|(?=\n)|$)|[^'\"\\\s,;{}\[\]<>)]+)")
+# A web server's "this field is wrong" echo (FastAPI, which TikTokDownloader
+# uses): {"loc":["body","cookie"],"input":"a=b; c=d"} -- the field's name in
+# "loc", its value under "input" (round 27).
+# Bounded: unbounded, a 40,000-character line of '"loc":["' repeated took
+# 9.8 s in the Console's reader (round 29, probed).
+_ECHOED_INPUT = re.compile(r"(?i)(\"loc\"\s*:\s*\[[^\]]{0,200}\"(?:cookies?|" + _PASS_NAMES + r")\"[^\]]{0,200}\]"
+                           r"[^{}]{0,400}?\"input\"\s*:\s*)(\"(?:\\.|[^\"\\])*\"|[^,}\]]+)")
+_BEARER = re.compile(r"(?i)\b(bearer\s+)(?=[^\s'\"<>]*\d)[^\s;,'\"<>)]{6,}")
+# Up to the LAST "@" before the path: "bob@mail.com:hunter2@proxy" (a raw @
+# in the name, as people type HTTP_PROXY) showed whole (round 25).
+# Bounded: unbounded, a 50,000-character line of "a:" pairs took 1.9 s (round 26).
+_URL_LOGIN = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)(?=[^/\s]{0,256}:[^/\s]{0,256}@)[^/\s]{0,512}@")
 
 
 def redact(text: str) -> str:
@@ -380,6 +423,11 @@ def redact(text: str) -> str:
     cleaned = _COOKIE_LINE.sub(lambda m: m.group(1) + _HIDDEN, text)
     cleaned = _PASS_PAIR.sub(lambda m: m.group(1) + m.group(2) + _HIDDEN, cleaned)
     cleaned = _PASS_COLON.sub(lambda m: m.group(1) + m.group(2) + _HIDDEN, cleaned)
+    cleaned = _ECHOED_INPUT.sub(lambda m: m.group(1) + '"' + _HIDDEN + '"', cleaned)
+    cleaned = _PASS_QUOTED.sub(lambda m: m.group(1) + m.group(2) + m.group(1) + m.group(3)
+                               + (m.group(4) or "") + _HIDDEN + (m.group(4) or ""), cleaned)
+    cleaned = _BEARER.sub(lambda m: m.group(1) + _HIDDEN, cleaned)
+    cleaned = _URL_LOGIN.sub(lambda m: m.group(1) + _HIDDEN + "@", cleaned)
     return _LONG_TOKEN.sub(_HIDDEN, cleaned)
 
 

@@ -1298,6 +1298,11 @@ class Queue:
                         cap = (f"It ran without your log-in, so {job.tool} gives {top}p at most.")
                         note = f"{note} {cap}".strip() if note else cap
                     job.note = note
+                    # A playlist where others really came down: a skipped
+                    # video's reason (our MP3 copy left beside his) is not
+                    # shown on a done row -- said in its note (round 26).
+                    if not job.skipped and job.skip_reason and job.skip_reason not in job.note:
+                        job.note = f"{job.note} {job.skip_reason}".strip()
                     job.state = DONE
                     job.percent = "100%"
                     # The post's old rows go only when this run got the post

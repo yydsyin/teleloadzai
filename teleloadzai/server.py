@@ -41,6 +41,10 @@ _settings_change = threading.RLock()
 # A damaged settings file, said once on the page (GET /api/settings).
 settings_problem = ""
 _settings_stuck = False         # damaged and not set aside: never written over
+# The last settings read whole: used while Windows refuses a read for a moment
+# (round 28: a download started then took the default folder and log-ins off,
+# and nothing said it -- the problem shows only when the page asks).
+_last_stored: dict | None = None
 
 
 def _set_aside_settings() -> dict:
@@ -96,7 +100,7 @@ def load_settings() -> dict:
     # refused (seen on this PC 2026-11-01), and a refused read would give the
     # DEFAULTS -- cookies off, the default folder -- for the next save to
     # write over every setting.
-    global _settings_stuck, settings_problem
+    global _settings_stuck, settings_problem, _last_stored
     with _settings_lock:
         try:
             stored = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
@@ -104,19 +108,23 @@ def load_settings() -> dict:
                 raise ValueError("not a table")
         except ValueError:
             stored = _set_aside_settings()
+            _last_stored = json.loads(json.dumps(stored))
         except FileNotFoundError:
             stored = {}                 # the first start, or the file removed by hand
             _settings_recovered()
+            _last_stored = {}
         except OSError as problem:
             # Held by another program (an antivirus, OneDrive): the defaults
             # for now, but never saved over the real file (hunt of 2026-11-08).
             _settings_stuck = True
+            kept = _last_stored is not None
             settings_problem = (f"Your settings file could not be read ({problem.strerror}): "
-                                f"Teleloadzai uses its usual settings, and changes are not saved "
-                                f"until it can be read.")
-            stored = {}
+                                f"Teleloadzai uses {'the settings it read last' if kept else 'its usual settings'}, "
+                                f"and changes are not saved until it can be read.")
+            stored = json.loads(json.dumps(_last_stored)) if kept else {}
         else:
             _settings_recovered()
+            _last_stored = json.loads(json.dumps(stored))     # a copy: never changed through a caller
     # A value of the wrong kind (written by hand) is that setting's default:
     # `"record_minutes": "abc"` stopped the app at start, with no window
     # (hunt of 2026-11-08).
@@ -292,8 +300,13 @@ def save_settings(settings: dict) -> bool:
             return False    # the file could not be read or set aside: said, kept
         temp = SETTINGS_FILE.with_name(SETTINGS_FILE.name + ".tmp")
         try:
-            temp.write_text(json.dumps(settings, indent=2), encoding="utf-8")
+            text = json.dumps(settings, indent=2)
+            temp.write_text(text, encoding="utf-8")
             os.replace(temp, SETTINGS_FILE)
+            # The copy used while a read is refused follows every save: left
+            # behind, "Use my log-ins" switched off came back ON (round 29).
+            global _last_stored
+            _last_stored = json.loads(text)
         except OSError:
             # Refused by Windows: said by the caller, and no
             # "settings.json.tmp" left beside it (seen 2026-11-08).
@@ -678,6 +691,14 @@ _installs_lock = threading.Lock()
 
 
 def _set_install(tool_id: str, **fields) -> None:
+    # Washed like its Console line: pip's last words can hold a proxy's
+    # "user:pass@" (final hunt, 2026-12-02; decision 37).
+    # Our own link is kept whole: washed, "Install a newer one from
+    # https:[hidden]" lost the one step the row gives (round 29).
+    if isinstance(fields.get("error"), str):
+        mark = "\x00python-page\x00"
+        washed = cookies.redact(fields["error"].replace(tools.PYTHON_DOWNLOAD_PAGE, mark))
+        fields["error"] = washed.replace(mark, tools.PYTHON_DOWNLOAD_PAGE)
     with _installs_lock:
         _installs.setdefault(tool_id, {}).update(fields)
 
@@ -687,7 +708,7 @@ def start_install(tool_id: str) -> dict:
     with _installs_lock:
         current = _installs.get(tool_id)
         if current and current.get("state") == "running":
-            return current
+            return dict(current)        # a copy: the live one changes while it is sent (round 25)
         _installs[tool_id] = {"state": "running", "stage": "starting",
                               "percent": 0, "error": ""}
 
@@ -1732,7 +1753,8 @@ def claim(port: int = 8777) -> ThreadingHTTPServer:
 def holder_is_us(port: int) -> bool:
     """Is the program on this port another Teleloadzai? Asked, not guessed."""
     try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=2) as answer:
+        # This PC, never the user's proxy (toolservers.LOCAL).
+        with toolservers.LOCAL.open(f"http://127.0.0.1:{port}/", timeout=2) as answer:
             return f"<title>{APP_NAME}".encode() in answer.read(4096)
     except Exception:
         return False
@@ -1762,7 +1784,11 @@ def serve(port: int = 8777, open_browser: bool = True,
 
         threading.Timer(0.4, webbrowser.open, args=(url,)).start()
     try:
-        threading.Event().wait()
+        # A sleep, not Event().wait(): on Windows Ctrl+C cannot break a lock
+        # wait, so "stop: Ctrl+C" did nothing and the close never ran (round
+        # 25, probed by the hunter).
+        while True:
+            time.sleep(1)
     except KeyboardInterrupt:
         print("\nstopped.")
     finally:

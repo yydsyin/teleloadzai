@@ -255,18 +255,31 @@ class _Server:
                     )
 
             self._said = []
-            self._process = subprocess.Popen(
-                [str(exe), *self._args],
-                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                text=True, encoding="utf-8", errors="replace", bufsize=1,
-                cwd=str(exe.parent),        # its Volume/ folder lives beside it
-                creationflags=_NO_WINDOW,
-            )
+            try:
+                self._process = subprocess.Popen(
+                    [str(exe), *self._args],
+                    stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    text=True, encoding="utf-8", errors="replace", bufsize=1,
+                    cwd=str(exe.parent),        # its Volume/ folder lives beside it
+                    creationflags=_NO_WINDOW,
+                )
+            except OSError as problem:
+                # Blocked or quarantined: Windows' bare "[WinError 5]" reached
+                # the row without the program's name (round 27). No cause given.
+                self._process = None
+                raise ToolServerError(f"{self.name} could not be started: "
+                                      f"{problem.strerror or problem}.") from problem
             # It dies with Teleloadzai even when the app is killed: closing
             # the console used to leave it listening on 0.0.0.0, with the
             # user's cookie, until the PC restarted (children.py).
-            children.bind(self._process)
+            if not children.bind(self._process):
+                # Said, not assumed (final hunt, 2026-12-02): without the job,
+                # a crash of Teleloadzai leaves this server open.
+                from . import console
+                console.add("app", f"Teleloadzai: Windows refused to tie {self.name}'s server "
+                            "to Teleloadzai. It is stopped as usual when its job ends; if "
+                            "Teleloadzai crashes, it may stay open until the PC restarts.", "err")
             reader = threading.Thread(
                 target=self._answer_prompts, args=(self._process,), daemon=True)
             reader.start()
@@ -380,23 +393,42 @@ def port_holder(port: int) -> str:
 # talking to it
 # --------------------------------------------------------------------------
 
+# Our servers are on this PC: never through the user's proxy. Python's urlopen
+# sends 127.0.0.1 to an HTTP_PROXY too, and the body carries the user's cookie
+# -- in plain HTTP to whatever the proxy is (final hunt, 2026-12-02: seen with
+# HTTP_PROXY set, the call went to the proxy; with this opener, to us).
+LOCAL = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
 def _post(path: str, body: dict, timeout: float = 90.0,
           server: _Server = TIKTOK) -> dict:
     data = json.dumps(body).encode("utf-8")
     request = urllib.request.Request(
         server.base + path, data=data, headers={"Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as answer:
+        with LOCAL.open(request, timeout=timeout) as answer:
             said = json.loads(answer.read().decode("utf-8"))
         # A list or a word, not an object: every caller's `.get` gave the row
         # Python's "'list' object has no attribute 'get'" (round 14).
         if not isinstance(said, dict):
             raise ToolServerError(f"{server.name} answered something Teleloadzai does not understand")
         return said
+    except urllib.error.HTTPError as problem:
+        # It answered, with an error: "did not answer" was false and its own
+        # words were lost (round 25). Washed: the body may echo the cookie.
+        try:
+            words = problem.read(400).decode("utf-8", "replace")
+        except (OSError, http.client.HTTPException):    # cut mid-body: round 27
+            words = ""
+        words = " ".join(cookies.redact(words).split())[:200]
+        raise ToolServerError(f"{server.name} answered with an error (HTTP {problem.code} {problem.reason})"
+                              + (f": {words}" if words else "")) from problem
     except urllib.error.URLError as problem:
         raise ToolServerError(
             f"{server.name} did not answer: {problem.reason}") from problem
-    except json.JSONDecodeError as problem:
+    except ValueError as problem:
+        # Not JSON -- or not UTF-8 at all, a UnicodeDecodeError that escaped
+        # as raw Python words (round 27). JSONDecodeError is a ValueError.
         raise ToolServerError(
             f"{server.name} answered something that is not JSON") from problem
     except (OSError, http.client.HTTPException) as problem:

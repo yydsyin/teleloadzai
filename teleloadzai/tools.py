@@ -18,6 +18,7 @@ Three kinds of tool:
 
 from __future__ import annotations
 
+import contextlib
 import errno
 import json
 import os
@@ -45,6 +46,10 @@ _cache_lock = threading.RLock()
 # slow is what the grids' pass 2 forbids).
 _pylibs_lock = threading.Lock()
 _pip_running = 0
+# One pip at a time in bin/pylibs: gallery-dl and yutto installed together
+# both replaced the packages they share (round 28). This lock only makes a
+# second INSTALL wait, said on its row -- no reader ever waits on it.
+_pip_lock = threading.Lock()
 # Decision 18, changed by the user 2026-10-21: every 6 hours, not 24. A site
 # that breaks gets its fix in yt-dlp within hours, and the app knew of it a
 # day later. 8 tools x 4 checks = 32 requests a day; GitHub allows 60 an hour.
@@ -713,8 +718,37 @@ def _download(url: str, target: Path, on_progress: ProgressFn | None, label: str
                        "Check the internet connection and try again")
 
 
+# One FFmpeg install at a time: two tools installed at once on a PC without
+# it each installed it, into the same ffmpeg.zip.part -- one row said
+# "damaged" or "not a Windows program" (round 26 of the final hunt).
+_ffmpeg_lock = threading.RLock()
+
+
+@contextlib.contextmanager
+def _ffmpeg_turn(on_progress: ProgressFn | None):
+    """The FFmpeg lock, taken ONCE and given back once; a wait for another
+    install of it is said, not frozen. (Round 26 returned the lock taken and
+    then entered it again: one release for two takes, the thread ended
+    owning it, and every later FFmpeg install waited forever -- round 27.)"""
+    if not _ffmpeg_lock.acquire(blocking=False):
+        if on_progress:
+            on_progress("waiting for FFmpeg's install to finish", 5)
+        _ffmpeg_lock.acquire()
+    try:
+        yield
+    finally:
+        _ffmpeg_lock.release()
+
+
 def install(tool_id: str, on_progress: ProgressFn | None = None) -> str:
     """Install or update one tool. Returns the version now installed."""
+    if tool_id == "ffmpeg":
+        with _ffmpeg_turn(on_progress):
+            return _install(tool_id, on_progress)
+    return _install(tool_id, on_progress)
+
+
+def _install(tool_id: str, on_progress: ProgressFn | None = None) -> str:
     tool = spec(tool_id)
     if tool is None:
         raise InstallError("unknown tool")
@@ -727,11 +761,14 @@ def install(tool_id: str, on_progress: ProgressFn | None = None) -> str:
     # brings FFmpeg with it. Without this, a fresh PC got yt-dlp from
     # "Install and continue", then "ffmpeg is not installed" on Download.
     if tool_id != "ffmpeg" and installed_path("ffmpeg") is None:
-        try:
-            install("ffmpeg", on_progress)
-        except InstallError as problem:
-            raise InstallError(f"FFmpeg, which every download needs, could not be "
-                               f"installed: {problem}") from problem
+        with _ffmpeg_turn(on_progress):
+            # Installed meanwhile by the other one: not downloaded twice.
+            if installed_path("ffmpeg") is None:
+                try:
+                    install("ffmpeg", on_progress)
+                except InstallError as problem:
+                    raise InstallError(f"FFmpeg, which every download needs, could not be "
+                                       f"installed: {problem}") from problem
 
     release: dict = {}
     if tool.kind == "pip":
@@ -821,7 +858,15 @@ def _put_in_place(temporary: Path, target: Path, tool: ToolSpec) -> None:
             # No cause given: none is known (decision 38).
             raise InstallError(f"The new {tool.name} disappeared from the disk before it could be "
                                "put in place. The installed one was kept: try again.") from None
-    temporary.unlink(missing_ok=True)
+    # The new file itself may be what is held (an antivirus scanning it): its
+    # removal raised Windows' "[WinError 5] Access is denied", and the
+    # sentences below were never said (final hunt, 2026-12-02).
+    # And that tells which file was held: the new one, not the installed one.
+    try:
+        temporary.unlink(missing_ok=True)
+    except OSError:
+        raise InstallError(f"The new {tool.name} is held by another program and could not be "
+                           "put in place. The installed one was kept: try again in a moment.") from None
     # Our own daily check can hold it for minutes, not "a moment" (round 16).
     from . import paths
     if paths.quality_check_running():
@@ -881,8 +926,12 @@ def _install_zip(tool: ToolSpec, url: str, on_progress: ProgressFn | None) -> No
                         # (round 2 of the hunt, 2026-11-22).
                         # ...and the real reason: a new file gone from the disk is
                         # not "in use" (round 37 of the hunt).
+                        # ...and the new file itself held is not the installed one
+                        # "in use" (round 25: the wrong file was named).
                         why = (f"the new {target.name} disappeared from the disk before it could "
                                "be put in place" if "disappeared" in str(problem)
+                               else f"the new {target.name} is held by another program"
+                               if "is held by another program" in str(problem)
                                else f"{target.name} is in use by another program")
                         raise InstallError(f"{', '.join(done)} {'was' if len(done) == 1 else 'were'} updated, "
                                            f"but {why}. Update {tool.name} again in a moment.") from problem
@@ -1011,6 +1060,18 @@ def _install_pip(tool: ToolSpec, on_progress: ProgressFn | None) -> None:
             f"{tool.name} needs Python {need} or newer, and this PC has Python "
             f"{'.'.join(map(str, have))}. Install a newer one from {PYTHON_DOWNLOAD_PAGE}, "
             "then close and reopen Teleloadzai.")
+    if not _pip_lock.acquire(blocking=False):
+        if on_progress:
+            on_progress("waiting for another program's pip install to finish", 5)
+        _pip_lock.acquire()
+    try:
+        _install_pip_now(tool, python, on_progress)
+    finally:
+        _pip_lock.release()
+
+
+def _install_pip_now(tool: ToolSpec, python: str, on_progress: ProgressFn | None) -> None:
+    """pip itself, with `_pip_lock` held by the caller."""
     if on_progress:
         on_progress(f"installing {tool.name} with pip", 10)
 
@@ -1031,8 +1092,15 @@ def _install_pip(tool: ToolSpec, on_progress: ProgressFn | None) -> None:
             raise InstallError(f"pip took more than 15 minutes to install {tool.name} and was "
                                "stopped. Check the internet connection and try again.") from problem
         if finished.returncode != 0:
-            last = (finished.stderr or finished.stdout or "").strip().splitlines()
-            raise InstallError(last[-1] if last else "pip failed")
+            # pip's "[notice] A new release of pip…" comes after its error
+            # (its version check runs at the end): never the reason (round 25).
+            last = [line for line in (finished.stderr or finished.stdout or "").strip().splitlines()
+                    if line.strip() and not line.lstrip().startswith("[notice]")]
+            # ...but pip's own crash is "ERROR: Exception:" then a traceback whose
+            # last line is the reason: that one, not the bare heading (round 26).
+            errors = [line for line in last if line.lstrip().startswith("ERROR:")
+                      and not line.strip().endswith("Exception:")]
+            raise InstallError((errors or last or ["pip failed"])[-1])
         _drop_old_records()
     finally:
         with _pylibs_lock:
