@@ -233,7 +233,14 @@ def free_name(folder: Path, base: str, extension: str,
 # was read as Cancel (silent-failure hunt, 2026-10-18: exit 0 without this
 # line, exit 1 with it, on the same failing script).
 _FORCE_UTF8 = ("$ErrorActionPreference = 'Stop'\n"
-               "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8\n")
+               "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8\n"
+               # Sharp at the screen's scaling: PowerShell told Windows nothing,
+               # so at 175% the window was drawn at 100% and stretched -- blurry
+               # (the user, 2026-12-08; awareness 0 -> 2 seen, 0.24 s). Where it
+               # cannot be set (older Windows), the window still opens.
+               "try { Add-Type -Name Dpi -Namespace Tlz -MemberDefinition "
+               "'[DllImport(\"user32.dll\")] public static extern bool SetProcessDpiAwarenessContext(IntPtr value);'; "
+               "[void][Tlz.Dpi]::SetProcessDpiAwarenessContext([IntPtr]-4) } catch { }\n")
 
 
 class DialogError(RuntimeError):

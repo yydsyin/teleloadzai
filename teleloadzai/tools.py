@@ -110,6 +110,9 @@ class ToolSpec:
     # The form's language when it is not English, said in the first sentence
     # (decision 44: at most 3 short sentences in a hover box).
     report_form_lang: str = ""
+    # The program's own page, for About's "Project" column (model A,
+    # 2026-12-08): its GitHub project unless it lives elsewhere (FFmpeg).
+    homepage: str = ""
 
 
 SPECS: tuple[ToolSpec, ...] = (
@@ -130,7 +133,7 @@ SPECS: tuple[ToolSpec, ...] = (
              # The build's repository has no licence file (GitHub: 404); the
              # program says "GNU General Public License ... version 3 of the
              # License, or (at your option) any later version" (9.0.2).
-             licence="GPL-3.0 or later", licence_url="https://ffmpeg.org/legal.html"),
+             licence="GPL-3.0 or later", licence_url="https://ffmpeg.org/legal.html", homepage="https://ffmpeg.org"),
 
     ToolSpec("n-m3u8dl-re", "N_m3u8DL-RE", "nilaoda/N_m3u8DL-RE", "zip",
              what_for="Stream links (.m3u8, .mpd).",
@@ -302,7 +305,9 @@ def install_python_with_winget(timeout: float = 1800) -> dict:
              "--source", "winget", "--accept-package-agreements",
              "--accept-source-agreements"],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=timeout,
+            # No black window: started from pythonw (Teleloadzai.pyw), a
+            # console program opens its own (2026-12-08).
+            timeout=timeout, creationflags=_NO_WINDOW,
         )
     except subprocess.TimeoutExpired:
         return {"ok": False, "error": f"Windows took more than {int(timeout // 60)} minutes and was "
@@ -1562,6 +1567,7 @@ def status(tool_id: str, check_online: bool = True) -> dict:
         "report_ask": tool.report_ask,
         "report_alone": tool.report_alone,
         "report_form_lang": tool.report_form_lang,
+        "project_url": tool.homepage or f"https://github.com/{tool.issues_repo or tool.repo}",
         "essential": tool.essential,
         "kind": tool.kind,
         "needs_python": tool.needs_python,
