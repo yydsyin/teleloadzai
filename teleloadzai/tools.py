@@ -107,6 +107,9 @@ class ToolSpec:
     # The Console can run it alone (commands.RUNNABLE), so "works there?
     # then it is Teleloadzai's problem" can be checked.
     report_alone: bool = False
+    # The form's language when it is not English, said in the first sentence
+    # (decision 44: at most 3 short sentences in a hover box).
+    report_form_lang: str = ""
 
 
 SPECS: tuple[ToolSpec, ...] = (
@@ -118,8 +121,7 @@ SPECS: tuple[ToolSpec, ...] = (
              preview_repo="yt-dlp/yt-dlp-nightly-builds",
              licence="Unlicense", licence_url="https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE",
              report_alone=True,
-             report_ask="Before reporting: update yt-dlp on Programs, then run yt-dlp -v and the link in the Console. "
-                        "Fails there too? Report it with the whole output, in your own words (no AI text: their rule)."),
+             report_ask="First update yt-dlp, then try the link with yt-dlp -v in the Console."),
 
     ToolSpec("ffmpeg", "FFmpeg", "GyanD/codexffmpeg", "zip",
              what_for="Makes MP3s, and joins picture and sound.", essential=True,
@@ -136,8 +138,7 @@ SPECS: tuple[ToolSpec, ...] = (
              extract_only=("N_m3u8DL-RE.exe",),
              licence="MIT", licence_url="https://github.com/nilaoda/N_m3u8DL-RE/blob/main/LICENSE",
              report_alone=True,
-             report_ask="Before reporting: run N_m3u8DL-RE --log-level DEBUG and the link in the Console. "
-                        "Fails there too? Report it with the whole output."),
+             report_ask="First try the link with N_m3u8DL-RE --log-level DEBUG in the Console."),
 
     # No command line at all: `--help` opens a language menu (checked 2026-09-21).
     # version_args empty = never start it just to read a version.
@@ -152,8 +153,7 @@ SPECS: tuple[ToolSpec, ...] = (
              exe_name="DouK-Downloader.exe", asset_keywords=("Windows", "X64"),
              version_args=(),
              licence="GPL-3.0", licence_url="https://github.com/JoeanAmier/TikTokDownloader/blob/master/license",
-             report_ask="Their form is in Chinese. It asks what happened, the steps, and what you expected: "
-                        "paste the report from this row."),
+             report_ask="Paste this row's report, and say what you expected.", report_form_lang="Chinese"),
 
     # The same author's Kuaishou tool, driven the same way (by its server).
     # Its program is called `main.exe`; the release has an ARM64 twin, hence
@@ -164,8 +164,7 @@ SPECS: tuple[ToolSpec, ...] = (
              exe_name="main.exe", asset_keywords=("Windows", "X64"),
              version_args=(),
              licence="GPL-3.0", licence_url="https://github.com/JoeanAmier/KS-Downloader/blob/master/LICENSE",
-             report_ask="Their form is in Chinese. It asks what happened, the steps, and what you expected: "
-                        "paste the report from this row."),
+             report_ask="Paste this row's report, and say what you expected.", report_form_lang="Chinese"),
 
     # Ships two programs; the plain one is the command-line one. Without
     # exe_name we picked XHS-Downloader-GUI.exe, the graphical one.
@@ -174,8 +173,7 @@ SPECS: tuple[ToolSpec, ...] = (
              # "X64" for the same reason as TikTokDownloader (2.8 release).
              exe_name="XHS-Downloader.exe", asset_keywords=("Windows", "X64"),
              licence="GPL-3.0", licence_url="https://github.com/JoeanAmier/XHS-Downloader/blob/master/LICENSE",
-             report_ask="Their form is in Chinese. It asks what happened, the steps, and what you expected: "
-                        "paste the report from this row."),
+             report_ask="Paste this row's report, and say what you expected.", report_form_lang="Chinese"),
 
     ToolSpec("streamlink", "Streamlink", "streamlink/windows-builds", "zip",
              what_for="Records live streams.",
@@ -184,8 +182,7 @@ SPECS: tuple[ToolSpec, ...] = (
              # the same one (both BSD-2-Clause, read 2026-11-21).
              licence="BSD-2-Clause", licence_url="https://github.com/streamlink/streamlink/blob/master/LICENSE",
              issues_repo="streamlink/streamlink", report_alone=True,
-             report_ask="Before reporting: run streamlink --loglevel debug and the link in the Console. "
-                        "Fails there too? Report it with the whole output (their form asks for this log)."),
+             report_ask="First try the link with streamlink --loglevel debug in the Console."),
 
     ToolSpec("gallery-dl", "gallery-dl", "mikf/gallery-dl", "pip",
              what_for="Instagram and Pinterest photos and videos.",
@@ -193,8 +190,7 @@ SPECS: tuple[ToolSpec, ...] = (
              requires=("Python",),
              licence="GPL-2.0", licence_url="https://github.com/mikf/gallery-dl/blob/master/LICENSE",
              report_alone=True,
-             report_ask="Before reporting: run gallery-dl -v and the link in the Console. "
-                        "Fails there too? Report it with the whole output."),
+             report_ask="First try the link with gallery-dl -v in the Console."),
 
     # The second Bilibili tool, the user's choice 2026-11-09: with a log-in
     # it saved the whole 1080p video where yt-dlp's "Best" got a file
@@ -206,8 +202,7 @@ SPECS: tuple[ToolSpec, ...] = (
              python_min=(3, 11), requires=("Python",),
              licence="GPL-3.0", licence_url="https://github.com/yutto-dev/yutto/blob/main/LICENSE",
              report_alone=True,
-             report_ask="Their form is in Chinese. Check your internet first, then run yutto --debug and the link "
-                        "in the Console. Fails there too? Report it with the whole output."),
+             report_ask="First check your internet, then try the link with yutto --debug in the Console.", report_form_lang="Chinese"),
 
 )
 
@@ -1566,6 +1561,7 @@ def status(tool_id: str, check_online: bool = True) -> dict:
         "issues_url": f"https://github.com/{tool.issues_repo or tool.repo}/issues" if tool.report_ask else "",
         "report_ask": tool.report_ask,
         "report_alone": tool.report_alone,
+        "report_form_lang": tool.report_form_lang,
         "essential": tool.essential,
         "kind": tool.kind,
         "needs_python": tool.needs_python,
