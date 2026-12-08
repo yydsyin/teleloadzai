@@ -3649,10 +3649,14 @@ function jobRow(job) {
     const known = job.explain && job.explain.known;
     const programSide = job.error_from_tool && (!known || job.explain.action === "update");
     if (issue && tool && tool.issues_url && programSide) {
-      issue.dataset.tip = `Opens ${tool.name}'s issues page on GitHub. ${tool.report_ask} `
+      // Three short sentences at most (decision 44): what the click does,
+      // the check to do first, what to do with its result.
+      issue.dataset.tip = `Opens ${tool.name}'s issues on GitHub`
+        + (tool.report_form_lang ? ` (the form is in ${tool.report_form_lang}). ` : ". ")
+        + `${tool.report_ask} `
         + (tool.report_alone
-          ? "Works there? Then it is Teleloadzai's problem: use Report a problem on the About page."
-          : "It may also be Teleloadzai's problem: Report a problem is on the About page.");
+          ? "If it fails there too, report it in your own words; if not, use Report a problem on About."
+          : "The problem may also be ours: Report a problem is on About.");
       issue.setAttribute("aria-label", `Report to ${tool.name} on GitHub`);
       issue.classList.remove("hidden");
       issue.closest(".report").classList.add("has-issue");
