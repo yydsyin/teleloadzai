@@ -320,7 +320,8 @@ def main() -> int:
     QUEUE.rescued([(owner, path) for owner, path in rescued if owner], stuck)
 
     if args.no_browser or args.browser:
-        return serve_and_close(args.port, args.browser, httpd)
+        # --no-browser wins: "only run the server, open nothing" (round 30).
+        return serve_and_close(args.port, args.browser and not args.no_browser, httpd)
     return open_window(args.port, httpd)
 
 

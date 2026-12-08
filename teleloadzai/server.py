@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, urlsplit
 from . import commands, console, cookies, dialogs, explain, login, needs, notify, runners, signs, toolservers, tools, ytdlp
 from .config import APP_NAME, APP_REPO, APP_VERSION
 from .detect import Detection, detect
-from .jobs import DONE, ERROR, Queue, SameVideoBusy, TargetInUse, target_clashes
+from .jobs import DONE, ERROR, Queue, SameNameBusy, SameVideoBusy, TargetInUse, target_clashes
 from .paths import DATA_DIR, DEFAULT_DOWNLOAD_DIR, WEB_DIR, ensure_dirs
 from .platforms import PLATFORMS, tool_name
 
@@ -616,6 +616,9 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
     except SameVideoBusy:
         return {"error": "This video is already downloading to this folder. Wait for it to end, "
                          "or choose another folder."}, 409
+    except SameNameBusy as name:
+        return {"error": f"Another video with the same name (“{name}”) is already downloading to this "
+                         "folder. Download this one when it ends, or choose another folder."}, 409
     if job is None:
         return {"error": "that download is still running, or no longer exists"}, 409
     answer = job.as_dict()

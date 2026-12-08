@@ -286,8 +286,9 @@ def close_keeping() -> int:
     """The app is closing during a log-in: the cookies the window's watcher
     already read are kept, as when the user closes the window by hand
     (decision 36), then the window is shut. Returns how many were kept."""
-    global _window, _open_for
+    global _window, _open_for, _shutting
     with _lock:
+        _shutting = True                # a window still being created is shut by open_for
         window, platform_id, read = _window, _open_for, list(_last_read)
         _window, _open_for = None, ""
         _last_read.clear()
@@ -592,6 +593,12 @@ def home_url(platform_id: str) -> str:
 # --------------------------------------------------------------------------
 
 _window = None                  # the login window, while one is open
+# A window being created (outside the lock), and the app closing: created
+# under the lock, the main window's close handler (on the GUI thread, which
+# creation waits for) waited for the same lock -- the app never exited, and
+# the page's state poll waited behind the window too (round 30).
+_opening = False
+_shutting = False
 _open_for = ""                  # which platform it belongs to
 # The open window's cookies as last read by its watcher (memory only): the
 # app closing during a log-in keeps them, as closing the window by hand does
@@ -607,7 +614,7 @@ def open_for(platform_id: str) -> dict:
     here would freeze the app behind a window nobody has finished with, which
     is the mistake decision 23 already records about the "Save as" dialog.
     """
-    global _window, _open_for
+    global _window, _open_for, _opening
 
     problem = unavailable_reason()
     if problem:
@@ -622,17 +629,35 @@ def open_for(platform_id: str) -> dict:
     _keep_popups_inside()
 
     with _lock:
-        if _window is not None:
+        if _window is not None or _opening:
             raise LoginError("a log-in window is already open. Finish that one first")
+        if _shutting:
+            raise LoginError("Teleloadzai is closing")
         name = next((p.name for p in PLATFORMS if p.id == platform_id), platform_id)
         _last_read.clear()              # never an earlier window's cookies
-        # A non-main thread after start(): pywebview then creates the window
-        # at once. The HTTP handler that calls this IS such a thread.
-        _window = webview.create_window(
+        _opening = True
+    # A non-main thread after start(): pywebview then creates the window
+    # at once. The HTTP handler that calls this IS such a thread. Outside
+    # the lock (see _opening).
+    try:
+        window = webview.create_window(
             f"Log in to {name}", url, width=980, height=760,
         )
-        _open_for = platform_id
-        window = _window
+    except BaseException:
+        with _lock:
+            _opening = False
+        raise
+    with _lock:
+        _opening = False
+        closing = _shutting
+        if not closing:
+            _window, _open_for = window, platform_id
+    if closing:
+        try:
+            window.destroy()        # the app closed meanwhile: never kept alive by it
+        except Exception:
+            pass
+        raise LoginError("Teleloadzai is closing")
 
     # Closing the window by hand used to take NOTHING and say nothing, and
     # left a dead handle that refused the next log-in ("already open"). Seen

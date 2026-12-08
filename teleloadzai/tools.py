@@ -495,8 +495,26 @@ def _save_cache(cache: dict) -> None:
     have; hunt of 2026-10-31)."""
     ensure_dirs()
     temp = CACHE_FILE.with_name(f"{CACHE_FILE.name}.{threading.get_ident()}.tmp")
-    temp.write_text(json.dumps(cache, indent=2), encoding="utf-8")
-    os.replace(temp, CACHE_FILE)
+    # Never raised: the quality check (another process) reads this file, and
+    # Windows refused the replace while it did -- a finished install said
+    # "Failed: PermissionError", the Programs page answered 500, and the
+    # .tmp stayed (round 29, probed). Tried again for a moment, else said.
+    problem: OSError | None = None
+    for attempt in range(3):
+        try:
+            temp.write_text(json.dumps(cache, indent=2), encoding="utf-8")
+            os.replace(temp, CACHE_FILE)
+            return
+        except OSError as refused:
+            problem = refused
+            time.sleep(0.2)
+    try:
+        temp.unlink(missing_ok=True)
+    except OSError:
+        pass
+    from . import console
+    console.add("app", f"Teleloadzai: data/{CACHE_FILE.name} could not be saved "
+                f"({problem.strerror or problem}); a version record was not kept this time.", "err")
 
 
 def _change_cache(change: Callable[[dict], None]) -> None:
@@ -660,7 +678,7 @@ class InstallError(RuntimeError):
 DOWNLOAD_TRIES = 3
 
 
-def _download(url: str, target: Path, on_progress: ProgressFn | None, label: str) -> None:
+def _download(url: str, target: Path, on_progress: ProgressFn | None, label: str, expected: int = 0) -> None:
     """Fetch a file, retrying a broken connection.
 
     Streamlink died at 99% on a connection reset (2026-09-21) and the plain
@@ -690,6 +708,11 @@ def _download(url: str, target: Path, on_progress: ProgressFn | None, label: str
 
             if total and done < total:
                 raise InstallError(f"received {done} bytes out of {total}")
+            # The release's own size, from GitHub: with no Content-Length a
+            # cut yt-dlp.exe (8 KB, a valid header) replaced the working one
+            # and the row said "Updated" (round 30, probed).
+            if expected and done != expected:
+                raise InstallError(f"received {done} bytes, the release has {expected}")
 
             if on_progress:
                 on_progress(label, 100)
@@ -777,10 +800,11 @@ def _install(tool_id: str, on_progress: ProgressFn | None = None) -> str:
         release = latest_release(tool_id, force=True)
         if release.get("error"):
             raise InstallError(release["error"])
+        size = release.get("size") if isinstance(release.get("size"), int) else 0
         if tool.kind == "exe":
-            _install_exe(tool, release["url"], on_progress)
+            _install_exe(tool, release["url"], on_progress, size)
         else:
-            _install_zip(tool, release["url"], on_progress)
+            _install_zip(tool, release["url"], on_progress, size)
 
     # Which release and channel is now here. TikTokDownloader and
     # KS-Downloader print no version, so this is the only way to know an
@@ -826,10 +850,10 @@ def _check_program(path: Path, tool: ToolSpec) -> None:
                            f"processor (code {machine:#06x}); the installed one was kept")
 
 
-def _install_exe(tool: ToolSpec, url: str, on_progress: ProgressFn | None) -> None:
+def _install_exe(tool: ToolSpec, url: str, on_progress: ProgressFn | None, size: int = 0) -> None:
     target = BIN_DIR / tool.exe_name
     temporary = target.with_suffix(target.suffix + ".part")
-    _download(url, temporary, on_progress, f"downloading {tool.name}")
+    _download(url, temporary, on_progress, f"downloading {tool.name}", size)
     try:
         _check_program(temporary, tool)
     except InstallError:
@@ -876,7 +900,7 @@ def _put_in_place(temporary: Path, target: Path, tool: ToolSpec) -> None:
                        "The installed one was kept: try again in a moment.")
 
 
-def _install_zip(tool: ToolSpec, url: str, on_progress: ProgressFn | None) -> None:
+def _install_zip(tool: ToolSpec, url: str, on_progress: ProgressFn | None, size: int = 0) -> None:
     # A working copy stranded by a failed put-back (below) is put back
     # first, before anything can fail: the next install's rmtree took the
     # only copy (round 58 of the hunt).
@@ -889,7 +913,7 @@ def _install_zip(tool: ToolSpec, url: str, on_progress: ProgressFn | None) -> No
                 f"your {tool.name} is saved as bin\\{old.name} and could not be put back. "
                 f"Close Teleloadzai, rename that folder to {tool.id}, and try again.") from problem
     archive = BIN_DIR / f"{tool.id}.zip.part"
-    _download(url, archive, on_progress, f"downloading {tool.name}")
+    _download(url, archive, on_progress, f"downloading {tool.name}", size)
     if on_progress:
         on_progress(f"unpacking {tool.name}", 0)
 
