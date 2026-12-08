@@ -939,6 +939,13 @@
                  background: none; border: 0; border-radius: 6px; color: var(--soft); cursor: pointer; }
   .report-copy:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
   .report-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  /* The report icon beside Copy (the user's model A, 2026-12-08): opens the
+     program's issues page; the hover box says what its form asks. */
+  .report-issue { right: 34px; }
+  .report.has-issue .report-text { padding-right: 72px; }
+  .bug-icon { width: 16px; height: 16px; background: currentColor;
+    -webkit-mask: var(--bug) center / contain no-repeat; mask: var(--bug) center / contain no-repeat;
+    --bug: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 9v-1a3 3 0 0 1 6 0v1'/%3E%3Cpath d='M8 9h8a6 6 0 0 1 1 3v3a5 5 0 0 1 -10 0v-3a6 6 0 0 1 1 -3'/%3E%3Cpath d='M3 13h4M17 13h4M12 20v-6M4 19l3.35 -2M20 19l-3.35 -2M4 7l3.75 2.4M20 7l-3.75 2.4'/%3E%3C/svg%3E"); }
   .copy-icon { width: 16px; height: 16px; background: currentColor;
     -webkit-mask: var(--copy) center / contain no-repeat; mask: var(--copy) center / contain no-repeat;
     --copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z'/%3E%3Cpath d='M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1'/%3E%3C/svg%3E"); }
@@ -3546,6 +3553,8 @@ function jobRow(job) {
         <button class="link-btn" data-reveal="${job.id}">Show in folder</button></div>` : ""}
       ${job.error ? `<div class="report">
         <pre class="report-text"></pre>
+        <button type="button" class="report-copy report-issue hidden" data-report-issue
+          ><span class="bug-icon" aria-hidden="true"></span></button>
         <button type="button" class="report-copy" data-copy-report="${job.id}" data-tip="Copy report"
           aria-label="Copy report"><span class="copy-icon" aria-hidden="true"></span></button>
       </div>` : ""}` : ""}`;
@@ -3628,6 +3637,27 @@ function jobRow(job) {
       if (await copyText(report.textContent)) notify("Report copied.");
       else setStatus("Could not copy the report. Select its text instead.");
     });
+    // Report to the program's authors (model A, 2026-12-08): its issues page
+    // on GitHub, and what its own form asks, set as text. No address (FFmpeg,
+    // or the program list not read yet): no icon.
+    const issue = row.querySelector("[data-report-issue]");
+    const tool = (toolsData.tools || []).find((t) => t.id === job.tool);
+    // Only where the program may be at fault: its own words, and a cause we
+    // do not know or one its update may fix (the 403). A log-in, a private
+    // or gone video, the network, or our own sentence: no invitation to
+    // report it to the program's authors (tier A check, 2026-12-08).
+    const known = job.explain && job.explain.known;
+    const programSide = job.error_from_tool && (!known || job.explain.action === "update");
+    if (issue && tool && tool.issues_url && programSide) {
+      issue.dataset.tip = `Opens ${tool.name}'s issues page on GitHub. ${tool.report_ask} `
+        + (tool.report_alone
+          ? "Works there? Then it is Teleloadzai's problem: use Report a problem on the About page."
+          : "It may also be Teleloadzai's problem: Report a problem is on the About page.");
+      issue.setAttribute("aria-label", `Report to ${tool.name} on GitHub`);
+      issue.classList.remove("hidden");
+      issue.closest(".report").classList.add("has-issue");
+      issue.addEventListener("click", () => window.open(tool.issues_url, "_blank", "noopener,noreferrer"));
+    }
   }
   // What a finished job did not get ("Saved without a cover picture."):
   // the server's sentence, set as text (Phase 2 item 5).
