@@ -109,7 +109,13 @@ def detect(url: str, follow_short_links: bool = True) -> Detection:
     was_shortened = False
     error: str | None = None
 
-    host = urlsplit(given).hostname or ""
+    try:
+        host = urlsplit(given).hostname or ""
+    except ValueError:
+        # "https://[abc" (a broken IPv6 address): Python's own "Invalid IPv6
+        # URL" came back as a 500 (round 30). Unknown, so yt-dlp reads it and
+        # says in its words what is wrong with it.
+        return Detection(given, given, UNKNOWN, False, None)
 
     if follow_short_links and is_generic_shortener(host):
         was_shortened = True

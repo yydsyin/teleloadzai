@@ -1187,8 +1187,11 @@ class _CookieStaysOnSite(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         new = super().redirect_request(req, fp, code, msg, headers, newurl)
         if new is not None:
-            host = (urllib.parse.urlsplit(new.full_url).hostname or "").lower()
-            if not (host == self.site or host.endswith("." + self.site)):
+            parts = urllib.parse.urlsplit(new.full_url)
+            host = (parts.hostname or "").lower()
+            # And never in clear text: an https -> http redirect inside the
+            # site sent the session cookie unencrypted (round 29).
+            if parts.scheme != "https" or not (host == self.site or host.endswith("." + self.site)):
                 new.remove_header("Cookie")
         return new
 
@@ -1298,7 +1301,9 @@ def _fetch(address: str, target: Path, site: str,
         "Referer": f"https://www.{site}/",
     }
     host = (urllib.parse.urlsplit(address).hostname or "").lower()
-    if cookie and (host == site or host.endswith("." + site)):
+    # https only: an http:// file link on the site got the cookie in clear
+    # text (round 29).
+    if cookie and urllib.parse.urlsplit(address).scheme == "https" and (host == site or host.endswith("." + site)):
         headers["Cookie"] = cookie
     request = urllib.request.Request(address, headers=headers)
     make_folder(target.parent)

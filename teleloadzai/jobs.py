@@ -52,6 +52,12 @@ class SameVideoBusy(Exception):
     """The same link is already downloading to the same folder, same format."""
 
 
+class SameNameBusy(Exception):
+    """Another video with the same title is already downloading to the same
+    folder, same format, with no "Save as" name: yt-dlp would give both the
+    same file name (round 30)."""
+
+
 def target_clashes(target: str, taken: set[str]) -> bool:
     """Is `target` one of `taken`, or a numbered item of one ("name 2.mp4"
     of a post saved as "name.mp4", decision 24)?"""
@@ -735,6 +741,28 @@ class Queue:
                                   and j.url == url and j.mode == mode and j.folder == job.folder
                                   for j in self._jobs.values()):
                 raise SameVideoBusy()
+            # Another video, the same title (a playlist with two "Intro"):
+            # yt-dlp names both "Intro.mp4", both rows said done and one video
+            # was lost (round 30). Only yt-dlp names its file from the title.
+            if not target and tool == "yt-dlp" and title:
+                from .dialogs import safe_filename, without_media_ending
+                stem = safe_filename(without_media_ending(title), fallback="")
+                # Against "Save as" files and other yt-dlp runs only: a
+                # gallery-dl post of the same title names its own files, and
+                # refusing for it was wrong (tier A check, 2026-12-08, probed).
+                mine = _same_path(str(Path(job.folder) / f"{stem}.{mode}")) if stem else ""
+                for other in self._jobs.values():
+                    if other.state not in ACTIVE_STATES or other.id == replace:
+                        continue
+                    if other.target:
+                        clash = _same_path(other.target) == mine
+                    elif other.tool == "yt-dlp" and other.title:
+                        theirs = safe_filename(without_media_ending(other.title), fallback="")
+                        clash = bool(theirs) and _same_path(str(Path(other.folder) / f"{theirs}.{other.mode}")) == mine
+                    else:
+                        clash = False
+                    if mine and clash:
+                        raise SameNameBusy(f"{stem}.{mode}")
             if replace:
                 old = self._jobs.get(replace)
                 # Nor a stopped recording still being made: its worker would

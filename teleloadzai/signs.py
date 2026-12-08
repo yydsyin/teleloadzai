@@ -93,8 +93,17 @@ def _line(section: str, entry) -> str:
     for field, limit in (("next", MAX_TEXT), ("who", 60), ("version", 80)):
         if field in entry and not _text(entry[field], limit):
             return f"a bad '{field}'"
-    if entry.get("fails") is True:
+    # A codec part is checked whenever it is there: a warning beside it (the
+    # Bilibili line since 2026-12-07) returned before these checks, and any
+    # "prefer" text from GitHub reached yt-dlp's command line (round 30, probed).
+    has_codec = any(field in entry for field in ("prefer", "avoid", "height"))
+    if entry.get("fails") is True and not has_codec:
         return ""
+    for field in ("codec_seen",):
+        if field in entry and not (isinstance(entry[field], str) and _DATE.fullmatch(entry[field])):
+            return f"a bad '{field}'"
+    if "codec_why" in entry and not _text(entry["codec_why"], 2000):
+        return "a bad 'codec_why'"
     if entry.get("prefer") in CODECS and entry.get("avoid") in CODECS and entry["avoid"] != entry["prefer"]:
         height = entry.get("height")
         if isinstance(height, int) and not isinstance(height, bool) and 144 <= height <= 4320:

@@ -1727,16 +1727,15 @@ async function api(path, body) {
   const lost = (text) => {
     // Once: rewritten every poll, a screen reader read it again and again,
     // and a click to close it brought it back (round 27).
-    if ($("status-text").textContent !== text || $("status").classList.contains("hidden")) setStatus(text);
+    // Said once until a good answer: the same sentence again (a poll refused
+    // every 2 s) is not re-shown, even after the user closed it (round 29).
+    if (lostSaid !== text) setStatus(text);
     lostSaid = text;
     const stop = new Error(text); stop.said = true; return stop;
   };
   let response;
   try { response = await fetch(path, options); }
   catch { throw lost(`${APP_NAME} stopped answering. Close it and open it again.`); }
-  // Answering again: that sentence is no longer true (round 25).
-  if (lostSaid && $("status-text").textContent === lostSaid) setStatus("");
-  lostSaid = "";
   // A refused token: every caller stops here, said. Returned as an answer,
   // a switch then said "Saved: …" and the folder box emptied (round 26).
   if (response.status === 403) {
@@ -1746,6 +1745,11 @@ async function api(path, body) {
   let answer;
   try { answer = await response.json(); }
   catch { throw lost(`${APP_NAME} gave an answer this page cannot read (${response.status}). Reload the page (F5).`); }
+  // Answering again: that sentence is no longer true (round 25). Only after
+  // a GOOD answer: cleared before the 403 check, every refused poll cleared
+  // and re-said it (round 29).
+  if (lostSaid && $("status-text").textContent === lostSaid) setStatus("");
+  lostSaid = "";
   // A settings change the server could not write: said here, once for
   // every caller, and the caller stops -- its "Saved: …" would be false
   // (hunt of 2026-11-08).
@@ -3127,7 +3131,11 @@ function reportLink(url) {
     // A link typed without "https://" is kept as typed: new URL() refused it
     // and the raw link, pass and all, went to the clipboard (round 28).
     const link = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(url) ? url : "https://" + url);
-    const secret = /token|sign|auth|key|sess|expire|pass|secret/i;
+    // sid, ticket, jwt, hdnea, hmac, code, credential: passes that came out
+    // whole (round 30, probed). Hiding too much is on purpose (decision 37).
+    const secret = /token|sign|auth|key|sess|expire|pass|secret|sid|ticket|jwt|hdnea|hmac|code|credential/i;
+    // A session id in the path itself ("/v;jsessionid=AB12").
+    link.pathname = link.pathname.replace(/;jsessionid=[^/]*/gi, ";jsessionid=[hidden]");
     for (const key of [...link.searchParams.keys()]) {
       // Vimeo's "?h=…" is a private video's pass (round 25).
       if (secret.test(key) || key === "h") link.searchParams.set(key, "[hidden]");

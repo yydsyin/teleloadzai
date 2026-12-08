@@ -93,9 +93,13 @@ def ytdlp_prefer(site: str, mode: str, quality: str) -> str:
     no picture. Below the entry's height the usual rule stands (AV1 720p came
     whole on Bilibili, 2026-11-09)."""
     entry = download_fail(site, "yt-dlp") if mode == "mp4" else None
-    if not entry or not entry.get("prefer"):
+    # Only a codec from the short list, and a whole-number height: it reaches
+    # yt-dlp's command line (round 30; signs.clean checks it too).
+    from .signs import CODECS
+    height = entry.get("height", 0) if entry else 0
+    if not entry or entry.get("prefer") not in CODECS or not isinstance(height, int) or isinstance(height, bool):
         return ""
-    if quality == "best" or (str(quality).isdigit() and int(quality) >= entry.get("height", 0)):
+    if quality == "best" or (str(quality).isdigit() and int(quality) >= height):
         return entry["prefer"]
     return ""
 
