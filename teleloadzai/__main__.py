@@ -212,6 +212,15 @@ def close_down() -> bool:
         # The console closes at once on a clean exit, so this line could
         # never be read: a non-zero code makes Teleloadzai.bat pause.
         failed = True
+        # Started with no console (Teleloadzai.pyw): the line above reaches
+        # nobody, and the log-ins stayed saved without a word (tier A check,
+        # 2026-12-08). Said in a Windows box instead.
+        if sys.stdout is None and sys.platform == "win32":
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(
+                None, f"{APP_NAME} could not forget your log-ins ({cookies.redact(str(problem))}). "
+                      "They are still saved: forget them on the Sites page.", APP_NAME,
+                0x30 | 0x40000 | 0x10000)   # warning icon, on top, in front: never hidden behind
     return failed
 
 

@@ -345,7 +345,18 @@
   .about-actions .nav-icon, .about-actions .copy-icon { width: 16px; height: 16px; }
   .about-title { font-size: inherit; margin: 0 0 8px; }
   /* Capped: in full screen the version stood 700 px from its name. */
-  .about-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 7px 18px; align-items: baseline; max-width: 620px; }
+  /* Model A (the user, 2026-12-08): a real table -- headings, the programs'
+     logos, columns close together, and each program's own page. */
+  .about-tools { display: grid; grid-template-columns: minmax(170px, max-content) minmax(110px, max-content) max-content max-content;
+                 align-items: center; max-width: 860px; }
+  /* The space between columns is each cell's own: with a grid gap the row
+     lines were broken into pieces (seen 2026-12-08). */
+  .about-tools > * { padding: 7px 32px 7px 0; white-space: nowrap;
+                     border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+  .about-tools > :nth-child(4n) { padding-right: 0; }
+  .about-tools .about-head { font-size: 12px; color: var(--soft); text-transform: uppercase; letter-spacing: .05em;
+                             padding-top: 0; border-bottom-color: var(--line); }
+  .about-tools .about-prog { display: flex; align-items: center; gap: 10px; }
   .about-tools .soft { color: var(--soft); }
   .about-tools + .about-line { margin-top: 12px; }
   .about-tools a { color: var(--accent); text-decoration: none; white-space: nowrap; border-radius: 4px; }
@@ -401,22 +412,22 @@
   .tool-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .seg-track .brand-logo { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }
   img.brand-logo { object-fit: contain; border-radius: 4px; }
-  /* Model A (2026-11-20): what changed in the sign list, until OK. */
-  /* Model 1 (2026-11-20): a card like Sites' others, one row per change,
-     who on top and the whole sentence under it. */
-  .sign-news { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    margin-bottom: 14px; overflow: hidden; }
-  .sign-news-head { display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    padding: 10px 16px; border-bottom: 1px solid var(--line); }
-  .sign-news-head b { font-size: 15px; font-weight: 600; }
-  .sign-news-head small { font-size: 13px; color: var(--soft); margin-left: 8px; }
-  .sign-news ul { margin: 0; padding: 0; list-style: none; }
-  .sign-news li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; padding: 10px 16px; }
-  .sign-news li + li { border-top: 1px solid var(--line); }
-  .sign-news li .tip-icon { margin-top: 1px; }
-  .sign-news .who { display: block; font-size: 14px; font-weight: 600; }
-  .sign-news .what { display: block; font-size: 13px; color: var(--soft); }
-  .sign-news .icon-check, .icon-check { color: var(--ok); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E"); }
+  /* A sign that changed, seen when Sites opens (the user, 2026-12-08: no box,
+     the change itself is shown): a warning gone makes the site's row flash
+     green, a new warning makes its warning sign flash red. Three pulses. */
+  @keyframes flash-green { 50% { background: color-mix(in srgb, var(--ok) 24%, transparent); } }
+  @keyframes flash-red { 50% { transform: scale(1.6); color: var(--bad); } }
+  @keyframes flash-red-row { 50% { background: color-mix(in srgb, var(--bad) 18%, transparent); } }
+  .flash-red-row { animation: flash-red-row 1.2s ease-in-out 3; }
+  .flash-green { animation: flash-green 1.2s ease-in-out 3; }
+  .icon-warn.flash-red { animation: flash-red 1.2s ease-in-out 3; color: var(--bad); }
+  @media (prefers-reduced-motion: reduce) {
+    /* Less motion asked: a still colour (an outline on the sign) for the same few seconds. */
+    .flash-green { animation: none; background: color-mix(in srgb, var(--ok) 18%, transparent); }
+    .flash-red-row { animation: none; background: color-mix(in srgb, var(--bad) 14%, transparent); }
+    .icon-warn.flash-red { animation: none; outline: 2px solid var(--bad); outline-offset: 2px; border-radius: 50%; }
+  }
+  .icon-check { color: var(--ok); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E"); }
   #sites-table .program-pick { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; }
   #sites-table .login { justify-content: flex-end; }
   /* The column names stay in sight while 23 sites scroll under them; they
@@ -1440,16 +1451,6 @@
          warning box; the longer explanation and the file road are folded. -->
     <section class="pane" id="pane-sites" data-view="sites">
       <h2 class="pane-title page-title" id="set-accounts" tabindex="-1">Sites</h2>
-      <!-- Model A, the user's choice 2026-11-20: what changed in the sign list
-           (signs.py, from GitHub) since the last OK. Filled with textContent
-           only: its sentences come from a file fetched from the internet. -->
-      <div class="sign-news hidden" id="sign-news" role="region" aria-labelledby="sign-news-title">
-        <div class="sign-news-head">
-          <span><b id="sign-news-title">What changed</b><small id="sign-news-count"></small></span>
-          <button type="button" class="ghost tiny" id="sign-news-ok">Got it</button>
-        </div>
-        <ul id="sign-news-list"></ul>
-      </div>
       <div class="set-group" id="logins-group">
         <div class="set-row" id="logins-switch-row">
           <span class="opt-icon icon-key" aria-hidden="true"></span>
@@ -2490,6 +2491,14 @@ function warnSign() {
   const sign = document.createElement("span");
   sign.className = "tip-icon icon-warn";
   sign.setAttribute("aria-hidden", "true");
+  return sign;
+}
+/** A warning that just appeared flashes red on Sites (2026-12-08). */
+function flashWarn(sign, flashes, toolId, delay) {
+  if (flashes && flashes.some((c) => c.kind === "warning" && c.added && c.program === toolId)) {
+    sign.classList.add("flash-red");
+    sign.style.animationDelay = delay;
+  }
   return sign;
 }
 
@@ -4390,23 +4399,41 @@ function renderAbout() {
     list.appendChild(empty);
     return;
   }
+  for (const heading of ["Program", "Version", "Licence", "Project"]) {
+    const head = document.createElement("span");
+    head.className = "about-head";
+    head.textContent = heading;
+    list.appendChild(head);
+  }
+  // A link to the program's own page: pywebview sends a new window to the
+  // PC's browser (its edgechromium.py, 2026-11-21), never into this one.
+  const outLink = (url, text, label) => {
+    const link = document.createElement("a");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = `${text} ↗`;
+    link.setAttribute("aria-label", label);
+    return link;
+  };
   for (const tool of installed) {
     const name = document.createElement("span");
-    name.textContent = tool.name;
+    name.className = "about-prog";
+    name.innerHTML = toolLogo(tool.id, tool.name);      // our own markup: a file name or one letter
+    name.append(tool.name);
     const version = document.createElement("span");
     version.className = "soft";
     version.textContent = installedVersion(tool);
     list.append(name, version);
-    if (!tool.licence_url) { list.appendChild(document.createElement("span")); continue; }
-    // A link to the program's own page: pywebview sends a new window to the
-    // PC's browser (its edgechromium.py, 2026-11-21), never into this one.
-    const link = document.createElement("a");
-    link.href = tool.licence_url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = `${tool.licence} ↗`;
-    link.setAttribute("aria-label", `${tool.name} licence: ${tool.licence}, opens in your browser`);
-    list.appendChild(link);
+    list.appendChild(tool.licence_url
+      ? outLink(tool.licence_url, tool.licence, `${tool.name} licence: ${tool.licence}, opens in your browser`)
+      : document.createElement("span"));
+    let host = "";
+    try { host = new URL(tool.project_url).hostname; } catch { /* no address: an empty cell */ }
+    list.appendChild(host
+      ? outLink(tool.project_url, host === "github.com" ? "GitHub" : host,
+                `${tool.name}'s own page, opens in your browser`)
+      : document.createElement("span"));
   }
 }
 
@@ -4897,10 +4924,11 @@ function showView(name) {
   const leaving = wrap.dataset.showing;
   wrap.dataset.showing = name;
   if (name === "settings") showFolderEnd();   // its width is read now: the page is shown
-  // The "new" tags show on the first look at Sites only (the user,
-  // 2026-11-20): seen now, gone when the page is left.
-  if (name === "sites") lookAtTags();
-  else if (leaving === "sites" && tagsThisVisit.size) { tagsThisVisit = new Set(); renderSites(); }
+  // A changed sign is shown on the row itself when Sites opens (the user,
+  // 2026-12-08), then counted as seen. Left before the end: not seen, shown
+  // again next time (tier A check, 2026-12-08).
+  if (name === "sites") startSignFlash();
+  else if (leaving === "sites" && flashTimer) { clearTimeout(flashTimer); flashTimer = null; flashStarted = 0; }
   // The left menu says which page is on (model S1, 2026-10-25).
   for (const item of document.querySelectorAll(".side [data-go]")) {
     if (item.dataset.go === name) item.setAttribute("aria-current", "page");
@@ -5148,6 +5176,7 @@ async function loadToolChoices() {
   if (data.error) { setStatus(data.error); return; }      // not an empty Sites page (round 28)
   siteTools = data.sites || [];
   renderSites();
+  startSignFlash();         // Sites opened before the rows could be drawn: shown now
 }
 
 // Esc leaves Settings, as a window's Back would (round 1 of the loop).
@@ -6610,9 +6639,10 @@ function renderLogin(platforms, blocked) {
 
 // ---- What changed in the sign list (model A, the user's choice 2026-11-20) --
 // The list comes from GitHub (signs.py): a warning or a need added or removed
-// since the user's last OK shows a red "!" on Sites, a box at the top of the
-// page and a "new" tag on the site's row, until OK. Every sentence goes in by
-// textContent: it comes from a file fetched from the internet.
+// since it was last seen is shown on its own row when Sites opens (the user,
+// 2026-12-08; it replaced the box and the "new" tag of 2026-11-20), then
+// marked seen. Every sentence goes in by textContent: it comes from a file
+// fetched from the internet.
 let signNews = [];
 let signNewsDate = "";                      // the date of the list the box shows
 let signProblem = "";                       // why the last fetch from GitHub failed
@@ -6630,8 +6660,6 @@ function sayOldSignList() {
   setStatus(`The sign list could not be renewed (${signProblem}). `
     + `The last one is used${signNewsDate ? `, from ${signNewsDate}` : ""}.`);
 }
-let tagsThisVisit = new Set();              // tags shown during this look at Sites
-
 async function loadSignNews() {
   const data = await api("/api/signs");
   if (!data || data.error) return;          // api() already said what went wrong
@@ -6640,22 +6668,61 @@ async function loadSignNews() {
   signProblem = data.problem || "";
   renderSignNews(data.date || "");
   if (document.querySelector(".wrap").dataset.showing === "sites") sayOldSignList();
-  // A change arriving while Sites is open is seen now, like the others.
-  if (document.querySelector(".wrap").dataset.showing === "sites") lookAtTags();
+  // A change arriving while Sites is open is shown now, like the others.
+  if (document.querySelector(".wrap").dataset.showing === "sites") startSignFlash();
   renderSites();
 }
 
-// Sites is looked at: its tags stay for this visit, and the server is told
-// they were seen. A refused save is said; the tags then come back next time.
-function lookAtTags() {
-  const fresh = signNews.filter((c) => c.tag).map((c) => c.id);
-  if (!fresh.length) return;
-  for (const id of fresh) tagsThisVisit.add(id);
-  for (const c of signNews) c.tag = false;
-  api("/api/signs/tags-seen", { ids: fresh }).then((result) => {
-    // Not over "Reload this page (F5)" when the token was refused (round 37).
-    if (result && !result.ok && !tokenRefused) setStatus(result.error);   // stays: read it (round 36)
-  }).catch(() => {});
+// Sites is opened with changed signs (the user, 2026-12-08): each change is
+// shown on its own row for a few seconds -- a warning gone, the row flashes
+// green; a new warning, its sign flashes red -- then the list is counted as
+// seen and the menu's "!" goes. A refused save is said, and the "!" stays.
+const FLASH_MS = 3600;                      // three pulses of 1.2 s
+let flashStarted = 0;
+let flashTimer = null;
+function startSignFlash() {
+  // Only with the rows drawn (the program list arrived): opened before it,
+  // the change was counted seen and never shown (tier A check, 2026-12-08).
+  // Called again when the list arrives (loadTools).
+  if (!signNews.length || flashTimer || siteTools === null) return;
+  if (document.querySelector(".wrap").dataset.showing !== "sites") return;
+  // Only to someone looking: a list arriving while the window was behind
+  // another one flashed unseen and was counted seen (tier A check,
+  // 2026-12-08). Tried again when the window comes back (below).
+  if (document.visibilityState !== "visible" || !document.hasFocus()) return;
+  flashStarted = Date.now();
+  // The list this flash shows: a newer one arriving meanwhile is not marked
+  // seen with it -- it gets its own flash (tier A check, 2026-12-08).
+  const date = signNewsDate;
+  renderSites();
+  // A changed row below the visible part of the list: brought into view.
+  const first = document.querySelector("#sites-table .flash-green, #sites-table .flash-red-row, #sites-table .icon-warn.flash-red");
+  if (first) first.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  flashTimer = setTimeout(async () => {
+    flashTimer = null;
+    let result = null;
+    try { result = await api("/api/signs/seen", { date }); } catch { /* said by api() */ }
+    flashStarted = 0;
+    if (result && result.changed) { await loadSignNews(); return; }   // a newer list came: shown now
+    if (!result || !result.ok) {
+      if (result && result.error && !tokenRefused) setStatus(result.error);
+      renderSites();
+      return;
+    }
+    signNews = [];
+    renderSignNews("");
+    renderSites();
+  }, FLASH_MS);
+}
+// The window back in front (or shown again): a change waiting is shown now.
+window.addEventListener("focus", () => startSignFlash());
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") startSignFlash(); });
+
+/** The flash for this site's row, or "": while it runs, a redraw (the
+ *  program list arriving) starts it where it was, never again from zero. */
+function signFlashFor(siteId) {
+  if (!flashStarted || Date.now() - flashStarted >= FLASH_MS) return null;
+  return signNews.filter((c) => c.site === siteId);
 }
 
 function renderSignNews(date) {
@@ -6664,52 +6731,7 @@ function renderSignNews(date) {
   $("sites-badge").classList.toggle("hidden", !count);
   $("sites-badge-words").textContent = words ? `, ${words}` : "";
   $("nav-sites").dataset.tip = words;
-  $("sign-news").classList.toggle("hidden", !count);
-  $("sign-news-count").textContent = count ? `since you last looked · ${count}` : "";
-  const list = $("sign-news-list");
-  list.textContent = "";
-  for (const change of signNews) {
-    const item = document.createElement("li");
-    // An icon per kind: a new warning, a warning gone, a need.
-    const icon = document.createElement("span");
-    icon.setAttribute("aria-hidden", "true");
-    icon.className = "tip-icon " + (change.kind === "need" ? "icon-key"
-      : change.added ? "icon-warn" : "icon-check");
-    const text = document.createElement("span");
-    const who = document.createElement("span");
-    who.className = "who";
-    who.textContent = `${change.site_name} · ${change.program_name}`;
-    const what = document.createElement("span");
-    what.className = "what";
-    what.textContent = change.text;
-    text.append(who, what);
-    item.append(icon, text);
-    list.appendChild(item);
-  }
 }
-
-$("sign-news-ok").addEventListener("click", async () => {
-  // Which list was shown: a newer one taken meanwhile is not marked seen
-  // unseen -- it is shown instead (round 17 of the hunt).
-  let result = null;
-  try { result = await api("/api/signs/seen", { date: signNewsDate }); } catch { /* said below */ }
-  if (result && result.changed) {
-    notify(result.error);
-    await loadSignNews();
-    return;
-  }
-  if (!result || !result.ok) {              // nothing hidden on a failed save
-    // Stays on screen: a 4-second line was gone before it was read (round 36).
-    if (tokenRefused) return;               // "Reload this page (F5)" stays (round 37)
-    setStatus(((result && result.error) || "Not saved: Teleloadzai did not answer.")
-      + " The box stays until it can be saved.");
-    return;
-  }
-  signNews = [];
-  renderSignNews("");
-  renderSites();
-  $("set-accounts").focus();                // the box is gone: the keyboard goes to the page title
-});
 
 /* Brand logos (the user's choice, model A, 2026-11-27): each brand's own shape from
  * Simple Icons 16.38.1 (CC0; the logos stay their owners' trademarks), in its brand
@@ -6802,13 +6824,18 @@ function renderSites() {
     name.insertAdjacentHTML("afterbegin", logo);
     const label = cell("span", "", site.name);
     name.append(label);
-    // Model A: a site whose sign changed since the last OK.
-    if (signNews.some((c) => c.site === site.id && (c.tag || tagsThisVisit.has(c.id)))) {
-      const tag = cell("span", "badge new new-tag", "new");
-      tag.dataset.tip = "Its sign changed. See “What changed” at the top.";
-      tag.tabIndex = 0;                     // a hover box opens on Tab too (pass 1)
-      label.append(tag);                     // the name, not the logo before it
-    }
+    // A changed sign, shown on the row when Sites opens (2026-12-08): a
+    // warning or a need gone -> the row flashes green; a new one -> red.
+    const flashes = signFlashFor(site.id);
+    const flashDelay = `${-(Date.now() - flashStarted)}ms`;   // a redraw goes on where it was
+    // On the cells, not the row: a row is `display: contents` (no box of its
+    // own), and a background on it drew nothing (seen 2026-12-08).
+    // A program back (green) and another newly warned (its sign, red) on one
+    // site: both show -- red for the whole row hid the good news (tier A
+    // check, 2026-12-08). A red row is only for a new need.
+    const rowFlash = !flashes ? ""
+      : flashes.some((c) => c.kind === "need" && c.added) ? "flash-red-row"
+      : flashes.some((c) => !c.added) ? "flash-green" : "";
     const program = cell("span", "program");
     const login = cell("span", "login");
     for (const c of [name, program, login]) c.setAttribute("role", "cell");
@@ -6842,7 +6869,7 @@ function renderSites() {
         // Its logo before its name (the user, 2026-11-27); a letter only on Programs.
         if (tool.id === "ffmpeg" || TOOL_LOGO_FILES[tool.id]) button.insertAdjacentHTML("afterbegin", toolLogo(tool.id, tool.name));
         button.dataset.tip = toolTip(tool);
-        if (tool.fails_note) button.appendChild(warnSign());
+        if (tool.fails_note) button.appendChild(flashWarn(warnSign(), flashes, tool.id, flashDelay));
         button.setAttribute("aria-pressed", String(tool.id === site.tools.chosen));
         button.addEventListener("click", async () => {
           if (button.getAttribute("aria-pressed") === "true") return;
@@ -6877,7 +6904,7 @@ function renderSites() {
       solo.className = "tool-solo";
       solo.tabIndex = 0;
       solo.dataset.tip = tools[0].fails_note;
-      solo.append(tools[0].name, warnSign());
+      solo.append(tools[0].name, flashWarn(warnSign(), flashes, tools[0].id, flashDelay));
       program.append(solo);
     }
     // One program: no name. A choice the user cannot make was a word to
@@ -6906,13 +6933,16 @@ function renderSites() {
       login.appendChild(button);
     }
     row.append(name, program, login);
+    if (rowFlash) for (const c of [name, program, login]) { c.classList.add(rowFlash); c.style.animationDelay = flashDelay; }
     // Nothing to set: one program, no log-in state, nothing seen. Folded
     // under "N more sites" (critique of 2026-10-31).
     const state = site.login ? site.login.state || "none" : "none";
     // A warning sign is something to say: never folded (2026-11-16). Nor a
-    // "new" tag: Xiaohongshu's sat under "N more sites", unseen (2026-11-20).
+    // changed sign: Xiaohongshu's sat under "N more sites", unseen
+    // (2026-11-20) -- and a "works again" flash played on a hidden row
+    // (tier A check, 2026-12-08).
     if (tools.length <= 1 && state === "none" && needLine.classList.contains("hidden")
-        && !program.querySelector(".tool-solo") && !name.querySelector(".new-tag")) {
+        && !program.querySelector(".tool-solo") && !(signNews.some((c) => c.site === site.id))) {
       quiet.push(row);
       continue;
     }
