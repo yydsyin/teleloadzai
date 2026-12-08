@@ -98,6 +98,15 @@ class ToolSpec:
     # change of repository (docs/BELIEFS.md).
     licence: str = ""
     licence_url: str = ""
+    # The report icon on a failed row (the user's model A, 2026-12-08): where
+    # its authors take reports (not always `repo`, where we download it --
+    # Streamlink's builds live apart), and what their own form asks, read
+    # that day from each project's .github/ISSUE_TEMPLATE. "" = no icon.
+    issues_repo: str = ""
+    report_ask: str = ""
+    # The Console can run it alone (commands.RUNNABLE), so "works there?
+    # then it is Teleloadzai's problem" can be checked.
+    report_alone: bool = False
 
 
 SPECS: tuple[ToolSpec, ...] = (
@@ -107,7 +116,10 @@ SPECS: tuple[ToolSpec, ...] = (
              requires=("FFmpeg",),       # for MP3, and to join video with sound
              # Read 2026-10-21: its latest release holds a plain yt-dlp.exe.
              preview_repo="yt-dlp/yt-dlp-nightly-builds",
-             licence="Unlicense", licence_url="https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE"),
+             licence="Unlicense", licence_url="https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE",
+             report_alone=True,
+             report_ask="Before reporting: update yt-dlp on Programs, then run yt-dlp -v and the link in the Console. "
+                        "Fails there too? Report it with the whole output, in your own words (no AI text: their rule)."),
 
     ToolSpec("ffmpeg", "FFmpeg", "GyanD/codexffmpeg", "zip",
              what_for="Makes MP3s, and joins picture and sound.", essential=True,
@@ -122,7 +134,10 @@ SPECS: tuple[ToolSpec, ...] = (
              what_for="Stream links (.m3u8, .mpd).",
              exe_name="N_m3u8DL-RE.exe", asset_keywords=("win-x64",),
              extract_only=("N_m3u8DL-RE.exe",),
-             licence="MIT", licence_url="https://github.com/nilaoda/N_m3u8DL-RE/blob/main/LICENSE"),
+             licence="MIT", licence_url="https://github.com/nilaoda/N_m3u8DL-RE/blob/main/LICENSE",
+             report_alone=True,
+             report_ask="Before reporting: run N_m3u8DL-RE --log-level DEBUG and the link in the Console. "
+                        "Fails there too? Report it with the whole output."),
 
     # No command line at all: `--help` opens a language menu (checked 2026-09-21).
     # version_args empty = never start it just to read a version.
@@ -136,7 +151,9 @@ SPECS: tuple[ToolSpec, ...] = (
              # release the same day).
              exe_name="DouK-Downloader.exe", asset_keywords=("Windows", "X64"),
              version_args=(),
-             licence="GPL-3.0", licence_url="https://github.com/JoeanAmier/TikTokDownloader/blob/master/license"),
+             licence="GPL-3.0", licence_url="https://github.com/JoeanAmier/TikTokDownloader/blob/master/license",
+             report_ask="Their form is in Chinese. It asks what happened, the steps, and what you expected: "
+                        "paste the report from this row."),
 
     # The same author's Kuaishou tool, driven the same way (by its server).
     # Its program is called `main.exe`; the release has an ARM64 twin, hence
@@ -146,7 +163,9 @@ SPECS: tuple[ToolSpec, ...] = (
              what_for="Kuaishou.",
              exe_name="main.exe", asset_keywords=("Windows", "X64"),
              version_args=(),
-             licence="GPL-3.0", licence_url="https://github.com/JoeanAmier/KS-Downloader/blob/master/LICENSE"),
+             licence="GPL-3.0", licence_url="https://github.com/JoeanAmier/KS-Downloader/blob/master/LICENSE",
+             report_ask="Their form is in Chinese. It asks what happened, the steps, and what you expected: "
+                        "paste the report from this row."),
 
     # Ships two programs; the plain one is the command-line one. Without
     # exe_name we picked XHS-Downloader-GUI.exe, the graphical one.
@@ -154,20 +173,28 @@ SPECS: tuple[ToolSpec, ...] = (
              what_for="Xiaohongshu, video and photos.",
              # "X64" for the same reason as TikTokDownloader (2.8 release).
              exe_name="XHS-Downloader.exe", asset_keywords=("Windows", "X64"),
-             licence="GPL-3.0", licence_url="https://github.com/JoeanAmier/XHS-Downloader/blob/master/LICENSE"),
+             licence="GPL-3.0", licence_url="https://github.com/JoeanAmier/XHS-Downloader/blob/master/LICENSE",
+             report_ask="Their form is in Chinese. It asks what happened, the steps, and what you expected: "
+                        "paste the report from this row."),
 
     ToolSpec("streamlink", "Streamlink", "streamlink/windows-builds", "zip",
              what_for="Records live streams.",
              exe_name="streamlink.exe", asset_keywords=(".zip",),
              # The program's own licence; its Windows builds' repository has
              # the same one (both BSD-2-Clause, read 2026-11-21).
-             licence="BSD-2-Clause", licence_url="https://github.com/streamlink/streamlink/blob/master/LICENSE"),
+             licence="BSD-2-Clause", licence_url="https://github.com/streamlink/streamlink/blob/master/LICENSE",
+             issues_repo="streamlink/streamlink", report_alone=True,
+             report_ask="Before reporting: run streamlink --loglevel debug and the link in the Console. "
+                        "Fails there too? Report it with the whole output (their form asks for this log)."),
 
     ToolSpec("gallery-dl", "gallery-dl", "mikf/gallery-dl", "pip",
              what_for="Instagram and Pinterest photos and videos.",
              pip_name="gallery-dl", module="gallery_dl", needs_python=True,
              requires=("Python",),
-             licence="GPL-2.0", licence_url="https://github.com/mikf/gallery-dl/blob/master/LICENSE"),
+             licence="GPL-2.0", licence_url="https://github.com/mikf/gallery-dl/blob/master/LICENSE",
+             report_alone=True,
+             report_ask="Before reporting: run gallery-dl -v and the link in the Console. "
+                        "Fails there too? Report it with the whole output."),
 
     # The second Bilibili tool, the user's choice 2026-11-09: with a log-in
     # it saved the whole 1080p video where yt-dlp's "Best" got a file
@@ -177,7 +204,10 @@ SPECS: tuple[ToolSpec, ...] = (
              what_for="Bilibili: 1080p with your log-in, 480p without.",
              pip_name="yutto", module="yutto", needs_python=True,
              python_min=(3, 11), requires=("Python",),
-             licence="GPL-3.0", licence_url="https://github.com/yutto-dev/yutto/blob/main/LICENSE"),
+             licence="GPL-3.0", licence_url="https://github.com/yutto-dev/yutto/blob/main/LICENSE",
+             report_alone=True,
+             report_ask="Their form is in Chinese. Check your internet first, then run yutto --debug and the link "
+                        "in the Console. Fails there too? Report it with the whole output."),
 
 )
 
@@ -1532,6 +1562,10 @@ def status(tool_id: str, check_online: bool = True) -> dict:
         "what_for": tool.what_for,
         "licence": tool.licence,
         "licence_url": tool.licence_url,
+        # The failed row's report icon (model A, 2026-12-08): no sentence, no icon.
+        "issues_url": f"https://github.com/{tool.issues_repo or tool.repo}/issues" if tool.report_ask else "",
+        "report_ask": tool.report_ask,
+        "report_alone": tool.report_alone,
         "essential": tool.essential,
         "kind": tool.kind,
         "needs_python": tool.needs_python,

@@ -5,579 +5,583 @@
 > It is made by reading the code, so a line may still be a word nobody sees: check before translating.
 > `{…}` or `${…}` marks a value put in by the program (a name, a number).
 
-## `index.html` (569)
+## `index.html` (573)
 
 | Line | Text |
 |---|---|
-| 1066 | Close this message |
-| 1072 | Program updates |
-| 1076 | Update all |
-| 1086 | Paste a link |
-| 1090 | <input type="text" id="url" placeholder="https://… One link, or several" |
-| 1091 | autocomplete="off" spellcheck="false" aria-describedby="url-error"> |
-| 1102 | Close this card |
-| 1111 | This short link could not be opened. If the download fails, paste the full link. |
-| 1120 | Show the program's message |
-| 1150 | Locked sizes |
-| 1151 | About the quality |
-| 1167 | In the video |
-| 1168 | Separate file |
-| 1170 | Subtitle language |
-| 1181 | Program for this download |
-| 1181 | <span class="switch seg-track hidden" id="tool-pick" role="group" aria-label="Program for this download" |
-| 1202 | Install and continue |
-| 1220 | Choices for these videos |
-| 1221 | Same for all |
-| 1222 | Choose for each |
-| 1231 | Subtitles for these videos |
-| 1248 | Format for all these links |
-| 1259 | Best for each video |
-| 1266 | Change the folder for these downloads |
-| 1266 | Change… |
-| 1289 | Stop all |
-| 1290 | Retry failed |
-| 1291 | Clear finished |
-| 1292 | <button class="more-btn" type="button" aria-haspopup="menu" |
-| 1293 | More: the whole list |
-| 1293 | aria-expanded="false" aria-label="More: the whole list">⋯ |
-| 1293 | <span class="more-menu hidden" |
-| 1294 | Remove all |
-| 1304 | Continue them |
-| 1314 | <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" |
-| 1315 | stroke-linejoin="round" aria-hidden="true"> |
-| 1319 | Your downloads will appear here. |
-| 1336 | Paste a link above to start. A missing program is offered when needed. |
-| 1339 | Got it |
-| 1340 | Manage programs |
-| 1361 | Download folder |
-| 1365 | Browse… |
-| 1370 | Ask where to save each file |
-| 1378 | Read a link as soon as it is pasted |
-| 1379 | Off: the link waits until you press Continue. |
-| 1388 | Use a link I copied |
-| 1389 | When you come back to Teleloadzai. Only links are taken. |
-| 1398 | Tell me when a download ends |
-| 1399 | Only while you are in another window. |
-| 1405 | Downloads at the same time |
-| 1415 | Stop a live recording after |
-| 1418 | 15 minutes |
-| 1419 | 30 minutes |
-| 1420 | 1 hour |
-| 1421 | 2 hours |
-| 1422 | 4 hours |
-| 1423 | No limit |
-| 1441 | What changed |
-| 1450 | Use my log-ins for downloads |
-| 1452 | For videos that need a log-in. Kept on this PC only. |
-| 1455 | your log-ins are not used. |
-| 1479 | Your log-ins and cookie file |
-| 1487 | What is a cookie? |
-| 1489 | What a site saves when you log in, so it knows it's you. Teleloadzai |
-| 1490 | keeps only the site you log in to, and gives it only to the download program. |
-| 1503 | Two ways to add a log-in |
-| 1506 | Log in on the site |
-| 1508 | Choose a site above |
-| 1511 | Import a cookie file |
-| 1512 | A cookies.txt from your browser |
-| 1513 | Choose my cookies.txt… |
-| 1520 | How to get a cookies.txt file |
-| 1522 | Install a "cookies.txt" add-on in your browser and export your cookies |
-| 1523 | if it asks). Your file is never changed. |
-| 1525 | Teleloadzai keeps only the sites it downloads from. The rest is thrown away. |
-| 1534 | Forget them |
-| 1539 | Downloading a lot can get your account suspended. Use a second account. |
-| 1548 | Your sites |
-| 1548 | Loading… |
-| 1553 | Waiting for you |
-| 1556 | I have logged in |
-| 1564 | When I close __APP_NAME__ |
-| 1567 | Stay logged in |
-| 1568 | Forget everything |
-| 1586 | No download running |
-| 1589 | Copy all |
-| 1590 | Save as file |
-| 1592 | Wrap lines |
-| 1598 | What the programs say |
-| 1602 | Its arguments |
-| 1603 | -F https://… |
-| 1606 | Runs in your download folder. |
-| 1608 | Basic commands |
-| 1611 | ← Back to the log |
-| 1625 | Installed programs |
-| 1628 | Check versions |
-| 1644 | Ask me first (recommended) |
-| 1653 | yt-dlp version |
-| 1656 | Preview gets fixes for broken sites sooner. |
-| 1660 | Stable (recommended) |
-| 1667 | Python is needed |
-| 1670 | Install Python |
-| 1671 | Download it myself |
-| 1672 | Check again |
-| 1686 | One window for the best video and audio download programs. |
-| 1687 | Free and open source (MIT licence). |
-| 1689 | Open on GitHub |
-| 1690 | Report a problem |
-| 1691 | Copy version |
-| 1696 | The programs __APP_NAME__ runs |
-| 1698 | Each belongs to its own authors. __APP_NAME__ only starts them. |
-| 1738 | ${APP_NAME} stopped answering. Close it and open it again. |
-| 1743 | Teleloadzai restarted. Reload this page (F5) to continue. |
-| 1747 | ${APP_NAME} gave an answer this page cannot read (${response.status}). Reload the page (F5). |
-| 1791 | ${added} of ${total} added, then Teleloadzai stopped answering. |
-| 1792 | Reload the page (F5) and paste the others again. |
-| 1900 | Try anyway |
-| 1900 | Download… |
-| 1920 | ${reader.name} could not read the title. ${chosen.name} reads it when it downloads. |
-| 1937 | ${site} refused this video, even with your ${site} log-in. |
-| 1938 | No title found |
-| 1948 | ${reader.name} is up to date. Try again in a few days. |
-| 1970 | You'll choose a folder: ${tool.name} names the file. |
-| 1972 | The "Save as" window will suggest the name "unknown". |
-| 1974 | The file will be named "unknown". |
-| 1976 | ${tool.name} names the file from the post's text, or "unknown" if it has none. |
-| 1979 | If ${tool.name} can download it, it names the file itself. |
-| 2024 | More than the site's own sound only makes a bigger file. |
-| 2036 | Quality: Best · ${tool.name} has no size choice |
-| 2084 | ${s.name} (automatic) |
-| 2164 | Quality: Best · no smaller size to choose |
-| 2167 | Quality: Best · the sizes are not known before the download |
-| 2197 | You are logged in now: press “Read again” to read the link with your log-in. |
-| 2199 | If you can watch it on ${site}, log in again here. |
-| 2204 | ${site}'s cookies from the log-in window are saved, but Teleloadzai cannot check a log-in yet. Download uses them. |
-| 2216 | Or choose ${free.name} above: it works without a log-in. |
-| 2223 | Your ${savedVisit && !n.logged_in ? |
-| 2223 | } is saved, but log-ins are switched off. |
-| 2224 | Turn them on in the Sites page. |
-| 2230 | Tip: if ${tool.name} is refused, open ${site} once |
-| 2231 | with the button below |
-| 2243 | Logging in may let you download it. |
-| 2245 | ${site} asks for an account. Logging in may help. |
-| 2247 | ${tool.name} needs you to be logged in to ${site}. |
-| 2258 | Videos work without a log-in. Photos and stories need gallery-dl and your Instagram log-in. |
-| 2271 | needs you to be logged in to ${site}, and log-ins are switched off in the Sites page. |
-| 2272 | needs you to be logged in to ${site}. |
-| 2322 | Chosen for the MP3: ${from.name} makes none. |
-| 2323 | Chosen for the subtitles: ${subsOf.name} makes none. |
-| 2324 | ${chosen.name} makes no MP3. |
-| 2337 | To try ${wayOut.name}, choose it above. |
-| 2352 | works only in the Teleloadzai window, not in a browser tab. |
-| 2354 | Logging in |
-| 2370 | Log in again |
-| 2371 | Open ${currentPlatform} once |
-| 2382 | (${Math.round(bytes / 1048576)} MB) |
-| 2383 | It also needs Python. |
-| 2386 | ${currentPlatform} needs ${missing.name}${mb(missing.size)}, not installed yet. |
-| 2387 | FFmpeg${mb(ffmpegSize)} comes with it. |
-| 2388 | FFmpeg${mb(ffmpegSize)} is not installed yet. Every download needs it. |
-| 2390 | Install ${names.join(" and ")} and continue |
-| 2484 | tip-icon icon-warn |
-| 2538 | <option value="${v}" disabled>\u{1F512}︎ ${qualityLabel(v)}</option> |
-| 2539 | <option value="${v}">${qualityLabel(v)}</option> |
-| 2613 | ${text} ${Math.round((Date.now() - started) / 1000)} s |
-| 2678 | That is not a link. Paste a video address (https://…). |
-| 2701 | Reading… |
-| 2721 | Teleloadzai does not download ${found.platform}. |
-| 2806 | Not usable yet: |
-| 2842 | Ready to download |
-| 2844 | No preview for ${found.platform} links: ${tool.name} reads it when it downloads. |
-| 2853 | Reading the title |
-| 2858 | the site |
-| 2861 | Reading ${asking}… |
-| 2862 | ${readBy.name} is reading the post. This takes about 20 seconds… |
-| 2903 | Your saved ${lp.name \|\| currentPlatform} log-in has passed its date: logging in again may help. |
-| 2905 | Teleloadzai got no answer while reading the title. |
-| 3003 | ${name} is already the newest version. |
-| 3008 | Teleloadzai could not check for a newer ${name}. |
-| 3013 | <b>${name} says this needs a log-in.</b> Log in, then press Retry. |
-| 3019 | Or try ${job.other_tool.name}. |
-| 3029 | <b>Teleloadzai does not know this error.</b> |
-| 3033 | ${name} is up to date. Its test version may help. |
-| 3034 | ${name} is up to date. Try again in a few days. |
-| 3035 | Try updating ${name} first. |
-| 3036 | If this link needs an account, logging in may help. |
-| 3099 | data-update="${job.tool}">Update ${job.tool_name \|\| job.tool} and retry |
-| 3102 | data-preview="${job.id}">Try a newer test version |
-| 3120 | <button class="ghost tiny" data-reread="${job.id}">Read the link again</button> |
-| 3121 | <button class="ghost tiny" ${first[1]}</button> |
-| 3123 | <button type="button" role="menuitem" ${inner}</button> |
-| 3152 | [the rest hidden] |
-| 3161 | ${job.quality} kbps |
-| 3166 | ${job.error_from_tool ? tool : APP_NAME} said: |
-| 3230 | ${job.on_disk} files |
-| 3235 | Already in your folder |
-| 3249 | Waiting: its program updates first |
-| 3260 | Recording live, no time limit |
-| 3264 | ${formatElapsed(job.elapsed \|\| 0)} of ${job.limit_minutes \|\| 60} min |
-| 3265 | Recording live |
-| 3288 | Starting the download… |
-| 3288 | Working… |
-| 3317 | so far |
-| 3343 | ${Math.min(percent, 100)}% |
-| 3359 | Gone: moved or deleted. |
-| 3360 | Done, in your folder. |
-| 3371 | In your folder |
-| 3372 | Not downloaded |
-| 3393 | <span class="imark" aria-hidden="true"></span><span class="iname"></span><span class="istate"></span> |
-| 3412 | ${done} of ${items.length} done |
-| 3412 | · ${failedCount} failed |
-| 3429 | Download the whole post again |
-| 3429 | Download again |
-| 3444 | job state- |
-| 3469 | <span class="mark bad" aria-hidden="true">✕</span> |
-| 3470 | <span class="mark ok" aria-hidden="true">✓</span> |
-| 3471 | <span class="mark run" aria-hidden="true"></span> |
-| 3472 | <span class="mark wait" aria-hidden="true"></span> |
-| 3473 | <span class="mark gone" aria-hidden="true">–</span> |
-| 3479 | <button type="button" role="menuitem" data-reread="${job.id}">Read the link again</button> |
-| 3480 | <button type="button" role="menuitem" data-dismiss="${job.id}">Remove from list</button> |
-| 3484 | <button type="button" role="menuitem" data-reveal="${job.id}">Show in folder</button> |
-| 3487 | <button type="button" role="menuitem" data-again="${job.id}">${againWords(job)}</button> |
-| 3496 | <button type="button" role="menuitem" data-open="${job.id}">Open</button> |
-| 3498 | <button type="button" role="menuitem" data-retry="${job.id}">Record again</button> |
-| 3501 | <span class="more-gap"></span> |
-| 3505 | sr-only job-state |
-| 3507 | <span class="done-at gone" aria-hidden="true">Gone · moved or deleted</span> |
-| 3511 | <button class="ghost tiny" data-open="${job.id}">Open</button> |
-| 3512 | <button class="ghost tiny" data-force="${job.id}">${againWords(job)}</button> |
-| 3514 | <button class="ghost tiny" data-retry="${job.id}">${job.interrupted ? "Continue" : "Download again"}</button> |
-| 3515 | <button class="ghost tiny cancel">Stop</button> |
-| 3523 | <div class="err"></div> |
-| 3524 | hint warn-text |
-| 3527 | <div class="hint job-note" style="margin-top:6px"></div> |
-| 3528 | <div class="hint skip-why" style="margin-top:4px"></div> |
-| 3534 | Continue starts a new recording. |
-| 3538 | ghost tiny |
-| 3540 | <div class="hint group-from hidden"></div> |
-| 3543 | hint fail-note |
-| 3544 | 1 unfinished piece of this download is still in your folder. |
-| 3545 | ${pieces} unfinished pieces of this download are still in your folder. |
-| 3549 | Copy report |
-| 3567 | ${fileName(files[0])} and ${files.length - 1} more |
-| 3578 | original files |
-| 3579 | original file |
-| 3628 | Report copied. |
-| 3629 | Could not copy the report. Select its text instead. |
-| 3642 | Saved before it stopped: ${fileName(files[0])}. |
-| 3643 | Saved before it stopped: ${files.length} files, ${fileName(files[0])} first. |
-| 3645 | Saved before it failed: ${fileName(files[0])}. |
-| 3646 | Saved before it failed: ${files.length} files, ${fileName(files[0])} first. |
-| 3705 | Replace the post's files? Click again |
-| 3705 | Replace the file? Click again |
-| 3806 | · ${done} done |
-| 3806 | · ${failed} failed |
-| 3883 | more-menu hidden |
-| 3924 | ${name}: nothing was downloaded. |
-| 3924 | ${name}: download finished. |
-| 3925 | ${name}: download failed. |
-| 3988 | Downloads (${jobs.length}) |
-| 3993 | Stop all (${stoppable}) |
-| 4102 | 1 download did not finish when Teleloadzai closed. |
-| 4103 | ${cut} downloads did not finish when Teleloadzai closed. |
-| 4104 | Continue it |
-| 4115 | 1 unfinished piece of it stays |
-| 4116 | ${count} unfinished pieces stay |
-| 4116 | your folders |
-| 4154 | ${started} of ${total} started again, then Teleloadzai stopped answering. |
-| 4155 | Reload the page (F5) and press the button again. |
-| 4167 | 1 download continues. |
-| 4167 | ${again} downloads continue. |
-| 4168 | ${again === 1 ? "1 download continues." : |
-| 4178 | None of these downloads can be retried now: each failed row says why. |
-| 4188 | ${again} ${word} started again. |
-| 4213 | version not known |
-| 4223 | <span class="badge">always needed</span> |
-| 4224 | <span class="badge alert">installed elsewhere</span> |
-| 4225 | <span class="badge new">update</span> |
-| 4235 | <span class="badge ${missing ? "alert" : ""}">needs ${need}${least}</span> |
-| 4242 | <span class="small">working…</span> |
-| 4243 | <button class="tiny" data-install="${tool.id}">Install</button> |
-| 4249 | ${tool.channel_change ? |
-| 4250 | Switch to Preview |
-| 4250 | Switch to Stable |
-| 4252 | <button class="ghost tiny" data-remove="${tool.id}" aria-label="Remove ${tool.name}">Remove</button> |
-| 4255 | · ${Math.round(tool.size / 1048576)} MB |
-| 4258 | not installed · latest |
-| 4258 | not installed |
-| 4268 | width:${progress.percent \|\| 0}% |
-| 4278 | Python is needed for this program. See below. |
-| 4300 | Remove ${name}? Click again |
-| 4307 | ${name} is running in the Console, so it was not removed. Remove it when the command ends. |
-| 4309 | ${name} is being installed or updated, so it was not removed. Remove it when that ends. |
-| 4310 | ${name} is downloading now, so it was not removed. Remove it when its downloads end. |
-| 4312 | ${name} could not be removed completely. Close any download |
-| 4313 | that uses it, then try again. |
-| 4328 | ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} are Python programs. |
-| 4329 | ${names[0]} is a Python program. |
-| 4331 | ${who} Python is not on this PC. Windows can install it for you. |
-| 4332 | ${who} Python is not on this PC. Install it from python.org. |
-| 4354 | No program is installed yet. Programs lists them all. |
-| 4355 | The programs list could not be loaded. Open this page again to try. |
-| 4372 | noopener noreferrer |
-| 4373 | ${tool.licence} ↗ |
-| 4374 | ${tool.name} licence: ${tool.licence}, opens in your browser |
-| 4393 | Version copied. |
-| 4393 | Version copied, without the programs' versions: their list is still loading. |
-| 4394 | Could not copy the version. |
-| 4404 | no list in the answer |
-| 4415 | The programs list could not be refreshed: the last one is shown. |
-| 4477 | ${APP_NAME} restarted. Reload this page (F5) |
-| 4481 | ${APP_NAME} did not answer |
-| 4485 | it did not start |
-| 4523 | ${tool.name} → ${tool.channel === "preview" ? "Preview" : "Stable"} version |
-| 4551 | Update all (${list.length}) |
-| 4554 | ${list.length} update${list.length > 1 ? "s" : ""} ready |
-| 4564 | ${toolName(id)} (${p.stage \|\| "starting"}) |
-| 4565 | Updates ready: |
-| 4575 | ${name} needs Python, which is not on this PC. See the Programs page. |
-| 4578 | The ${p.updating ? "update" : "install"} of ${name} did not finish: |
-| 4579 | ${p.error \|\| "unknown error"}. |
-| 4580 | The update did not change ${name}: ${shortVersion(p.after \|\| "")} is kept. |
-| 4581 | ${name} installed${p.after ? ": " + shortVersion(p.after) : ""}. |
-| 4582 | ${name} now uses its ${p.channel === "preview" ? "Preview" : "Stable"} version (${shortVersion(p.after)}). |
-| 4583 | ${name} updated: ${shortVersion(p.before)} → ${shortVersion(p.after)}. |
-| 4636 | Not updated: ${refused.join(" · ").replace(/\.\s*$/, "")}. |
-| 4663 | Update failed. Try again |
-| 4664 | The update of ${name} could not be followed. Look at Programs. |
-| 4673 | The update of ${name} gave no answer after 30 minutes. |
-| 4724 | Try a newer test version |
-| 4733 | Switching yt-dlp to its Preview version… To go back later, open Programs. |
-| 4747 | A newer version is offered; nothing changes without you. |
-| 4748 | Programs update when Teleloadzai starts; a failed download updates its program and tries once more. |
-| 4749 | Teleloadzai only shows which programs have a newer version. |
-| 4759 | Saved: updates · |
-| 4768 | Saved: yt-dlp will use its Preview version. Press “Switch to Preview” to change it now. |
-| 4769 | Saved: yt-dlp will use its Stable version. |
-| 4790 | Asking GitHub… |
-| 4795 | New versions could not be checked: ${toolsData.github_problem}. |
-| 4796 | The versions shown are from the last check. Try again later. |
-| 4808 | Windows is still installing Python. Check again once its window has closed. |
-| 4811 | Checking… |
-| 4814 | ${APP_NAME} did not answer: Python was not checked. Try again. |
-| 4819 | Python found. |
-| 4820 | Windows installed Python: close and open ${APP_NAME} so it can use it. |
-| 4821 | Still not found. |
-| 4831 | Windows is installing Python. Answer its window if it asks. This can take minutes… |
-| 4836 | Python installed. |
-| 4838 | Not installed: |
-| 4840 | ${APP_NAME} did not answer, so it is not known whether |
-| 4841 | Python was installed. Press “Check again”. |
-| 4910 | ── ${line.text} ── |
-| 4957 | Your ${tool ? tool.name : ""} command is running |
-| 4959 | 1 download: ${running[0].title} (${running[0].tool}) |
-| 4960 | ${running.length} downloads: |
-| 4976 | The Console's program list could not be loaded. Open the Console again. |
-| 4984 | No program installed |
-| 4998 | No examples yet. --help lists its options. |
-| 4999 | Install a program on Programs first. |
-| 5015 | Put in box |
-| 5016 | Put ${example.args} in the box |
-| 5042 | ${APP_NAME} did not answer. Restart ${APP_NAME}. |
-| 5071 | (max-width: 1100px) |
-| 5075 | Clear all? Click again |
-| 5080 | ${APP_NAME} did not answer, so the Console was not cleared. Restart ${APP_NAME}. |
-| 5089 | Nothing to copy yet. |
-| 5090 | Could not copy the console. |
-| 5091 | Console copied. |
-| 5096 | ${APP_NAME} did not answer, so nothing was saved. Restart ${APP_NAME}. |
-| 5097 | Not saved: |
-| 5180 | Updating… |
-| 5188 | The update did not finish: ${(result && result.error) \|\| "no answer after 30 minutes"}. |
-| 5197 | Installing… this can take a moment. |
-| 5201 | The install could not be started. Try again. |
-| 5208 | This program needs Python: see Programs. |
-| 5209 | Install failed: |
-| 5233 | Read again |
-| 5279 | No link in what you copied. |
-| 5288 | Your copied link is in the box. Press Continue. |
-| 5289 | Your ${links.length} copied links are in the box. Press Continue. |
-| 5296 | Using the link you copied. |
-| 5296 | Using the ${links.length} links you copied. |
-| 5313 | Click to close |
-| 5404 | Waiting for the title… |
-| 5414 | Download not started: a new link was pasted. Press Download again for it. |
-| 5429 | Download not started: |
-| 5441 | Choose a folder: ${tool.name} names the file… |
-| 5447 | Choose where to save it… |
-| 5476 | Added to Downloads. |
-| 5506 | at their best size |
-| 5507 | without subtitles |
-| 5508 | · Videos not read yet come ${parts.join(", ")}. |
-| 5586 | All · ${n} of ${whole} ticked |
-| 5638 | · title not read |
-| 5650 | Format for |
-| 5679 | Quality for |
-| 5717 | Subtitle language for |
-| 5720 | Not this video |
-| 5745 | no subtitles |
-| 5745 | not read: no subtitles chosen |
-| 5756 | Program for |
-| 5796 | Teleloadzai stopped answering |
-| 5805 | ${info.title} · ${info.items.length} videos |
-| 5867 | ${all.length ? all[0].name : "its program"} is not installed. Paste this link alone to install it. |
-| 5884 | no program here makes an MP3 of it. |
-| 5919 | ${shortLink(url)}: the same video as link ${seen.get(key)}. |
-| 5944 | not read: Teleloadzai stopped answering |
-| 5978 | ${shortLink(item.url)}: ${f.note \|\| |
-| 5991 | ${batchExtra} links left out: ${BATCH_MAX} at most at once. Paste the rest after. |
-| 5993 | ${batchRepeats} link${batchRepeats > 1 ? "s were" : " was"} given twice: added once. |
-| 5998 | ${batchExtra} videos left out: ${BATCH_MAX} at most when choosing for each video. |
-| 5999 | “Same for all” takes the whole playlist. |
-| 6004 | ${list0.count} videos, one row each: the list may be slow. |
-| 6035 | · Using ${used}: ${usual} needs a log-in |
-| 6036 | · Using ${used}: ${usual} is not installed |
-| 6037 | · Chosen for the MP3: ${[...movedFrom].join(", ")} make${movedFrom.size > 1 ? "" : "s"} none |
-| 6065 | title not read |
-| 6069 | short link could not be opened |
-| 6099 | “${line.length > 40 ? line.slice(0, 40) + "…" : line}”: not a link. |
-| 6100 | FFmpeg is missing. Paste one link alone to install it. |
-| 6105 | Not added: |
-| 6125 | <option value="${v}">${v === "best" ? "Best" : v + " kbps"}</option> |
-| 6137 | Each video asks where to save it |
-| 6168 | Could not save this choice: |
-| 6183 | Choose the folder for these downloads… |
-| 6229 | Adding ${added + refused.length + 1} of ${jobs.length}… |
-| 6241 | parts of the video |
-| 6241 | videos of the playlist |
-| 6255 | ${leftOut.length} link${leftOut.length === 1 ? " was" : "s were"} left out: paste ${leftOut.length === 1 ? "it" : "them"} again. |
-| 6259 | ${added} ${what} added, one row each. |
-| 6260 | 1 download added. |
-| 6260 | ${added} downloads added. |
-| 6261 | ${done}${refused.length ? |
-| 6279 | 1 link left out is back in the box: press Read to add it. |
-| 6280 | ${back.length} links left out are back in the box: press Read to add them. |
-| 6304 | Choosing ${n + 1} of ${ready.length}… |
-| 6308 | Choose the folder for “${label}”: ${tool.name} names the file… |
-| 6309 | Choose where to save “${label}”… |
-| 6318 | Adding ${n + 1} of ${ready.length}… |
-| 6361 | Stop ${count} downloads? Click again |
-| 6364 | 1 download stopped. |
-| 6364 | ${answer.stopped} downloads stopped. |
-| 6374 | Remove ${ended}? Click again |
-| 6395 | Folder saved. |
-| 6396 | It does not exist yet: it will be made at the first download. |
-| 6398 | But a file has that name: downloads will fail until you choose another folder. |
-| 6399 | But its drive is not connected: downloads will fail until it is. |
-| 6400 | But Windows does not let Teleloadzai write in it: downloads will fail until you choose another folder. |
-| 6401 | The ${busy} download${busy > 1 ? "s" : ""} already in the list keep${busy > 1 ? "" : "s"} the old folder. |
-| 6407 | Choose a folder… |
-| 6423 | Saving the folder… |
-| 6429 | ${APP_NAME} did not answer: the folder may not be saved. Restart ${APP_NAME}. |
-| 6435 | A download folder is needed: the folder before was kept. |
-| 6449 | Saved: live recordings stop after |
-| 6456 | Saved: a message when a download ends. |
-| 6457 | Saved: no message. |
-| 6463 | Saved: a pasted link is read at once. |
-| 6464 | Saved: a pasted link waits for Continue. |
-| 6469 | Saved: copied links are used when you come back. |
-| 6470 | Saved: copied links are left alone. |
-| 6480 | Saved: Windows will ask where to save each file. |
-| 6481 | Saved: files go to your Download folder without asking. |
-| 6500 | Import a cookie file… |
-| 6520 | None saved |
-| 6521 | Not usable: import a new file |
-| 6522 | ${state.total} cookies, ${state.sites.length + (state.more_sites \|\| 0)} sites |
-| 6524 | off · none saved |
-| 6533 | not usable |
-| 6535 | <span class="warn-text">⚠️ ${state.broken}</span> |
-| 6539 | off · paused |
-| 6547 | 1 of them has already expired. |
-| 6548 | ${state.expired} of them have already expired. |
-| 6570 | ⚠️ Cannot log in here: |
-| 6596 | The sign list could not be renewed (${signProblem}). |
-| 6597 | The last one is used${signNewsDate ? |
-| 6629 | ${count} sign${count > 1 ? "s" : ""} changed |
-| 6670 | Not saved: Teleloadzai did not answer. |
-| 6671 | The box stays until it can be saved. |
-| 6685 | M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z |
-| 6685 | M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z |
-| 6685 | M18.315 12.264c2.33 0 4.218 1.88 4.218 4.2V19.8c0 2.32-1.888 4.2-4.218 4.2h-6.202a4.218 4.218 0 0 1-4.023-2.938l-3.676 1.833a2.04 2.04 0 0 1-2.731-.903 2.015 2.015 0 0 1-.216-.907v-5.94a2.03 2.03 0 0 1 2.035-2.024 2.044 2.044 0 0 1 .919.218l3.673 1.85a4.218 4.218 0 0 1 4.02-2.925zm-.062 2.162h-6.078c-1.153 0-2.09.921-2.108 2.065v3.247c0 1.148.925 2.081 2.073 2.1h6.113c1.153 0 2.09-.922 2.109-2.065v-3.247a2.104 2.104 0 0 0-2.074-2.1zM4.18 15.72a.554.554 0 0 0-.555.542v3.734a.556.556 0 0 0 .798.496l.01-.004 3.463-1.756V17.51l-3.467-1.73a.557.557 0 0 0-.249-.06zM9.28 0a5.667 5.667 0 0 1 4.98 2.965 4.921 4.921 0 0 1 3.36-1.317c2.714 0 4.913 2.177 4.913 4.863 0 2.686-2.2 4.863-4.912 4.863a4.921 4.921 0 0 1-3.996-2.034 5.651 5.651 0 0 1-4.345 2.034c-3.131 0-5.67-2.546-5.67-5.687C3.61 2.546 6.149 0 9.28 0Zm8.34 3.926c-1.441 0-2.61 1.157-2.61 2.585s1.169 2.585 2.61 2.585c1.443 0 2.612-1.157 2.612-2.585s-1.169-2.585-2.611-2.585zM9.28 2.287a3.395 3.395 0 0 0-3.39 3.4c0 1.877 1.518 3.4 3.39 3.4a3.395 3.395 0 0 0 3.39-3.4c0-1.878-1.518-3.4-3.39-3.4z |
-| 6685 | M22.405 9.879c.002.016.01.02.07.019h.725a.797.797 0 0 0 .78-.972.794.794 0 0 0-.884-.618.795.795 0 0 0-.692.794c0 .101-.002.666.001.777zm-11.509 4.808c-.203.001-1.353.004-1.685.003a2.528 2.528 0 0 1-.766-.126.025.025 0 0 0-.03.014L7.7 16.127a.025.025 0 0 0 .01.032c.111.06.336.124.495.124.66.01 1.32.002 1.981 0 .01 0 .02-.006.023-.015l.712-1.545a.025.025 0 0 0-.024-.036zM.477 9.91c-.071 0-.076.002-.076.01a.834.834 0 0 0-.01.08c-.027.397-.038.495-.234 3.06-.012.24-.034.389-.135.607-.026.057-.033.042.003.112.046.092.681 1.523.787 1.74.008.015.011.02.017.02.008 0 .033-.026.047-.044.147-.187.268-.391.371-.606.306-.635.44-1.325.486-1.706.014-.11.021-.22.03-.33l.204-2.616.022-.293c.003-.029 0-.033-.03-.034zm7.203 3.757a1.427 1.427 0 0 1-.135-.607c-.004-.084-.031-.39-.235-3.06a.443.443 0 0 0-.01-.082c-.004-.011-.052-.008-.076-.008h-1.48c-.03.001-.034.005-.03.034l.021.293c.076.982.153 1.964.233 2.946.05.4.186 1.085.487 1.706.103.215.223.419.37.606.015.018.037.051.048.049.02-.003.742-1.642.804-1.765.036-.07.03-.055.003-.112zm3.861-.913h-.872a.126.126 0 0 1-.116-.178l1.178-2.625a.025.025 0 0 0-.023-.035l-1.318-.003a.148.148 0 0 1-.135-.21l.876-1.954a.025.025 0 0 0-.023-.035h-1.56c-.01 0-.02.006-.024.015l-.926 2.068c-.085.169-.314.634-.399.938a.534.534 0 0 0-.02.191.46.46 0 0 0 .23.378.981.981 0 0 0 .46.119h.59c.041 0-.688 1.482-.834 1.972a.53.53 0 0 0-.023.172.465.465 0 0 0 .23.398c.15.092.342.12.475.12l1.66-.001c.01 0 .02-.006.023-.015l.575-1.28a.025.025 0 0 0-.024-.035zm-6.93-4.937H3.1a.032.032 0 0 0-.034.033c0 1.048-.01 2.795-.01 6.829 0 .288-.269.262-.28.262h-.74c-.04.001-.044.004-.04.047.001.037.465 1.064.555 1.263.01.02.03.033.051.033.157.003.767.009.938-.014.153-.02.3-.06.438-.132.3-.156.49-.419.595-.765.052-.172.075-.353.075-.533.002-2.33 0-4.66-.007-6.991a.032.032 0 0 0-.032-.032zm11.784 6.896c0-.014-.01-.021-.024-.022h-1.465c-.048-.001-.049-.002-.05-.049v-4.66c0-.072-.005-.07.07-.07h.863c.08 0 .075.004.075-.074V8.393c0-.082.006-.076-.08-.076h-3.5c-.064 0-.075-.006-.075.073v1.445c0 .083-.006.077.08.077h.854c.075 0 .07-.004.07.07v4.624c0 .095.008.084-.085.084-.37 0-1.11-.002-1.304 0-.048.001-.06.03-.06.03l-.697 1.519s-.014.025-.008.036c.006.01.013.008.058.008 1.748.003 3.495.002 5.243.002.03-.001.034-.006.035-.033v-1.539zm4.177-3.43c0 .013-.007.023-.02.024-.346.006-.692.004-1.037.004-.014-.002-.022-.01-.022-.024-.005-.434-.007-.869-.01-1.303 0-.072-.006-.071.07-.07l.733-.003c.041 0 .081.002.12.015.093.025.16.107.165.204.006.431.002 1.153.001 1.153zm2.67.244a1.953 1.953 0 0 0-.883-.222h-.18c-.04-.001-.04-.003-.042-.04V10.21c0-.132-.007-.263-.025-.394a1.823 1.823 0 0 0-.153-.53 1.533 1.533 0 0 0-.677-.71 2.167 2.167 0 0 0-1-.258c-.153-.003-.567 0-.72 0-.07 0-.068.004-.068-.065V7.76c0-.031-.01-.041-.046-.039H17.93s-.016 0-.023.007c-.006.006-.008.012-.008.023v.546c-.008.036-.057.015-.082.022h-.95c-.022.002-.028.008-.03.032v1.481c0 .09-.004.082.082.082h.913c.082 0 .072.128.072.128V11.19s.003.117-.06.117h-1.482c-.068 0-.06.082-.06.082v1.445s-.01.068.064.068h1.457c.082 0 .076-.006.076.079v3.225c0 .088-.007.081.082.081h1.43c.09 0 .082.007.082-.08v-3.27c0-.029.006-.035.033-.035l2.323-.003c.098 0 .191.02.28.061a.46.46 0 0 1 .274.407c.008.395.003.79.003 1.185 0 .259-.107.367-.33.367h-1.218c-.023.002-.029.008-.028.033.184.437.374.871.57 1.303a.045.045 0 0 0 .04.026c.17.005.34.002.51.003.15-.002.517.004.666-.01a2.03 2.03 0 0 0 .408-.075c.59-.18.975-.698.976-1.313v-1.981c0-.128-.01-.254-.034-.38 0 .078-.029-.641-.724-.998z |
-| 6685 | M10.098 20.323c-3.977.391-7.414-1.406-7.672-4.02-.259-2.609 2.759-5.047 6.74-5.441 3.979-.394 7.413 1.404 7.671 4.018.259 2.6-2.759 5.049-6.737 5.439l-.002.004zM9.05 17.219c-.384.616-1.208.884-1.829.602-.612-.279-.793-.991-.406-1.593.379-.595 1.176-.861 1.793-.601.622.263.82.972.442 1.592zm1.27-1.627c-.141.237-.449.353-.689.253-.236-.09-.313-.361-.177-.586.138-.227.436-.346.672-.24.239.09.315.36.18.601l.014-.028zm.176-2.719c-1.893-.493-4.033.45-4.857 2.118-.836 1.704-.026 3.591 1.886 4.21 1.983.64 4.318-.341 5.132-2.179.8-1.793-.201-3.642-2.161-4.149zm7.563-1.224c-.346-.105-.57-.18-.405-.615.375-.977.42-1.804 0-2.404-.781-1.112-2.915-1.053-5.364-.03 0 0-.766.331-.571-.271.376-1.217.315-2.224-.27-2.809-1.338-1.337-4.869.045-7.888 3.08C1.309 10.87 0 13.273 0 15.348c0 3.981 5.099 6.395 10.086 6.395 6.536 0 10.888-3.801 10.888-6.82 0-1.822-1.547-2.854-2.915-3.284v.01zm1.908-5.092c-.766-.856-1.908-1.187-2.96-.962-.436.09-.706.511-.616.932.09.42.511.691.932.602.511-.105 1.067.044 1.442.465.376.421.466.977.316 1.473-.136.406.089.856.51.992.405.119.857-.105.992-.512.33-1.021.12-2.178-.646-3.035l.03.045zm2.418-2.195c-1.576-1.757-3.905-2.419-6.054-1.968-.496.104-.812.587-.706 1.081.104.496.586.813 1.082.707 1.532-.331 3.185.15 4.296 1.383 1.112 1.246 1.429 2.943.947 4.416-.165.48.106 1.007.586 1.157.479.165.991-.104 1.157-.586.675-2.088.241-4.478-1.338-6.235l.03.045z |
-| 6685 | M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z |
-| 6685 | M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z |
-| 6685 | M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z |
-| 6685 | M21.823 7.327a11.928 11.928 0 0 0-2.606-3.814 12.126 12.126 0 0 0-3.866-2.57A12.246 12.246 0 0 0 10.617 0H1.831a.602.602 0 0 0-.609.603v3.764c0 .162.064.312.179.426l4.164 4.123a.612.612 0 0 0 .439.177h4.56c.806 0 1.56.313 2.125.88.557.559.856 1.296.843 2.075-.029 1.571-1.343 2.849-2.931 2.849h-6.74a.613.613 0 0 0-.432.176.619.619 0 0 0-.178.427v3.764c0 .162.063.312.178.427l4.139 4.099a.647.647 0 0 0 .476.21h2.572a12.276 12.276 0 0 0 4.733-.945 12.145 12.145 0 0 0 3.866-2.571 11.959 11.959 0 0 0 2.607-3.813c.633-1.479.956-3.051.956-4.67 0-1.619-.321-3.19-.956-4.669l.001-.005ZM2.441 4.118V1.982l2.945 2.755.001 2.297-2.946-2.916Zm4.975 17.813-2.945-2.917v-2.137l2.945 2.755v2.299Zm-2.004-5.832h5.19c2.248 0 4.107-1.807 4.147-4.03a4.027 4.027 0 0 0-1.192-2.937 4.203 4.203 0 0 0-2.996-1.239H6.606V5.216h3.996c1.831 0 3.553.706 4.849 1.986a6.724 6.724 0 0 1-.152 9.736 6.875 6.875 0 0 1-4.697 1.84H8.275L5.412 16.1v-.001Zm15.289.1a10.753 10.753 0 0 1-2.345 3.431 10.91 10.91 0 0 1-3.48 2.314 11.018 11.018 0 0 1-4.26.847H8.633v-2.814h1.916c2.145 0 4.161-.802 5.675-2.254a7.88 7.88 0 0 0 2.451-5.728c0-2.177-.87-4.21-2.451-5.728-1.514-1.454-3.528-2.254-5.675-2.254h-4.16L3.383 1.202h7.234c1.479 0 2.911.285 4.259.847a10.957 10.957 0 0 1 3.48 2.313 10.769 10.769 0 0 1 2.345 3.432c.571 1.33.86 2.743.86 4.202 0 1.46-.289 2.873-.86 4.203Z |
-| 6685 | M14.4528 13.5458c.8064-.6542.9297-1.8381.2756-2.6445a1.8802 1.8802 0 0 0-.2756-.2756 21.2127 21.2127 0 0 0-4.3121-2.776c-1.066-.51-2.256.2-2.4261 1.414a23.5226 23.5226 0 0 0-.14 5.5021c.116 1.23 1.292 1.964 2.372 1.492a19.6285 19.6285 0 0 0 4.5062-2.704v-.008zm6.9322-5.4002c2.0335 2.228 2.0396 5.637.014 7.8723A26.1487 26.1487 0 0 1 8.2946 23.846c-2.6848.6713-5.4168-.914-6.1662-3.5781-1.524-5.2002-1.3-11.0803.17-16.3045.772-2.744 3.3521-4.4661 6.0102-3.832 4.9242 1.174 9.5443 4.196 13.0764 8.0121v.002z |
-| 6685 | M11.965 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12 12 12 0 0 0-3.209-8.167 7.272 7.272 0 0 1-.799 3.218c-.548.957-2.281 2.77-3.264 3.699a.723.723 0 0 0 .056 1.104c.996.74 2.658 2.151 2.788 3.422.176 1.835 1.6 4.02 1.675 4.159a.67.67 0 0 1-.105.327 12.067 12.067 0 0 1-2.03 1.898 2.435 2.435 0 0 1-.807.126c-1.944-.04-1.526-1.866-1.712-2.905s-.78-3.085-2.716-2.788c0 0 .484 4.243-1.489 5.546s-5.843 2.27-6.55-.408 2.46-2.384 2.684-2.384c.223 0 2.233-.632 1.267-2.53-.967-1.898-2.01-3.5-2.01-3.5a11.37 11.37 0 0 0-2.735 1.285 5.42 5.42 0 0 0-1.061.82c-1.065 1.104-2.19 1.713-2.954 1.358a1.368 1.368 0 0 1-.32-.221A11.926 11.926 0 0 1 .1 13.503c.43-.641 2.082-2.038 3.696-2.906 1.304-.702 2.737-.988 3.118-1.355-.671-2.235-1.882-5.703.832-7.33C9.881.634 12.69-.142 13.77 2.958c1.08 3.1.802 3.796 1.267 3.796.465 0 1.608.223 2.09-1.75.356-1.445.574-2.685 1.379-3.087A12 12 0 0 0 12 0a12 12 0 0 0-.035 0zm-.498 2.125c-.353-.019-.78.05-1.303.224 0 0-1.895.52-1.749 2.53.13 1.777 1.08 2.753 3.053 2.01 1.972-.737 2.31-1.264 1.824-2.753-.364-1.117-.765-1.956-1.825-2.011zm.48.726a.249.249 0 0 1 .183.07 1.58 1.58 0 0 1 .232.346.253.253 0 0 1-.197.37.253.253 0 0 1-.233-.131 1.559 1.559 0 0 0-.148-.232.256.256 0 0 1 0-.353.249.249 0 0 1 .163-.07zm3.529.152a.22.22 0 0 1 .192.103.22.22 0 0 1-.07.305.22.22 0 1 1-.122-.408zM12.609 4.27a.253.253 0 0 1 .227.133 1.5 1.5 0 0 1 .102.982.253.253 0 0 1-.246.205h-.049a.253.253 0 0 1-.2-.295 1.013 1.013 0 0 0-.071-.697.253.253 0 0 1 .237-.328zm-8.035.552a.12.12 0 0 1 .029.003.12.12 0 1 1-.147.091.12.12 0 0 1 .118-.094zm15.77 3.419.273.539.593.12-.539.275-.123.592-.272-.539-.592-.123.538-.272zm-17.767.535a.22.22 0 0 1 .193.104.22.22 0 0 1-.07.304.22.22 0 1 1-.123-.408zm16.004 2.79a.258.258 0 0 1 .062.007.258.258 0 1 1-.31.195.258.258 0 0 1 .248-.202zM4.914 16.115a.17.17 0 0 1 .165.14.17.17 0 0 1-.137.197.17.17 0 1 1-.028-.337zm9.769 4.094a.2.2 0 0 1 .036.004.2.2 0 1 1-.233.15.2.2 0 0 1 .197-.154z |
-| 6685 | M23.999 14.165c-.052 1.796-1.612 3.169-3.4 3.169h-8.18a.68.68 0 0 1-.675-.683V7.862a.747.747 0 0 1 .452-.724s.75-.513 2.333-.513a5.364 5.364 0 0 1 2.763.755 5.433 5.433 0 0 1 2.57 3.54c.282-.08.574-.121.868-.12.884 0 1.73.358 2.347.992s.948 1.49.922 2.373ZM10.721 8.421c.247 2.98.427 5.697 0 8.672a.264.264 0 0 1-.53 0c-.395-2.946-.22-5.718 0-8.672a.264.264 0 0 1 .53 0ZM9.072 9.448c.285 2.659.37 4.986-.006 7.655a.277.277 0 0 1-.55 0c-.331-2.63-.256-5.02 0-7.655a.277.277 0 0 1 .556 0Zm-1.663-.257c.27 2.726.39 5.171 0 7.904a.266.266 0 0 1-.532 0c-.38-2.69-.257-5.21 0-7.904a.266.266 0 0 1 .532 0Zm-1.647.77a26.108 26.108 0 0 1-.008 7.147.272.272 0 0 1-.542 0 27.955 27.955 0 0 1 0-7.147.275.275 0 0 1 .55 0Zm-1.67 1.769c.421 1.865.228 3.5-.029 5.388a.257.257 0 0 1-.514 0c-.21-1.858-.398-3.549 0-5.389a.272.272 0 0 1 .543 0Zm-1.655-.273c.388 1.897.26 3.508-.01 5.412-.026.28-.514.283-.54 0-.244-1.878-.347-3.54-.01-5.412a.283.283 0 0 1 .56 0Zm-1.668.911c.4 1.268.257 2.292-.026 3.572a.257.257 0 0 1-.514 0c-.241-1.262-.354-2.312-.023-3.572a.283.283 0 0 1 .563 0Z |
-| 6685 | M2.462 8.596l1.372 6.49h.319l1.372-6.49h2.462v6.808H6.742v-5.68l.232-.81h-.402l-1.43 6.49H2.854l-1.44-6.49h-.391l.222.81v5.68H0V8.596zM24 8.63v1.429L21.257 12 24 13.941v1.43l-3.235-2.329h-.348l-3.226 2.329v-1.43l2.734-1.94-2.733-1.942V8.63l3.225 2.338h.348zm-7.869 2.75v1.24H9.304v-1.24z |
-| 6685 | M22.667 22.884V24H1.333v-1.116zm-.842-1.675v1.396H2.175v-1.396zM4.233 6.14l.234.118.118 1.882.117 3.058v2.941l-.117 3.666-.02 2.47-.332.098H3.062l-.352-.098-.136-2.47-.118-3.646v-2.941l.118-3.078.107-1.892.244-.107zm16.842 0l.235.118.117 1.882.117 3.058v2.941l-.117 3.666-.02 2.47-.332.098h-1.171l-.352-.098-.137-2.47-.117-3.646v-2.941l.117-3.078.108-1.892.244-.107zm-11.79 0l.235.118.117 1.882.117 3.058v2.941l-.117 3.666-.02 2.47-.331.098H8.114l-.352-.098-.136-2.47-.117-3.646v-2.941l.117-3.078.107-1.892.244-.107zm6.457 0l.234.118.117 1.882.118 3.058v2.941l-.118 3.666-.019 2.47-.332.098H14.57l-.351-.098-.137-2.47-.117-3.646v-2.941l.117-3.078.108-1.892.244-.107zm6.083-2.511V5.58H2.175V3.628zM11.798 0l10.307 2.347-.413.723H1.951l-.618-.587Z |
-| 6685 | M0 7.664v2.223h2.43v6.449H5.1v-6.45h2.43V7.665zm7.945 0v8.672h7.31v-2.223h-4.638v-1.08h4.637v-2.066h-4.637v-1.08h4.637V7.664zm7.759 0v8.672h3.863c3.024 0 4.433-1.688 4.433-4.349 0-2.185-1.021-4.323-3.912-4.323zm2.672 2.223h.85c1.931 0 2.102 1.518 2.102 2.063 0 .815-.243 2.163-1.907 2.163h-1.045z |
-| 6685 | M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z |
-| 6685 | M5.721 0C2.251 0 0 2.25 0 5.719V18.28C0 21.751 2.252 24 5.721 24h12.56C21.751 24 24 21.75 24 18.281V5.72C24 2.249 21.75 0 18.281 0zm1.964 4.078c-.271.73-.5 1.434-.68 2.11h4.587c.545-.006.445 1.168.445 1.171H9.384a58.104 58.104 0 01-.112 3.797h2.712c.388.023.393 1.251.393 1.266H9.183a9.223 9.223 0 01-.408 2.102l.757-.604c.452.456 1.512 1.712 1.906 2.177.473.681.063 2.081.063 2.081l-2.794-3.382c-.653 2.518-1.845 3.607-1.845 3.607-.523.468-1.58.82-2.64.516 2.218-1.73 3.44-3.917 3.667-6.497H4.491c0-.015.197-1.243.806-1.266h2.71c.024-.32.086-3.254.086-3.797H6.598c-.136.406-.158.447-.268.753-.594 1.095-1.603 1.122-1.907 1.155.906-1.821 1.416-3.6 1.591-4.064.425-1.124 1.671-1.125 1.671-1.125zM13.078 6h6.377v11.33h-2.573l-2.184 1.373-.401-1.373h-1.219zm1.313 1.219v8.86h.623l.263.937 1.455-.938h1.456v-8.86z |
-| 6694 | <defs><radialGradient id="logo-ig" cx="30%" cy="107%" r="150%"> |
-| 6695 | <stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/> |
-| 6696 | <stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/> |
-| 6697 | <stop offset=".9" stop-color="#285aeb"/></radialGradient></defs> |
-| 6700 | <path fill="#25f4ee" transform="translate(-.7 -.7)" d="${l.d}"/> |
-| 6701 | <path fill="#fe2c55" transform="translate(.7 .7)" d="${l.d}"/> |
-| 6702 | <path fill="#fff" d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z"/> |
-| 6705 | <svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"> |
-| 6706 | <rect width="24" height="24" rx="5.5" fill="${l.hex}"/> |
-| 6707 | <path transform="translate(4.2 4.2) scale(.65)" fill="#fff" stroke="#000" stroke-width="1.3" d="${l.d}"/></svg> |
-| 6709 | ${defs}${under}<path fill="${paint}" d="${l.d}"/></svg> |
-| 6720 | <img class="brand-logo" src="/logos/${TOOL_LOGO_FILES[id]}" alt="" aria-hidden="true"> |
-| 6722 | <span class="brand-logo letter" aria-hidden="true">${letter}</span> |
-| 6747 | Logged in |
-| 6748 | , until ${new Date(p.ends * 1000).toLocaleDateString()}. |
-| 6749 | Log-in expired on ${new Date(p.ends * 1000).toLocaleDateString()}. |
-| 6750 | Visited, no account. |
-| 6751 | Not logged in. |
-| 6753 | Log in |
-| 6764 | label site-name |
-| 6773 | badge new new-tag |
-| 6774 | Its sign changed. See “What changed” at the top. |
-| 6790 | ${NEED_WORDS[seen.need]} · seen |
-| 6830 | Not saved: ${tool.name} is no longer offered for ${site.name}. The list is shown again. |
-| 6833 | Saved: ${site.name} uses ${tool.name}. |
-| 6861 | login-sign login- |
-| 6867 | ghost tiny login-site |
-| 6895 | Fewer sites |
-| 6896 | ${quiet.length} more site${quiet.length === 1 ? "" : "s"} with nothing to set |
-| 6915 | just now |
-| 6915 | ${minutes} min ago |
-| 6917 | ${hours} h ago |
-| 6918 | ${Math.round(hours / 24)} days ago |
-| 6929 | The log-in window could not open: |
-| 6932 | Log in to |
-| 6934 | A window has opened on |
-| 6935 | It closes by itself once you are in. |
-| 6947 | Log in with an e-mail or a phone number: a Facebook or Google log-in |
-| 6948 | would open in your browser, where Teleloadzai cannot see it. |
-| 6966 | Teleloadzai stopped answering while the log-in window was open. |
-| 6967 | Reload the page (F5) to see whether the log-in worked. |
-| 7008 | Teleloadzai could not take the cookies: |
-| 7010 | 1 cookie |
-| 7016 | The log-in window closed when |
-| 7016 | left its log-in page: |
-| 7017 | saved. Teleloadzai cannot check the log-in yet: if a download failed for a log-in, press Retry on it. |
-| 7022 | Window closed: |
-| 7022 | saved, but no log-in was seen: Sites shows |
-| 7023 | as Visited. If a download needs an account, open the window again and log in. |
-| 7025 | Logged in to |
-| 7026 | saved. If a download failed, press Retry on it. |
-| 7031 | The log-in window closed by itself when the site left its log-in page, but no |
-| 7032 | cookies were found. Nothing was saved. Try again. |
-| 7038 | You closed the window before Teleloadzai could take anything from |
-| 7044 | Taking the cookies… |
-| 7053 | No cookies came back: the log-in may not have finished. Try again. |
-| 7057 | cookies saved from the log-in. |
-| 7109 | Saved: when |
-| 7110 | every log-in is forgotten. |
-| 7110 | you stay logged in. |
-| 7115 | A visit is enough |
-| 7115 | Works without a log-in |
-| 7115 | Needs your account |
-| 7129 | Choose your cookies.txt in the window that opens… |
-| 7138 | ${result.imported} cookies kept, ${result.ignored} from other sites left out. |
-| 7139 | ${result.imported} cookies kept. |
-| 7141 | skipped: export the file again if a log-in is missing. |
-| 7145 | in the file had expired: your saved ones, still valid, were kept. |
-| 7153 | Forget every log-in? Click again |
-| 7177 | Cookies forgotten. |
-| 7178 | The folder of download copies (data/cookie-runs) could not be read: copies of your log-ins may be left in it. Teleloadzai tries again at the next start. |
-| 7180 | A download still running holds a copy: it is deleted when that download ends, or at the next start. |
-| 7216 | Works with ${sites.slice(0, 5).join(", ")} and ${sites.length - 5} other sites. |
+| 1073 | Close this message |
+| 1079 | Program updates |
+| 1083 | Update all |
+| 1093 | Paste a link |
+| 1097 | <input type="text" id="url" placeholder="https://… One link, or several" |
+| 1098 | autocomplete="off" spellcheck="false" aria-describedby="url-error"> |
+| 1109 | Close this card |
+| 1118 | This short link could not be opened. If the download fails, paste the full link. |
+| 1127 | Show the program's message |
+| 1157 | Locked sizes |
+| 1158 | About the quality |
+| 1174 | In the video |
+| 1175 | Separate file |
+| 1177 | Subtitle language |
+| 1188 | Program for this download |
+| 1188 | <span class="switch seg-track hidden" id="tool-pick" role="group" aria-label="Program for this download" |
+| 1209 | Install and continue |
+| 1227 | Choices for these videos |
+| 1228 | Same for all |
+| 1229 | Choose for each |
+| 1238 | Subtitles for these videos |
+| 1255 | Format for all these links |
+| 1266 | Best for each video |
+| 1273 | Change the folder for these downloads |
+| 1273 | Change… |
+| 1296 | Stop all |
+| 1297 | Retry failed |
+| 1298 | Clear finished |
+| 1299 | <button class="more-btn" type="button" aria-haspopup="menu" |
+| 1300 | More: the whole list |
+| 1300 | aria-expanded="false" aria-label="More: the whole list">⋯ |
+| 1300 | <span class="more-menu hidden" |
+| 1301 | Remove all |
+| 1311 | Continue them |
+| 1321 | <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" |
+| 1322 | stroke-linejoin="round" aria-hidden="true"> |
+| 1326 | Your downloads will appear here. |
+| 1343 | Paste a link above to start. A missing program is offered when needed. |
+| 1346 | Got it |
+| 1347 | Manage programs |
+| 1368 | Download folder |
+| 1372 | Browse… |
+| 1377 | Ask where to save each file |
+| 1385 | Read a link as soon as it is pasted |
+| 1386 | Off: the link waits until you press Continue. |
+| 1395 | Use a link I copied |
+| 1396 | When you come back to Teleloadzai. Only links are taken. |
+| 1405 | Tell me when a download ends |
+| 1406 | Only while you are in another window. |
+| 1412 | Downloads at the same time |
+| 1422 | Stop a live recording after |
+| 1425 | 15 minutes |
+| 1426 | 30 minutes |
+| 1427 | 1 hour |
+| 1428 | 2 hours |
+| 1429 | 4 hours |
+| 1430 | No limit |
+| 1448 | What changed |
+| 1457 | Use my log-ins for downloads |
+| 1459 | For videos that need a log-in. Kept on this PC only. |
+| 1462 | your log-ins are not used. |
+| 1486 | Your log-ins and cookie file |
+| 1494 | What is a cookie? |
+| 1496 | What a site saves when you log in, so it knows it's you. Teleloadzai |
+| 1497 | keeps only the site you log in to, and gives it only to the download program. |
+| 1510 | Two ways to add a log-in |
+| 1513 | Log in on the site |
+| 1515 | Choose a site above |
+| 1518 | Import a cookie file |
+| 1519 | A cookies.txt from your browser |
+| 1520 | Choose my cookies.txt… |
+| 1527 | How to get a cookies.txt file |
+| 1529 | Install a "cookies.txt" add-on in your browser and export your cookies |
+| 1530 | if it asks). Your file is never changed. |
+| 1532 | Teleloadzai keeps only the sites it downloads from. The rest is thrown away. |
+| 1541 | Forget them |
+| 1546 | Downloading a lot can get your account suspended. Use a second account. |
+| 1555 | Your sites |
+| 1555 | Loading… |
+| 1560 | Waiting for you |
+| 1563 | I have logged in |
+| 1571 | When I close __APP_NAME__ |
+| 1574 | Stay logged in |
+| 1575 | Forget everything |
+| 1593 | No download running |
+| 1596 | Copy all |
+| 1597 | Save as file |
+| 1599 | Wrap lines |
+| 1605 | What the programs say |
+| 1609 | Its arguments |
+| 1610 | -F https://… |
+| 1613 | Runs in your download folder. |
+| 1615 | Basic commands |
+| 1618 | ← Back to the log |
+| 1632 | Installed programs |
+| 1635 | Check versions |
+| 1651 | Ask me first (recommended) |
+| 1660 | yt-dlp version |
+| 1663 | Preview gets fixes for broken sites sooner. |
+| 1667 | Stable (recommended) |
+| 1674 | Python is needed |
+| 1677 | Install Python |
+| 1678 | Download it myself |
+| 1679 | Check again |
+| 1693 | One window for the best video and audio download programs. |
+| 1694 | Free and open source (MIT licence). |
+| 1696 | Open on GitHub |
+| 1697 | Report a problem |
+| 1698 | Copy version |
+| 1703 | The programs __APP_NAME__ runs |
+| 1705 | Each belongs to its own authors. __APP_NAME__ only starts them. |
+| 1745 | ${APP_NAME} stopped answering. Close it and open it again. |
+| 1750 | Teleloadzai restarted. Reload this page (F5) to continue. |
+| 1754 | ${APP_NAME} gave an answer this page cannot read (${response.status}). Reload the page (F5). |
+| 1798 | ${added} of ${total} added, then Teleloadzai stopped answering. |
+| 1799 | Reload the page (F5) and paste the others again. |
+| 1907 | Try anyway |
+| 1907 | Download… |
+| 1927 | ${reader.name} could not read the title. ${chosen.name} reads it when it downloads. |
+| 1944 | ${site} refused this video, even with your ${site} log-in. |
+| 1945 | No title found |
+| 1955 | ${reader.name} is up to date. Try again in a few days. |
+| 1977 | You'll choose a folder: ${tool.name} names the file. |
+| 1979 | The "Save as" window will suggest the name "unknown". |
+| 1981 | The file will be named "unknown". |
+| 1983 | ${tool.name} names the file from the post's text, or "unknown" if it has none. |
+| 1986 | If ${tool.name} can download it, it names the file itself. |
+| 2031 | More than the site's own sound only makes a bigger file. |
+| 2043 | Quality: Best · ${tool.name} has no size choice |
+| 2091 | ${s.name} (automatic) |
+| 2171 | Quality: Best · no smaller size to choose |
+| 2174 | Quality: Best · the sizes are not known before the download |
+| 2204 | You are logged in now: press “Read again” to read the link with your log-in. |
+| 2206 | If you can watch it on ${site}, log in again here. |
+| 2211 | ${site}'s cookies from the log-in window are saved, but Teleloadzai cannot check a log-in yet. Download uses them. |
+| 2223 | Or choose ${free.name} above: it works without a log-in. |
+| 2230 | Your ${savedVisit && !n.logged_in ? |
+| 2230 | } is saved, but log-ins are switched off. |
+| 2231 | Turn them on in the Sites page. |
+| 2237 | Tip: if ${tool.name} is refused, open ${site} once |
+| 2238 | with the button below |
+| 2250 | Logging in may let you download it. |
+| 2252 | ${site} asks for an account. Logging in may help. |
+| 2254 | ${tool.name} needs you to be logged in to ${site}. |
+| 2265 | Videos work without a log-in. Photos and stories need gallery-dl and your Instagram log-in. |
+| 2278 | needs you to be logged in to ${site}, and log-ins are switched off in the Sites page. |
+| 2279 | needs you to be logged in to ${site}. |
+| 2329 | Chosen for the MP3: ${from.name} makes none. |
+| 2330 | Chosen for the subtitles: ${subsOf.name} makes none. |
+| 2331 | ${chosen.name} makes no MP3. |
+| 2344 | To try ${wayOut.name}, choose it above. |
+| 2359 | works only in the Teleloadzai window, not in a browser tab. |
+| 2361 | Logging in |
+| 2377 | Log in again |
+| 2378 | Open ${currentPlatform} once |
+| 2389 | (${Math.round(bytes / 1048576)} MB) |
+| 2390 | It also needs Python. |
+| 2393 | ${currentPlatform} needs ${missing.name}${mb(missing.size)}, not installed yet. |
+| 2394 | FFmpeg${mb(ffmpegSize)} comes with it. |
+| 2395 | FFmpeg${mb(ffmpegSize)} is not installed yet. Every download needs it. |
+| 2397 | Install ${names.join(" and ")} and continue |
+| 2491 | tip-icon icon-warn |
+| 2545 | <option value="${v}" disabled>\u{1F512}︎ ${qualityLabel(v)}</option> |
+| 2546 | <option value="${v}">${qualityLabel(v)}</option> |
+| 2620 | ${text} ${Math.round((Date.now() - started) / 1000)} s |
+| 2685 | That is not a link. Paste a video address (https://…). |
+| 2708 | Reading… |
+| 2728 | Teleloadzai does not download ${found.platform}. |
+| 2813 | Not usable yet: |
+| 2849 | Ready to download |
+| 2851 | No preview for ${found.platform} links: ${tool.name} reads it when it downloads. |
+| 2860 | Reading the title |
+| 2865 | the site |
+| 2868 | Reading ${asking}… |
+| 2869 | ${readBy.name} is reading the post. This takes about 20 seconds… |
+| 2910 | Your saved ${lp.name \|\| currentPlatform} log-in has passed its date: logging in again may help. |
+| 2912 | Teleloadzai got no answer while reading the title. |
+| 3010 | ${name} is already the newest version. |
+| 3015 | Teleloadzai could not check for a newer ${name}. |
+| 3020 | <b>${name} says this needs a log-in.</b> Log in, then press Retry. |
+| 3026 | Or try ${job.other_tool.name}. |
+| 3036 | <b>Teleloadzai does not know this error.</b> |
+| 3040 | ${name} is up to date. Its test version may help. |
+| 3041 | ${name} is up to date. Try again in a few days. |
+| 3042 | Try updating ${name} first. |
+| 3043 | If this link needs an account, logging in may help. |
+| 3106 | data-update="${job.tool}">Update ${job.tool_name \|\| job.tool} and retry |
+| 3109 | data-preview="${job.id}">Try a newer test version |
+| 3127 | <button class="ghost tiny" data-reread="${job.id}">Read the link again</button> |
+| 3128 | <button class="ghost tiny" ${first[1]}</button> |
+| 3130 | <button type="button" role="menuitem" ${inner}</button> |
+| 3159 | [the rest hidden] |
+| 3168 | ${job.quality} kbps |
+| 3173 | ${job.error_from_tool ? tool : APP_NAME} said: |
+| 3237 | ${job.on_disk} files |
+| 3242 | Already in your folder |
+| 3256 | Waiting: its program updates first |
+| 3267 | Recording live, no time limit |
+| 3271 | ${formatElapsed(job.elapsed \|\| 0)} of ${job.limit_minutes \|\| 60} min |
+| 3272 | Recording live |
+| 3295 | Starting the download… |
+| 3295 | Working… |
+| 3324 | so far |
+| 3350 | ${Math.min(percent, 100)}% |
+| 3366 | Gone: moved or deleted. |
+| 3367 | Done, in your folder. |
+| 3378 | In your folder |
+| 3379 | Not downloaded |
+| 3400 | <span class="imark" aria-hidden="true"></span><span class="iname"></span><span class="istate"></span> |
+| 3419 | ${done} of ${items.length} done |
+| 3419 | · ${failedCount} failed |
+| 3436 | Download the whole post again |
+| 3436 | Download again |
+| 3451 | job state- |
+| 3476 | <span class="mark bad" aria-hidden="true">✕</span> |
+| 3477 | <span class="mark ok" aria-hidden="true">✓</span> |
+| 3478 | <span class="mark run" aria-hidden="true"></span> |
+| 3479 | <span class="mark wait" aria-hidden="true"></span> |
+| 3480 | <span class="mark gone" aria-hidden="true">–</span> |
+| 3486 | <button type="button" role="menuitem" data-reread="${job.id}">Read the link again</button> |
+| 3487 | <button type="button" role="menuitem" data-dismiss="${job.id}">Remove from list</button> |
+| 3491 | <button type="button" role="menuitem" data-reveal="${job.id}">Show in folder</button> |
+| 3494 | <button type="button" role="menuitem" data-again="${job.id}">${againWords(job)}</button> |
+| 3503 | <button type="button" role="menuitem" data-open="${job.id}">Open</button> |
+| 3505 | <button type="button" role="menuitem" data-retry="${job.id}">Record again</button> |
+| 3508 | <span class="more-gap"></span> |
+| 3512 | sr-only job-state |
+| 3514 | <span class="done-at gone" aria-hidden="true">Gone · moved or deleted</span> |
+| 3518 | <button class="ghost tiny" data-open="${job.id}">Open</button> |
+| 3519 | <button class="ghost tiny" data-force="${job.id}">${againWords(job)}</button> |
+| 3521 | <button class="ghost tiny" data-retry="${job.id}">${job.interrupted ? "Continue" : "Download again"}</button> |
+| 3522 | <button class="ghost tiny cancel">Stop</button> |
+| 3530 | <div class="err"></div> |
+| 3531 | hint warn-text |
+| 3534 | <div class="hint job-note" style="margin-top:6px"></div> |
+| 3535 | <div class="hint skip-why" style="margin-top:4px"></div> |
+| 3541 | Continue starts a new recording. |
+| 3545 | ghost tiny |
+| 3547 | <div class="hint group-from hidden"></div> |
+| 3550 | hint fail-note |
+| 3551 | 1 unfinished piece of this download is still in your folder. |
+| 3552 | ${pieces} unfinished pieces of this download are still in your folder. |
+| 3556 | report-copy report-issue hidden |
+| 3558 | Copy report |
+| 3576 | ${fileName(files[0])} and ${files.length - 1} more |
+| 3587 | original files |
+| 3588 | original file |
+| 3637 | Report copied. |
+| 3638 | Could not copy the report. Select its text instead. |
+| 3654 | Works there? Then it is Teleloadzai's problem: use Report a problem on the About page. |
+| 3655 | It may also be Teleloadzai's problem: Report a problem is on the About page. |
+| 3656 | Report to ${tool.name} on GitHub |
+| 3672 | Saved before it stopped: ${fileName(files[0])}. |
+| 3673 | Saved before it stopped: ${files.length} files, ${fileName(files[0])} first. |
+| 3675 | Saved before it failed: ${fileName(files[0])}. |
+| 3676 | Saved before it failed: ${files.length} files, ${fileName(files[0])} first. |
+| 3735 | Replace the post's files? Click again |
+| 3735 | Replace the file? Click again |
+| 3836 | · ${done} done |
+| 3836 | · ${failed} failed |
+| 3913 | more-menu hidden |
+| 3954 | ${name}: nothing was downloaded. |
+| 3954 | ${name}: download finished. |
+| 3955 | ${name}: download failed. |
+| 4018 | Downloads (${jobs.length}) |
+| 4023 | Stop all (${stoppable}) |
+| 4132 | 1 download did not finish when Teleloadzai closed. |
+| 4133 | ${cut} downloads did not finish when Teleloadzai closed. |
+| 4134 | Continue it |
+| 4145 | 1 unfinished piece of it stays |
+| 4146 | ${count} unfinished pieces stay |
+| 4146 | your folders |
+| 4184 | ${started} of ${total} started again, then Teleloadzai stopped answering. |
+| 4185 | Reload the page (F5) and press the button again. |
+| 4197 | 1 download continues. |
+| 4197 | ${again} downloads continue. |
+| 4198 | ${again === 1 ? "1 download continues." : |
+| 4208 | None of these downloads can be retried now: each failed row says why. |
+| 4218 | ${again} ${word} started again. |
+| 4243 | version not known |
+| 4253 | <span class="badge">always needed</span> |
+| 4254 | <span class="badge alert">installed elsewhere</span> |
+| 4255 | <span class="badge new">update</span> |
+| 4265 | <span class="badge ${missing ? "alert" : ""}">needs ${need}${least}</span> |
+| 4272 | <span class="small">working…</span> |
+| 4273 | <button class="tiny" data-install="${tool.id}">Install</button> |
+| 4279 | ${tool.channel_change ? |
+| 4280 | Switch to Preview |
+| 4280 | Switch to Stable |
+| 4282 | <button class="ghost tiny" data-remove="${tool.id}" aria-label="Remove ${tool.name}">Remove</button> |
+| 4285 | · ${Math.round(tool.size / 1048576)} MB |
+| 4288 | not installed · latest |
+| 4288 | not installed |
+| 4298 | width:${progress.percent \|\| 0}% |
+| 4308 | Python is needed for this program. See below. |
+| 4330 | Remove ${name}? Click again |
+| 4337 | ${name} is running in the Console, so it was not removed. Remove it when the command ends. |
+| 4339 | ${name} is being installed or updated, so it was not removed. Remove it when that ends. |
+| 4340 | ${name} is downloading now, so it was not removed. Remove it when its downloads end. |
+| 4342 | ${name} could not be removed completely. Close any download |
+| 4343 | that uses it, then try again. |
+| 4358 | ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} are Python programs. |
+| 4359 | ${names[0]} is a Python program. |
+| 4361 | ${who} Python is not on this PC. Windows can install it for you. |
+| 4362 | ${who} Python is not on this PC. Install it from python.org. |
+| 4384 | No program is installed yet. Programs lists them all. |
+| 4385 | The programs list could not be loaded. Open this page again to try. |
+| 4402 | noopener noreferrer |
+| 4403 | ${tool.licence} ↗ |
+| 4404 | ${tool.name} licence: ${tool.licence}, opens in your browser |
+| 4423 | Version copied. |
+| 4423 | Version copied, without the programs' versions: their list is still loading. |
+| 4424 | Could not copy the version. |
+| 4434 | no list in the answer |
+| 4445 | The programs list could not be refreshed: the last one is shown. |
+| 4507 | ${APP_NAME} restarted. Reload this page (F5) |
+| 4511 | ${APP_NAME} did not answer |
+| 4515 | it did not start |
+| 4553 | ${tool.name} → ${tool.channel === "preview" ? "Preview" : "Stable"} version |
+| 4581 | Update all (${list.length}) |
+| 4584 | ${list.length} update${list.length > 1 ? "s" : ""} ready |
+| 4594 | ${toolName(id)} (${p.stage \|\| "starting"}) |
+| 4595 | Updates ready: |
+| 4605 | ${name} needs Python, which is not on this PC. See the Programs page. |
+| 4608 | The ${p.updating ? "update" : "install"} of ${name} did not finish: |
+| 4609 | ${p.error \|\| "unknown error"}. |
+| 4610 | The update did not change ${name}: ${shortVersion(p.after \|\| "")} is kept. |
+| 4611 | ${name} installed${p.after ? ": " + shortVersion(p.after) : ""}. |
+| 4612 | ${name} now uses its ${p.channel === "preview" ? "Preview" : "Stable"} version (${shortVersion(p.after)}). |
+| 4613 | ${name} updated: ${shortVersion(p.before)} → ${shortVersion(p.after)}. |
+| 4666 | Not updated: ${refused.join(" · ").replace(/\.\s*$/, "")}. |
+| 4693 | Update failed. Try again |
+| 4694 | The update of ${name} could not be followed. Look at Programs. |
+| 4703 | The update of ${name} gave no answer after 30 minutes. |
+| 4754 | Try a newer test version |
+| 4763 | Switching yt-dlp to its Preview version… To go back later, open Programs. |
+| 4777 | A newer version is offered; nothing changes without you. |
+| 4778 | Programs update when Teleloadzai starts; a failed download updates its program and tries once more. |
+| 4779 | Teleloadzai only shows which programs have a newer version. |
+| 4789 | Saved: updates · |
+| 4798 | Saved: yt-dlp will use its Preview version. Press “Switch to Preview” to change it now. |
+| 4799 | Saved: yt-dlp will use its Stable version. |
+| 4820 | Asking GitHub… |
+| 4825 | New versions could not be checked: ${toolsData.github_problem}. |
+| 4826 | The versions shown are from the last check. Try again later. |
+| 4838 | Windows is still installing Python. Check again once its window has closed. |
+| 4841 | Checking… |
+| 4844 | ${APP_NAME} did not answer: Python was not checked. Try again. |
+| 4849 | Python found. |
+| 4850 | Windows installed Python: close and open ${APP_NAME} so it can use it. |
+| 4851 | Still not found. |
+| 4861 | Windows is installing Python. Answer its window if it asks. This can take minutes… |
+| 4866 | Python installed. |
+| 4868 | Not installed: |
+| 4870 | ${APP_NAME} did not answer, so it is not known whether |
+| 4871 | Python was installed. Press “Check again”. |
+| 4940 | ── ${line.text} ── |
+| 4987 | Your ${tool ? tool.name : ""} command is running |
+| 4989 | 1 download: ${running[0].title} (${running[0].tool}) |
+| 4990 | ${running.length} downloads: |
+| 5006 | The Console's program list could not be loaded. Open the Console again. |
+| 5014 | No program installed |
+| 5028 | No examples yet. --help lists its options. |
+| 5029 | Install a program on Programs first. |
+| 5045 | Put in box |
+| 5046 | Put ${example.args} in the box |
+| 5072 | ${APP_NAME} did not answer. Restart ${APP_NAME}. |
+| 5101 | (max-width: 1100px) |
+| 5105 | Clear all? Click again |
+| 5110 | ${APP_NAME} did not answer, so the Console was not cleared. Restart ${APP_NAME}. |
+| 5119 | Nothing to copy yet. |
+| 5120 | Could not copy the console. |
+| 5121 | Console copied. |
+| 5126 | ${APP_NAME} did not answer, so nothing was saved. Restart ${APP_NAME}. |
+| 5127 | Not saved: |
+| 5210 | Updating… |
+| 5218 | The update did not finish: ${(result && result.error) \|\| "no answer after 30 minutes"}. |
+| 5227 | Installing… this can take a moment. |
+| 5231 | The install could not be started. Try again. |
+| 5238 | This program needs Python: see Programs. |
+| 5239 | Install failed: |
+| 5263 | Read again |
+| 5309 | No link in what you copied. |
+| 5318 | Your copied link is in the box. Press Continue. |
+| 5319 | Your ${links.length} copied links are in the box. Press Continue. |
+| 5326 | Using the link you copied. |
+| 5326 | Using the ${links.length} links you copied. |
+| 5343 | Click to close |
+| 5434 | Waiting for the title… |
+| 5444 | Download not started: a new link was pasted. Press Download again for it. |
+| 5459 | Download not started: |
+| 5471 | Choose a folder: ${tool.name} names the file… |
+| 5477 | Choose where to save it… |
+| 5506 | Added to Downloads. |
+| 5536 | at their best size |
+| 5537 | without subtitles |
+| 5538 | · Videos not read yet come ${parts.join(", ")}. |
+| 5616 | All · ${n} of ${whole} ticked |
+| 5668 | · title not read |
+| 5680 | Format for |
+| 5709 | Quality for |
+| 5747 | Subtitle language for |
+| 5750 | Not this video |
+| 5775 | no subtitles |
+| 5775 | not read: no subtitles chosen |
+| 5786 | Program for |
+| 5826 | Teleloadzai stopped answering |
+| 5835 | ${info.title} · ${info.items.length} videos |
+| 5897 | ${all.length ? all[0].name : "its program"} is not installed. Paste this link alone to install it. |
+| 5914 | no program here makes an MP3 of it. |
+| 5949 | ${shortLink(url)}: the same video as link ${seen.get(key)}. |
+| 5974 | not read: Teleloadzai stopped answering |
+| 6008 | ${shortLink(item.url)}: ${f.note \|\| |
+| 6021 | ${batchExtra} links left out: ${BATCH_MAX} at most at once. Paste the rest after. |
+| 6023 | ${batchRepeats} link${batchRepeats > 1 ? "s were" : " was"} given twice: added once. |
+| 6028 | ${batchExtra} videos left out: ${BATCH_MAX} at most when choosing for each video. |
+| 6029 | “Same for all” takes the whole playlist. |
+| 6034 | ${list0.count} videos, one row each: the list may be slow. |
+| 6065 | · Using ${used}: ${usual} needs a log-in |
+| 6066 | · Using ${used}: ${usual} is not installed |
+| 6067 | · Chosen for the MP3: ${[...movedFrom].join(", ")} make${movedFrom.size > 1 ? "" : "s"} none |
+| 6095 | title not read |
+| 6099 | short link could not be opened |
+| 6129 | “${line.length > 40 ? line.slice(0, 40) + "…" : line}”: not a link. |
+| 6130 | FFmpeg is missing. Paste one link alone to install it. |
+| 6135 | Not added: |
+| 6155 | <option value="${v}">${v === "best" ? "Best" : v + " kbps"}</option> |
+| 6167 | Each video asks where to save it |
+| 6198 | Could not save this choice: |
+| 6213 | Choose the folder for these downloads… |
+| 6259 | Adding ${added + refused.length + 1} of ${jobs.length}… |
+| 6271 | parts of the video |
+| 6271 | videos of the playlist |
+| 6285 | ${leftOut.length} link${leftOut.length === 1 ? " was" : "s were"} left out: paste ${leftOut.length === 1 ? "it" : "them"} again. |
+| 6289 | ${added} ${what} added, one row each. |
+| 6290 | 1 download added. |
+| 6290 | ${added} downloads added. |
+| 6291 | ${done}${refused.length ? |
+| 6309 | 1 link left out is back in the box: press Read to add it. |
+| 6310 | ${back.length} links left out are back in the box: press Read to add them. |
+| 6334 | Choosing ${n + 1} of ${ready.length}… |
+| 6338 | Choose the folder for “${label}”: ${tool.name} names the file… |
+| 6339 | Choose where to save “${label}”… |
+| 6348 | Adding ${n + 1} of ${ready.length}… |
+| 6391 | Stop ${count} downloads? Click again |
+| 6394 | 1 download stopped. |
+| 6394 | ${answer.stopped} downloads stopped. |
+| 6404 | Remove ${ended}? Click again |
+| 6425 | Folder saved. |
+| 6426 | It does not exist yet: it will be made at the first download. |
+| 6428 | But a file has that name: downloads will fail until you choose another folder. |
+| 6429 | But its drive is not connected: downloads will fail until it is. |
+| 6430 | But Windows does not let Teleloadzai write in it: downloads will fail until you choose another folder. |
+| 6431 | The ${busy} download${busy > 1 ? "s" : ""} already in the list keep${busy > 1 ? "" : "s"} the old folder. |
+| 6437 | Choose a folder… |
+| 6453 | Saving the folder… |
+| 6459 | ${APP_NAME} did not answer: the folder may not be saved. Restart ${APP_NAME}. |
+| 6465 | A download folder is needed: the folder before was kept. |
+| 6479 | Saved: live recordings stop after |
+| 6486 | Saved: a message when a download ends. |
+| 6487 | Saved: no message. |
+| 6493 | Saved: a pasted link is read at once. |
+| 6494 | Saved: a pasted link waits for Continue. |
+| 6499 | Saved: copied links are used when you come back. |
+| 6500 | Saved: copied links are left alone. |
+| 6510 | Saved: Windows will ask where to save each file. |
+| 6511 | Saved: files go to your Download folder without asking. |
+| 6530 | Import a cookie file… |
+| 6550 | None saved |
+| 6551 | Not usable: import a new file |
+| 6552 | ${state.total} cookies, ${state.sites.length + (state.more_sites \|\| 0)} sites |
+| 6554 | off · none saved |
+| 6563 | not usable |
+| 6565 | <span class="warn-text">⚠️ ${state.broken}</span> |
+| 6569 | off · paused |
+| 6577 | 1 of them has already expired. |
+| 6578 | ${state.expired} of them have already expired. |
+| 6600 | ⚠️ Cannot log in here: |
+| 6626 | The sign list could not be renewed (${signProblem}). |
+| 6627 | The last one is used${signNewsDate ? |
+| 6659 | ${count} sign${count > 1 ? "s" : ""} changed |
+| 6700 | Not saved: Teleloadzai did not answer. |
+| 6701 | The box stays until it can be saved. |
+| 6715 | M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z |
+| 6715 | M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z |
+| 6715 | M18.315 12.264c2.33 0 4.218 1.88 4.218 4.2V19.8c0 2.32-1.888 4.2-4.218 4.2h-6.202a4.218 4.218 0 0 1-4.023-2.938l-3.676 1.833a2.04 2.04 0 0 1-2.731-.903 2.015 2.015 0 0 1-.216-.907v-5.94a2.03 2.03 0 0 1 2.035-2.024 2.044 2.044 0 0 1 .919.218l3.673 1.85a4.218 4.218 0 0 1 4.02-2.925zm-.062 2.162h-6.078c-1.153 0-2.09.921-2.108 2.065v3.247c0 1.148.925 2.081 2.073 2.1h6.113c1.153 0 2.09-.922 2.109-2.065v-3.247a2.104 2.104 0 0 0-2.074-2.1zM4.18 15.72a.554.554 0 0 0-.555.542v3.734a.556.556 0 0 0 .798.496l.01-.004 3.463-1.756V17.51l-3.467-1.73a.557.557 0 0 0-.249-.06zM9.28 0a5.667 5.667 0 0 1 4.98 2.965 4.921 4.921 0 0 1 3.36-1.317c2.714 0 4.913 2.177 4.913 4.863 0 2.686-2.2 4.863-4.912 4.863a4.921 4.921 0 0 1-3.996-2.034 5.651 5.651 0 0 1-4.345 2.034c-3.131 0-5.67-2.546-5.67-5.687C3.61 2.546 6.149 0 9.28 0Zm8.34 3.926c-1.441 0-2.61 1.157-2.61 2.585s1.169 2.585 2.61 2.585c1.443 0 2.612-1.157 2.612-2.585s-1.169-2.585-2.611-2.585zM9.28 2.287a3.395 3.395 0 0 0-3.39 3.4c0 1.877 1.518 3.4 3.39 3.4a3.395 3.395 0 0 0 3.39-3.4c0-1.878-1.518-3.4-3.39-3.4z |
+| 6715 | M22.405 9.879c.002.016.01.02.07.019h.725a.797.797 0 0 0 .78-.972.794.794 0 0 0-.884-.618.795.795 0 0 0-.692.794c0 .101-.002.666.001.777zm-11.509 4.808c-.203.001-1.353.004-1.685.003a2.528 2.528 0 0 1-.766-.126.025.025 0 0 0-.03.014L7.7 16.127a.025.025 0 0 0 .01.032c.111.06.336.124.495.124.66.01 1.32.002 1.981 0 .01 0 .02-.006.023-.015l.712-1.545a.025.025 0 0 0-.024-.036zM.477 9.91c-.071 0-.076.002-.076.01a.834.834 0 0 0-.01.08c-.027.397-.038.495-.234 3.06-.012.24-.034.389-.135.607-.026.057-.033.042.003.112.046.092.681 1.523.787 1.74.008.015.011.02.017.02.008 0 .033-.026.047-.044.147-.187.268-.391.371-.606.306-.635.44-1.325.486-1.706.014-.11.021-.22.03-.33l.204-2.616.022-.293c.003-.029 0-.033-.03-.034zm7.203 3.757a1.427 1.427 0 0 1-.135-.607c-.004-.084-.031-.39-.235-3.06a.443.443 0 0 0-.01-.082c-.004-.011-.052-.008-.076-.008h-1.48c-.03.001-.034.005-.03.034l.021.293c.076.982.153 1.964.233 2.946.05.4.186 1.085.487 1.706.103.215.223.419.37.606.015.018.037.051.048.049.02-.003.742-1.642.804-1.765.036-.07.03-.055.003-.112zm3.861-.913h-.872a.126.126 0 0 1-.116-.178l1.178-2.625a.025.025 0 0 0-.023-.035l-1.318-.003a.148.148 0 0 1-.135-.21l.876-1.954a.025.025 0 0 0-.023-.035h-1.56c-.01 0-.02.006-.024.015l-.926 2.068c-.085.169-.314.634-.399.938a.534.534 0 0 0-.02.191.46.46 0 0 0 .23.378.981.981 0 0 0 .46.119h.59c.041 0-.688 1.482-.834 1.972a.53.53 0 0 0-.023.172.465.465 0 0 0 .23.398c.15.092.342.12.475.12l1.66-.001c.01 0 .02-.006.023-.015l.575-1.28a.025.025 0 0 0-.024-.035zm-6.93-4.937H3.1a.032.032 0 0 0-.034.033c0 1.048-.01 2.795-.01 6.829 0 .288-.269.262-.28.262h-.74c-.04.001-.044.004-.04.047.001.037.465 1.064.555 1.263.01.02.03.033.051.033.157.003.767.009.938-.014.153-.02.3-.06.438-.132.3-.156.49-.419.595-.765.052-.172.075-.353.075-.533.002-2.33 0-4.66-.007-6.991a.032.032 0 0 0-.032-.032zm11.784 6.896c0-.014-.01-.021-.024-.022h-1.465c-.048-.001-.049-.002-.05-.049v-4.66c0-.072-.005-.07.07-.07h.863c.08 0 .075.004.075-.074V8.393c0-.082.006-.076-.08-.076h-3.5c-.064 0-.075-.006-.075.073v1.445c0 .083-.006.077.08.077h.854c.075 0 .07-.004.07.07v4.624c0 .095.008.084-.085.084-.37 0-1.11-.002-1.304 0-.048.001-.06.03-.06.03l-.697 1.519s-.014.025-.008.036c.006.01.013.008.058.008 1.748.003 3.495.002 5.243.002.03-.001.034-.006.035-.033v-1.539zm4.177-3.43c0 .013-.007.023-.02.024-.346.006-.692.004-1.037.004-.014-.002-.022-.01-.022-.024-.005-.434-.007-.869-.01-1.303 0-.072-.006-.071.07-.07l.733-.003c.041 0 .081.002.12.015.093.025.16.107.165.204.006.431.002 1.153.001 1.153zm2.67.244a1.953 1.953 0 0 0-.883-.222h-.18c-.04-.001-.04-.003-.042-.04V10.21c0-.132-.007-.263-.025-.394a1.823 1.823 0 0 0-.153-.53 1.533 1.533 0 0 0-.677-.71 2.167 2.167 0 0 0-1-.258c-.153-.003-.567 0-.72 0-.07 0-.068.004-.068-.065V7.76c0-.031-.01-.041-.046-.039H17.93s-.016 0-.023.007c-.006.006-.008.012-.008.023v.546c-.008.036-.057.015-.082.022h-.95c-.022.002-.028.008-.03.032v1.481c0 .09-.004.082.082.082h.913c.082 0 .072.128.072.128V11.19s.003.117-.06.117h-1.482c-.068 0-.06.082-.06.082v1.445s-.01.068.064.068h1.457c.082 0 .076-.006.076.079v3.225c0 .088-.007.081.082.081h1.43c.09 0 .082.007.082-.08v-3.27c0-.029.006-.035.033-.035l2.323-.003c.098 0 .191.02.28.061a.46.46 0 0 1 .274.407c.008.395.003.79.003 1.185 0 .259-.107.367-.33.367h-1.218c-.023.002-.029.008-.028.033.184.437.374.871.57 1.303a.045.045 0 0 0 .04.026c.17.005.34.002.51.003.15-.002.517.004.666-.01a2.03 2.03 0 0 0 .408-.075c.59-.18.975-.698.976-1.313v-1.981c0-.128-.01-.254-.034-.38 0 .078-.029-.641-.724-.998z |
+| 6715 | M10.098 20.323c-3.977.391-7.414-1.406-7.672-4.02-.259-2.609 2.759-5.047 6.74-5.441 3.979-.394 7.413 1.404 7.671 4.018.259 2.6-2.759 5.049-6.737 5.439l-.002.004zM9.05 17.219c-.384.616-1.208.884-1.829.602-.612-.279-.793-.991-.406-1.593.379-.595 1.176-.861 1.793-.601.622.263.82.972.442 1.592zm1.27-1.627c-.141.237-.449.353-.689.253-.236-.09-.313-.361-.177-.586.138-.227.436-.346.672-.24.239.09.315.36.18.601l.014-.028zm.176-2.719c-1.893-.493-4.033.45-4.857 2.118-.836 1.704-.026 3.591 1.886 4.21 1.983.64 4.318-.341 5.132-2.179.8-1.793-.201-3.642-2.161-4.149zm7.563-1.224c-.346-.105-.57-.18-.405-.615.375-.977.42-1.804 0-2.404-.781-1.112-2.915-1.053-5.364-.03 0 0-.766.331-.571-.271.376-1.217.315-2.224-.27-2.809-1.338-1.337-4.869.045-7.888 3.08C1.309 10.87 0 13.273 0 15.348c0 3.981 5.099 6.395 10.086 6.395 6.536 0 10.888-3.801 10.888-6.82 0-1.822-1.547-2.854-2.915-3.284v.01zm1.908-5.092c-.766-.856-1.908-1.187-2.96-.962-.436.09-.706.511-.616.932.09.42.511.691.932.602.511-.105 1.067.044 1.442.465.376.421.466.977.316 1.473-.136.406.089.856.51.992.405.119.857-.105.992-.512.33-1.021.12-2.178-.646-3.035l.03.045zm2.418-2.195c-1.576-1.757-3.905-2.419-6.054-1.968-.496.104-.812.587-.706 1.081.104.496.586.813 1.082.707 1.532-.331 3.185.15 4.296 1.383 1.112 1.246 1.429 2.943.947 4.416-.165.48.106 1.007.586 1.157.479.165.991-.104 1.157-.586.675-2.088.241-4.478-1.338-6.235l.03.045z |
+| 6715 | M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z |
+| 6715 | M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z |
+| 6715 | M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z |
+| 6715 | M21.823 7.327a11.928 11.928 0 0 0-2.606-3.814 12.126 12.126 0 0 0-3.866-2.57A12.246 12.246 0 0 0 10.617 0H1.831a.602.602 0 0 0-.609.603v3.764c0 .162.064.312.179.426l4.164 4.123a.612.612 0 0 0 .439.177h4.56c.806 0 1.56.313 2.125.88.557.559.856 1.296.843 2.075-.029 1.571-1.343 2.849-2.931 2.849h-6.74a.613.613 0 0 0-.432.176.619.619 0 0 0-.178.427v3.764c0 .162.063.312.178.427l4.139 4.099a.647.647 0 0 0 .476.21h2.572a12.276 12.276 0 0 0 4.733-.945 12.145 12.145 0 0 0 3.866-2.571 11.959 11.959 0 0 0 2.607-3.813c.633-1.479.956-3.051.956-4.67 0-1.619-.321-3.19-.956-4.669l.001-.005ZM2.441 4.118V1.982l2.945 2.755.001 2.297-2.946-2.916Zm4.975 17.813-2.945-2.917v-2.137l2.945 2.755v2.299Zm-2.004-5.832h5.19c2.248 0 4.107-1.807 4.147-4.03a4.027 4.027 0 0 0-1.192-2.937 4.203 4.203 0 0 0-2.996-1.239H6.606V5.216h3.996c1.831 0 3.553.706 4.849 1.986a6.724 6.724 0 0 1-.152 9.736 6.875 6.875 0 0 1-4.697 1.84H8.275L5.412 16.1v-.001Zm15.289.1a10.753 10.753 0 0 1-2.345 3.431 10.91 10.91 0 0 1-3.48 2.314 11.018 11.018 0 0 1-4.26.847H8.633v-2.814h1.916c2.145 0 4.161-.802 5.675-2.254a7.88 7.88 0 0 0 2.451-5.728c0-2.177-.87-4.21-2.451-5.728-1.514-1.454-3.528-2.254-5.675-2.254h-4.16L3.383 1.202h7.234c1.479 0 2.911.285 4.259.847a10.957 10.957 0 0 1 3.48 2.313 10.769 10.769 0 0 1 2.345 3.432c.571 1.33.86 2.743.86 4.202 0 1.46-.289 2.873-.86 4.203Z |
+| 6715 | M14.4528 13.5458c.8064-.6542.9297-1.8381.2756-2.6445a1.8802 1.8802 0 0 0-.2756-.2756 21.2127 21.2127 0 0 0-4.3121-2.776c-1.066-.51-2.256.2-2.4261 1.414a23.5226 23.5226 0 0 0-.14 5.5021c.116 1.23 1.292 1.964 2.372 1.492a19.6285 19.6285 0 0 0 4.5062-2.704v-.008zm6.9322-5.4002c2.0335 2.228 2.0396 5.637.014 7.8723A26.1487 26.1487 0 0 1 8.2946 23.846c-2.6848.6713-5.4168-.914-6.1662-3.5781-1.524-5.2002-1.3-11.0803.17-16.3045.772-2.744 3.3521-4.4661 6.0102-3.832 4.9242 1.174 9.5443 4.196 13.0764 8.0121v.002z |
+| 6715 | M11.965 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12 12 12 0 0 0-3.209-8.167 7.272 7.272 0 0 1-.799 3.218c-.548.957-2.281 2.77-3.264 3.699a.723.723 0 0 0 .056 1.104c.996.74 2.658 2.151 2.788 3.422.176 1.835 1.6 4.02 1.675 4.159a.67.67 0 0 1-.105.327 12.067 12.067 0 0 1-2.03 1.898 2.435 2.435 0 0 1-.807.126c-1.944-.04-1.526-1.866-1.712-2.905s-.78-3.085-2.716-2.788c0 0 .484 4.243-1.489 5.546s-5.843 2.27-6.55-.408 2.46-2.384 2.684-2.384c.223 0 2.233-.632 1.267-2.53-.967-1.898-2.01-3.5-2.01-3.5a11.37 11.37 0 0 0-2.735 1.285 5.42 5.42 0 0 0-1.061.82c-1.065 1.104-2.19 1.713-2.954 1.358a1.368 1.368 0 0 1-.32-.221A11.926 11.926 0 0 1 .1 13.503c.43-.641 2.082-2.038 3.696-2.906 1.304-.702 2.737-.988 3.118-1.355-.671-2.235-1.882-5.703.832-7.33C9.881.634 12.69-.142 13.77 2.958c1.08 3.1.802 3.796 1.267 3.796.465 0 1.608.223 2.09-1.75.356-1.445.574-2.685 1.379-3.087A12 12 0 0 0 12 0a12 12 0 0 0-.035 0zm-.498 2.125c-.353-.019-.78.05-1.303.224 0 0-1.895.52-1.749 2.53.13 1.777 1.08 2.753 3.053 2.01 1.972-.737 2.31-1.264 1.824-2.753-.364-1.117-.765-1.956-1.825-2.011zm.48.726a.249.249 0 0 1 .183.07 1.58 1.58 0 0 1 .232.346.253.253 0 0 1-.197.37.253.253 0 0 1-.233-.131 1.559 1.559 0 0 0-.148-.232.256.256 0 0 1 0-.353.249.249 0 0 1 .163-.07zm3.529.152a.22.22 0 0 1 .192.103.22.22 0 0 1-.07.305.22.22 0 1 1-.122-.408zM12.609 4.27a.253.253 0 0 1 .227.133 1.5 1.5 0 0 1 .102.982.253.253 0 0 1-.246.205h-.049a.253.253 0 0 1-.2-.295 1.013 1.013 0 0 0-.071-.697.253.253 0 0 1 .237-.328zm-8.035.552a.12.12 0 0 1 .029.003.12.12 0 1 1-.147.091.12.12 0 0 1 .118-.094zm15.77 3.419.273.539.593.12-.539.275-.123.592-.272-.539-.592-.123.538-.272zm-17.767.535a.22.22 0 0 1 .193.104.22.22 0 0 1-.07.304.22.22 0 1 1-.123-.408zm16.004 2.79a.258.258 0 0 1 .062.007.258.258 0 1 1-.31.195.258.258 0 0 1 .248-.202zM4.914 16.115a.17.17 0 0 1 .165.14.17.17 0 0 1-.137.197.17.17 0 1 1-.028-.337zm9.769 4.094a.2.2 0 0 1 .036.004.2.2 0 1 1-.233.15.2.2 0 0 1 .197-.154z |
+| 6715 | M23.999 14.165c-.052 1.796-1.612 3.169-3.4 3.169h-8.18a.68.68 0 0 1-.675-.683V7.862a.747.747 0 0 1 .452-.724s.75-.513 2.333-.513a5.364 5.364 0 0 1 2.763.755 5.433 5.433 0 0 1 2.57 3.54c.282-.08.574-.121.868-.12.884 0 1.73.358 2.347.992s.948 1.49.922 2.373ZM10.721 8.421c.247 2.98.427 5.697 0 8.672a.264.264 0 0 1-.53 0c-.395-2.946-.22-5.718 0-8.672a.264.264 0 0 1 .53 0ZM9.072 9.448c.285 2.659.37 4.986-.006 7.655a.277.277 0 0 1-.55 0c-.331-2.63-.256-5.02 0-7.655a.277.277 0 0 1 .556 0Zm-1.663-.257c.27 2.726.39 5.171 0 7.904a.266.266 0 0 1-.532 0c-.38-2.69-.257-5.21 0-7.904a.266.266 0 0 1 .532 0Zm-1.647.77a26.108 26.108 0 0 1-.008 7.147.272.272 0 0 1-.542 0 27.955 27.955 0 0 1 0-7.147.275.275 0 0 1 .55 0Zm-1.67 1.769c.421 1.865.228 3.5-.029 5.388a.257.257 0 0 1-.514 0c-.21-1.858-.398-3.549 0-5.389a.272.272 0 0 1 .543 0Zm-1.655-.273c.388 1.897.26 3.508-.01 5.412-.026.28-.514.283-.54 0-.244-1.878-.347-3.54-.01-5.412a.283.283 0 0 1 .56 0Zm-1.668.911c.4 1.268.257 2.292-.026 3.572a.257.257 0 0 1-.514 0c-.241-1.262-.354-2.312-.023-3.572a.283.283 0 0 1 .563 0Z |
+| 6715 | M2.462 8.596l1.372 6.49h.319l1.372-6.49h2.462v6.808H6.742v-5.68l.232-.81h-.402l-1.43 6.49H2.854l-1.44-6.49h-.391l.222.81v5.68H0V8.596zM24 8.63v1.429L21.257 12 24 13.941v1.43l-3.235-2.329h-.348l-3.226 2.329v-1.43l2.734-1.94-2.733-1.942V8.63l3.225 2.338h.348zm-7.869 2.75v1.24H9.304v-1.24z |
+| 6715 | M22.667 22.884V24H1.333v-1.116zm-.842-1.675v1.396H2.175v-1.396zM4.233 6.14l.234.118.118 1.882.117 3.058v2.941l-.117 3.666-.02 2.47-.332.098H3.062l-.352-.098-.136-2.47-.118-3.646v-2.941l.118-3.078.107-1.892.244-.107zm16.842 0l.235.118.117 1.882.117 3.058v2.941l-.117 3.666-.02 2.47-.332.098h-1.171l-.352-.098-.137-2.47-.117-3.646v-2.941l.117-3.078.108-1.892.244-.107zm-11.79 0l.235.118.117 1.882.117 3.058v2.941l-.117 3.666-.02 2.47-.331.098H8.114l-.352-.098-.136-2.47-.117-3.646v-2.941l.117-3.078.107-1.892.244-.107zm6.457 0l.234.118.117 1.882.118 3.058v2.941l-.118 3.666-.019 2.47-.332.098H14.57l-.351-.098-.137-2.47-.117-3.646v-2.941l.117-3.078.108-1.892.244-.107zm6.083-2.511V5.58H2.175V3.628zM11.798 0l10.307 2.347-.413.723H1.951l-.618-.587Z |
+| 6715 | M0 7.664v2.223h2.43v6.449H5.1v-6.45h2.43V7.665zm7.945 0v8.672h7.31v-2.223h-4.638v-1.08h4.637v-2.066h-4.637v-1.08h4.637V7.664zm7.759 0v8.672h3.863c3.024 0 4.433-1.688 4.433-4.349 0-2.185-1.021-4.323-3.912-4.323zm2.672 2.223h.85c1.931 0 2.102 1.518 2.102 2.063 0 .815-.243 2.163-1.907 2.163h-1.045z |
+| 6715 | M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z |
+| 6715 | M5.721 0C2.251 0 0 2.25 0 5.719V18.28C0 21.751 2.252 24 5.721 24h12.56C21.751 24 24 21.75 24 18.281V5.72C24 2.249 21.75 0 18.281 0zm1.964 4.078c-.271.73-.5 1.434-.68 2.11h4.587c.545-.006.445 1.168.445 1.171H9.384a58.104 58.104 0 01-.112 3.797h2.712c.388.023.393 1.251.393 1.266H9.183a9.223 9.223 0 01-.408 2.102l.757-.604c.452.456 1.512 1.712 1.906 2.177.473.681.063 2.081.063 2.081l-2.794-3.382c-.653 2.518-1.845 3.607-1.845 3.607-.523.468-1.58.82-2.64.516 2.218-1.73 3.44-3.917 3.667-6.497H4.491c0-.015.197-1.243.806-1.266h2.71c.024-.32.086-3.254.086-3.797H6.598c-.136.406-.158.447-.268.753-.594 1.095-1.603 1.122-1.907 1.155.906-1.821 1.416-3.6 1.591-4.064.425-1.124 1.671-1.125 1.671-1.125zM13.078 6h6.377v11.33h-2.573l-2.184 1.373-.401-1.373h-1.219zm1.313 1.219v8.86h.623l.263.937 1.455-.938h1.456v-8.86z |
+| 6724 | <defs><radialGradient id="logo-ig" cx="30%" cy="107%" r="150%"> |
+| 6725 | <stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/> |
+| 6726 | <stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/> |
+| 6727 | <stop offset=".9" stop-color="#285aeb"/></radialGradient></defs> |
+| 6730 | <path fill="#25f4ee" transform="translate(-.7 -.7)" d="${l.d}"/> |
+| 6731 | <path fill="#fe2c55" transform="translate(.7 .7)" d="${l.d}"/> |
+| 6732 | <path fill="#fff" d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z"/> |
+| 6735 | <svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"> |
+| 6736 | <rect width="24" height="24" rx="5.5" fill="${l.hex}"/> |
+| 6737 | <path transform="translate(4.2 4.2) scale(.65)" fill="#fff" stroke="#000" stroke-width="1.3" d="${l.d}"/></svg> |
+| 6739 | ${defs}${under}<path fill="${paint}" d="${l.d}"/></svg> |
+| 6750 | <img class="brand-logo" src="/logos/${TOOL_LOGO_FILES[id]}" alt="" aria-hidden="true"> |
+| 6752 | <span class="brand-logo letter" aria-hidden="true">${letter}</span> |
+| 6777 | Logged in |
+| 6778 | , until ${new Date(p.ends * 1000).toLocaleDateString()}. |
+| 6779 | Log-in expired on ${new Date(p.ends * 1000).toLocaleDateString()}. |
+| 6780 | Visited, no account. |
+| 6781 | Not logged in. |
+| 6783 | Log in |
+| 6794 | label site-name |
+| 6803 | badge new new-tag |
+| 6804 | Its sign changed. See “What changed” at the top. |
+| 6820 | ${NEED_WORDS[seen.need]} · seen |
+| 6860 | Not saved: ${tool.name} is no longer offered for ${site.name}. The list is shown again. |
+| 6863 | Saved: ${site.name} uses ${tool.name}. |
+| 6891 | login-sign login- |
+| 6897 | ghost tiny login-site |
+| 6925 | Fewer sites |
+| 6926 | ${quiet.length} more site${quiet.length === 1 ? "" : "s"} with nothing to set |
+| 6945 | just now |
+| 6945 | ${minutes} min ago |
+| 6947 | ${hours} h ago |
+| 6948 | ${Math.round(hours / 24)} days ago |
+| 6959 | The log-in window could not open: |
+| 6962 | Log in to |
+| 6964 | A window has opened on |
+| 6965 | It closes by itself once you are in. |
+| 6977 | Log in with an e-mail or a phone number: a Facebook or Google log-in |
+| 6978 | would open in your browser, where Teleloadzai cannot see it. |
+| 6996 | Teleloadzai stopped answering while the log-in window was open. |
+| 6997 | Reload the page (F5) to see whether the log-in worked. |
+| 7038 | Teleloadzai could not take the cookies: |
+| 7040 | 1 cookie |
+| 7046 | The log-in window closed when |
+| 7046 | left its log-in page: |
+| 7047 | saved. Teleloadzai cannot check the log-in yet: if a download failed for a log-in, press Retry on it. |
+| 7052 | Window closed: |
+| 7052 | saved, but no log-in was seen: Sites shows |
+| 7053 | as Visited. If a download needs an account, open the window again and log in. |
+| 7055 | Logged in to |
+| 7056 | saved. If a download failed, press Retry on it. |
+| 7061 | The log-in window closed by itself when the site left its log-in page, but no |
+| 7062 | cookies were found. Nothing was saved. Try again. |
+| 7068 | You closed the window before Teleloadzai could take anything from |
+| 7074 | Taking the cookies… |
+| 7083 | No cookies came back: the log-in may not have finished. Try again. |
+| 7087 | cookies saved from the log-in. |
+| 7139 | Saved: when |
+| 7140 | every log-in is forgotten. |
+| 7140 | you stay logged in. |
+| 7145 | A visit is enough |
+| 7145 | Works without a log-in |
+| 7145 | Needs your account |
+| 7159 | Choose your cookies.txt in the window that opens… |
+| 7168 | ${result.imported} cookies kept, ${result.ignored} from other sites left out. |
+| 7169 | ${result.imported} cookies kept. |
+| 7171 | skipped: export the file again if a log-in is missing. |
+| 7175 | in the file had expired: your saved ones, still valid, were kept. |
+| 7183 | Forget every log-in? Click again |
+| 7207 | Cookies forgotten. |
+| 7208 | The folder of download copies (data/cookie-runs) could not be read: copies of your log-ins may be left in it. Teleloadzai tries again at the next start. |
+| 7210 | A download still running holds a copy: it is deleted when that download ends, or at the next start. |
+| 7246 | Works with ${sites.slice(0, 5).join(", ")} and ${sites.length - 5} other sites. |
 
 ## `__main__.py` (30)
 
@@ -1062,80 +1066,86 @@
 | 372 | No longer asks for a log-in. |
 | 366 | Now warned: it failed in our last check ({…}). |
 
-## `tools.py` (70)
+## `tools.py` (76)
 
 | Line | Text |
 |---|---|
 | 59 | Teleloadzai tool manager |
-| 564 | cannot reach GitHub ({…}) |
-| 486 | Teleloadzai: data/{…} could not be read ({…}); {…}. Program versions are asked again. |
-| 516 | Teleloadzai: data/{…} could not be saved ({…}); a version record was not kept this time. |
-| 561 | GitHub answered with an error (HTTP {…}) |
-| 563 | GitHub's answer could not be read |
-| 740 | the download broke off {…} times ({…}). Check the internet connection and try again |
-| 899 | {…} is in use by another program. The installed one was kept: try again in a moment. |
-| 105 | Downloads from almost every site. |
-| 113 | Makes MP3s, and joins picture and sound. |
-| 119 | GPL-3.0 or later |
-| 122 | Stream links (.m3u8, .mpd). |
-| 132 | TikTok and Douyin. |
-| 154 | Xiaohongshu, video and photos. |
-| 160 | Records live streams. |
-| 167 | Instagram and Pinterest photos and videos. |
-| 177 | Bilibili: 1080p with your log-in, 480p without. |
-| 273 | winget is not on this PC |
-| 295 | Windows installed Python. Close and open Teleloadzai so it can use it. |
-| 300 | Python still not found. Restart Teleloadzai. |
-| 482 | set aside as |
-| 484 | left as it is |
-| 517 | ); a version record was not kept this time. |
-| 598 | cannot reach GitHub (tried less than an hour ago) |
-| 846 | the downloaded {…} is not a Windows program; the installed one was kept |
-| 849 | the downloaded {…} is built for another kind of processor (code {…}); the installed one was kept |
-| 897 | {…} is in use by Teleloadzai's quality check, running right now. The installed one was kept: try again in a few minutes. |
-| 1084 | {…} needs Python {…} or newer, and this PC has Python {…}. Install a newer one from {…}, then close and reopen Teleloadzai. |
-| 1100 | installing {…} with pip |
-| 1277 | Teleloadzai: unused packages were kept: a program's install record is missing, so what it needs is not known. Remove that program and install it again to tidy up. |
-| 283 | Windows took more than {…} minutes and was stopped. Try again, or download Python yourself |
-| 286 | winget could not run ({…}: {…}) |
-| 432 | from importlib.metadata import version; print(version('{…}')) |
-| 530 | Teleloadzai: data/{…} is held by another program; a version record was not saved this time. |
-| 558 | GitHub's hourly limit is used up (it opens again at {…}) |
-| 630 | no Windows file in the {…} release |
-| 758 | waiting for FFmpeg's install to finish |
-| 836 | the downloaded {…} could not be opened (Windows says: {…}); the installed one was kept |
-| 850 | ); the installed one was kept |
-| 892 | The new {…} is held by another program and could not be put in place. The installed one was kept: try again in a moment. |
-| 1022 | the downloaded {…} file is damaged or is not a zip (something on the network may have answered instead of GitHub). The installed one was kept: try again. |
-| 1028 | there is not enough space on the disk to unpack {…}. The installed one was kept: free some space and try again. |
-| 1085 | , then close and reopen Teleloadzai. |
-| 1089 | waiting for another program's pip install to finish |
-| 1398 | Teleloadzai: a program is installing, so unused packages are kept for now. They go the next time a program is removed. |
-| 1418 | Teleloadzai: removed {…} package(s) no program needs any more: |
-| 1421 | Teleloadzai: these packages no program needs could not be removed: |
-| 560 | GitHub's hourly limit is used up (try again in an hour) |
-| 883 | The new {…} disappeared from the disk before it could be put in place. The installed one was kept: try again. |
-| 913 | your {…} is saved as bin\{…} and could not be put back. Close Teleloadzai, rename that folder to {…}, and try again. |
-| 1116 | pip took more than 15 minutes to install {…} and was stopped. Check the internet connection and try again. |
-| 710 | bytes out of |
-| 715 | bytes, the release has |
-| 914 | , and try again. |
-| 938 | {…} not found in the archive |
-| 991 | an older copy, bin\{…}, could not be deleted. The installed {…} was kept: close Teleloadzai, delete that folder, and try again. |
-| 732 | {…} · connection lost, trying again ({…} of {…}) |
-| 992 | was kept: close Teleloadzai, delete that folder, and try again. |
-| 1014 | the new {…} could not be put in place ({…}). The installed one was kept: try again in a moment. |
-| 793 | FFmpeg, which every download needs, could not be installed: |
-| 955 | the new {…} disappeared from the disk before it could be put in place |
-| 960 | {…} {…} updated, but {…}. Update {…} again in a moment. |
-| 981 | {…} was in the downloaded archive but is not on the disk after unpacking (something on this PC removed it); the installed {…} was kept |
-| 984 | {…} is not in the downloaded archive; the installed {…} was kept |
-| 1015 | ). The installed one was kept: try again in a moment. |
-| 957 | the new {…} is held by another program |
-| 959 | {…} is in use by another program |
-| 961 | again in a moment. |
-| 958 | is held by another program |
-| 1010 | the new {…} could not be put in place, and the installed one could not be put back: it is saved as bin\{…}. Close Teleloadzai, rename that folder to {…}, and try again. |
+| 594 | cannot reach GitHub ({…}) |
+| 516 | Teleloadzai: data/{…} could not be read ({…}); {…}. Program versions are asked again. |
+| 546 | Teleloadzai: data/{…} could not be saved ({…}); a version record was not kept this time. |
+| 591 | GitHub answered with an error (HTTP {…}) |
+| 593 | GitHub's answer could not be read |
+| 770 | the download broke off {…} times ({…}). Check the internet connection and try again |
+| 929 | {…} is in use by another program. The installed one was kept: try again in a moment. |
+| 114 | Downloads from almost every site. |
+| 121 | Before reporting: update yt-dlp on Programs, then run yt-dlp -v and the link in the Console. Fails there too? Report it with the whole output, in your own words (no AI text: their rule). |
+| 125 | Makes MP3s, and joins picture and sound. |
+| 131 | GPL-3.0 or later |
+| 134 | Stream links (.m3u8, .mpd). |
+| 139 | Before reporting: run N_m3u8DL-RE --log-level DEBUG and the link in the Console. Fails there too? Report it with the whole output. |
+| 147 | TikTok and Douyin. |
+| 155 | Their form is in Chinese. It asks what happened, the steps, and what you expected: paste the report from this row. |
+| 173 | Xiaohongshu, video and photos. |
+| 181 | Records live streams. |
+| 187 | Before reporting: run streamlink --loglevel debug and the link in the Console. Fails there too? Report it with the whole output (their form asks for this log). |
+| 191 | Instagram and Pinterest photos and videos. |
+| 196 | Before reporting: run gallery-dl -v and the link in the Console. Fails there too? Report it with the whole output. |
+| 204 | Bilibili: 1080p with your log-in, 480p without. |
+| 209 | Their form is in Chinese. Check your internet first, then run yutto --debug and the link in the Console. Fails there too? Report it with the whole output. |
+| 303 | winget is not on this PC |
+| 325 | Windows installed Python. Close and open Teleloadzai so it can use it. |
+| 330 | Python still not found. Restart Teleloadzai. |
+| 512 | set aside as |
+| 514 | left as it is |
+| 547 | ); a version record was not kept this time. |
+| 628 | cannot reach GitHub (tried less than an hour ago) |
+| 876 | the downloaded {…} is not a Windows program; the installed one was kept |
+| 879 | the downloaded {…} is built for another kind of processor (code {…}); the installed one was kept |
+| 927 | {…} is in use by Teleloadzai's quality check, running right now. The installed one was kept: try again in a few minutes. |
+| 1114 | {…} needs Python {…} or newer, and this PC has Python {…}. Install a newer one from {…}, then close and reopen Teleloadzai. |
+| 1130 | installing {…} with pip |
+| 1307 | Teleloadzai: unused packages were kept: a program's install record is missing, so what it needs is not known. Remove that program and install it again to tidy up. |
+| 313 | Windows took more than {…} minutes and was stopped. Try again, or download Python yourself |
+| 316 | winget could not run ({…}: {…}) |
+| 462 | from importlib.metadata import version; print(version('{…}')) |
+| 560 | Teleloadzai: data/{…} is held by another program; a version record was not saved this time. |
+| 588 | GitHub's hourly limit is used up (it opens again at {…}) |
+| 660 | no Windows file in the {…} release |
+| 788 | waiting for FFmpeg's install to finish |
+| 866 | the downloaded {…} could not be opened (Windows says: {…}); the installed one was kept |
+| 880 | ); the installed one was kept |
+| 922 | The new {…} is held by another program and could not be put in place. The installed one was kept: try again in a moment. |
+| 1052 | the downloaded {…} file is damaged or is not a zip (something on the network may have answered instead of GitHub). The installed one was kept: try again. |
+| 1058 | there is not enough space on the disk to unpack {…}. The installed one was kept: free some space and try again. |
+| 1115 | , then close and reopen Teleloadzai. |
+| 1119 | waiting for another program's pip install to finish |
+| 1428 | Teleloadzai: a program is installing, so unused packages are kept for now. They go the next time a program is removed. |
+| 1448 | Teleloadzai: removed {…} package(s) no program needs any more: |
+| 1451 | Teleloadzai: these packages no program needs could not be removed: |
+| 590 | GitHub's hourly limit is used up (try again in an hour) |
+| 913 | The new {…} disappeared from the disk before it could be put in place. The installed one was kept: try again. |
+| 943 | your {…} is saved as bin\{…} and could not be put back. Close Teleloadzai, rename that folder to {…}, and try again. |
+| 1146 | pip took more than 15 minutes to install {…} and was stopped. Check the internet connection and try again. |
+| 740 | bytes out of |
+| 745 | bytes, the release has |
+| 944 | , and try again. |
+| 968 | {…} not found in the archive |
+| 1021 | an older copy, bin\{…}, could not be deleted. The installed {…} was kept: close Teleloadzai, delete that folder, and try again. |
+| 762 | {…} · connection lost, trying again ({…} of {…}) |
+| 1022 | was kept: close Teleloadzai, delete that folder, and try again. |
+| 1044 | the new {…} could not be put in place ({…}). The installed one was kept: try again in a moment. |
+| 823 | FFmpeg, which every download needs, could not be installed: |
+| 985 | the new {…} disappeared from the disk before it could be put in place |
+| 990 | {…} {…} updated, but {…}. Update {…} again in a moment. |
+| 1011 | {…} was in the downloaded archive but is not on the disk after unpacking (something on this PC removed it); the installed {…} was kept |
+| 1014 | {…} is not in the downloaded archive; the installed {…} was kept |
+| 1045 | ). The installed one was kept: try again in a moment. |
+| 987 | the new {…} is held by another program |
+| 989 | {…} is in use by another program |
+| 991 | again in a moment. |
+| 988 | is held by another program |
+| 1040 | the new {…} could not be put in place, and the installed one could not be put back: it is saved as bin\{…}. Close Teleloadzai, rename that folder to {…}, and try again. |
 
 ## `toolservers.py` (26)
 
