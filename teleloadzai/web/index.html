@@ -806,7 +806,7 @@
      words ("Download…", "Download 3") without erasing it. Shown only where
      the key works: a filled, live Download (Phase 2 item 4). */
   #go:not(.ghost):not(:disabled)::after, #batch-go:not(:disabled)::after {
-    content: "Ctrl+Enter"; margin-left: 4px; font-size: 12px; font-weight: 500;
+    content: attr(data-key); margin-left: 4px; font-size: 12px; font-weight: 500;   /* "Ctrl+Enter", translated */
     color: color-mix(in srgb, var(--go-ink) 72%, var(--go));
   }
   .opt-foot {
@@ -1059,13 +1059,13 @@
 <body>
 <!-- The app's menu (model S1, the user's choice, 2026-10-25): each item is
      its own page; Settings at the bottom, as in the launcher they showed. -->
-<nav class="side" aria-label="Pages">
-  <button type="button" data-go="main" aria-current="page"><span class="nav-icon icon-download" aria-hidden="true"></span>Download</button>
-  <button type="button" data-go="console"><span class="nav-icon icon-terminal" aria-hidden="true"></span>Console</button>
-  <button type="button" data-go="programs" id="nav-programs"><span class="nav-icon icon-tool" aria-hidden="true"></span>Programs<span class="side-badge hidden" id="programs-badge" aria-hidden="true">!</span><span class="sr-only" id="programs-badge-words"></span></button>
-  <button type="button" data-go="sites" id="nav-sites"><span class="nav-icon icon-globe" aria-hidden="true"></span>Sites<span class="side-badge hidden" id="sites-badge" aria-hidden="true">!</span><span class="sr-only" id="sites-badge-words"></span></button>
-  <button type="button" data-go="settings" class="side-bottom"><span class="nav-icon icon-gear" aria-hidden="true"></span>Settings</button>
-  <button type="button" data-go="about"><span class="nav-icon icon-info" aria-hidden="true"></span>About</button>
+<nav class="side" aria-label="Pages" data-t-attr="aria-label">
+  <button type="button" data-go="main" aria-current="page"><span class="nav-icon icon-download" aria-hidden="true"></span><span data-t>Download</span></button>
+  <button type="button" data-go="console"><span class="nav-icon icon-terminal" aria-hidden="true"></span><span data-t>Console</span></button>
+  <button type="button" data-go="programs" id="nav-programs"><span class="nav-icon icon-tool" aria-hidden="true"></span><span data-t>Programs</span><span class="side-badge hidden" id="programs-badge" aria-hidden="true">!</span><span class="sr-only" id="programs-badge-words"></span></button>
+  <button type="button" data-go="sites" id="nav-sites"><span class="nav-icon icon-globe" aria-hidden="true"></span><span data-t>Sites</span><span class="side-badge hidden" id="sites-badge" aria-hidden="true">!</span><span class="sr-only" id="sites-badge-words"></span></button>
+  <button type="button" data-go="settings" class="side-bottom"><span class="nav-icon icon-gear" aria-hidden="true"></span><span data-t>Settings</span></button>
+  <button type="button" data-go="about"><span class="nav-icon icon-info" aria-hidden="true"></span><span data-t>About</span></button>
 </nav>
 <div class="wrap" data-showing="main">
 
@@ -1081,18 +1081,18 @@
   <!-- Every message the app says, on every screen. It used to live inside
        the link card, which meant a message sent while Settings was open
        went to something nobody could see. -->
-  <div class="hidden" id="status" role="status" aria-live="polite"><span id="status-text"></span><button type="button" id="status-close" aria-label="Close this message">×</button></div>
+  <div class="hidden" id="status" role="status" aria-live="polite"><span id="status-text"></span><button type="button" id="status-close" aria-label="Close this message" data-t-attr="aria-label">×</button></div>
   <div class="sr-only" id="announce" aria-live="polite"></div>
 
   <!-- Decisions 8 and 19, built 2026-10-21: the updates waiting, and one
        press for all of them. Shown in "Ask me first" mode only. -->
   <!-- A thin line now, not a whole box (layout A). -->
-  <div class="hidden" data-view="main" id="update-bar" role="region" aria-label="Program updates">
+  <div class="hidden" data-view="main" id="update-bar" role="region" aria-label="Program updates" data-t-attr="aria-label">
     <span id="update-bar-text"></span>
     <!-- Outlined: one filled button per screen, Paste or Download (review
          of 2026-10-25: three filled buttons on the Download page). -->
-    <button class="ghost tiny" id="update-bar-all">Update all</button>
-    <button class="ghost tiny" id="update-bar-later">Later</button>
+    <button class="ghost tiny" id="update-bar-all" data-t>Update all</button>
+    <button class="ghost tiny" id="update-bar-later" data-t>Later</button>
   </div>
 
   <!-- The link box, under the bar with its own title (option 2, chosen by
@@ -1101,13 +1101,13 @@
   <!-- Lower still (the user, 2026-10-22: "move down the link box"): its
        title sits with it, and Settings stays alone in the corner above. -->
   <div class="linkbox" data-view="main">
-    <label class="screen-title linkbox-title" for="url">Paste a link</label>
+    <label class="screen-title linkbox-title" for="url" data-t>Paste a link</label>
     <div class="row">
       <!-- Said before anything is pasted (the user, 2026-10-24): several
            videos are several links in one paste, one per line. -->
-      <input type="text" id="url" placeholder="https://…   One link, or several"
+      <input type="text" id="url" placeholder="https://…   One link, or several" data-t-attr="placeholder"
              autocomplete="off" spellcheck="false" aria-describedby="url-error">
-      <button id="read">Paste</button>
+      <button id="read" data-t>Paste</button>
     </div>
     <!-- A problem with what was typed is said HERE, where the eyes are: it
          was a message at the bottom of the window, 600 px away (review of
@@ -1117,7 +1117,7 @@
 
   <div class="card hidden" data-view="main" id="result">
     <!-- Closes the card by hand; Download closes it too (2026-09-27). -->
-    <button class="ghost tiny" id="result-close" aria-label="Close this card">×</button>
+    <button class="ghost tiny" id="result-close" aria-label="Close this card" data-t-attr="aria-label">×</button>
     <div class="preview">
       <!-- no-referrer: Bilibili's image server answers 403 to a picture asked
            from our page, 200 when the page is not named (curl, 2026-11-21). -->
@@ -1126,7 +1126,7 @@
         <div class="title" id="title" role="heading" aria-level="2">…</div>
         <div class="meta" id="meta"></div>
         <div style="margin-top:8px"><span class="tag" id="platform"></span> <span class="tag" id="tool"></span></div>
-        <div class="hint warn-text hidden" id="short-link-note" style="margin-top:6px">This short link could not be opened. If the download fails, paste the full link.</div>
+        <div class="hint warn-text hidden" id="short-link-note" style="margin-top:6px" data-t>This short link could not be opened. If the download fails, paste the full link.</div>
         <div class="hint hidden" id="tool-need" style="margin-top:8px;padding:6px 10px;border-width:1px;border-style:solid;border-radius:8px">
           <span id="tool-need-text"></span>
           <div style="margin-top:6px"><button class="tiny" id="tool-need-login"></button></div>
@@ -1135,7 +1135,7 @@
         <div class="hint hidden" id="blocked-tools" style="margin-top:6px"></div>
         <div class="hint hidden" id="probe-note" style="margin-top:6px"></div>
         <details class="more hidden" id="probe-words" style="margin-top:6px">
-          <summary class="hint">Show the program's message</summary>
+          <summary class="hint" data-t>Show the program's message</summary>
           <div class="hint" id="probe-words-text" style="margin-top:4px; word-break:break-word"></div>
         </details>
       </div>
@@ -1149,24 +1149,24 @@
     <div class="controls">
       <div class="opt-row" id="row-format">
         <span class="opt-icon icon-film" aria-hidden="true"></span>
-        <span class="opt-name">Format</span>
-        <span class="opt-control seg-track" role="group" aria-label="Format">
+        <span class="opt-name" data-t>Format</span>
+        <span class="opt-control seg-track" role="group" aria-label="Format" data-t-attr="aria-label">
           <button class="choice" data-mode="mp3" aria-pressed="false">MP3</button>
           <button class="choice" data-mode="mp4" aria-pressed="true">MP4</button>
         </span>
       </div>
       <div class="opt-row" id="row-quality">
         <span class="opt-icon icon-sliders" aria-hidden="true"></span>
-        <span class="opt-name" aria-hidden="true">Quality</span>
+        <span class="opt-name" aria-hidden="true" data-t>Quality</span>
         <span class="opt-control">
           <!-- A real <label>: a screen reader announced the list with no name
                (critique of 2026-09-26). The row's name is drawn beside it. -->
-          <label class="sr-only" id="quality-label" for="quality">Quality</label>
+          <label class="sr-only" id="quality-label" for="quality" data-t>Quality</label>
           <!-- Locked sizes (a log-in unlocks them) and what a log-in does not
                unlock (the sign list, signs.json): an icon each, the sentence on
                hover or focus (2026-11-16). -->
-          <span class="tip-icon icon-lock hidden" id="quality-lock" tabindex="0" role="img" aria-label="Locked sizes"></span>
-          <span class="tip-icon icon-info hidden" id="quality-info" tabindex="0" role="img" aria-label="About the quality"></span>
+          <span class="tip-icon icon-lock hidden" id="quality-lock" tabindex="0" role="img" aria-label="Locked sizes" data-t-attr="aria-label"></span>
+          <span class="tip-icon icon-info hidden" id="quality-info" tabindex="0" role="img" aria-label="About the quality" data-t-attr="aria-label"></span>
           <select id="quality"></select>
           <!-- Where the list is missing, why (the user, 2026-10-05: a YouTube
                MP4 with no Quality list looked like a bug). -->
@@ -1178,14 +1178,14 @@
            (the user: "if there isn't subtitle, it shouldn't be mentioned"). -->
       <div class="opt-row" id="row-subs">
         <span class="opt-icon icon-cc" aria-hidden="true"></span>
-        <span class="opt-name" aria-hidden="true">Subtitles</span>
+        <span class="opt-name" aria-hidden="true" data-t>Subtitles</span>
         <span class="opt-control">
-          <span class="seg-track hidden" id="subs-pick" role="group" aria-label="Subtitles">
-            <button type="button" data-subs="" aria-pressed="true">Off</button>
-            <button type="button" data-subs="embed" aria-pressed="false">In the video</button>
-            <button type="button" data-subs="file" aria-pressed="false">Separate file</button>
+          <span class="seg-track hidden" id="subs-pick" role="group" aria-label="Subtitles" data-t-attr="aria-label">
+            <button type="button" data-subs="" aria-pressed="true" data-t>Off</button>
+            <button type="button" data-subs="embed" aria-pressed="false" data-t>In the video</button>
+            <button type="button" data-subs="file" aria-pressed="false" data-t>Separate file</button>
           </span>
-          <label class="sr-only" for="sub-lang">Subtitle language</label>
+          <label class="sr-only" for="sub-lang" data-t>Subtitle language</label>
           <select id="sub-lang" class="hidden"></select>
         </span>
       </div>
@@ -1193,10 +1193,10 @@
         <span class="opt-icon icon-tool" aria-hidden="true"></span>
         <!-- "Program", as in Settings -> Programs: the card said "Tool" for the
              same thing (the user's choice of one word, 2026-10-23). -->
-        <span class="opt-name" aria-hidden="true">Program</span>
-        <span class="sr-only hidden" id="tool-pick-label">Program</span>
+        <span class="opt-name" aria-hidden="true" data-t>Program</span>
+        <span class="sr-only hidden" id="tool-pick-label" data-t>Program</span>
         <span class="opt-control">
-          <span class="switch seg-track hidden" id="tool-pick" role="group" aria-label="Program for this download"
+          <span class="switch seg-track hidden" id="tool-pick" role="group" aria-label="Program for this download" data-t-attr="aria-label"
                 aria-describedby="tool-why"></span>
           <!-- One program that the reviewed download test saw fail: its name
                and the warning sign -- no switch to show it on (2026-11-16). -->
@@ -1210,14 +1210,14 @@
              (decision 8) -- the card offered only a grey "Try anyway" (review
              of 2026-09-27). -->
         <button class="hidden" id="probe-update" style="margin-left:auto"></button>
-        <button id="go" style="margin-left:auto" aria-keyshortcuts="Control+Enter">Download</button>
+        <button id="go" style="margin-left:auto" aria-keyshortcuts="Control+Enter" data-key="Ctrl+Enter" data-t data-t-attr="data-key">Download</button>
       </div>
     </div>
 
     <div class="hidden" id="need-tool" style="margin-bottom:12px">
       <div class="hint" id="need-tool-text"></div>
       <div class="row" style="margin-top:8px">
-        <button class="tiny" id="need-tool-install">Install and continue</button>
+        <button class="tiny" id="need-tool-install" data-t>Install and continue</button>
       </div>
     </div>
   </div>
@@ -1227,17 +1227,17 @@
        LinkGrabber is what makes it feel technical). Titles are not read
        first -- 3 to 10 s a link; each program names its file. -->
   <div class="card hidden" data-view="main" id="batch">
-    <button class="ghost tiny" id="batch-close" aria-label="Close this card">×</button>
+    <button class="ghost tiny" id="batch-close" aria-label="Close this card" data-t-attr="aria-label">×</button>
     <div class="title" id="batch-title" role="heading" aria-level="2"></div>
     <div class="meta" id="batch-sites"></div>
     <!-- The user's own pick, kept (asked 2026-10-24): one set of choices for
          all, or a row of choices per video. -->
     <div class="opt-row" id="batch-row-mode">
       <span class="opt-icon icon-stack" aria-hidden="true"></span>
-      <span class="opt-name">Choices</span>
-      <span class="opt-control seg-track" role="group" aria-label="Choices for these videos">
-        <button class="smode" data-smode="same" aria-pressed="true">Same for all</button>
-        <button class="smode" data-smode="each" aria-pressed="false">Choose for each</button>
+      <span class="opt-name" data-t>Choices</span>
+      <span class="opt-control seg-track" role="group" aria-label="Choices for these videos" data-t-attr="aria-label">
+        <button class="smode" data-smode="same" aria-pressed="true" data-t>Same for all</button>
+        <button class="smode" data-smode="each" aria-pressed="false" data-t>Choose for each</button>
       </span>
     </div>
     <!-- "Choose for each": the subtitle choice is the card's, once; each row
@@ -1245,11 +1245,11 @@
          mixed both, 13 options). -->
     <div class="opt-row hidden" id="batch-row-subs">
       <span class="opt-icon icon-cc" aria-hidden="true"></span>
-      <span class="opt-name">Subtitles</span>
-      <span class="opt-control seg-track" role="group" aria-label="Subtitles for these videos">
-        <button type="button" class="bsubs" data-bsubs="" aria-pressed="true">Off</button>
-        <button type="button" class="bsubs" data-bsubs="embed" aria-pressed="false">In the video</button>
-        <button type="button" class="bsubs" data-bsubs="file" aria-pressed="false">Separate file</button>
+      <span class="opt-name" data-t>Subtitles</span>
+      <span class="opt-control seg-track" role="group" aria-label="Subtitles for these videos" data-t-attr="aria-label">
+        <button type="button" class="bsubs" data-bsubs="" aria-pressed="true" data-t>Off</button>
+        <button type="button" class="bsubs" data-bsubs="embed" aria-pressed="false" data-t>In the video</button>
+        <button type="button" class="bsubs" data-bsubs="file" aria-pressed="false" data-t>Separate file</button>
       </span>
     </div>
     <!-- Which videos come down (model of 2026-11-21, the GUI study): every
@@ -1262,29 +1262,29 @@
     <div class="controls">
       <div class="opt-row" id="batch-row-format">
         <span class="opt-icon icon-film" aria-hidden="true"></span>
-        <span class="opt-name">Format</span>
-        <span class="opt-control seg-track" role="group" aria-label="Format for all these links">
+        <span class="opt-name" data-t>Format</span>
+        <span class="opt-control seg-track" role="group" aria-label="Format for all these links" data-t-attr="aria-label">
           <button class="bchoice" data-bmode="mp3" aria-pressed="false">MP3</button>
           <button class="bchoice" data-bmode="mp4" aria-pressed="true">MP4</button>
         </span>
       </div>
       <div class="opt-row" id="batch-row-quality">
         <span class="opt-icon icon-sliders" aria-hidden="true"></span>
-        <span class="opt-name" aria-hidden="true">Quality</span>
+        <span class="opt-name" aria-hidden="true" data-t>Quality</span>
         <span class="opt-control">
-          <label class="sr-only" for="batch-quality">Quality</label>
+          <label class="sr-only" for="batch-quality" data-t>Quality</label>
           <select id="batch-quality" class="hidden"></select>
-          <span class="hint" id="batch-quality-why">Best for each video</span>
+          <span class="hint" id="batch-quality-why" data-t>Best for each video</span>
         </span>
       </div>
       <div class="opt-row">
         <span class="opt-icon icon-folder" aria-hidden="true"></span>
-        <span class="opt-name">Folder</span>
+        <span class="opt-name" data-t>Folder</span>
         <span class="opt-control"><span class="hint" id="batch-folder"></span>
-          <button type="button" class="ghost tiny" id="batch-folder-change" aria-label="Change the folder for these downloads">Change…</button></span>
+          <button type="button" class="ghost tiny" id="batch-folder-change" aria-label="Change the folder for these downloads" data-t data-t-attr="aria-label">Change…</button></span>
       </div>
       <div class="opt-foot">
-        <button id="batch-go" aria-keyshortcuts="Control+Enter">Download</button>
+        <button id="batch-go" aria-keyshortcuts="Control+Enter" data-key="Ctrl+Enter" data-t data-t-attr="data-key">Download</button>
       </div>
     </div>
   </div>
@@ -1297,19 +1297,19 @@
   <!-- Always drawn on the main screen (layout A): it is the window's body. -->
   <div class="card" data-view="main" id="jobs-card">
     <div class="head">
-      <span class="hint" id="queue-info" role="heading" aria-level="2">Downloads</span>
+      <span class="hint" id="queue-info" role="heading" aria-level="2" data-t>Downloads</span>
       <!-- "Remove all": every ended row, failed ones too -- "Clear finished"
            keeps them (the user's placement, 2026-10-26). In the list's ⋯
            since 2026-11-01: it came and went with the first failure. "Retry
            failed" from two failed rows a retry can help (the red group's
            "Retry all" until the rows took one grammar, 2026-11-01). -->
       <span class="head-tools">
-        <button class="ghost tiny hidden" id="stop-all">Stop all</button>
-        <button class="ghost tiny hidden" id="retry-failed">Retry failed</button>
-        <button class="ghost tiny" id="clear">Clear finished</button>
+        <button class="ghost tiny hidden" id="stop-all" data-t>Stop all</button>
+        <button class="ghost tiny hidden" id="retry-failed" data-t>Retry failed</button>
+        <button class="ghost tiny" id="clear" data-t>Clear finished</button>
         <span class="more-wrap hidden" id="list-more"><button class="more-btn" type="button" aria-haspopup="menu"
-          aria-expanded="false" aria-label="More: the whole list">⋯</button><span class="more-menu hidden"
-          role="menu"><button type="button" role="menuitem" id="clear-all">Remove all</button></span></span>      </span>
+          aria-expanded="false" aria-label="More: the whole list" data-t-attr="aria-label">⋯</button><span class="more-menu hidden"
+          role="menu"><button type="button" role="menuitem" id="clear-all" data-t>Remove all</button></span></span>      </span>
     </div>
     <!-- A long list stays readable (the study: Parabolic's filters with
          counts, Media Downloader's asked-for total). Drawn only when the
@@ -1319,10 +1319,10 @@
          wait for the user, never restart by themselves. -->
     <div class="resume-bar hidden" id="resume-bar" role="status">
       <span id="resume-text"></span>
-      <button class="ghost tiny" id="resume-all">Continue them</button>
+      <button class="ghost tiny" id="resume-all" data-t>Continue them</button>
     </div>
     <div class="list-tools hidden" id="list-tools">
-      <span class="seg-track" id="list-filters" role="group" aria-label="Show"></span>
+      <span class="seg-track" id="list-filters" role="group" aria-label="Show" data-t-attr="aria-label"></span>
     </div>
     <div id="jobs"></div>
     <!-- What goes here, while nothing does. Which sites work: the empty
@@ -1334,7 +1334,7 @@
         <path d="M8 20 32 9l24 11v25L32 56 8 45Z"/><path d="M8 20l24 11 24-11M32 31v25"/>
         <path d="M20 14.5l24 11v8" />
       </svg>
-      <div class="empty-title">Your downloads will appear here.</div>
+      <div class="empty-title" data-t>Your downloads will appear here.</div>
       <div class="hint" id="sites-hint" style="margin-top:6px"></div>
     </div>
   </div>
@@ -1350,12 +1350,12 @@
        list itself lives in Settings → Tools only. Before: nine program rows,
        840 px, ABOVE the place to paste a link (critique of 2026-09-26). -->
   <div class="card hidden" data-view="main" id="welcome">
-    <div class="hint">
+    <div class="hint" data-t>
       Paste a link above to start. A missing program is offered when needed.
     </div>
     <div class="row" style="margin-top:10px">
-      <button class="ghost" id="welcome-done">Got it</button>
-      <button class="ghost" id="welcome-tools-open">Manage programs</button>
+      <button class="ghost" id="welcome-done" data-t>Got it</button>
+      <button class="ghost" id="welcome-tools-open" data-t>Manage programs</button>
     </div>
   </div>
 
@@ -1715,6 +1715,63 @@ const TOKEN = "__APP_TOKEN__";
 const APP_NAME = "__APP_NAME__";
 const APP_VERSION = "__APP_VERSION__";
 const APP_REPO = "__APP_REPO__";          // GitHub "owner/name", for About
+
+// Every sentence the user sees goes through tr() (the roadmap's step 1,
+// 2026-12-09). The rules are teleloadzai/texts.py's: the English sentence is
+// the key, a value has a {name}, a count has its forms (tr_n), {app} is the
+// app's name, a missing translation shows the English. "pseudo" is the test
+// language: odd letters, 40 % longer, so what was missed shows on screen.
+const TEXTS = __APP_TEXTS__;
+const LANG = TEXTS.lang;
+const ONE_FORM = { en: (n) => n === 1, fr: (n) => n === 0 || n === 1, zh: () => false, pseudo: (n) => n === 1 };
+const PSEUDO_KEEP = /(\{[a-z_]+\}|<[^>]*>|&[a-z]+;|https?:\/\/\S+)/;
+const PSEUDO_FROM = "aeiouyAEIOUYcnsgzCNSGZ", PSEUDO_TO = "åéîöûýÅÉÎÖÛÝçñšĝžÇÑŠĜŽ";
+const pseudo = (text) => {
+  const out = text.split(PSEUDO_KEEP).map((part, i) => i % 2 ? part
+    : [...part].map((c) => { const k = PSEUDO_FROM.indexOf(c); return k < 0 ? c : PSEUDO_TO[k]; }).join("")).join("");
+  const letters = (text.match(/\p{L}/gu) || []).length;
+  return `[${out}${"·".repeat(Math.max(1, Math.round(letters * 0.4)))}]`;
+};
+const fillTexts = (text, values) => text.replace(/\{([a-z_]+)\}/g,
+  (whole, name) => name in values ? String(values[name]) : name === "app" ? APP_NAME : whole);
+const tr = (text, values = {}) => {
+  if (LANG === "pseudo") return fillTexts(pseudo(text), values);
+  const found = TEXTS.texts[text];
+  return fillTexts(typeof found === "string" && found ? found : text, values);
+};
+const tr_n = (n, one, other, values = {}) => {
+  const isOne = (ONE_FORM[LANG] || ONE_FORM.en)(n);
+  const filled = { n, ...values };
+  if (LANG === "pseudo") return fillTexts(pseudo(isOne ? one : other), filled);
+  const found = TEXTS.texts[one];
+  const chosen = found && typeof found === "object" ? (isOne ? found.one : found.other) : "";
+  return fillTexts(typeof chosen === "string" && chosen ? chosen : (isOne ? one : other), filled);
+};
+// Marks a sentence for the table where it is written; tr() it where shown.
+const N = (text) => text;
+// A sentence put inside HTML stays text: a translation or a value with "<"
+// or "&" must never become markup.
+const escapeHtml = (text) => String(text).replace(/[&<>"']/g,
+  (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+// The markup's own sentences: data-t (the element's whole text) and
+// data-t-attr ("aria-label title placeholder"). Their English is kept, so a
+// second call (a part drawn again) starts from the key, never a translation.
+const markupKeys = new WeakMap();
+const translateMarkup = (root = document) => {
+  for (const el of root.querySelectorAll("[data-t], [data-t-attr]")) {
+    const keys = markupKeys.get(el) || {};
+    if (el.hasAttribute("data-t")) {
+      keys[""] ??= el.textContent.replace(/\s+/g, " ").trim();
+      el.textContent = tr(keys[""]);
+    }
+    for (const attr of (el.dataset.tAttr || "").split(" ").filter(Boolean)) {
+      keys[attr] ??= el.getAttribute(attr) || "";
+      if (keys[attr]) el.setAttribute(attr, tr(keys[attr]));
+    }
+    markupKeys.set(el, keys);
+  }
+};
+translateMarkup();
 const $ =(id) => document.getElementById(id);
 
 // 403 = the server refused our token: this tab belongs to a Teleloadzai
@@ -1743,16 +1800,16 @@ async function api(path, body) {
   };
   let response;
   try { response = await fetch(path, options); }
-  catch { throw lost(`${APP_NAME} stopped answering. Close it and open it again.`); }
+  catch { throw lost(tr("{app} stopped answering. Close it and open it again.")); }
   // A refused token: every caller stops here, said. Returned as an answer,
   // a switch then said "Saved: …" and the folder box emptied (round 26).
   if (response.status === 403) {
     tokenRefused = true;
-    throw lost("Teleloadzai restarted. Reload this page (F5) to continue.");
+    throw lost(tr("{app} restarted. Reload this page (F5) to continue."));
   }
   let answer;
   try { answer = await response.json(); }
-  catch { throw lost(`${APP_NAME} gave an answer this page cannot read (${response.status}). Reload the page (F5).`); }
+  catch { throw lost(tr("{app} gave an answer this page cannot read ({code}). Reload the page (F5).", { code: response.status })); }
   // Answering again: that sentence is no longer true (round 25). Only after
   // a GOOD answer: cleared before the 403 check, every refused poll cleared
   // and re-said it (round 29).
@@ -1796,8 +1853,8 @@ async function loopCall(path, body) {
 }
 /** What a loop stopped by `loopCall` says. */
 function lostSentence(added, total) {
-  return `${added} of ${total} added, then Teleloadzai stopped answering. `
-    + "Reload the page (F5) and paste the others again.";
+  return tr("{done} of {total} added, then {app} stopped answering.", { done: added, total })
+    + " " + tr("Reload the page (F5) and paste the others again.");
 }
 
 let mode = "mp4";
@@ -1900,18 +1957,18 @@ function updateGoLabel() {
   const failedAgain = Boolean(failedRow && chosen && chosen.id === failedRow.tool && !probeProblem);
   $("reread-note").classList.toggle("hidden", !failedAgain);
   $("reread-note").innerHTML = failedAgain
-    ? `This link failed last time with ${failedRow.tool_name || failedRow.tool}. ${errorExplanation(failedRow)}` : "";
+    ? `${escapeHtml(tr("This link failed last time with {tool}.", { tool: failedRow.tool_name || failedRow.tool }))} ${errorExplanation(failedRow)}` : "";
   $("go").classList.toggle("ghost", doubtful || refusedBox || failedAgain);
   // The button names what happens: "Add…" did not say "download"
   // (critique, 2026-09-25). The "…" is kept only when a Windows "Save as"
   // window will open first.
-  $("go").textContent = doubtful || failedAgain ? "Try anyway" : askWhere ? "Download…" : "Download";
+  $("go").textContent = doubtful || failedAgain ? tr("Try anyway") : askWhere ? tr("Download…") : tr("Download");
   // Not when the reader is already the newest version: the same answer
   // would come back (upToDate) -- said instead, below.
   const newest = doubtful && !probeKnown && !probeNoAnswer && upToDate(reader.id);
   const updateFirst = doubtful && !probeKnown && !probeNoAnswer && updateReady(reader.id);
   $("probe-update").classList.toggle("hidden", !updateFirst);
-  $("probe-update").textContent = `Update ${reader.name}`;
+  $("probe-update").textContent = tr("Update {tool}", { tool: reader.name });
   $("probe-update").dataset.tool = reader.id;
   $("go").style.marginLeft = updateFirst ? "0" : "auto";
   // The preview is yt-dlp's; when another tool downloads, its failure is
@@ -1925,7 +1982,7 @@ function updateGoLabel() {
   // line under "No title found").
   $("probe-note").classList.toggle("hidden", !other || probeKnown);
   $("probe-note").textContent = !other || probeKnown ? ""
-    : `${reader.name} could not read the title. ${chosen.name} reads it when it downloads.`;
+    : tr("{reader} could not read the title. {tool} reads it when it downloads.", { reader: reader.name, tool: chosen.name });
   if (probeProblem) {
     // A tool's own words often end without a full stop, and ran straight
     // into the next sentence ("…manually pass cookies The "Save as"…").
@@ -1942,8 +1999,8 @@ function updateGoLabel() {
       && chosen && chosen.need && chosen.need.met;
     // An unknown error too: what happened is the headline, not "No title
     // found" (loop round 2: TED).
-    $("title").textContent = refusedLoggedIn ? `${site} refused this video, even with your ${site} log-in.`
-      : hopeless || doubtful || probeKnown ? probeReason : "No title found";
+    $("title").textContent = refusedLoggedIn ? tr("{site} refused this video, even with your {site} log-in.", { site })
+      : hopeless || doubtful || probeKnown ? probeReason : tr("No title found");
     const advice = knownHere && !hopeless && $("tool-need").classList.contains("hidden")
       && !/retry/i.test(probeExplain.next_step || "") ? probeExplain.next_step || "" : "";
     const reason = $("tool-need").classList.contains("warn") || hopeless || doubtful ? advice : probeReason.trim();
@@ -1953,7 +2010,7 @@ function updateGoLabel() {
       : (reason ? reason + (/[.!?]$/.test(reason) ? " " : ". ") : "")
         // What to do, not only what will not help: advice, not a cause
         // (decision 38; loop round 3).
-        + (newest ? `${reader.name} is up to date. Try again in a few days. ` : "")
+        + (newest ? tr("{tool} is up to date. Try again in a few days.", { tool: reader.name }) + " " : "")
         // The file name only where a download is the likely next step: on
         // a "Try anyway" or a pink card it was one block too many (review
         // of 2026-10-05).
@@ -1975,16 +2032,17 @@ function namesItself(tool, fmt) {
  */
 function unknownNameText(tool) {
   if (askWhere && namesItself(tool, mode)) {
-    return `You'll choose a folder: ${tool.name} names the file.`;
+    return tr("You'll choose a folder: {tool} names the file.", { tool: tool.name });
   }
-  if (askWhere) return 'The "Save as" window will suggest the name "unknown".';
+  // "unknown" is the file's real name (runners._file_name): never translated.
+  if (askWhere) return tr('The "Save as" window will suggest the name "{name}".', { name: "unknown" });
   const id = tool && tool.id;
-  if (id === "streamlink" || id === "n-m3u8dl-re") return 'The file will be named "unknown".';
+  if (id === "streamlink" || id === "n-m3u8dl-re") return tr('The file will be named "{name}".', { name: "unknown" });
   if (id === "tiktokdownloader" || id === "ks-downloader") {
-    return `${tool.name} names the file from the post's text, or "unknown" if it has none.`;
+    return tr(`{tool} names the file from the post's text, or "{name}" if it has none.`, { tool: tool.name, name: "unknown" });
   }
   // yt-dlp, gallery-dl, XHS-Downloader write their own name, from the post.
-  return tool ? `If ${tool.name} can download it, it names the file itself.` : "";
+  return tool ? tr("If {tool} can download it, it names the file itself.", { tool: tool.name }) : "";
 }
 
 /**
@@ -2015,8 +2073,9 @@ function applyChoices(tool) {
   // files" (review of 2026-09-27).
   const back = formatFrom && currentTools.find((t) => t.id === formatFrom);
   const label = back ? (back.choices || {}).label : can.label;
-  mp4.textContent = only && label ? `You get: ${label.toLowerCase()}`
-    : label || "MP4";
+  // "Original files" comes from runners.CHOICES, marked there for the table.
+  mp4.textContent = only && label ? tr("You get: {what}", { what: tr(label).toLowerCase() })
+    : label ? tr(label) : "MP4";
   if (!(mode in can)) {                 // MP3 was chosen, this tool makes none
     mode = "mp4";
     mp3.setAttribute("aria-pressed", "false");
@@ -2029,7 +2088,7 @@ function applyChoices(tool) {
   // An MP3 is made from the site's own sound: asking more gives a bigger
   // file, never better sound.
   $("quality").title = mode === "mp3"
-    ? "More than the site's own sound only makes a bigger file."
+    ? tr("More than the site's own sound only makes a bigger file.")
     : "";
   $("quality").classList.toggle("hidden", !hasQuality);
   $("quality-label").classList.toggle("hidden", !hasQuality);
@@ -2041,9 +2100,11 @@ function applyChoices(tool) {
   // explained it -- the line came and went with the switch (loop round 3).
   const why = mode !== "mp4" ? ""
     : can.mp4 ? (!hasQuality ? qualityWhy() : "")
-    : !can.label && tool && !deadEnd(tool) ? `Quality: Best · ${tool.name} has no size choice` : "";
-  // The row already says "Quality" (style H, 2026-10-23): not twice.
-  $("quality-why").textContent = why.replace(/^Quality: /, "");
+    : !can.label && tool && !deadEnd(tool) ? tr("Best · {tool} has no size choice", { tool: tool.name }) : "";
+  // The row already says "Quality" (style H, 2026-10-23): not twice -- the
+  // sentences have no "Quality: " of their own (a strip of English words
+  // would break once translated, 2026-12-09).
+  $("quality-why").textContent = why;
   $("quality-why").classList.toggle("hidden", !why);
   // A quality this site keeps behind more than a log-in (MP4 only: an MP3's
   // sound is not concerned).
@@ -2169,10 +2230,10 @@ function qualityWhy() {
   if (probeProblem) return "";
   // "no other size" was false: Me at the zoo HAS 144p, the list just
   // never offers anything under 360p (loop round 2).
-  if (maxHeight) return "Quality: Best · no smaller size to choose";
+  if (maxHeight) return tr("Best · no smaller size to choose");
   // "not read" was false after a read that returned no size (Instagram,
   // a stream link -- review of 2026-10-05).
-  return "Quality: Best · the sizes are not known before the download";
+  return tr("Best · the sizes are not known before the download");
 }
 
 /** The title read, with this very tool, gave a known answer no retry changes. */
@@ -2202,14 +2263,14 @@ function needText(tool) {
   // The title says the refusal; the box gives the one thing to try --
   // advice, not a cause (decision 38).
   if (n.met && stillRefused(tool) && !readWithLogIn) {
-    return "You are logged in now: press “Read again” to read the link with your log-in.";
+    return tr("You are logged in now: press “Read again” to read the link with your log-in.");
   }
-  if (n.met) return stillRefused(tool) ? `If you can watch it on ${site}, log in again here.` : "";
+  if (n.met) return stillRefused(tool) ? tr("If you can watch it on {site}, log in again here.", { site }) : "";
   // Logged in in the window, not proven yet (blue until proven, round 20):
   // never "log in" again as if nothing was done.
   if (n.tried && n.cookies_on && !stillRefused(tool)) {
     // Neutral: a window closed by hand may hold a visit only (round 21).
-    return `${site}'s cookies from the log-in window are saved, but Teleloadzai cannot check a log-in yet. Download uses them.`;
+    return tr("{site}'s cookies from the log-in window are saved, but {app} cannot check a log-in yet. Download uses them.", { site });
   }
   // A visit is done once the site has cookies: the tip showed on every
   // TikTok link, cookies saved or not (review of 2026-09-28).
@@ -2221,22 +2282,23 @@ function needText(tool) {
   // (critique of 2026-09-26).
   const failed = probeProblem && readBy ? readBy.id : "";
   const free = currentTools.find((t) => t.id !== tool.id && !t.need && t.id !== failed);
-  const orFree = free ? ` Or choose ${free.name} above: it works without a log-in.` : "";
+  const orFree = free ? " " + tr("Or choose {tool} above: it works without a log-in.", { tool: free.name }) : "";
   // "Turn them on" only when something is saved: with nothing saved the Sites
   // page has no switch, and a log-in turns them on by itself. The card sent a
   // beginner to look for a switch that does not exist (the beginner's walk,
   // 2026-11-06). Below, the need itself, with its button.
   const savedVisit = n.kind === "visit" && n.visited;
   if (!n.cookies_on && (n.logged_in || savedVisit)) {
-    return `Your ${savedVisit && !n.logged_in ? `visit to ${site}` : `${site} log-in`} is saved, but log-ins are switched off. `
-      + "Turn them on in the Sites page." + orFree;
+    return (savedVisit && !n.logged_in ? tr("Your visit to {site} is saved, but log-ins are switched off.", { site })
+      : tr("Your {site} log-in is saved, but log-ins are switched off.", { site }))
+      + " " + tr("Turn them on in the Sites page.") + orFree;
   }
   if (n.kind === "visit") {
     // A reminder, not a refusal: TikTokDownloader often works without it.
     // "with the button below" only when there is one (hidden where the
     // log-in window cannot open -- seen in round 1 of the loop).
-    return `Tip: if ${tool.name} is refused, open ${site} once`
-      + (loginIsBlocked ? "" : " with the button below") + ". No log-in needed.";
+    return loginIsBlocked ? tr("Tip: if {tool} is refused, open {site} once. No log-in needed.", { tool: tool.name, site })
+      : tr("Tip: if {tool} is refused, open {site} once with the button below. No log-in needed.", { tool: tool.name, site });
   }
   if (n.kind === "asked") {
     // In the user's words, not the audit's ("on every link we tried"); and
@@ -2248,11 +2310,11 @@ function needText(tool) {
     if (probeKnown && probeExplain.action === "login" && probeReason) {
       // The title already says it when this tool is the one that read.
       return (readBy && tool.id === readBy.id ? "" : probeReason + " ")
-        + "Logging in may let you download it.";
+        + tr("Logging in may let you download it.");
     }
-    return `${site} asks for an account. Logging in may help.`;
+    return tr("{site} asks for an account. Logging in may help.", { site });
   }
-  return `${tool.name} needs you to be logged in to ${site}.` + orFree;
+  return tr("{tool} needs you to be logged in to {site}.", { tool: tool.name, site }) + orFree;
 }
 
 // What the user GETS, said once, for a site whose card starts on another
@@ -2263,7 +2325,7 @@ function needText(tool) {
 // gallery-dl's own line says "photos, carousels, stories", and it was
 // refused without a log-in ("redirect to login page").
 const STEPPED_GETS = {
-  instagram: "Videos work without a log-in. Photos and stories need gallery-dl and your Instagram log-in.",
+  instagram: N("Videos work without a log-in. Photos and stories need gallery-dl and your Instagram log-in."),
 };
 
 /** "Using yt-dlp: gallery-dl, the usual tool for Instagram, needs a log-in." */
@@ -2273,12 +2335,12 @@ function steppedText(chosen, usual) {
   // post without a log-in", then "Videos work without a log-in" (review of
   // 2026-10-25).
   if (!usual.need.logged_in && STEPPED_GETS[currentPlatformId] && !probeExplain.known) {
-    return STEPPED_GETS[currentPlatformId];
+    return tr(STEPPED_GETS[currentPlatformId]);
   }
-  const why = usual.need.logged_in
-    ? `needs you to be logged in to ${site}, and log-ins are switched off in the Sites page.`
-    : `needs you to be logged in to ${site}.`;
-  return `Using ${chosen.name}: ${usual.name}, the usual program for ${site}, ${why}`;
+  const names = { chosen: chosen.name, usual: usual.name, site };
+  return usual.need.logged_in
+    ? tr("Using {chosen}: {usual}, the usual program for {site}, needs you to be logged in to {site}, and log-ins are switched off in the Sites page.", names)
+    : tr("Using {chosen}: {usual}, the usual program for {site}, needs you to be logged in to {site}.", names);
 }
 
 /** The chosen tool decides the tag, and whether we must install first. */
@@ -2327,9 +2389,9 @@ function showChosenTool() {
   // silently; MP4 gives the user's tool back.
   const from = formatFrom && currentTools.find((t) => t.id === formatFrom);
   const subsOf = subsFrom && currentTools.find((t) => t.id === subsFrom);
-  const whyText = (why + (from ? ` Chosen for the MP3: ${from.name} makes none.` : "")
-    + (subsOf ? ` Chosen for the subtitles: ${subsOf.name} makes none.` : "")
-    + (mp3Waiting && chosen ? ` ${chosen.name} makes no MP3.` : "")).trim();
+  const whyText = (why + (from ? " " + tr("Chosen for the MP3: {tool} makes none.", { tool: from.name }) : "")
+    + (subsOf ? " " + tr("Chosen for the subtitles: {tool} makes none.", { tool: subsOf.name }) : "")
+    + (mp3Waiting && chosen ? " " + tr("{tool} makes no MP3.", { tool: chosen.name }) : "")).trim();
   // The line kept its room in MP3 while MP4 showed the program's claim, or
   // Download jumped 26 px (review of 2026-10-05). The claim is now on the
   // buttons, so neither format shows a line: no room to keep.
@@ -2342,7 +2404,7 @@ function showChosenTool() {
   const wayOut = dead && currentTools.length > 1
     && currentTools.find((t) => t.id !== chosen.id && !deadEnd(t));
   const need = dead ? (probeExplain.next_step || "")
-      + (wayOut ? ` To try ${wayOut.name}, choose it above.` : "")
+      + (wayOut ? " " + tr("To try {tool}, choose it above.", { tool: wayOut.name }) : "")
     : stepped ? steppedText(chosen, stepped) : needText(chosen);
   // The log-in, right where it is asked for (the user, 2026-09-26) -- not
   // "go to Settings → Accounts". Not offered when a log-in would not help:
@@ -2357,9 +2419,9 @@ function showChosenTool() {
   // in a browser tab the button vanished without a word, and the user took
   // Vimeo's card for broken (2026-09-27).
   const helps = wouldHelp && !loginIsBlocked;
-  const where = " works only in the Teleloadzai window, not in a browser tab.";
-  $("tool-need-text").textContent = need + (wouldHelp && loginIsBlocked
-    ? " " + (n.kind === "visit" ? `Opening ${currentPlatform}` : "Logging in") + where : "");
+  $("tool-need-text").textContent = need + (wouldHelp && loginIsBlocked ? " " + (n.kind === "visit"
+    ? tr("Opening {site} works only in the {app} window, not in a browser tab.", { site: currentPlatform })
+    : tr("Logging in works only in the {app} window, not in a browser tab.")) : "");
   $("tool-need").classList.toggle("hidden", !need);
   $("tool-need-login").classList.toggle("hidden", !helps);
   // Pink only when the tool in use WILL be refused. A tip -- the tool was
@@ -2375,8 +2437,8 @@ function showChosenTool() {
   // Logged in already: "Log in again" is a second chance (the log-in may
   // have been incomplete), grey, not the answer.
   $("tool-need-login").classList.toggle("ghost", !refused || still);
-  $("tool-need-login").textContent = still ? "Log in again"
-    : n && n.kind === "visit" ? `Open ${currentPlatform} once` : `Log in to ${currentPlatform}`;
+  $("tool-need-login").textContent = still ? tr("Log in again")
+    : n && n.kind === "visit" ? tr("Open {site} once", { site: currentPlatform }) : tr("Log in to {site}", { site: currentPlatform });
 
   // Never answer "not supported" when a tool exists: offer it (decision 6).
   // FFmpeg counts too: every download uses it, and installing the tool
@@ -2387,15 +2449,19 @@ function showChosenTool() {
   $("need-tool").classList.toggle("hidden", !missing);
   $("go").disabled = Boolean(missing);
   if (missing) {
-    const mb = (bytes) => bytes ? ` (${Math.round(bytes / 1048576)} MB)` : "";
-    const python = missing.needs_python ? " It also needs Python." : "";
+    // A program's name with its size: "yt-dlp (17 MB)".
+    const sized = (name, bytes) => bytes ? tr("{tool} ({size})", { tool: name,
+      size: tr("{size} MB", { size: numberText(Math.round(bytes / 1048576), 0) }) }) : name;
+    const python = missing.needs_python ? " " + tr("It also needs Python.") : "";
     const names = [!missing.installed && missing.name, ffmpeg && "FFmpeg"].filter(Boolean);
     $("need-tool-text").textContent = !missing.installed
-      ? `${currentPlatform} needs ${missing.name}${mb(missing.size)}, not installed yet.`
-        + (ffmpeg ? ` FFmpeg${mb(ffmpegSize)} comes with it.` : "") + python
-      : `FFmpeg${mb(ffmpegSize)} is not installed yet. Every download needs it.`;
+      ? tr("{site} needs {tool}, not installed yet.", { site: currentPlatform, tool: sized(missing.name, missing.size) })
+        + (ffmpeg ? " " + tr("{tool} comes with it.", { tool: sized("FFmpeg", ffmpegSize) }) : "") + python
+      : tr("{tool} is not installed yet. Every download needs it.", { tool: sized("FFmpeg", ffmpegSize) });
     $("need-tool-install").dataset.tool = missing.installed ? "ffmpeg" : missing.id;
-    $("need-tool-install").textContent = `Install ${names.join(" and ")} and continue`;
+    $("need-tool-install").textContent = names.length === 2
+      ? tr("Install {first} and {second} and continue", { first: names[0], second: names[1] })
+      : tr("Install {first} and continue", { first: names[0] });
   }
   updateGoLabel();
 }
@@ -2508,8 +2574,8 @@ function toolTip(tool) {
 }
 
 function qualityLabel(value) {
-  if (value === "best") return "Best";
-  return mode === "mp3" ? value + " kbps" : value + "p";
+  if (value === "best") return tr("Best");
+  return mode === "mp3" ? tr("{n} kbps", { n: value }) : value + "p";
 }
 
 // The tallest picture this video has (from the title read), or 0 when not
@@ -2691,7 +2757,7 @@ async function read() {
     $("unsupported").classList.add("hidden");
     stopWaiting();
     $("url-error").textContent =
-      "That is not a link. Paste a video address (https://…).";
+      tr("That is not a link. Paste a video address (https://…).");
     $("url-error").classList.remove("hidden");
     $("url").setAttribute("aria-invalid", "true");
     // The error speaks for itself (role="alert"); the read announcer kept
@@ -2714,7 +2780,7 @@ async function read() {
   // Feedback in the button itself: nothing above the card appears and
   // disappears, so the page no longer jumps down and back up.
   $("read").disabled = true;
-  $("read").textContent = "Reading…";
+  $("read").textContent = tr("Reading…");
   try {
     await readLink(url, mine);
   } finally {
@@ -2734,7 +2800,7 @@ async function readLink(url, mine) {
     // Not "cannot be downloaded from a link": for Netflix that hinted another
     // way exists, and WeChat's note said the same words again (critique of
     // 2026-09-26). The note says why, and what else there is.
-    $("unsupported-title").textContent = `Teleloadzai does not download ${found.platform}.`;
+    $("unsupported-title").textContent = tr("{app} does not download {site}.", { site: found.platform });
     $("unsupported-note").textContent = found.note || "";
     $("unsupported").classList.remove("hidden");
     return;
@@ -2819,7 +2885,7 @@ async function readLink(url, mine) {
   const blocked = found.blocked || [];
   $("blocked-tools").classList.toggle("hidden", blocked.length === 0);
   $("blocked-tools").textContent = blocked.length
-    ? "Not usable yet: " + blocked.map((b) => `${b.name}: ${b.why}`).join(" · ")
+    ? tr("Not usable yet: {list}", { list: blocked.map((b) => `${b.name}: ${b.why}`).join(" · ") })
     : "";
 
   // The card appears NOW, with the site and the tool -- known within about a
@@ -2855,9 +2921,9 @@ async function readLink(url, mine) {
     endReadingShapes();       // a shape left by the link before
     applyChoices(chosenTool());
     const tool = currentTools[0];
-    $("title").textContent = "Ready to download";
+    $("title").textContent = tr("Ready to download");
     $("meta").textContent =
-      `No preview for ${found.platform} links: ${tool.name} reads it when it downloads.`;
+      tr("No preview for {site} links: {tool} reads it when it downloads.", { site: found.platform, tool: tool.name });
     $("thumb").classList.add("hidden");
     $("result").classList.remove("hidden");
     return;
@@ -2866,16 +2932,15 @@ async function readLink(url, mine) {
   // Model A: a shimmering title shape, not "…" (still read aloud as reading).
   $("title").textContent = "";
   $("title").classList.add("reading");
-  $("title").setAttribute("aria-label", "Reading the title");
+  $("title").setAttribute("aria-label", tr("Reading the title"));
   $("result").querySelector(".preview").classList.remove("arrived");
   $("thumb").classList.remove("hidden");
   $("thumb").classList.add("waiting");
   $("result").classList.remove("hidden");
-  const asking = found.platform_id === "unknown" ? "the site" : found.platform;
   // Their servers take 12-22 s to start and answer (measured 2026-09-26):
   // said, so the wait never looks frozen (decision 33).
-  startWaiting(readBy.id === "yt-dlp" ? `Reading ${asking}…`
-    : `${readBy.name} is reading the post. This takes about 20 seconds…`);
+  startWaiting(readBy.id !== "yt-dlp" ? tr("{tool} is reading the post. This takes about 20 seconds…", { tool: readBy.name })
+    : found.platform_id === "unknown" ? tr("Reading the site…") : tr("Reading {site}…", { site: found.platform }));
 
   let titleArrived;
   titleReady = new Promise((resolve) => { titleArrived = resolve; });
@@ -2904,7 +2969,7 @@ async function readLink(url, mine) {
     // left out here: it speaks of a Retry button that exists only on a
     // failed download (critique of 2026-09-26: "press Retry", no Retry).
     const ex = info.explain || {};
-    $("title").textContent = "No title found";
+    $("title").textContent = tr("No title found");
     // An error we do not know: one plain line, and the tool's own words
     // folded underneath -- still shown (decision 34), no longer a wall of
     // command-line options on the card (Vimeo's "--cookies, --username…",
@@ -2916,10 +2981,10 @@ async function readLink(url, mine) {
     const lp = loginPlatforms.find((x) => x.id === currentPlatformId);
     const expired = !ex.known && !probeNoAnswer && lp && lp.state === "expired"
       && $("cookies-switch").checked
-      ? ` Your saved ${lp.name || currentPlatform} log-in has passed its date: logging in again may help.` : "";
+      ? " " + tr("Your saved {site} log-in has passed its date: logging in again may help.", { site: lp.name || currentPlatform }) : "";
     probeReason = ex.known ? ex.title
-      : probeNoAnswer ? "Teleloadzai got no answer while reading the title."
-      : `${readBy.name} could not read this link.${expired}`;
+      : probeNoAnswer ? tr("{app} got no answer while reading the title.")
+      : tr("{tool} could not read this link.", { tool: readBy.name }) + expired;
     probeKnown = Boolean(ex.known);
     probeExplain = ex;
     $("probe-words-text").textContent = ex.known || probeNoAnswer ? "" : info.error;
@@ -2950,9 +3015,9 @@ async function readLink(url, mine) {
     // (Instagram ignores --no-playlist), now each under its own number
     // (seen 2026-09-27). The title read uses the download's own rule, so
     // "N items" is what the download gets.
-    if (info.is_playlist) bits.push(`${info.entries} items: you get all ${info.entries}`);
+    if (info.is_playlist) bits.push(tr("{n} items: you get all {n}", { n: info.entries }));
     // A link to one part of a Bilibili video: that part alone, said.
-    if (info.part_of && info.part_of[1] > 1) bits.push(`Part ${info.part_of[0]} of ${info.part_of[1]}`);
+    if (info.part_of && info.part_of[1] > 1) bits.push(tr("Part {n} of {total}", { n: info.part_of[0], total: info.part_of[1] }));
     $("meta").textContent = bits.join(" · ");
     if (info.parts_problem) setStatus(info.parts_problem);
     if (info.thumbnail) { $("thumb").src = info.thumbnail; $("thumb").classList.remove("hidden"); }
@@ -2961,7 +3026,7 @@ async function readLink(url, mine) {
   // Said aloud: a screen reader heard nothing when the read ended, and
   // could not tell a finished read from a frozen one (decision 33; loop
   // round 4, 2026-10-18).
-  $("announce").textContent = "Read: " + $("title").textContent;
+  $("announce").textContent = tr("Read: {title}", { title: $("title").textContent });
 }
 
 // The name to put on a "Log in to …" button for a failed job, or "" when
@@ -3016,23 +3081,23 @@ function loggedIn(platformId) {
 function errorExplanation(job) {
   const ex = job.explain || {};
   const name = job.tool_name || job.tool;       // "TikTokDownloader", not its id
-  const newest = upToDate(job.tool) ? ` ${name} is already the newest version.` : "";
+  const newest = upToDate(job.tool) ? " " + escapeHtml(tr("{tool} is already the newest version.", { tool: name })) : "";
   // GitHub did not answer the check for a fix: said on the row, in every
   // update mode -- "Ask me first" said nothing at all (round 15 of the hunt).
   const known = (toolsData.tools || []).find((t) => t.id === job.tool);
   const unchecked = known && known.stale && !known.update_available
-    ? ` Teleloadzai could not check for a newer ${name}.` : "";
+    ? " " + escapeHtml(tr("{app} could not check for a newer {tool}.", { tool: name })) : "";
   // "Update it, then try again" only while there is an update to take.
   if (ex.known && ex.action === "update" && !updateReady(job.tool)) return `<b>${ex.title}</b>${newest}${unchecked}`;
   if (ex.known) return `<b>${ex.title}</b> ${ex.next_step}`;
   if (job.needs_login) {
-    return `<b>${name} says this needs a log-in.</b> Log in, then press Retry.`;
+    return `<b>${escapeHtml(tr("{tool} says this needs a log-in.", { tool: name }))}</b> ${escapeHtml(tr("Log in, then press Retry."))}`;
   }
   // The words follow the filled button (failButtons): when another tool
   // exists, it is the first advice -- the text said "updating is the first
   // thing to try" above a filled "Try with…" (review of 2026-09-27).
   const other = job.other_tool
-    ? ` Or try ${job.other_tool.name}.` : "";
+    ? " " + escapeHtml(tr("Or try {tool}.", { tool: job.other_tool.name })) : "";
   if (!job.error_from_tool) {
     // The red line is a sentence Teleloadzai wrote itself: it already says
     // what happened. Calling it the tool's words would be false.
@@ -3042,14 +3107,14 @@ function errorExplanation(job) {
   // them), and the fold right below is seen without a sentence pointing at
   // it -- the row was four sentences, 180-200 px tall (review of 2026-09-27).
   // One line on the compact failed row (2026-10-25).
-  return `<b>Teleloadzai does not know this error.</b>`
+  return `<b>${escapeHtml(tr("{app} does not know this error."))}</b>`
     // One sentence, not "newest. Updating will not help." (loop round 2).
     // With another program offered too, the failed check is still said: an
     // update is what could help an unknown error (round 16 of the hunt).
-    + (other ? other + unchecked : (previewOffer(job, false) ? ` ${name} is up to date. Its test version may help.`
-      : newest ? ` ${name} is up to date. Try again in a few days.`
-      : updateReady(job.tool) ? ` Try updating ${name} first.` : unchecked))
-    + (loginOffer(job) && !loggedIn(job.platform) ? ` If this link needs an account, logging in may help.` : "");
+    + (other ? other + unchecked : (previewOffer(job, false) ? " " + escapeHtml(tr("{tool} is up to date. Its test version may help.", { tool: name }))
+      : newest ? " " + escapeHtml(tr("{tool} is up to date. Try again in a few days.", { tool: name }))
+      : updateReady(job.tool) ? " " + escapeHtml(tr("Try updating {tool} first.", { tool: name })) : unchecked))
+    + (loginOffer(job) && !loggedIn(job.platform) ? " " + escapeHtml(tr("If this link needs an account, logging in may help.")) : "");
 }
 
 /**
@@ -3108,15 +3173,15 @@ function failButtons(job) {
     // Logged in already: offered only when the program asked for a log-in
     // (the session may have ended early), and said "again".
     ["login", site && (asked || !inside)
-      && `data-login="${job.platform}">${inside ? "Log in again to" : "Log in to"} ${site}`],
-    ["switch", job.other_tool && `data-switch="${job.id}" data-tool="${job.other_tool.id}">Try with ${job.other_tool.name}`],
+      && `data-login="${job.platform}">${escapeHtml(inside ? tr("Log in again to {site}", { site }) : tr("Log in to {site}", { site }))}`],
+    ["switch", job.other_tool && `data-switch="${job.id}" data-tool="${job.other_tool.id}">${escapeHtml(tr("Try with {tool}", { tool: job.other_tool.name }))}`],
     // Update, then the retry by itself: "updated — press Retry" made the
     // user do the obvious second half (update system, 2026-10-21).
-    ["update", canUpdate && `data-update="${job.tool}">Update ${job.tool_name || job.tool} and retry`],
+    ["update", canUpdate && `data-update="${job.tool}">${escapeHtml(tr("Update {tool} and retry", { tool: job.tool_name || job.tool }))}`],
     // yt-dlp already the newest stable, and the error not known: its
     // preview builds get fixes days earlier -- the next way out.
-    ["preview", previewOffer(job, hopeless) && `data-preview="${job.id}">Try a newer test version`],
-    ["retry", !hopeless && `data-retry="${job.id}">Retry`],
+    ["preview", previewOffer(job, hopeless) && `data-preview="${job.id}">${tr("Try a newer test version")}`],
+    ["retry", !hopeless && `data-retry="${job.id}">${tr("Retry")}`],
   ].filter(([, inner]) => inner);
   // Model D (2026-10-25): ONE button on the row -- the way out the case
   // calls for, else Retry: under "Details" it hid where the user looked for
@@ -3133,7 +3198,7 @@ function failButtons(job) {
   const first = reread ? null : all.find(([name]) => name === primary)
     || (primary === "" && all.find(([name]) => name === "preview"))
     || all.find(([name]) => name === "retry");
-  return { primary: reread ? `<button class="ghost tiny" data-reread="${job.id}">Read the link again</button>`
+  return { primary: reread ? `<button class="ghost tiny" data-reread="${job.id}">${tr("Read the link again")}</button>`
              : first ? `<button class="ghost tiny" ${first[1]}</button>` : "",
            reread: Boolean(reread),
            rest: all.filter((b) => b !== first).map(([, inner]) => `<button type="button" role="menuitem" ${inner}</button>`) };
@@ -3243,26 +3308,26 @@ function jobProgress(job) {
     // ("In your folder" is the word beside it; nothing when the file is gone).
     const n = (job.files || []).length;
     right = !job.on_disk ? ""
-      : [n > 1 ? `${job.on_disk} files` : "", formatSize(job.disk_bytes || 0)].filter(Boolean).join(" · ");
+      : [n > 1 ? tr_n(job.on_disk, "{n} file", "{n} files") : "", formatSize(job.disk_bytes || 0)].filter(Boolean).join(" · ");
   }
   // "Already in your folder" only when it is: XHS-Downloader skips from its
   // own history, into any folder (its reason says so, under the line).
   else if (job.state === "done") right = !job.skipped ? ""
-    : skipInFolder(job) ? "Already in your folder" : "Skipped";
+    : skipInFolder(job) ? tr("Already in your folder") : tr("Skipped");
   // The state in words, in the status place: the tracking line said it
   // until 2026-11-01. Red for a failure (its style).
-  else if (job.state === "error") right = "Failed";
-  else if (recordedRow(job)) right = "Recorded";
+  else if (job.state === "error") right = tr("Failed");
+  else if (recordedRow(job)) right = tr("Recorded");
   // Stopped, its MP4 or MP3 still being made (up to 30 min): the step and
   // its seconds -- "Stopped" alone looked over (round 33 of the hunt).
   else if (job.making) {
-    line = "Stopped. " + job.step[0].toUpperCase() + job.step.slice(1) + "…";
+    line = tr("Stopped. {step}…", { step: job.step[0].toUpperCase() + job.step.slice(1) });
     right = formatElapsed(job.step_elapsed || 0);
   }
-  else if (job.state === "cancelled") right = job.interrupted ? "Interrupted" : "Stopped";
+  else if (job.state === "cancelled") right = job.interrupted ? tr("Interrupted") : tr("Stopped");
   // True in both stages of an update: while it runs, and while it still
   // waits for a recording or a Console command (hunt round 3, 2026-11-15).
-  else if (job.state === "waiting") right = job.updating ? "Waiting: its program updates first" : "Waiting";
+  else if (job.state === "waiting") right = job.updating ? tr("Waiting: its program updates first") : tr("Waiting");
   // A live recording has a real measure: the time against its limit
   // (decision 33's own example, "14 of 60 minutes" -- never shown until
   // loop round 2, 2026-10-23). The bar follows it.
@@ -3273,12 +3338,12 @@ function jobProgress(job) {
     // "No limit": the time so far, and no bar -- "of 60 min" and a bar
     // filling to an end that does not exist (hunt of 2026-11-08).
     right = formatElapsed(job.elapsed || 0);
-    line = ["Recording live, no time limit", sizeText(job)].filter(Boolean).join(" · ");
+    line = [tr("Recording live, no time limit"), sizeText(job)].filter(Boolean).join(" · ");
   }
   else if (job.live && job.state === "running" && !job.step) {
     const limit = (job.limit_minutes || 60) * 60;
-    right = `${formatElapsed(job.elapsed || 0)} of ${job.limit_minutes || 60} min`;
-    line = ["Recording live", sizeText(job)].filter(Boolean).join(" · ");
+    right = tr("{time} of {minutes} min", { time: formatElapsed(job.elapsed || 0), minutes: job.limit_minutes || 60 });
+    line = [tr("Recording live"), sizeText(job)].filter(Boolean).join(" · ");
     return { percent: Math.min(100, 100 * (job.elapsed || 0) / limit), right, line, known: true };
   }
   // Running, and the tool has given no percentage yet -- or never gives one
@@ -3289,7 +3354,7 @@ function jobProgress(job) {
   // The step's own seconds, not the row's (2026-11-01: "Making the MP3… 30 s"
   // for an MP3 made in 2 s).
   else if (job.step) {
-    line = job.step[0].toUpperCase() + job.step.slice(1) + "…";
+    line = tr("{step}…", { step: job.step[0].toUpperCase() + job.step.slice(1) });
     right = formatElapsed(job.step_elapsed ?? job.elapsed ?? 0);
   }
   // A tool with no percentage whose file grows in the folder: what has
@@ -3298,21 +3363,22 @@ function jobProgress(job) {
   // program's name and the time it has been working.
   else if (!job.percent) {
     right = formatElapsed(job.elapsed || 0);
-    line = job.done_bytes ? ["Downloading", sizeText(job), speedText(job)].filter(Boolean).join(" · ")
+    line = job.done_bytes ? [tr("Downloading"), sizeText(job), speedText(job)].filter(Boolean).join(" · ")
       // yt-dlp prints its percentage from the first byte, so here it is still
       // starting. The others may say nothing until the end: only "Working…".
-      : job.tool === "yt-dlp" ? "Starting the download…" : "Working…";
+      : job.tool === "yt-dlp" ? tr("Starting the download…") : tr("Working…");
   }
   // The time left only when the tool knows it (yt-dlp said "NA" at 100%,
   // seen 2026-09-25) -- never a guessed one.
   else {
     // One way to write a time on a row, "1 min 15 s": "0:16 left" sat
     // beside "1 min 15 s" and "3 s" (loop round 1, 2026-10-23).
-    const eta = job.eta != null && job.state === "running" ? formatElapsed(Math.round(job.eta)) + " left" : "";
+    const eta = job.eta != null && job.state === "running" ? tr("{time} left", { time: formatElapsed(Math.round(job.eta)) }) : "";
     // "the picture" then "the sound": an MP4 comes down as two files, each
     // counting to 100%. Named only when yt-dlp's codecs say which.
     right = job.percent.trim();
-    line = [job.part ? `Downloading the ${job.part}` : "Downloading", sizeText(job), speedText(job), eta]
+    line = [job.part === "picture" ? tr("Downloading the picture") : job.part === "sound" ? tr("Downloading the sound")
+      : tr("Downloading"), sizeText(job), speedText(job), eta]
       .filter(Boolean).join(" · ");
     known = true;
   }
@@ -3321,26 +3387,33 @@ function jobProgress(job) {
 
 /** Bytes the way Windows Explorer shows them: 1024 per step, "MB". */
 function formatSize(bytes) {
-  if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + " KB";
-  if (bytes < 1024 ** 3) return (bytes / 1024 ** 2).toFixed(1) + " MB";
-  return (bytes / 1024 ** 3).toFixed(2) + " GB";
+  if (bytes < 1024 * 1024) return tr("{size} KB", { size: numberText(Math.max(1, Math.round(bytes / 1024)), 0) });
+  if (bytes < 1024 ** 3) return tr("{size} MB", { size: numberText(bytes / 1024 ** 2, 1) });
+  return tr("{size} GB", { size: numberText(bytes / 1024 ** 3, 2) });
+}
+
+/** A number with the language's own decimal mark ("1.5" in English, "1,5"
+ *  in French): toFixed always wrote a dot. */
+function numberText(value, digits) {
+  return value.toLocaleString(LANG === "pseudo" ? "en" : LANG,
+    { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false });
 }
 
 /** "12.3 MB / 45.6 MB", "~" when the size is the tool's estimate, or
  *  "12.3 MB so far" when no size is known (asked by the user 2026-09-26). */
 function sizeText(job) {
   if (!job.done_bytes) return "";
-  if (!job.total_bytes) return formatSize(job.done_bytes) + " so far";
+  if (!job.total_bytes) return tr("{size} so far", { size: formatSize(job.done_bytes) });
   return formatSize(job.done_bytes) + " / " + (job.estimated ? "~" : "") + formatSize(job.total_bytes);
 }
 
 function speedText(job) {
-  return job.speed > 0 ? formatSize(job.speed) + "/s" : "";
+  return job.speed > 0 ? tr("{size}/s", { size: formatSize(job.speed) }) : "";
 }
 
 function formatElapsed(seconds) {
-  if (seconds < 60) return seconds + " s";
-  return Math.floor(seconds / 60) + " min " + String(seconds % 60).padStart(2, "0") + " s";
+  if (seconds < 60) return tr("{s} s", { s: seconds });
+  return tr("{m} min {s} s", { m: Math.floor(seconds / 60), s: String(seconds % 60).padStart(2, "0") });
 }
 
 /** A running row's bar and the words under it. A real percentage only when
@@ -3372,8 +3445,8 @@ function sayState(row, job) {
   const gone = job.state === "done" && !job.skipped && (job.files || []).length && !job.on_disk;
   // Failed, Stopped and Waiting are now written in the status place, and
   // read from there: said here too, a screen reader heard them twice.
-  const said = gone ? "Gone: moved or deleted."
-    : job.state === "done" ? (job.skipped ? "" : "Done, in your folder.")
+  const said = gone ? tr("Gone: moved or deleted.")
+    : job.state === "done" ? (job.skipped ? "" : tr("Done, in your folder."))
     : "";
   row.querySelector(".job-state").textContent = said ? " " + said : "";
 }
@@ -3384,8 +3457,8 @@ function sayState(row, job) {
  * carries the row's own progress; the row's right side says how many are
  * done. Drawn once, then only what changed is rewritten: rebuilt every
  * 0.7 s, a long list jumped back to its top. Titles are text, never HTML. */
-const ITEM_WORDS = { waiting: "Waiting", done: "In your folder", failed: "Failed", stopped: "Stopped",
-  there: "Already in your folder", missed: "Not downloaded" };
+const ITEM_WORDS = { waiting: N("Waiting"), done: N("In your folder"), failed: N("Failed"), stopped: N("Stopped"),
+  there: N("Already in your folder"), missed: N("Not downloaded") };
 const ITEM_MARKS = { waiting: "·", running: "↓", done: "✓", failed: "✕", stopped: "–", there: "–", missed: "–" };
 
 function paintItems(row, job, right) {
@@ -3413,8 +3486,9 @@ function paintItems(row, job, right) {
   const counted = job.tool === "yt-dlp";      // the others say no total beforehand
   items.forEach((item, n) => {
     const li = list.children[n];
-    const name = item.title || (counted ? `Video ${n + 1}` : `File ${n + 1}`);
-    const state = item.state === "running" ? (right || "Downloading") : ITEM_WORDS[item.state] || item.state;
+    const name = item.title || (counted ? tr("Video {n}", { n: n + 1 }) : tr("File {n}", { n: n + 1 }));
+    const state = item.state === "running" ? (right || tr("Downloading"))
+      : ITEM_WORDS[item.state] ? tr(ITEM_WORDS[item.state]) : item.state;
     if (li.className !== "item-" + item.state) li.className = "item-" + item.state;
     li.children[0].textContent = ITEM_MARKS[item.state] || "·";
     if (li.children[1].textContent !== name) { li.children[1].textContent = name; li.children[1].title = name; }
@@ -3425,8 +3499,10 @@ function paintItems(row, job, right) {
   const done = items.filter((i) => i.state === "done" || i.state === "there").length;
   const failedCount = items.filter((i) => i.state === "failed").length;
   const summary = counted
-    ? `${done} of ${items.length} done` + (failedCount ? ` · ${failedCount} failed` : "")
-    : `${done} file${done === 1 ? "" : "s"}` + (job.state === "running" ? " so far" : "");
+    ? tr("{done} of {total} done", { done, total: items.length })
+      + (failedCount ? " · " + tr("{n} failed", { n: failedCount }) : "")
+    : job.state === "running" ? tr_n(done, "{n} file so far", "{n} files so far")
+    : tr_n(done, "{n} file", "{n} files");
   const small = row.querySelector(".small");
   if (small && small.textContent !== summary) small.textContent = summary;
   // Follow the video under way, once each time it changes.
@@ -3442,7 +3518,7 @@ function paintItems(row, job, right) {
  *  fetches the whole post, so the first row says it, and the others offer
  *  no "Download again" of their own (2026-11-01). */
 function againWords(job) {
-  return job.post_head ? "Download the whole post again" : "Download again";
+  return job.post_head ? tr("Download the whole post again") : tr("Download again");
 }
 
 function jobShape(job) {
@@ -3492,27 +3568,27 @@ function jobRow(job) {
       // A fresh card for this link: the program and choices chosen NOW
       // (a log-in since, another format); its Download takes this row's
       // place (the user, 2026-10-26). Retry stays the same try, at once.
-      job.url && !fails.reread && `<button type="button" role="menuitem" data-reread="${job.id}">Read the link again</button>`,
-      `<button type="button" role="menuitem" data-dismiss="${job.id}">Remove from list</button>`])
+      job.url && !fails.reread && `<button type="button" role="menuitem" data-reread="${job.id}">${tr("Read the link again")}</button>`,
+      `<button type="button" role="menuitem" data-dismiss="${job.id}">${tr("Remove from list")}</button>`])
     // A finished row had no Remove of its own -- only "Clear finished", all
     // at once (the user, 2026-10-25). "from list": the file stays.
     : compact ? moreMenu([job.on_disk
-      && `<button type="button" role="menuitem" data-reveal="${job.id}">Show in folder</button>`,
+      && `<button type="button" role="menuitem" data-reveal="${job.id}">${tr("Show in folder")}</button>`,
       // The same video again, in the same place (the user, 2026-10-26). Its
       // file is still there: two clicks, it will be replaced (decision 24).
       job.on_disk && !job.post_part && `<button type="button" role="menuitem" data-again="${job.id}">${againWords(job)}</button>`,
       // Its file moved or deleted: Open and Show in folder could only
       // answer an error (decision 40) -- the row can go.
-      `<button type="button" role="menuitem" data-dismiss="${job.id}">Remove from list</button>`])
+      `<button type="button" role="menuitem" data-dismiss="${job.id}">${tr("Remove from list")}</button>`])
     // Every other ended row: its file's buttons here too. They stood on a
     // line of their own, three buttons where a row has one (review of
     // 2026-11-05). Only while the file is there (decision 40).
     // Not while its file is still being made: the row is its only pointer.
     : already || (stopped && !job.making) ? moreMenu([
-      !recorded && job.on_disk && `<button type="button" role="menuitem" data-open="${job.id}">Open</button>`,
-      job.on_disk && `<button type="button" role="menuitem" data-reveal="${job.id}">Show in folder</button>`,
-      recorded && `<button type="button" role="menuitem" data-retry="${job.id}">Record again</button>`,
-      `<button type="button" role="menuitem" data-dismiss="${job.id}">Remove from list</button>`])
+      !recorded && job.on_disk && `<button type="button" role="menuitem" data-open="${job.id}">${tr("Open")}</button>`,
+      job.on_disk && `<button type="button" role="menuitem" data-reveal="${job.id}">${tr("Show in folder")}</button>`,
+      recorded && `<button type="button" role="menuitem" data-retry="${job.id}">${tr("Record again")}</button>`,
+      `<button type="button" role="menuitem" data-dismiss="${job.id}">${tr("Remove from list")}</button>`])
     // The ⋯ place is kept empty, so the buttons stay in one column.
     : '<span class="more-gap"></span>';
 
@@ -3520,15 +3596,15 @@ function jobRow(job) {
     <div class="job-top">
       ${mark}<span class="job-name"></span><span class="sr-only job-state"></span>
       <span class="job-right">
-        ${compact && !job.on_disk ? '<span class="done-at gone" aria-hidden="true">Gone · moved or deleted</span>' : ""}
+        ${compact && !job.on_disk ? `<span class="done-at gone" aria-hidden="true">${tr("Gone · moved or deleted")}</span>` : ""}
         <span class="small"></span>
         <span class="job-act">
         ${failed ? fails.primary : ""}
-        ${(compact && job.on_disk) || recorded ? `<button class="ghost tiny" data-open="${job.id}">Open</button>` : ""}
+        ${(compact && job.on_disk) || recorded ? `<button class="ghost tiny" data-open="${job.id}">${tr("Open")}</button>` : ""}
         ${compact && !job.on_disk && !job.post_part ? `<button class="ghost tiny" data-force="${job.id}">${againWords(job)}</button>` : ""}
         ${already && !job.post_part ? `<button class="ghost tiny" data-force="${job.id}">${againWords(job)}</button>` : ""}
-        ${stopped && !recorded && !job.making ? `<button class="ghost tiny" data-retry="${job.id}">${job.interrupted ? "Continue" : "Download again"}</button>` : ""}
-        ${canCancel ? '<button class="ghost tiny cancel">Stop</button>' : ""}
+        ${stopped && !recorded && !job.making ? `<button class="ghost tiny" data-retry="${job.id}">${job.interrupted ? tr("Continue") : tr("Download again")}</button>` : ""}
+        ${canCancel ? `<button class="ghost tiny cancel">${tr("Stop")}</button>` : ""}
         </span>
         ${menu}
       </span>
@@ -3538,7 +3614,7 @@ function jobRow(job) {
       </div>` : ""}
     ${job.error && job.state !== "error" ? '<div class="err"></div>' : ""}
     ${job.cookie_note && job.state !== "done" ? `<div class="hint warn-text" style="margin-top:6px">
-        ⚠️ Running without your log-in: ${job.cookie_note}.
+        ⚠️ ${escapeHtml(tr("Running without your log-in: {why}.", { why: job.cookie_note }))}
       </div>` : ""}
     ${(job.state === "done" || (stopped && recorded)) && job.note && !job.skipped ? '<div class="hint job-note" style="margin-top:6px"></div>' : ""}
     ${already && (!skipInFolder(job) || / but /.test(job.skip_reason || "")) ? '<div class="hint skip-why" style="margin-top:4px"></div>' : ""}
@@ -3546,26 +3622,26 @@ function jobRow(job) {
         <span class="saved-before"></span>
       </div>` : ""}
     ${job.state === "cancelled" && job.interrupted ? `<div class="hint" style="margin-top:6px">
-        Teleloadzai was closed during this download.${job.live
-          ? " Continue starts a new recording." : ""}
+        ${escapeHtml(tr("{app} was closed during this download."))}${job.live
+          ? " " + escapeHtml(tr("Continue starts a new recording.")) : ""}
       </div>` : ""}
     ${job.state === "error" && (job.files || []).length ? `<div class="hint" style="margin-top:6px">
         <span class="saved-before"></span>
-        <button class="ghost tiny" data-reveal="${job.id}">Show in folder</button>
+        <button class="ghost tiny" data-reveal="${job.id}">${tr("Show in folder")}</button>
       </div>` : ""}
     ${failed && job.group_title ? '<div class="hint group-from hidden"></div>' : ""}
     ${failed ? `<div class="fail-why">${errorExplanation(job)}</div>
       ${douyinNote(job)}
-      ${pieces ? `<div class="hint fail-note">${pieces === 1
-        ? "1 unfinished piece of this download is still in your folder."
-        : `${pieces} unfinished pieces of this download are still in your folder.`}
-        <button class="link-btn" data-reveal="${job.id}">Show in folder</button></div>` : ""}
+      ${pieces ? `<div class="hint fail-note">${escapeHtml(tr_n(pieces,
+          "{n} unfinished piece of this download is still in your folder.",
+          "{n} unfinished pieces of this download are still in your folder."))}
+        <button class="link-btn" data-reveal="${job.id}">${tr("Show in folder")}</button></div>` : ""}
       ${job.error ? `<div class="report">
         <pre class="report-text"></pre>
         <button type="button" class="report-copy report-issue hidden" data-report-issue
           ><span class="bug-icon" aria-hidden="true"></span></button>
-        <button type="button" class="report-copy" data-copy-report="${job.id}" data-tip="Copy report"
-          aria-label="Copy report"><span class="copy-icon" aria-hidden="true"></span></button>
+        <button type="button" class="report-copy" data-copy-report="${job.id}" data-tip="${escapeHtml(tr("Copy report"))}"
+          aria-label="${escapeHtml(tr("Copy report"))}"><span class="copy-icon" aria-hidden="true"></span></button>
       </div>` : ""}` : ""}`;
   // A failure used to open on the tool's raw words in red ("Use --cookies,
   // --username…"), then four equal grey buttons, and "failed" in small grey
@@ -3582,19 +3658,19 @@ function jobRow(job) {
   // A row added from several links has no title yet: its link until yt-dlp
   // tells the title as it starts; a title nobody gave is said, with the
   // link, so a failed one among ten can still be told apart (2026-10-24).
-  const shown = files.length > 1 ? `${fileName(files[0])} and ${files.length - 1} more`
+  const shown = files.length > 1 ? tr("{name} and {n} more", { name: fileName(files[0]), n: files.length - 1 })
     : job.target ? fileName(job.target)
     : (job.files || []).length ? fileName(job.files[0])
     : job.title ? job.title
     : ["waiting", "running"].includes(job.state) ? shortLink(job.url)
-    : `Unknown title · ${shortLink(job.url)}`;
+    : tr("Unknown title · {link}", { link: shortLink(job.url) });
   // "Me at the zoo · MP4 720" said no unit, "name.mp4 · MP4" said the format
   // twice, and a gallery-dl job said "MP4" where the card had said "the
   // post's original files" (round 1 of the loop, 2026-09-26).
   const quality = job.quality === "best" ? ""
-    : job.mode === "mp3" ? job.quality + " kbps" : job.quality + "p";
-  const original = { "gallery-dl": "original files", "xhs-downloader": "original files",
-                     "n-m3u8dl-re": "original file" }[job.tool];
+    : job.mode === "mp3" ? tr("{n} kbps", { n: job.quality }) : job.quality + "p";
+  const original = { "gallery-dl": tr("original files"), "xhs-downloader": tr("original files"),
+                     "n-m3u8dl-re": tr("original file") }[job.tool];
   // A name with its ending already says the format -- "name 1.mp4 and 2
   // more" too, which the ending test missed (review of 2026-09-28).
   const kind = files.length > 1 || /\.[a-z0-9]{2,4}$/i.test(shown) ? ""
@@ -3611,7 +3687,7 @@ function jobRow(job) {
     const name = row.querySelector(".job-name");
     const tag = document.createElement("span");
     tag.className = "ftag";
-    tag.textContent = [original && job.mode === "mp4" ? "Files" : job.mode.toUpperCase(), quality]
+    tag.textContent = [original && job.mode === "mp4" ? tr("Files") : job.mode.toUpperCase(), quality]
       .filter(Boolean).join(" · ");
     // Only a file's name loses its ending: a link shown while waiting keeps
     // its ".com" or ".tv".
@@ -3643,8 +3719,8 @@ function jobRow(job) {
   if (report) {
     report.textContent = failReport(job);
     row.querySelector("[data-copy-report]").addEventListener("click", async () => {
-      if (await copyText(report.textContent)) notify("Report copied.");
-      else setStatus("Could not copy the report. Select its text instead.");
+      if (await copyText(report.textContent)) notify(tr("Report copied."));
+      else setStatus(tr("Could not copy the report. Select its text instead."));
     });
     // Report to the program's authors (model A, 2026-12-08): its issues page
     // on GitHub, and what its own form asks, set as text. No address (FFmpeg,
@@ -3660,13 +3736,14 @@ function jobRow(job) {
     if (issue && tool && tool.issues_url && programSide) {
       // Three short sentences at most (decision 44): what the click does,
       // the check to do first, what to do with its result.
-      issue.dataset.tip = `Opens ${tool.name}'s issues on GitHub`
-        + (tool.report_form_lang ? ` (the form is in ${tool.report_form_lang}). ` : ". ")
-        + `${tool.report_ask} `
+      issue.dataset.tip = (tool.report_form_lang
+          ? tr("Opens {tool}'s issues on GitHub (the form is in {language}).", { tool: tool.name, language: tool.report_form_lang })
+          : tr("Opens {tool}'s issues on GitHub.", { tool: tool.name }))
+        + ` ${tool.report_ask} `
         + (tool.report_alone
-          ? "If it fails there too, report it in your own words; if not, use Report a problem on About."
-          : "The problem may also be ours: Report a problem is on About.");
-      issue.setAttribute("aria-label", `Report to ${tool.name} on GitHub`);
+          ? tr("If it fails there too, report it in your own words; if not, use Report a problem on About.")
+          : tr("The problem may also be ours: Report a problem is on About."));
+      issue.setAttribute("aria-label", tr("Report to {tool} on GitHub", { tool: tool.name }));
       issue.classList.remove("hidden");
       issue.closest(".report").classList.add("has-issue");
       issue.addEventListener("click", () => window.open(tool.issues_url, "_blank", "noopener,noreferrer"));
@@ -3677,16 +3754,16 @@ function jobRow(job) {
   const note = row.querySelector(".job-note");
   if (note) note.textContent = job.note;
   const from = row.querySelector(".group-from");
-  if (from) from.textContent = `From: ${job.group_title}`;
+  if (from) from.textContent = tr("From: {title}", { title: job.group_title });
   // A tool that failed half-way (3 pictures of 8) is a failure, and what it
   // did save is said -- never shown as "done" (silent-failure hunt, 2026-10-18).
   const savedBefore = row.querySelector(".saved-before");
   if (savedBefore && job.state === "cancelled") savedBefore.textContent = files.length === 1
-    ? `Saved before it stopped: ${fileName(files[0])}.`
-    : `Saved before it stopped: ${files.length} files, ${fileName(files[0])} first.`;
+    ? tr("Saved before it stopped: {name}.", { name: fileName(files[0]) })
+    : tr("Saved before it stopped: {n} files, {name} first.", { n: files.length, name: fileName(files[0]) });
   else if (savedBefore) savedBefore.textContent = files.length === 1
-    ? `Saved before it failed: ${fileName(files[0])}.`
-    : `Saved before it failed: ${files.length} files, ${fileName(files[0])} first.`;
+    ? tr("Saved before it failed: {name}.", { name: fileName(files[0]) })
+    : tr("Saved before it failed: {n} files, {name} first.", { n: files.length, name: fileName(files[0]) });
   // Three rows gave three buttons all called "Retry" or "Stop" to a screen
   // reader: each says which download it acts on (review of 2026-09-27).
   // The name the row SHOWS: a playlist row showed "test" while its buttons
@@ -3697,10 +3774,10 @@ function jobRow(job) {
   for (const button of row.querySelectorAll("button")) {
     // An icon button has no words: its own label ("Copy report") is kept.
     const words = button.textContent.trim() || button.getAttribute("aria-label") || "";
-    button.setAttribute("aria-label", `${words}: ${spoken}`);
+    button.setAttribute("aria-label", tr("{action}: {name}", { action: words, name: spoken }));
   }
   const moreButton = row.querySelector(".more-btn");
-  if (moreButton) moreButton.setAttribute("aria-label", `More: ${spoken}`);
+  if (moreButton) moreButton.setAttribute("aria-label", tr("More: {name}", { name: spoken }));
   const update = row.querySelector("[data-update]");
   if (update) update.addEventListener("click", () => updateAndRetry(job, update));
   const preview = row.querySelector("[data-preview]");
@@ -3720,7 +3797,7 @@ function jobRow(job) {
     switchButton.disabled = true;
     const answer = await api("/api/job/" + switchButton.dataset.switch + "/switch",
                             { tool: switchButton.dataset.tool });
-    if (answer.error) { setStatus("Error: " + answer.error); switchButton.disabled = false; return; }
+    if (answer.error) { setStatus(tr("Error: {error}", { error: answer.error })); switchButton.disabled = false; return; }
     if (answer.note) setStatus(answer.note);
     refresh();
   });
@@ -3745,7 +3822,7 @@ function jobRow(job) {
   const again = row.querySelector("[data-again]");
   if (again) again.addEventListener("click", (event) => {
     if (again.dataset.armed !== "yes") event.stopPropagation();
-    twoClicks(again, row._job.post_head ? "Replace the post's files? Click again" : "Replace the file? Click again", async () => {
+    twoClicks(again, row._job.post_head ? tr("Replace the post's files? Click again") : tr("Replace the file? Click again"), async () => {
       await retryRow(again.dataset.again, { force: true });
       closeMenus(null);
       refresh();
@@ -3761,7 +3838,7 @@ function jobRow(job) {
   const dismiss = row.querySelector("[data-dismiss]");
   if (dismiss) dismiss.addEventListener("click", async () => {
     const answer = await api("/api/job/" + dismiss.dataset.dismiss + "/remove", {});
-    if (answer.error) setStatus("Error: " + answer.error);
+    if (answer.error) setStatus(tr("Error: {error}", { error: answer.error }));
     // The row was the only pointer to its unfinished pieces: said once, so
     // they are not forgotten in the folder (hunt of 2026-10-31).
     else if (job.pieces_on_disk) setStatus(piecesLeft(job.pieces_on_disk, job.folder));
@@ -3781,7 +3858,7 @@ function jobRow(job) {
   const stop = row.querySelector(".cancel");
   if (stop) stop.addEventListener("click", async () => {
     const answer = await api("/api/job/" + job.id + "/cancel", {});
-    if (answer.error) setStatus("Error: " + answer.error);   // said, not lost (final hunt)
+    if (answer.error) setStatus(tr("Error: {error}", { error: answer.error }));   // said, not lost (final hunt)
     refresh();
   });
   return row;
@@ -3964,8 +4041,8 @@ async function refresh() {
         const shownName = row.querySelector(".job-name");
         const name = row.querySelector(".ftag") ? shownName.title : shownName.textContent.split("  ·  ")[0];
         $("announce").textContent = job.state === "done"
-          ? (job.skipped ? `${name}: nothing was downloaded.` : `${name}: download finished.`)
-          : `${name}: download failed.`;
+          ? (job.skipped ? tr("{name}: nothing was downloaded.", { name }) : tr("{name}: download finished.", { name }))
+          : tr("{name}: download failed.", { name });
       }
       const fresh = jobRow(job);
       const justFailed = row && job.state === "error";
@@ -4028,12 +4105,12 @@ async function refresh() {
   const waiting = jobs.filter((j) => j.state === "waiting").length;
   // One form of title: it changed to "Downloads · 2 running, 2 waiting"
   // and back, and the filters under it say those counts (2026-11-01).
-  $("queue-info").textContent = jobs.length ? `Downloads (${jobs.length})` : "Downloads";
+  $("queue-info").textContent = jobs.length ? tr("Downloads ({n})", { n: jobs.length }) : tr("Downloads");
   // "Stop all" from 2 rows that run or wait (the GUI study, 2026-11-21):
   // one row has its own Stop. Its count is left alone while it asks.
   const stoppable = running + waiting;
   $("stop-all").classList.toggle("hidden", stoppable < 2);
-  if ($("stop-all").dataset.armed !== "yes") $("stop-all").textContent = `Stop all (${stoppable})`;
+  if ($("stop-all").dataset.armed !== "yes") $("stop-all").textContent = tr("Stop all ({n})", { n: stoppable });
   // Only when it has something to clear (decision 40): failed and
   // interrupted rows stay.
   $("clear").classList.toggle("hidden",
@@ -4059,8 +4136,8 @@ async function refresh() {
 
 // The list's filters, its total and "Retry all failed" (several links,
 // 2026-10-24). Filters from 4 rows: below that, the whole list is in sight.
-const LIST_FILTERS = [["all", "All"], ["running", "Running"], ["waiting", "Waiting"],
-                      ["done", "Done"], ["error", "Failed"], ["cancelled", "Stopped"]];
+const LIST_FILTERS = [["all", N("All")], ["running", N("Running")], ["waiting", N("Waiting")],
+                      ["done", N("Done")], ["error", N("Failed")], ["cancelled", N("Stopped")]];
 let listFilter = "all";
 let lastJobs = [];
 for (const [key, name] of LIST_FILTERS) {
@@ -4093,7 +4170,7 @@ function paintListTools(jobs) {
   for (const button of $("list-filters").children) {
     const key = button.dataset.filter;
     const n = count(key);
-    button.textContent = `${button.dataset.name} ${n}`;
+    button.textContent = tr("{name} {n}", { name: tr(button.dataset.name), n });
     button.setAttribute("aria-pressed", String(key === listFilter));
     // Empty: grey, not gone (they came and went, and the list jumped).
     button.disabled = key !== "all" && !n;
@@ -4142,9 +4219,9 @@ function paintListTools(jobs) {
   // Cut off when Teleloadzai closed: nothing restarts by itself (the user's
   // choice, 2026-10-24) -- one button continues them all.
   const cut = jobs.filter((j) => j.state === "cancelled" && j.interrupted).length;
-  $("resume-text").textContent = cut === 1 ? "1 download did not finish when Teleloadzai closed."
-    : `${cut} downloads did not finish when Teleloadzai closed.`;
-  $("resume-all").textContent = cut === 1 ? "Continue it" : "Continue them";
+  $("resume-text").textContent = tr_n(cut, "{n} download did not finish when {app} closed.",
+    "{n} downloads did not finish when {app} closed.");
+  $("resume-all").textContent = tr_n(cut, "Continue it", "Continue them");
   $("resume-bar").classList.toggle("hidden", !cut);
   $("list-tools").classList.toggle("hidden", !long);
 }
@@ -4155,15 +4232,18 @@ let jobsErrorSaid = "";          // the list's error answer already said
 
 /** Unfinished pieces a removed row leaves behind, said in words. */
 function piecesLeft(count, folder) {
-  return `Removed from the list. ${count === 1 ? "1 unfinished piece of it stays"
-    : `${count} unfinished pieces stay`} in ${folder ? folder : "your folders"}: you can delete ${count === 1 ? "it" : "them"} there.`;
+  return folder
+    ? tr_n(count, "Removed from the list. {n} unfinished piece of it stays in {folder}: you can delete it there.",
+      "Removed from the list. {n} unfinished pieces stay in {folder}: you can delete them there.", { folder })
+    : tr_n(count, "Removed from the list. {n} unfinished piece of it stays in your folders: you can delete it there.",
+      "Removed from the list. {n} unfinished pieces stay in your folders: you can delete them there.");
 }
 
 /** Retry, Continue, "Download again": the server's refusal is said, never a
  *  click that does nothing (hunt of 2026-10-31). Returns the error, or "". */
 async function retryRow(id, body = {}) {
   const answer = await api("/api/job/" + id + "/retry", body);
-  if (answer.error) setStatus("Error: " + answer.error);
+  if (answer.error) setStatus(tr("Error: {error}", { error: answer.error }));
   else if (answer.note) setStatus(answer.note);     // its folder gone: where it goes now
   return answer.error || "";
 }
@@ -4194,8 +4274,8 @@ async function retryRows(rows) {
 }
 /** What a retry loop stopped by `loopCall` says. */
 function retryLostSentence(started, total) {
-  return `${started} of ${total} started again, then Teleloadzai stopped answering. `
-    + "Reload the page (F5) and press the button again.";
+  return tr("{done} of {total} started again, then {app} stopped answering.", { done: started, total })
+    + " " + tr("Reload the page (F5) and press the button again.");
 }
 
 $("resume-all").addEventListener("click", async () => {
@@ -4207,9 +4287,11 @@ $("resume-all").addEventListener("click", async () => {
   button.disabled = false;
   if (refused.lost !== undefined) { setStatus(retryLostSentence(refused.lost, rows.length)); return; }
   await refresh();
-  if (!refused.length && !refused.moved) notify(again === 1 ? "1 download continues." : `${again} downloads continue.`);
-  else if (!refused.length) setStatus(`${again === 1 ? "1 download continues." : `${again} downloads continue.`} ${refused.moved}`);
-  else setStatus(`${again} of ${rows.length} downloads continue. Not started: ${refused.join(" · ")} ${refused.moved}`.trim());
+  const continues = tr_n(again, "{n} download continues.", "{n} downloads continue.");
+  if (!refused.length && !refused.moved) notify(continues);
+  else if (!refused.length) setStatus(`${continues} ${refused.moved}`);
+  else setStatus(`${tr("{done} of {total} downloads continue.", { done: again, total: rows.length })} ${
+    tr("Not started: {list}", { list: refused.join(" · ") })} ${refused.moved}`.trim());
 });
 
 retryFailedButton.addEventListener("click", async () => {
@@ -4218,7 +4300,7 @@ retryFailedButton.addEventListener("click", async () => {
   // Never "0 downloads started again." as if it were a success.
   if (!rows.length) {
     paintListTools(lastJobs);
-    notify("None of these downloads can be retried now: each failed row says why.");
+    notify(tr("None of these downloads can be retried now: each failed row says why."));
     return;
   }
   button.disabled = true;
@@ -4227,10 +4309,11 @@ retryFailedButton.addEventListener("click", async () => {
   button.disabled = false;
   if (refused.lost !== undefined) { setStatus(retryLostSentence(refused.lost, rows.length)); return; }
   await refresh();
-  const word = again === 1 ? "download" : "downloads";     // "1 downloads" (round 20)
-  if (!refused.length && !refused.moved) notify(`${again} ${word} started again.`);
-  else if (!refused.length) setStatus(`${again} ${word} started again. ${refused.moved}`);
-  else setStatus(`${again} of ${rows.length} downloads started again. Not started: ${refused.join(" · ")} ${refused.moved}`.trim());
+  const started = tr_n(again, "{n} download started again.", "{n} downloads started again.");   // "1 downloads" (round 20)
+  if (!refused.length && !refused.moved) notify(started);
+  else if (!refused.length) setStatus(`${started} ${refused.moved}`);
+  else setStatus(`${tr("{done} of {total} downloads started again.", { done: again, total: rows.length })} ${
+    tr("Not started: {list}", { list: refused.join(" · ") })} ${refused.moved}`.trim());
 });
 
 async function tick() {
@@ -4473,7 +4556,7 @@ async function loadTools(refresh) {
       renderTools();
       // Added to what the line says, never over it: it erased "yt-dlp
       // updated: 1.0 → 2.0" said a moment before (round 26).
-      const failed = "The programs list could not be refreshed: the last one is shown.";
+      const failed = tr("The programs list could not be refreshed: the last one is shown.");
       const now = $("status-text").textContent;
       if (!problem.said && !now.includes(failed)) setStatus(`${now} ${failed}`.trim());
     }
@@ -4535,7 +4618,7 @@ async function waitForInstall(id) {
       try { answer = await api("/api/tools/progress"); } catch { answer = null; }
       if (tokenRefused) {
         // Its "Reload this page (F5)" stays the sentence, not "not allowed".
-        return { state: "error", error: `${APP_NAME} restarted. Reload this page (F5)` };
+        return { state: "error", error: tr("{app} restarted. Reload this page (F5)") };
       }
       if (!(answer && answer.progress)) await new Promise((resolve) => setTimeout(resolve, 800));
     }
@@ -4581,7 +4664,8 @@ function pendingUpdates() {
 }
 
 function updateWords(tool) {
-  if (tool.channel_change) return `${tool.name} → ${tool.channel === "preview" ? "Preview" : "Stable"} version`;
+  if (tool.channel_change) return tool.channel === "preview" ? tr("{tool} → Preview version", { tool: tool.name })
+    : tr("{tool} → Stable version", { tool: tool.name });
   const here = tool.version || tool.release_installed;
   return `${tool.name} ${here ? shortVersion(here) + " → " : ""}${shortVersion(tool.latest)}`;
 }
@@ -4609,10 +4693,10 @@ function renderUpdateBar() {
   $("tools-update-all").classList.toggle("hidden", list.length === 0 || working.length > 0);
   // How many it will update, said on the button (the user, 2026-10-26):
   // the same list updateAll() goes through.
-  for (const id of ["tools-update-all", "update-bar-all"]) $(id).textContent = `Update all (${list.length})`;
+  for (const id of ["tools-update-all", "update-bar-all"]) $(id).textContent = tr("Update all ({n})", { n: list.length });
   // The red "!" on the menu's Programs button: whatever the mode, and after
   // "Later" too -- the reminder never goes away by itself.
-  const ready = list.length ? `${list.length} update${list.length > 1 ? "s" : ""} ready` : "";
+  const ready = list.length ? tr_n(list.length, "{n} update ready", "{n} updates ready") : "";
   $("programs-badge").classList.toggle("hidden", !ready);
   $("programs-badge-words").textContent = ready ? `, ${ready}` : "";
   $("nav-programs").dataset.tip = ready;
@@ -4622,8 +4706,8 @@ function renderUpdateBar() {
   // While updating: what each one is doing, "waits for 1 download to finish"
   // included (decision 19). The buttons go: there is nothing to press.
   $("update-bar-text").textContent = working.length
-    ? "Updating " + working.map(([id, p]) => `${toolName(id)} (${p.stage || "starting"})`).join(", ") + "…"
-    : "Updates ready: " + list.map(updateWords).join(", ") + ".";
+    ? tr("Updating {list}…", { list: working.map(([id, p]) => `${toolName(id)} (${p.stage || tr("starting")})`).join(", ") })
+    : tr("Updates ready: {list}.", { list: list.map(updateWords).join(", ") });
   $("update-bar-all").classList.toggle("hidden", working.length > 0);
   $("update-bar-later").classList.toggle("hidden", working.length > 0);
 }
@@ -4633,15 +4717,19 @@ function installSentence(id, p) {
   const name = toolName(id);
   // The code word in words, as on the Programs row (round 6 of the hunt).
   if (p.state === "error" && p.error === "python_missing") {
-    return `${name} needs Python, which is not on this PC. See the Programs page.`;
+    return tr("{tool} needs Python, which is not on this PC. See the Programs page.", { tool: name });
   }
   // A first install is not an update (round 9 of the hunt, 2026-11-22).
-  if (p.state === "error") return `The ${p.updating ? "update" : "install"} of ${name} did not finish: `
-    + `${p.error || "unknown error"}.`;
-  if (!p.changed) return `The update did not change ${name}: ${shortVersion(p.after || "")} is kept.`;
-  if (!p.before) return `${name} installed${p.after ? ": " + shortVersion(p.after) : ""}.`;
-  if (p.switched || p.before === p.after) return `${name} now uses its ${p.channel === "preview" ? "Preview" : "Stable"} version (${shortVersion(p.after)}).`;
-  return `${name} updated: ${shortVersion(p.before)} → ${shortVersion(p.after)}.`;
+  const why = p.error || tr("unknown error");
+  if (p.state === "error") return p.updating ? tr("The update of {tool} did not finish: {why}.", { tool: name, why })
+    : tr("The install of {tool} did not finish: {why}.", { tool: name, why });
+  if (!p.changed) return tr("The update did not change {tool}: {version} is kept.", { tool: name, version: shortVersion(p.after || "") });
+  if (!p.before) return p.after ? tr("{tool} installed: {version}.", { tool: name, version: shortVersion(p.after) })
+    : tr("{tool} installed.", { tool: name });
+  if (p.switched || p.before === p.after) return p.channel === "preview"
+    ? tr("{tool} now uses its Preview version ({version}).", { tool: name, version: shortVersion(p.after) })
+    : tr("{tool} now uses its Stable version ({version}).", { tool: name, version: shortVersion(p.after) });
+  return tr("{tool} updated: {before} → {after}.", { tool: name, before: shortVersion(p.before), after: shortVersion(p.after) });
 }
 
 // The update sentences on the status line when one of them is a failure.
@@ -4652,7 +4740,7 @@ let updateFailureSaid = "";
  * to it, never put in its place -- it used to replace the failure, then fade
  * after 4 s, the failure never read (hunt round 12, 2026-11-22). */
 function reportFinished(before, now, refused = []) {
-  const bad = refused.length ? [`Not updated: ${refused.join(" · ")}`] : [];
+  const bad = refused.length ? [tr("Not updated: {list}", { list: refused.join(" · ") })] : [];
   const good = [];
   for (const [id, p] of Object.entries(now || {})) {
     if ((before[id] || {}).state !== "running" || p.state === "running" || rowUpdates.has(id)) continue;
@@ -4693,8 +4781,8 @@ async function updateAll() {
       // alone, it erased that sentence (round 28).
       // Only the list's own sentence, never an older unrelated line (round
       // 29); one period, a server error may already end with one.
-      const listFailed = "The programs list could not be refreshed: the last one is shown.";
-      updateFailureSaid = [`Not updated: ${refused.join(" · ").replace(/\.\s*$/, "")}.`,
+      const listFailed = tr("The programs list could not be refreshed: the last one is shown.");
+      updateFailureSaid = [tr("Not updated: {list}.", { list: refused.join(" · ").replace(/\.\s*$/, "") }),
         $("status-text").textContent.includes(listFailed) ? listFailed : ""].filter(Boolean).join(" ");
       setStatus(updateFailureSaid);
     }
@@ -4710,7 +4798,7 @@ async function updateAll() {
 /** A failed row's tool: update it, then retry the row -- once. */
 async function updateAndRetry(job, button) {
   const name = job.tool_name || toolName(job.tool);
-  if (button) { button.disabled = true; button.textContent = "updating…"; }
+  if (button) { button.disabled = true; button.textContent = tr("updating…"); }
   rowUpdates.add(job.tool);
   let result;
   try {
@@ -4721,8 +4809,8 @@ async function updateAndRetry(job, button) {
     // A failed call left the program in `rowUpdates` for good: its later
     // updates were never said, and the button stayed on "updating…"
     // (round 2 of the hunt, 2026-11-22).
-    if (button) { button.disabled = false; button.textContent = "Update failed. Try again"; }
-    if (!problem.said) setStatus(`The update of ${name} could not be followed. Look at Programs.`);
+    if (button) { button.disabled = false; button.textContent = tr("Update failed. Try again"); }
+    if (!problem.said) setStatus(tr("The update of {tool} could not be followed. Look at Programs.", { tool: name }));
     return;
   } finally {
     rowUpdates.delete(job.tool);
@@ -4731,14 +4819,14 @@ async function updateAndRetry(job, button) {
   // changed: it would get the same answer.
   if (!result || result.state === "error" || !result.changed) {
     setStatus(result ? installSentence(job.tool, result)
-      : `The update of ${name} gave no answer after 30 minutes.`);
+      : tr("The update of {tool} gave no answer after 30 minutes.", { tool: name }));
     // Nothing changed: the row's buttons follow the versions, not "Try again"
     // for an update that may not exist. A real failure can be tried again.
     if (result && result.state !== "error") { await loadTools(); return; }
-    if (button) { button.disabled = false; button.textContent = "Update failed. Try again"; }
+    if (button) { button.disabled = false; button.textContent = tr("Update failed. Try again"); }
     return;
   }
-  notify(installSentence(job.tool, result) + " Retrying…");
+  notify(installSentence(job.tool, result) + " " + tr("Retrying…"));
   await retryRow(job.id);
   refresh();
 }
@@ -4775,14 +4863,14 @@ function previewOffer(job, hopeless) {
 /** Switch yt-dlp to its preview builds (a setting, said so), then update and retry. */
 async function tryPreview(job, button) {
   button.disabled = true;
-  button.textContent = "switching…";
+  button.textContent = tr("switching…");
   try {
     await api("/api/settings", { ytdlp_channel: "preview" });
   } catch (problem) {
     // Not saved (said by api): the button comes back, never stuck on
     // "switching…" (hunt of 2026-11-08).
     button.disabled = false;
-    button.textContent = "Try a newer test version";
+    button.textContent = tr("Try a newer test version");
     throw problem;
   }
   $("ytdlp-channel").value = "preview";
@@ -4791,26 +4879,25 @@ async function tryPreview(job, button) {
   // Said as what is happening: "now uses its Preview version" came before the
   // file was fetched, which may wait or fail (round 7 of the hunt, 2026-11-22).
   // updateAndRetry says the result.
-  setStatus("Switching yt-dlp to its Preview version… To go back later, open Programs.");
+  setStatus(tr("Switching yt-dlp to its Preview version… To go back later, open Programs."));
   updateAndRetry(job, button);
 }
 
 /** Douyin's signing is no longer fixed upstream: an update may not help. */
 function douyinNote(job) {
   if (job.tool !== "tiktokdownloader" || job.platform !== "douyin" || (job.explain || {}).known) return "";
-  return `<div class="hint fail-note">TikTokDownloader's author no longer
-    maintains the part that signs Douyin's requests (its own README, 2026). If Douyin
-    changed it, an update will not fix this.</div>`;
+  return `<div class="hint fail-note">${escapeHtml(tr("TikTokDownloader's author no longer maintains the part that signs Douyin's requests (its own README, 2026). If Douyin changed it, an update will not fix this."))}</div>`;
 }
 
 /** Decision 19's three modes, in one line each. */
 const UPDATE_MODE_SUB = {
-  ask: "A newer version is offered; nothing changes without you.",
-  auto: "Programs update when Teleloadzai starts; a failed download updates its program and tries once more.",
-  manual: "Teleloadzai only shows which programs have a newer version.",
+  ask: N("A newer version is offered; nothing changes without you."),
+  auto: N("Programs update when {app} starts; a failed download updates its program and tries once more."),
+  manual: N("{app} only shows which programs have a newer version."),
 };
 function paintUpdateSub() {
-  $("update-mode-sub").textContent = UPDATE_MODE_SUB[$("update-mode").value] || "";
+  const sub = UPDATE_MODE_SUB[$("update-mode").value];
+  $("update-mode-sub").textContent = sub ? tr(sub) : "";
 }
 
 $("update-mode").addEventListener("change", async () => {
@@ -5240,15 +5327,16 @@ $("batch-close").addEventListener("click", () => { closeCard(); userClosedAt = r
 $("probe-update").addEventListener("click", async () => {
   const id = $("probe-update").dataset.tool;
   $("probe-update").disabled = true;
-  $("probe-update").textContent = "Updating…";
+  $("probe-update").textContent = tr("Updating…");
   // A lost answer (said by api) left it grey on "Updating…" (round 26).
   try { await installTool(id); }
-  catch { $("probe-update").disabled = false; $("probe-update").textContent = "Update failed. Try again"; return; }
+  catch { $("probe-update").disabled = false; $("probe-update").textContent = tr("Update failed. Try again"); return; }
   const result = await waitForInstall(id);
   $("probe-update").disabled = false;
   if (!result || result.state === "error") {
-    $("probe-update").textContent = "Update failed. Try again";
-    setStatus(`The update did not finish: ${(result && result.error) || "no answer after 30 minutes"}.`);
+    $("probe-update").textContent = tr("Update failed. Try again");
+    setStatus(result && result.error ? tr("The update did not finish: {why}.", { why: result.error })
+      : tr("The update did not finish: no answer after 30 minutes."));
     return;
   }
   read();                     // the same link, with the new version
@@ -5257,19 +5345,19 @@ $("probe-update").addEventListener("click", async () => {
 $("need-tool-install").addEventListener("click", async () => {
   const id = $("need-tool-install").dataset.tool;
   $("need-tool-install").disabled = true;
-  $("need-tool-text").textContent = "Installing… this can take a moment.";
+  $("need-tool-text").textContent = tr("Installing… this can take a moment.");
   try { await installTool(id); }
   catch {                                     // said by api; not left grey (round 26)
     $("need-tool-install").disabled = false;
-    $("need-tool-text").textContent = "The install could not be started. Try again.";
+    $("need-tool-text").textContent = tr("The install could not be started. Try again.");
     return;
   }
   const result = await waitForInstall(id);
   $("need-tool-install").disabled = false;
   if (result && result.state === "error") {
     $("need-tool-text").textContent = result.error === "python_missing"
-      ? "This program needs Python: see Programs."
-      : "Install failed: " + result.error;
+      ? tr("This program needs Python: see Programs.")
+      : tr("Install failed: {why}", { why: result.error });
     return;
   }
   read();        // read the link again, now that the tool is here
@@ -5293,7 +5381,7 @@ function setReadLabel() {
   // Under its own card the button only reads the link again: "Continue"
   // sent the eye back up, away from Download (review of 2026-11-08).
   const card = ["result", "batch", "unsupported"].some((id) => !$(id).classList.contains("hidden"));
-  $("read").textContent = !text.trim() ? "Paste" : card && text === cardBox ? "Read again" : "Continue";
+  $("read").textContent = !text.trim() ? tr("Paste") : card && text === cardBox ? tr("Read again") : tr("Continue");
 }
 $("url").addEventListener("input", () => {
   setReadLabel();
@@ -5327,7 +5415,7 @@ async function useClipboard(asked) {
     answer = await api("/api/clipboard", { asked });
   } catch (problem) {
     // api() already said a lost answer (reload, or restart): not overwritten (round 27).
-    if (asked && !(problem && problem.said)) setStatus(`${APP_NAME} did not answer. Restart ${APP_NAME}.`);
+    if (asked && !(problem && problem.said)) setStatus(tr("{app} did not answer. Restart {app}."));
     return;
   }
   if (answer.error) { if (asked) setStatus(answer.error); return; }
@@ -5339,7 +5427,7 @@ async function useClipboard(asked) {
     if ($("url").value.trim()) return;          // typed into meanwhile
   }
   if (!links.length) {
-    setStatus("No link in what you copied.");
+    setStatus(tr("No link in what you copied."));
     return;
   }
   lastOffered = links.join(" ");
@@ -5348,15 +5436,15 @@ async function useClipboard(asked) {
     // The link waits in the box, to be changed if needed (the setting).
     $("url").focus();
     setReadLabel();
-    if (!asked) notify(links.length === 1 ? "Your copied link is in the box. Press Continue."
-      : `Your ${links.length} copied links are in the box. Press Continue.`);
+    if (!asked) notify(tr_n(links.length, "Your copied link is in the box. Press Continue.",
+      "Your {n} copied links are in the box. Press Continue."));
     return;
   }
   if (links.length > 1) readMany(links); else read();
   // After the read has started: its first step clears the message line, and
   // the sentence said before it was gone at once (seen 2026-10-24). Said so
   // a card that appears by itself is never a mystery.
-  if (!asked) notify(links.length === 1 ? "Using the link you copied." : `Using the ${links.length} links you copied.`);
+  if (!asked) notify(tr_n(links.length, "Using the link you copied.", "Using the {n} links you copied."));
 }
 
 $("read").addEventListener("click", () => {
@@ -5373,7 +5461,7 @@ document.addEventListener("visibilitychange", () => {
 $("url").addEventListener("keydown", (event) => { if (event.key === "Enter" && !event.ctrlKey) read(); });
 // A message that stays can be put away with one click.
 $("status").addEventListener("click", () => setStatus(""));
-$("status").title = "Click to close";
+$("status").title = tr("Click to close");
 // Pasting a link IS asking to read it (chosen by the user 2026-09-25). The
 // box holds the new text only after the event, hence the zero delay. Read
 // stays, to read again.
@@ -5464,7 +5552,7 @@ async function goPressed(mine) {
     const pressedOn = readNumber;
     const wasHeld = $("go").classList.contains("hidden") || $("go").classList.contains("ghost");
     $("go").disabled = true;
-    $("go").textContent = "Waiting for the title…";
+    $("go").textContent = tr("Waiting for the title…");
     await titleReady;
     if (mine !== goPressId) return;           // a newer press took over: it speaks (round 25)
     showChosenTool();         // the button's own words and state, as they are now
@@ -5474,7 +5562,7 @@ async function goPressed(mine) {
       // (rounds 8-9 of the hunt, 2026-11-22).
       if (userClosedAt === readNumber) return;
       // Said, not silent (decision 34; loop round 5).
-      setStatus("Download not started: a new link was pasted. Press Download again for it.");
+      setStatus(tr("Download not started: a new link was pasted. Press Download again for it."));
       return;
     }
     // The read can change the answer: a dead end hides Download, a known
@@ -5489,7 +5577,7 @@ async function goPressed(mine) {
       // started: Post by instagram").
       const why = probeProblem ? $("title").textContent
         : $("tool-need-text").textContent.split(/(?<=\.) /)[0];
-      setStatus("Download not started: " + why);
+      setStatus(tr("Download not started: {why}", { why }));
       return;
     }
   }
@@ -5501,16 +5589,16 @@ async function goPressed(mine) {
   if (askWhere && namesItself(tool, mode)) {
     // gallery-dl, XHS-Downloader: a typed name was thrown away -- only the
     // folder is ever used, so only the folder is asked (2026-10-24).
-    setStatus(`Choose a folder: ${tool.name} names the file…`);
+    setStatus(tr("Choose a folder: {tool} names the file…", { tool: tool.name }));
     const chosen = await api("/api/pick-folder", {});
-    if (chosen.error) { setStatus("Error: " + chosen.error); return; }
-    if (chosen.cancelled || !chosen.folder) { setStatus("Cancelled."); return; }
+    if (chosen.error) { setStatus(tr("Error: {error}", { error: chosen.error })); return; }
+    if (chosen.cancelled || !chosen.folder) { setStatus(tr("Cancelled.")); return; }
     folder = chosen.folder;
   } else if (askWhere) {
-    setStatus("Choose where to save it…");
+    setStatus(tr("Choose where to save it…"));
     const chosen = await api("/api/save-as", { suggested: title, mode });
-    if (chosen.error) { setStatus("Error: " + chosen.error); return; }
-    if (chosen.cancelled || !chosen.path) { setStatus("Cancelled."); return; }
+    if (chosen.error) { setStatus(tr("Error: {error}", { error: chosen.error })); return; }
+    if (chosen.cancelled || !chosen.path) { setStatus(tr("Cancelled.")); return; }
     target = chosen.path;
   }
 
@@ -5529,14 +5617,14 @@ async function goPressed(mine) {
       && lastJobs.some((j) => j.id === rereadFor.id && j.state === "error") ? rereadFor.id : "",
     ...subsRequest(),
   });
-  if (job.error) { setStatus("Error: " + job.error); return; }
+  if (job.error) { setStatus(tr("Error: {error}", { error: job.error })); return; }
   rereadFor = null;
   // The card goes: it stayed with a bright Download for the SAME video,
   // beside an empty link box -- an invitation to download it twice
   // (review of 2026-09-27). The row in Downloads is where it lives now.
   $("result").classList.add("hidden");
   currentUrl = "";
-  notify("Added to Downloads.");
+  notify(tr("Added to Downloads."));
   $("url").value = "";
   $("url").focus();
   setReadLabel();
@@ -5566,9 +5654,10 @@ const eachSubsNow = () => (eachSubs === null ? subsMode : eachSubs);
 
 /** What a row not read yet will get, said on the card ("" if nothing to say). */
 function unreadSentence() {
-  const parts = [batchMode === "mp3" ? "" : "at their best size",
-    severalMode === "each" && eachSubsNow() ? "without subtitles" : ""].filter(Boolean);
-  return parts.length ? ` · Videos not read yet come ${parts.join(", ")}.` : "";
+  const best = batchMode !== "mp3", bare = severalMode === "each" && Boolean(eachSubsNow());
+  return best && bare ? " · " + tr("Videos not read yet come at their best size, without subtitles.")
+    : best ? " · " + tr("Videos not read yet come at their best size.")
+    : bare ? " · " + tr("Videos not read yet come without subtitles.") : "";
 }
 let batchMode = "mp4";
 // "same": one Format / Quality / folder for all. "each": a row of choices per
@@ -5646,9 +5735,9 @@ function paintPicks() {
   $("batch-all-row").classList.toggle("hidden", ready.length < 2);
   $("batch-all").checked = whole > 0 && n === whole;
   $("batch-all").indeterminate = n > 0 && n < whole;
-  $("batch-all-text").textContent = `All · ${n} of ${whole} ticked`;
+  $("batch-all-text").textContent = tr("All · {done} of {total} ticked", { done: n, total: whole });
   const go = $("batch-go");
-  go.textContent = n ? `Download ${n}` : "Download";
+  go.textContent = n ? tr("Download {n}", { n }) : tr("Download");
   // None ticked: nothing to add, and the count beside "All" says why.
   go.disabled = batchBlocked || n === 0;
 }
@@ -5676,7 +5765,7 @@ function pickWrap(item, nameNode, li) {
 function partName(url) {
   try {
     const p = new URL(url).searchParams.get("p");
-    return /^\d+$/.test(p || "") ? `Part ${p}` : "";
+    return /^\d+$/.test(p || "") ? tr("Part {n}", { n: p }) : "";
   } catch { return ""; }
 }
 
@@ -5698,7 +5787,7 @@ function eachRow(item) {
   name.className = "each-title" + (item.info === undefined && !item.title ? " reading" : "");
   // A failed read is said, as in the "Same for all" list: the bare short
   // link said nothing (round 14 of the hunt).
-  name.textContent = rowName(item) + (item.titleFailed && !item.title ? " · title not read" : "");
+  name.textContent = rowName(item) + (item.titleFailed && !item.title ? " · " + tr("title not read") : "");
   name.title = item.url;
   const box = document.createElement("span");
   box.className = "each-choices";
@@ -5710,14 +5799,14 @@ function eachRow(item) {
   const seg = document.createElement("span");
   seg.className = "seg-track";
   seg.setAttribute("role", "group");
-  seg.setAttribute("aria-label", "Format for " + label);
+  seg.setAttribute("aria-label", tr("Format for {name}", { name: label }));
   const formats = rowTools(item).some((t) => "mp3" in (t.choices || {})) ? ["mp3", "mp4"] : ["mp4"];
   for (const f of formats) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "fchoice";
     b.dataset.fmt = f;
-    b.textContent = f === "mp3" ? "MP3" : (choices.label || "MP4");
+    b.textContent = f === "mp3" ? "MP3" : (choices.label ? tr(choices.label) : "MP4");
     b.setAttribute("aria-pressed", String(item.fmt === f));
     b.addEventListener("click", () => {
       item.fmt = f;
@@ -5739,10 +5828,10 @@ function eachRow(item) {
   if (sizes.length > 1) {
     const q = document.createElement("select");
     q.className = "each-quality";
-    q.setAttribute("aria-label", "Quality for " + label);
+    q.setAttribute("aria-label", tr("Quality for {name}", { name: label }));
     // The row's own format, not the one-link card's (`qualityLabel` reads that).
     for (const v of sizes) {
-      q.add(new Option(v === "best" ? "Best" : v + (item.fmt === "mp3" ? " kbps" : "p"), v));
+      q.add(new Option(v === "best" ? tr("Best") : item.fmt === "mp3" ? tr("{n} kbps", { n: v }) : v + "p", v));
     }
     q.value = sizes.includes(item.quality) ? item.quality : "best";
     item.quality = q.value;
@@ -5752,7 +5841,7 @@ function eachRow(item) {
     item.quality = "best";
     const best = document.createElement("span");
     best.className = "each-best";
-    best.textContent = "Best";        // the word the lists use
+    best.textContent = tr("Best");        // the word the lists use
     box.appendChild(best);
   }
 
@@ -5777,11 +5866,11 @@ function eachRow(item) {
     if (how) {
       const s = document.createElement("select");
       s.className = "each-subs";
-      s.setAttribute("aria-label", "Subtitle language for " + label);
+      s.setAttribute("aria-label", tr("Subtitle language for {name}", { name: label }));
       // The card said "In the video" and the row "No subtitles": the row's
       // own way out says whose choice it is (round 2 of the critique).
-      s.add(new Option(makes ? "Not this video" : `None with ${rowTool(item).name}`, ""));
-      for (const t of tracks) s.add(new Option(`${t.name}${t.auto ? " (automatic)" : ""}`, t.code));
+      s.add(new Option(makes ? tr("Not this video") : tr("None with {tool}", { tool: rowTool(item).name }), ""));
+      for (const t of tracks) s.add(new Option(t.auto ? tr("{name} (automatic)", { name: t.name }) : t.name, t.code));
       s.value = makes ? item.subLang || "" : "";
       s.addEventListener("change", () => {
         item.subLang = s.value;
@@ -5816,7 +5905,7 @@ function eachRow(item) {
   if (tools.length > 1) {
     const p = document.createElement("select");
     p.className = "each-tool";
-    p.setAttribute("aria-label", "Program for " + label);
+    p.setAttribute("aria-label", tr("Program for {name}", { name: label }));
     for (const t of tools) p.add(new Option(t.name, t.id));
     p.value = tool ? tool.id : tools[0].id;
     p.addEventListener("change", () => { item.toolId = p.value; redrawRow(item); });
@@ -5856,7 +5945,7 @@ async function readEach() {
       else {
         try { info = await api("/api/probe", { url: item.url, row: true }); }
         catch (problem) {
-          if (problem && problem.said) lostEach = "Teleloadzai stopped answering";
+          if (problem && problem.said) lostEach = tr("{app} stopped answering");
           info = { error: lostEach || String(problem) };
         }
       }
@@ -5910,7 +5999,7 @@ function openPlaylist(found, info, url) {
 function playlistGroup() {
   if (!batchPlaylist) return null;
   return { group: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-           group_title: batchPlaylist.title || "Playlist" };
+           group_title: batchPlaylist.title || tr("Playlist") };
 }
 
 /** "youtube.com/watch?v=jNQXAC9IVRw", cut to fit a row. */
@@ -5927,7 +6016,8 @@ function batchTool(found, wanted) {
   const all = found.tools || [];
   const usable = all.filter((t) => t.installed);
   if (!usable.length) {
-    return { why: `${all.length ? all[0].name : "its program"} is not installed. Paste this link alone to install it.` };
+    return { why: all.length ? tr("{tool} is not installed. Paste this link alone to install it.", { tool: all[0].name })
+      : tr("its program is not installed. Paste this link alone to install it.") };
   }
   const first = all[0];
   const n = first && first.need;
@@ -5944,7 +6034,7 @@ function batchTool(found, wanted) {
   }
   if (wanted === "mp3" && !("mp3" in (tool.choices || {}))) {
     const maker = usable.find((t) => "mp3" in (t.choices || {}));
-    if (!maker) return { why: "no program here makes an MP3 of it." };
+    if (!maker) return { why: tr("no program here makes an MP3 of it.") };
     return { tool: maker, from: tool, away: away && away.id !== maker.id ? away : null, missing };
   }
   return { tool, away, missing };
@@ -5979,7 +6069,7 @@ async function readMany(links) {
   links = links.filter((url, n) => {
     const key = videoKey(url);
     if (!seen.has(key)) { seen.set(key, n + 1); return true; }
-    batchDupes.push(`${shortLink(url)}: the same video as link ${seen.get(key)}.`);
+    batchDupes.push(tr("{link}: the same video as link {n}.", { link: shortLink(url), n: seen.get(key) }));
     return false;
   });
   batchExtra = Math.max(0, links.length - BATCH_MAX);
@@ -5990,7 +6080,7 @@ async function readMany(links) {
   batchMode = mode;           // MP3 stays from one paste to the next, as on the card
   $("batch").classList.remove("hidden");
   $("read").disabled = true;
-  $("read").textContent = "Reading…";
+  $("read").textContent = tr("Reading…");
   renderBatch();
   // Four at a time: each may follow a short link over the network.
   const items = batch;
@@ -6004,7 +6094,7 @@ async function readMany(links) {
       if (gone) { item.found = { error: gone }; continue; }
       try { item.found = await api("/api/detect", { url: item.url }); }
       catch (problem) {
-        if (problem && problem.said) gone = "not read: Teleloadzai stopped answering";
+        if (problem && problem.said) gone = tr("not read: {app} stopped answering");
         item.found = { error: gone || String(problem) };
       }
       if (mine === readNumber) renderBatch();
@@ -6038,7 +6128,7 @@ function renderBatch() {
     // The server's own reason (DRM, a program it cannot drive) and the link,
     // as the one-link card says it: three equal lines, no reason (round 25).
     if (!f.supported) {
-      skipped.push(`${shortLink(item.url)}: ${f.note || `Teleloadzai does not download ${f.platform}.`}`);
+      skipped.push(`${shortLink(item.url)}: ${f.note || tr("{app} does not download {site}.", { site: f.platform })}`);
       continue;
     }
     const pick = batchTool(f, batchMode);
@@ -6051,20 +6141,20 @@ function renderBatch() {
   }
   const each = severalMode === "each";
   const list0 = batchPlaylist;
-  if (batchExtra && !list0) skipped.push(`${batchExtra} links left out: ${BATCH_MAX} at most at once. Paste the rest after.`);
+  if (batchExtra && !list0) skipped.push(tr("{n} links left out: {max} at most at once. Paste the rest after.", { n: batchExtra, max: BATCH_MAX }));
   if (batchRepeats && !list0) {
-    skipped.push(`${batchRepeats} link${batchRepeats > 1 ? "s were" : " was"} given twice: added once.`);
+    skipped.push(tr_n(batchRepeats, "{n} link was given twice: added once.", "{n} links were given twice: added once."));
   }
   // A playlist's videos past 50 still come down with "Same for all" (one row
   // per video, all of them); one by one, 50 is the most the card can hold.
   if (batchExtra && list0 && each) {
-    skipped.push(`${batchExtra} videos left out: ${BATCH_MAX} at most when choosing for each video. ` +
-      "“Same for all” takes the whole playlist.");
+    skipped.push(tr("{n} videos left out: {max} at most when choosing for each video.", { n: batchExtra, max: BATCH_MAX })
+      + " " + tr("“Same for all” takes the whole playlist."));
   }
   // Rows waiting are never trimmed, so past HISTORY_LIMIT (500, measured
   // 2026-11-01) the list's updates pass ~50 ms and can be felt. Said first.
   if (list0 && !each && list0.count > 500) {
-    skipped.push(`${list0.count} videos, one row each: the list may be slow.`);
+    skipped.push(tr("{n} videos, one row each: the list may be slow.", { n: list0.count }));
   }
   const ready = batch.filter((i) => i.tool);
   if (each) ready.forEach(startRow);
@@ -6077,10 +6167,11 @@ function renderBatch() {
   const allTitled = ready.length > 0 && ready.every((i) => i.title);
 
   // While reading, a real count (decision 33); then how many will come down.
-  $("batch-title").textContent = reading ? `Reading the links… ${read} of ${batch.length}`
-    : pendingRows ? `Reading the videos… ${ready.length - pendingRows} of ${ready.length}`
-    : list0 ? `${list0.title || "Playlist"} · ${list0.count} ${list0.untitled ? "parts" : "videos"}`
-    : `${ready.length} ${allTitled ? "video" : "link"}${ready.length === 1 ? "" : "s"}`;
+  $("batch-title").textContent = reading ? tr("Reading the links… {done} of {total}", { done: read, total: batch.length })
+    : pendingRows ? tr("Reading the videos… {done} of {total}", { done: ready.length - pendingRows, total: ready.length })
+    : list0 ? `${list0.title || tr("Playlist")} · ${list0.untitled ? tr_n(list0.count, "{n} part", "{n} parts")
+      : tr_n(list0.count, "{n} video", "{n} videos")}`
+    : allTitled ? tr_n(ready.length, "{n} video", "{n} videos") : tr_n(ready.length, "{n} link", "{n} links");
   const sites = new Map();
   for (const item of ready) sites.set(item.found.platform, (sites.get(item.found.platform) || 0) + 1);
   // Reading takes about 5 s a video on YouTube (156 s for 29, four at a
@@ -6088,16 +6179,19 @@ function renderBatch() {
   // a row not read yet will get is said instead.
   $("batch-sites").textContent = (sites.size === 1 ? [...sites.keys()][0]
       : [...sites].map(([name, n]) => `${name} ${n}`).join(" · "))
-    + (titlesPending ? ` · reading the ${list0 && list0.untitled ? "part names" : "titles"}… ${ready.length - titlesPending} of ${ready.length}` : "")
+    + (titlesPending ? " · " + (list0 && list0.untitled
+      ? tr("reading the part names… {done} of {total}", { done: ready.length - titlesPending, total: ready.length })
+      : tr("reading the titles… {done} of {total}", { done: ready.length - titlesPending, total: ready.length })) : "")
     // Only what is true (rounds 4-5 of the hunt, 2026-11-22): best size but
     // not in MP3 (the card's bitrate), and "without subtitles" only when
     // subtitles were asked -- a row's tracks are known once it is read.
     + (pendingRows ? unreadSentence() : "")
     // "Same for all" only: in "Choose for each" every row has its own format
     // and program, shown on the row (round 15 of the hunt).
-    + (each ? "" : [...loginAway].map(([usual, used]) => ` · Using ${used}: ${usual} needs a log-in`).join(""))
-    + (each ? "" : [...notInstalled].map(([usual, used]) => ` · Using ${used}: ${usual} is not installed`).join(""))
-    + (movedFrom.size && !each ?` · Chosen for the MP3: ${[...movedFrom].join(", ")} make${movedFrom.size > 1 ? "" : "s"} none` : "");
+    + (each ? "" : [...loginAway].map(([usual, used]) => " · " + tr("Using {used}: {usual} needs a log-in", { used, usual })).join(""))
+    + (each ? "" : [...notInstalled].map(([usual, used]) => " · " + tr("Using {used}: {usual} is not installed", { used, usual })).join(""))
+    + (movedFrom.size && !each ? " · " + tr_n(movedFrom.size, "Chosen for the MP3: {tools} makes none", "Chosen for the MP3: {tools} make none",
+      { tools: [...movedFrom].join(", ") }) : "");
   // The program on each line only when they differ: "yt-dlp" on every line
   // told a beginner nothing.
   const oneProgram = new Set(ready.map((i) => i.tool.id)).size <= 1;
@@ -6138,7 +6232,8 @@ function renderBatch() {
   if (list0 && !each && batchExtra) {
     const li = document.createElement("li");
     li.className = "prog";
-    li.textContent = `…and ${batchExtra} more videos${batchRestPicked ? "" : " (not ticked)"}`;
+    li.textContent = batchRestPicked ? tr("…and {n} more videos", { n: batchExtra })
+      : tr("…and {n} more videos (not ticked)", { n: batchExtra });
     list.appendChild(li);
   }
   list.classList.toggle("hidden", !list.children.length);
@@ -6159,13 +6254,13 @@ function renderBatch() {
   }
 
   skipped.push(...batchDupes);
-  for (const line of batchStray) skipped.push(`“${line.length > 40 ? line.slice(0, 40) + "…" : line}”: not a link.`);
-  if (noFfmpeg) skipped.unshift("FFmpeg is missing. Paste one link alone to install it.");
+  for (const line of batchStray) skipped.push(tr("“{text}”: not a link.", { text: line.length > 40 ? line.slice(0, 40) + "…" : line }));
+  if (noFfmpeg) skipped.unshift(tr("FFmpeg is missing. Paste one link alone to install it."));
   const box = $("batch-skipped");
   box.textContent = "";
   if (skipped.length) {
     const head = document.createElement("b");
-    head.textContent = "Not added:";
+    head.textContent = tr("Not added:");
     box.appendChild(head);
     for (const line of skipped) {
       const div = document.createElement("div");
@@ -6185,7 +6280,7 @@ function renderBatch() {
   if (mp3 && select.dataset.filled !== "mp3") {
     const keep = select.value;
     select.innerHTML = (qualityLists.mp3 || ["best"])
-      .map((v) => `<option value="${v}">${v === "best" ? "Best" : v + " kbps"}</option>`).join("");
+      .map((v) => `<option value="${v}">${v === "best" ? tr("Best") : escapeHtml(tr("{n} kbps", { n: v }))}</option>`).join("");
     if (keep) select.value = keep;
     select.dataset.filled = "mp3";
   }
@@ -6197,7 +6292,7 @@ function renderBatch() {
   // it had stayed as "Folder" and nothing (review of 2026-11-08).
   const folderNow = batchFolder || $("folder").value;
   const ownWindow = each && askWhere;
-  $("batch-folder").textContent = ownWindow ? "Each video asks where to save it" : shortFolder(folderNow);
+  $("batch-folder").textContent = ownWindow ? tr("Each video asks where to save it") : shortFolder(folderNow);
   $("batch-folder").title = ownWindow ? "" : folderNow;
   $("batch-folder-change").classList.toggle("hidden", ownWindow);
 
@@ -6228,7 +6323,7 @@ for (const b of document.querySelectorAll(".smode")) {
     // Kept for the next time (the user's pick); a failed save is said.
     api("/api/settings", { several_mode: severalMode })
       // Not saved: api() has said why -- said twice, "Error:" in front.
-      .catch((problem) => { if (!problem.said) setStatus("Could not save this choice: " + problem.message); });
+      .catch((problem) => { if (!problem.said) setStatus(tr("Could not save this choice: {why}", { why: problem.message })); });
     renderBatch();
     if (severalMode === "each") readEach();
   });
@@ -6243,11 +6338,11 @@ for (const b of document.querySelectorAll(".bchoice")) {
 $("batch-folder-change").addEventListener("click", async () => {
   const button = $("batch-folder-change");
   button.disabled = true;
-  setStatus("Choose the folder for these downloads…");
+  setStatus(tr("Choose the folder for these downloads…"));
   let chosen;
   try { chosen = await api("/api/pick-folder", {}); }
   finally { button.disabled = false; }       // a lost answer left it grey (round 26)
-  if (chosen.error) { setStatus("Error: " + chosen.error); return; }
+  if (chosen.error) { setStatus(tr("Error: {error}", { error: chosen.error })); return; }
   setStatus("");
   if (chosen.cancelled || !chosen.folder) return;
   batchFolder = chosen.folder;
@@ -6289,7 +6384,7 @@ $("batch-go").addEventListener("click", async () => {
     : ready;
   let lost = false;
   for (const item of jobs) {
-    go.textContent = `Adding ${added + refused.length + 1} of ${jobs.length}…`;
+    go.textContent = tr("Adding {done} of {total}…", { done: added + refused.length + 1, total: jobs.length });
     const answer = await loopCall("/api/download", {
       url: item.url, mode: batchMode, title: item.title || "", target: "",
       quality: batchMode === "mp3" ? $("batch-quality").value : "best",
@@ -6301,7 +6396,7 @@ $("batch-go").addEventListener("click", async () => {
     else added++;
   }
   const whole = batchPlaylist ? batchPlaylist.count : 0;
-  const what = batchPlaylist && batchPlaylist.untitled ? "parts of the video" : "videos of the playlist";
+  const partsOf = batchPlaylist && batchPlaylist.untitled;
   // A link pasted and read during the adding is a newer card: it stays, and
   // so does its box -- closing "the card" threw that paste away (round 9 of
   // the hunt, 2026-11-22). The left-out links are then only counted.
@@ -6315,13 +6410,14 @@ $("batch-go").addEventListener("click", async () => {
   if (keep) paintPicks();
   if (!newer && !keep) closeCard();
   const back = !newer && !keep ? restoreLeftOut(leftOut)
-    : leftOut.length ? ` ${leftOut.length} link${leftOut.length === 1 ? " was" : "s were"} left out: paste ${leftOut.length === 1 ? "it" : "them"} again.` : "";
+    : leftOut.length ? " " + tr_n(leftOut.length, "{n} link was left out: paste it again.", "{n} links were left out: paste them again.") : "";
   refresh();
   if (lost) { setStatus(lostSentence(added, jobs.length) + back); return; }
   // Every link accounted for: a refused one is said, never dropped (decision 34).
-  const done = (whole && added ? `${added} ${what} added, one row each.`
-    : added === 1 ? "1 download added." : `${added} downloads added.`) + back;
-  if (refused.length || back) setStatus(`${done}${refused.length ? ` Not added: ${refused.join(" · ")}` : ""}`);
+  const done = (whole && added ? (partsOf ? tr_n(added, "{n} part of the video added, one row each.", "{n} parts of the video added, one row each.")
+      : tr_n(added, "{n} video of the playlist added, one row each.", "{n} videos of the playlist added, one row each."))
+    : tr_n(added, "{n} download added.", "{n} downloads added.")) + back;
+  if (refused.length || back) setStatus(`${done}${refused.length ? " " + tr("Not added: {list}", { list: refused.join(" · ") }) : ""}`);
   else notify(done);
 });
 
@@ -6339,8 +6435,8 @@ function restoreLeftOut(back) {
   // splits on any space.
   $("url").value = back.join(" ");
   setReadLabel();
-  return back.length === 1 ? " 1 link left out is back in the box: press Read to add it."
-    : ` ${back.length} links left out are back in the box: press Read to add them.`;
+  return " " + tr_n(back.length, "{n} link left out is back in the box: press Read to add it.",
+    "{n} links left out are back in the box: press Read to add them.");
 }
 
 /** "Choose for each": each row with its own Format, Quality and program --
@@ -6364,12 +6460,12 @@ async function downloadEach(ready) {
     let target = "";
     let folder = batchFolder;
     if (askWhere) {
-      go.textContent = `Choosing ${n + 1} of ${ready.length}…`;
+      go.textContent = tr("Choosing {done} of {total}…", { done: n + 1, total: ready.length });
       // A program that names its files itself is asked a folder, never a
       // name it would throw away (gallery-dl, XHS-Downloader).
       const own = namesItself(tool, item.fmt);
-      setStatus(own ? `Choose the folder for “${label}”: ${tool.name} names the file…`
-        : `Choose where to save “${label}”…`);
+      setStatus(own ? tr("Choose the folder for “{name}”: {tool} names the file…", { name: label, tool: tool.name })
+        : tr("Choose where to save “{name}”…", { name: label }));
       const chosen = own ? await loopCall("/api/pick-folder", {})
         : await loopCall("/api/save-as", { suggested: item.title || "", mode: item.fmt });
       if (!chosen) { lost = true; break; }
@@ -6378,7 +6474,7 @@ async function downloadEach(ready) {
       target = chosen.path || "";
       folder = chosen.folder || "";
     }
-    go.textContent = `Adding ${n + 1} of ${ready.length}…`;
+    go.textContent = tr("Adding {done} of {total}…", { done: n + 1, total: ready.length });
     const answer = await loopCall("/api/download", {
       url: item.url, mode: item.fmt, title: item.title || "", target,
       quality: item.quality || "best",
@@ -6405,13 +6501,13 @@ async function downloadEach(ready) {
   if (keep) paintPicks();
   if (!newer && !keep) closeCard();
   const back = !newer && !keep ? restoreLeftOut(leftOut)
-    : leftOut.length ? ` ${leftOut.length} link${leftOut.length === 1 ? " was" : "s were"} left out: paste ${leftOut.length === 1 ? "it" : "them"} again.` : "";
+    : leftOut.length ? " " + tr_n(leftOut.length, "{n} link was left out: paste it again.", "{n} links were left out: paste them again.") : "";
   refresh();
   if (lost) { setStatus(lostSentence(added, ready.length) + back); return; }
-  const done = added === 1 ? "1 download added." : `${added} downloads added.`;
+  const done = tr_n(added, "{n} download added.", "{n} downloads added.");
   const said = [done,
-    cancelled.length ? `Not added (Cancel pressed): ${cancelled.join(" · ")}` : "",
-    refused.length ? `Not added: ${refused.join(" · ")}` : ""].filter(Boolean).join(" ") + back;
+    cancelled.length ? tr("Not added (Cancel pressed): {list}", { list: cancelled.join(" · ") }) : "",
+    refused.length ? tr("Not added: {list}", { list: refused.join(" · ") }) : ""].filter(Boolean).join(" ") + back;
   if (cancelled.length || refused.length || back) setStatus(said);
   else notify(done);
 }
@@ -6421,10 +6517,10 @@ $("clear").addEventListener("click", async () => { await api("/api/jobs/clear", 
 // own Stop does, keeping only finished files.
 $("stop-all").addEventListener("click", () => {
   const count = lastJobs.filter((j) => j.state === "running" || j.state === "waiting").length;
-  twoClicks($("stop-all"), `Stop ${count} downloads? Click again`, async () => {
+  twoClicks($("stop-all"), tr_n(count, "Stop {n} download? Click again", "Stop {n} downloads? Click again"), async () => {
     const answer = await api("/api/jobs/stop-all", {});
-    if (answer.error) setStatus("Error: " + answer.error);
-    else notify(answer.stopped === 1 ? "1 download stopped." : `${answer.stopped} downloads stopped.`);
+    if (answer.error) setStatus(tr("Error: {error}", { error: answer.error }));
+    else notify(tr_n(answer.stopped, "{n} download stopped.", "{n} downloads stopped."));
     refresh();
   });
 });
@@ -6434,11 +6530,11 @@ $("clear-all").addEventListener("click", (event) => {
   // to show the question (as a row's "Download again" does).
   if ($("clear-all").dataset.armed !== "yes") event.stopPropagation();
   const ended = lastJobs.filter((j) => ["done", "cancelled", "error"].includes(j.state) && !j.interrupted && !j.making).length;
-  twoClicks($("clear-all"), `Remove ${ended}? Click again`, async () => {
+  twoClicks($("clear-all"), tr("Remove {n}? Click again", { n: ended }), async () => {
     const left = lastJobs.filter((j) => ["done", "cancelled", "error"].includes(j.state) && !j.interrupted && !j.making)
       .reduce((sum, j) => sum + (j.pieces_on_disk || 0), 0);
     const answer = await api("/api/jobs/clear-all", {});
-    if (answer.error) setStatus("Error: " + answer.error);
+    if (answer.error) setStatus(tr("Error: {error}", { error: answer.error }));
     else if (left) setStatus(piecesLeft(left, ""));
     refresh();
   });

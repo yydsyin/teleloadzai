@@ -40,6 +40,7 @@ from pathlib import Path
 from typing import Callable, Iterator
 
 from . import children, cookies, explain, toolservers, tools, ytdlp
+from .texts import N
 from .dialogs import (NAME_ENDING, UNKNOWN, PathTooLong, fit_name, free_name, name_room,
                       units, without_media_ending)
 from .paths import BIN_DIR, DATA_DIR, make_folder
@@ -1410,11 +1411,11 @@ CHOICES: dict[str, dict] = {
     "ks-downloader": {"mp3": "kbps", "mp4": ""},
     # Neither the MP4 choice nor the quality reaches these: the post's own
     # files, as they are. gallery-dl makes no MP3.
-    "gallery-dl": {"mp4": "", "label": "Original files"},
-    "xhs-downloader": {"mp3": "kbps", "mp4": "", "label": "Original files"},
+    "gallery-dl": {"mp4": "", "label": N("Original files")},
+    "xhs-downloader": {"mp3": "kbps", "mp4": "", "label": N("Original files")},
     # Subtitles: its -M / --select-subtitle, the three choices seen on the
     # disk 2026-10-25 (_n_m3u8dl_re).
-    "n-m3u8dl-re": {"mp3": "kbps", "mp4": "", "label": "Original file", "subs": True},
+    "n-m3u8dl-re": {"mp3": "kbps", "mp4": "", "label": N("Original file"), "subs": True},
     # MP4 only (the plan of 2026-11-09): MP3 and subtitles move the card to
     # yt-dlp. Heights seen 2026-11-09: 360p and 480p without a log-in, 1080p
     # with one -- capped by `top_height`.

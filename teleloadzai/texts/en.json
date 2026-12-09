@@ -1,0 +1,1814 @@
+{
+ "A newer version is offered; nothing changes without you.": {
+  "where": [
+   "index.html:4894"
+  ]
+ },
+ "About": {
+  "where": [
+   "index.html:1068"
+  ]
+ },
+ "About the quality": {
+  "where": [
+   "index.html:1169"
+  ]
+ },
+ "Added to Downloads.": {
+  "where": [
+   "index.html:5627"
+  ]
+ },
+ "Adding {done} of {total}…": {
+  "where": [
+   "index.html:6387",
+   "index.html:6477"
+  ]
+ },
+ "All": {
+  "where": [
+   "index.html:4139"
+  ]
+ },
+ "All · {done} of {total} ticked": {
+  "where": [
+   "index.html:5738"
+  ]
+ },
+ "Already in your folder": {
+  "where": [
+   "index.html:3316",
+   "index.html:3461"
+  ]
+ },
+ "Best": {
+  "where": [
+   "index.html:2577",
+   "index.html:5834",
+   "index.html:5844",
+   "index.html:6283"
+  ]
+ },
+ "Best for each video": {
+  "where": [
+   "index.html:1277"
+  ]
+ },
+ "Best · no smaller size to choose": {
+  "where": [
+   "index.html:2233"
+  ]
+ },
+ "Best · the sizes are not known before the download": {
+  "where": [
+   "index.html:2236"
+  ]
+ },
+ "Best · {tool} has no size choice": {
+  "where": [
+   "index.html:2103"
+  ]
+ },
+ "Cancelled.": {
+  "where": [
+   "index.html:5595",
+   "index.html:5601"
+  ]
+ },
+ "Change the folder for these downloads": {
+  "where": [
+   "index.html:1284"
+  ]
+ },
+ "Change…": {
+  "where": [
+   "index.html:1284"
+  ]
+ },
+ "Choices": {
+  "where": [
+   "index.html:1237"
+  ]
+ },
+ "Choices for these videos": {
+  "where": [
+   "index.html:1238"
+  ]
+ },
+ "Choose a folder: {tool} names the file…": {
+  "where": [
+   "index.html:5592"
+  ]
+ },
+ "Choose for each": {
+  "where": [
+   "index.html:1240"
+  ]
+ },
+ "Choose the folder for these downloads…": {
+  "where": [
+   "index.html:6341"
+  ]
+ },
+ "Choose the folder for “{name}”: {tool} names the file…": {
+  "where": [
+   "index.html:6467"
+  ]
+ },
+ "Choose where to save it…": {
+  "where": [
+   "index.html:5598"
+  ]
+ },
+ "Choose where to save “{name}”…": {
+  "where": [
+   "index.html:6468"
+  ]
+ },
+ "Choosing {done} of {total}…": {
+  "where": [
+   "index.html:6463"
+  ]
+ },
+ "Chosen for the MP3: {tools} makes none": {
+  "where": [
+   "index.html:6193"
+  ],
+  "other": "Chosen for the MP3: {tools} make none"
+ },
+ "Chosen for the MP3: {tool} makes none.": {
+  "where": [
+   "index.html:2392"
+  ]
+ },
+ "Chosen for the subtitles: {tool} makes none.": {
+  "where": [
+   "index.html:2393"
+  ]
+ },
+ "Clear finished": {
+  "where": [
+   "index.html:1309"
+  ]
+ },
+ "Click to close": {
+  "where": [
+   "index.html:5464"
+  ]
+ },
+ "Close this card": {
+  "where": [
+   "index.html:1120",
+   "index.html:1230"
+  ]
+ },
+ "Close this message": {
+  "where": [
+   "index.html:1084"
+  ]
+ },
+ "Console": {
+  "where": [
+   "index.html:1064"
+  ]
+ },
+ "Continue": {
+  "where": [
+   "index.html:3606",
+   "index.html:5384"
+  ]
+ },
+ "Continue it": {
+  "where": [
+   "index.html:4224"
+  ],
+  "other": "Continue them"
+ },
+ "Continue starts a new recording.": {
+  "where": [
+   "index.html:3626"
+  ]
+ },
+ "Continue them": {
+  "where": [
+   "index.html:1322"
+  ]
+ },
+ "Copy report": {
+  "where": [
+   "index.html:3643",
+   "index.html:3644"
+  ]
+ },
+ "Could not copy the report. Select its text instead.": {
+  "where": [
+   "index.html:3723"
+  ]
+ },
+ "Could not save this choice: {why}": {
+  "where": [
+   "index.html:6326"
+  ]
+ },
+ "Ctrl+Enter": {
+  "where": [
+   "index.html:1213",
+   "index.html:1287"
+  ]
+ },
+ "Done": {
+  "where": [
+   "index.html:4140"
+  ]
+ },
+ "Done, in your folder.": {
+  "where": [
+   "index.html:3449"
+  ]
+ },
+ "Download": {
+  "where": [
+   "index.html:1965",
+   "index.html:5740",
+   "index.html:1063",
+   "index.html:1213",
+   "index.html:1287"
+  ]
+ },
+ "Download again": {
+  "where": [
+   "index.html:3521",
+   "index.html:3606"
+  ]
+ },
+ "Download not started: a new link was pasted. Press Download again for it.": {
+  "where": [
+   "index.html:5565"
+  ]
+ },
+ "Download not started: {why}": {
+  "where": [
+   "index.html:5580"
+  ]
+ },
+ "Download the whole post again": {
+  "where": [
+   "index.html:3521"
+  ]
+ },
+ "Download {n}": {
+  "where": [
+   "index.html:5740"
+  ]
+ },
+ "Downloading": {
+  "where": [
+   "index.html:3366",
+   "index.html:3381",
+   "index.html:3490"
+  ]
+ },
+ "Downloading the picture": {
+  "where": [
+   "index.html:3380"
+  ]
+ },
+ "Downloading the sound": {
+  "where": [
+   "index.html:3380"
+  ]
+ },
+ "Downloads": {
+  "where": [
+   "index.html:4108",
+   "index.html:1300"
+  ]
+ },
+ "Downloads ({n})": {
+  "where": [
+   "index.html:4108"
+  ]
+ },
+ "Download…": {
+  "where": [
+   "index.html:1965"
+  ]
+ },
+ "Each video asks where to save it": {
+  "where": [
+   "index.html:6295"
+  ]
+ },
+ "Error: {error}": {
+  "where": [
+   "index.html:3800",
+   "index.html:3841",
+   "index.html:3861",
+   "index.html:4246",
+   "index.html:5594",
+   "index.html:5600",
+   "index.html:5620",
+   "index.html:6345",
+   "index.html:6522",
+   "index.html:6537"
+  ]
+ },
+ "Failed": {
+  "where": [
+   "index.html:3319",
+   "index.html:3460",
+   "index.html:4140"
+  ]
+ },
+ "FFmpeg is missing. Paste one link alone to install it.": {
+  "where": [
+   "index.html:6258"
+  ]
+ },
+ "File {n}": {
+  "where": [
+   "index.html:3489"
+  ]
+ },
+ "Files": {
+  "where": [
+   "index.html:3690"
+  ]
+ },
+ "Folder": {
+  "where": [
+   "index.html:1282"
+  ]
+ },
+ "Format": {
+  "where": [
+   "index.html:1152",
+   "index.html:1153",
+   "index.html:1265"
+  ]
+ },
+ "Format for all these links": {
+  "where": [
+   "index.html:1266"
+  ]
+ },
+ "Format for {name}": {
+  "where": [
+   "index.html:5802"
+  ]
+ },
+ "From: {title}": {
+  "where": [
+   "index.html:3757"
+  ]
+ },
+ "Gone · moved or deleted": {
+  "where": [
+   "index.html:3599"
+  ]
+ },
+ "Gone: moved or deleted.": {
+  "where": [
+   "index.html:3448"
+  ]
+ },
+ "Got it": {
+  "where": [
+   "index.html:1357"
+  ]
+ },
+ "https://…   One link, or several": {
+  "where": [
+   "index.html:1108"
+  ]
+ },
+ "If it fails there too, report it in your own words; if not, use Report a problem on About.": {
+  "where": [
+   "index.html:3744"
+  ]
+ },
+ "If this link needs an account, logging in may help.": {
+  "where": [
+   "index.html:3117"
+  ]
+ },
+ "If you can watch it on {site}, log in again here.": {
+  "where": [
+   "index.html:2268"
+  ]
+ },
+ "If {tool} can download it, it names the file itself.": {
+  "where": [
+   "index.html:2045"
+  ]
+ },
+ "In the video": {
+  "where": [
+   "index.html:1185",
+   "index.html:1251"
+  ]
+ },
+ "In your folder": {
+  "where": [
+   "index.html:3460"
+  ]
+ },
+ "Install and continue": {
+  "where": [
+   "index.html:1220"
+  ]
+ },
+ "Install failed: {why}": {
+  "where": [
+   "index.html:5360"
+  ]
+ },
+ "Install {first} and continue": {
+  "where": [
+   "index.html:2464"
+  ]
+ },
+ "Install {first} and {second} and continue": {
+  "where": [
+   "index.html:2463"
+  ]
+ },
+ "Installing… this can take a moment.": {
+  "where": [
+   "index.html:5348"
+  ]
+ },
+ "Interrupted": {
+  "where": [
+   "index.html:3327"
+  ]
+ },
+ "It also needs Python.": {
+  "where": [
+   "index.html:2455"
+  ]
+ },
+ "its program is not installed. Paste this link alone to install it.": {
+  "where": [
+   "index.html:6020"
+  ]
+ },
+ "Later": {
+  "where": [
+   "index.html:1095"
+  ]
+ },
+ "Locked sizes": {
+  "where": [
+   "index.html:1168"
+  ]
+ },
+ "Log in again": {
+  "where": [
+   "index.html:2440"
+  ]
+ },
+ "Log in again to {site}": {
+  "where": [
+   "index.html:3176"
+  ]
+ },
+ "Log in to {site}": {
+  "where": [
+   "index.html:2441",
+   "index.html:3176"
+  ]
+ },
+ "Log in, then press Retry.": {
+  "where": [
+   "index.html:3094"
+  ]
+ },
+ "Logging in may let you download it.": {
+  "where": [
+   "index.html:2313"
+  ]
+ },
+ "Logging in works only in the {app} window, not in a browser tab.": {
+  "where": [
+   "index.html:2424"
+  ]
+ },
+ "Manage programs": {
+  "where": [
+   "index.html:1358"
+  ]
+ },
+ "More than the site's own sound only makes a bigger file.": {
+  "where": [
+   "index.html:2091"
+  ]
+ },
+ "More: the whole list": {
+  "where": [
+   "index.html:1310"
+  ]
+ },
+ "More: {name}": {
+  "where": [
+   "index.html:3780"
+  ]
+ },
+ "No link in what you copied.": {
+  "where": [
+   "index.html:5430"
+  ]
+ },
+ "No preview for {site} links: {tool} reads it when it downloads.": {
+  "where": [
+   "index.html:2926"
+  ]
+ },
+ "no program here makes an MP3 of it.": {
+  "where": [
+   "index.html:6037"
+  ]
+ },
+ "No title found": {
+  "where": [
+   "index.html:2003",
+   "index.html:2972"
+  ]
+ },
+ "None of these downloads can be retried now: each failed row says why.": {
+  "where": [
+   "index.html:4303"
+  ]
+ },
+ "None with {tool}": {
+  "where": [
+   "index.html:5872"
+  ]
+ },
+ "Not added (Cancel pressed): {list}": {
+  "where": [
+   "index.html:6509"
+  ]
+ },
+ "Not added:": {
+  "where": [
+   "index.html:6263"
+  ]
+ },
+ "Not added: {list}": {
+  "where": [
+   "index.html:6420",
+   "index.html:6510"
+  ]
+ },
+ "Not downloaded": {
+  "where": [
+   "index.html:3461"
+  ]
+ },
+ "not read: {app} stopped answering": {
+  "where": [
+   "index.html:6097"
+  ]
+ },
+ "Not started: {list}": {
+  "where": [
+   "index.html:4294",
+   "index.html:4316"
+  ]
+ },
+ "Not this video": {
+  "where": [
+   "index.html:5872"
+  ]
+ },
+ "Not updated: {list}": {
+  "where": [
+   "index.html:4743"
+  ]
+ },
+ "Not updated: {list}.": {
+  "where": [
+   "index.html:4785"
+  ]
+ },
+ "Not usable yet: {list}": {
+  "where": [
+   "index.html:2888"
+  ]
+ },
+ "Off": {
+  "where": [
+   "index.html:1184",
+   "index.html:1250"
+  ]
+ },
+ "Open": {
+  "where": [
+   "index.html:3588",
+   "index.html:3603"
+  ]
+ },
+ "Open {site} once": {
+  "where": [
+   "index.html:2441"
+  ]
+ },
+ "Opening {site} works only in the {app} window, not in a browser tab.": {
+  "where": [
+   "index.html:2423"
+  ]
+ },
+ "Opens {tool}'s issues on GitHub (the form is in {language}).": {
+  "where": [
+   "index.html:3740"
+  ]
+ },
+ "Opens {tool}'s issues on GitHub.": {
+  "where": [
+   "index.html:3741"
+  ]
+ },
+ "Or choose {tool} above: it works without a log-in.": {
+  "where": [
+   "index.html:2285"
+  ]
+ },
+ "Or try {tool}.": {
+  "where": [
+   "index.html:3100"
+  ]
+ },
+ "Original file": {
+  "where": [
+   "runners.py:1418"
+  ]
+ },
+ "original file": {
+  "where": [
+   "index.html:3673"
+  ]
+ },
+ "Original files": {
+  "where": [
+   "runners.py:1414",
+   "runners.py:1415"
+  ]
+ },
+ "original files": {
+  "where": [
+   "index.html:3672"
+  ]
+ },
+ "Pages": {
+  "where": [
+   "index.html:1062"
+  ]
+ },
+ "Part {n}": {
+  "where": [
+   "index.html:5768"
+  ]
+ },
+ "Part {n} of {total}": {
+  "where": [
+   "index.html:3020"
+  ]
+ },
+ "Paste": {
+  "where": [
+   "index.html:5384",
+   "index.html:1110"
+  ]
+ },
+ "Paste a link": {
+  "where": [
+   "index.html:1104"
+  ]
+ },
+ "Paste a link above to start. A missing program is offered when needed.": {
+  "where": [
+   "index.html:1353"
+  ]
+ },
+ "Playlist": {
+  "where": [
+   "index.html:6002",
+   "index.html:6172"
+  ]
+ },
+ "Program": {
+  "where": [
+   "index.html:1196",
+   "index.html:1197"
+  ]
+ },
+ "Program for this download": {
+  "where": [
+   "index.html:1199"
+  ]
+ },
+ "Program for {name}": {
+  "where": [
+   "index.html:5908"
+  ]
+ },
+ "Program updates": {
+  "where": [
+   "index.html:1090"
+  ]
+ },
+ "Programs": {
+  "where": [
+   "index.html:1065"
+  ]
+ },
+ "Programs update when {app} starts; a failed download updates its program and tries once more.": {
+  "where": [
+   "index.html:4895"
+  ]
+ },
+ "Quality": {
+  "where": [
+   "index.html:1160",
+   "index.html:1164",
+   "index.html:1273",
+   "index.html:1275"
+  ]
+ },
+ "Quality for {name}": {
+  "where": [
+   "index.html:5831"
+  ]
+ },
+ "Read again": {
+  "where": [
+   "index.html:5384"
+  ]
+ },
+ "Read the link again": {
+  "where": [
+   "index.html:3201",
+   "index.html:3571"
+  ]
+ },
+ "Read: {title}": {
+  "where": [
+   "index.html:3029"
+  ]
+ },
+ "Reading the links… {done} of {total}": {
+  "where": [
+   "index.html:6170"
+  ]
+ },
+ "reading the part names… {done} of {total}": {
+  "where": [
+   "index.html:6183"
+  ]
+ },
+ "Reading the site…": {
+  "where": [
+   "index.html:2943"
+  ]
+ },
+ "Reading the title": {
+  "where": [
+   "index.html:2935"
+  ]
+ },
+ "reading the titles… {done} of {total}": {
+  "where": [
+   "index.html:6184"
+  ]
+ },
+ "Reading the videos… {done} of {total}": {
+  "where": [
+   "index.html:6171"
+  ]
+ },
+ "Reading {site}…": {
+  "where": [
+   "index.html:2943"
+  ]
+ },
+ "Reading…": {
+  "where": [
+   "index.html:2783",
+   "index.html:6083"
+  ]
+ },
+ "Ready to download": {
+  "where": [
+   "index.html:2924"
+  ]
+ },
+ "Record again": {
+  "where": [
+   "index.html:3590"
+  ]
+ },
+ "Recorded": {
+  "where": [
+   "index.html:3320"
+  ]
+ },
+ "Recording live": {
+  "where": [
+   "index.html:3346"
+  ]
+ },
+ "Recording live, no time limit": {
+  "where": [
+   "index.html:3341"
+  ]
+ },
+ "Reload the page (F5) and paste the others again.": {
+  "where": [
+   "index.html:1857"
+  ]
+ },
+ "Reload the page (F5) and press the button again.": {
+  "where": [
+   "index.html:4278"
+  ]
+ },
+ "Remove all": {
+  "where": [
+   "index.html:1312"
+  ]
+ },
+ "Remove from list": {
+  "where": [
+   "index.html:3572",
+   "index.html:3582",
+   "index.html:3591"
+  ]
+ },
+ "Remove {n}? Click again": {
+  "where": [
+   "index.html:6533"
+  ]
+ },
+ "Removed from the list. {n} unfinished piece of it stays in your folders: you can delete it there.": {
+  "where": [
+   "index.html:4238"
+  ],
+  "other": "Removed from the list. {n} unfinished pieces stay in your folders: you can delete them there."
+ },
+ "Removed from the list. {n} unfinished piece of it stays in {folder}: you can delete it there.": {
+  "where": [
+   "index.html:4236"
+  ],
+  "other": "Removed from the list. {n} unfinished pieces stay in {folder}: you can delete them there."
+ },
+ "Replace the file? Click again": {
+  "where": [
+   "index.html:3825"
+  ]
+ },
+ "Replace the post's files? Click again": {
+  "where": [
+   "index.html:3825"
+  ]
+ },
+ "Report copied.": {
+  "where": [
+   "index.html:3722"
+  ]
+ },
+ "Report to {tool} on GitHub": {
+  "where": [
+   "index.html:3746"
+  ]
+ },
+ "Retry": {
+  "where": [
+   "index.html:3184"
+  ]
+ },
+ "Retry failed": {
+  "where": [
+   "index.html:1308"
+  ]
+ },
+ "Retrying…": {
+  "where": [
+   "index.html:4829"
+  ]
+ },
+ "Running": {
+  "where": [
+   "index.html:4139"
+  ]
+ },
+ "Running without your log-in: {why}.": {
+  "where": [
+   "index.html:3617"
+  ]
+ },
+ "Same for all": {
+  "where": [
+   "index.html:1239"
+  ]
+ },
+ "Saved before it failed: {name}.": {
+  "where": [
+   "index.html:3765"
+  ]
+ },
+ "Saved before it failed: {n} files, {name} first.": {
+  "where": [
+   "index.html:3766"
+  ]
+ },
+ "Saved before it stopped: {name}.": {
+  "where": [
+   "index.html:3762"
+  ]
+ },
+ "Saved before it stopped: {n} files, {name} first.": {
+  "where": [
+   "index.html:3763"
+  ]
+ },
+ "Separate file": {
+  "where": [
+   "index.html:1186",
+   "index.html:1252"
+  ]
+ },
+ "Settings": {
+  "where": [
+   "index.html:1067"
+  ]
+ },
+ "Show": {
+  "where": [
+   "index.html:1325"
+  ]
+ },
+ "Show in folder": {
+  "where": [
+   "index.html:3576",
+   "index.html:3589",
+   "index.html:3630",
+   "index.html:3638"
+  ]
+ },
+ "Show the program's message": {
+  "where": [
+   "index.html:1138"
+  ]
+ },
+ "Sites": {
+  "where": [
+   "index.html:1066"
+  ]
+ },
+ "Skipped": {
+  "where": [
+   "index.html:3316"
+  ]
+ },
+ "starting": {
+  "where": [
+   "index.html:4709"
+  ]
+ },
+ "Starting the download…": {
+  "where": [
+   "index.html:3369"
+  ]
+ },
+ "Stop": {
+  "where": [
+   "index.html:3607"
+  ]
+ },
+ "Stop all": {
+  "where": [
+   "index.html:1307"
+  ]
+ },
+ "Stop all ({n})": {
+  "where": [
+   "index.html:4113"
+  ]
+ },
+ "Stop {n} download? Click again": {
+  "where": [
+   "index.html:6520"
+  ],
+  "other": "Stop {n} downloads? Click again"
+ },
+ "Stopped": {
+  "where": [
+   "index.html:3327",
+   "index.html:3460",
+   "index.html:4140"
+  ]
+ },
+ "Stopped. {step}…": {
+  "where": [
+   "index.html:3324"
+  ]
+ },
+ "Subtitle language": {
+  "where": [
+   "index.html:1188"
+  ]
+ },
+ "Subtitle language for {name}": {
+  "where": [
+   "index.html:5869"
+  ]
+ },
+ "Subtitles": {
+  "where": [
+   "index.html:1181",
+   "index.html:1183",
+   "index.html:1248"
+  ]
+ },
+ "Subtitles for these videos": {
+  "where": [
+   "index.html:1249"
+  ]
+ },
+ "Switching yt-dlp to its Preview version… To go back later, open Programs.": {
+  "where": [
+   "index.html:4882"
+  ]
+ },
+ "switching…": {
+  "where": [
+   "index.html:4866"
+  ]
+ },
+ "That is not a link. Paste a video address (https://…).": {
+  "where": [
+   "index.html:2760"
+  ]
+ },
+ "The \"Save as\" window will suggest the name \"{name}\".": {
+  "where": [
+   "index.html:2038"
+  ]
+ },
+ "The file will be named \"{name}\".": {
+  "where": [
+   "index.html:2040"
+  ]
+ },
+ "The install could not be started. Try again.": {
+  "where": [
+   "index.html:5352"
+  ]
+ },
+ "The install of {tool} did not finish: {why}.": {
+  "where": [
+   "index.html:4725"
+  ]
+ },
+ "The problem may also be ours: Report a problem is on About.": {
+  "where": [
+   "index.html:3745"
+  ]
+ },
+ "The programs list could not be refreshed: the last one is shown.": {
+  "where": [
+   "index.html:4559",
+   "index.html:4784"
+  ]
+ },
+ "The update did not change {tool}: {version} is kept.": {
+  "where": [
+   "index.html:4726"
+  ]
+ },
+ "The update did not finish: no answer after 30 minutes.": {
+  "where": [
+   "index.html:5339"
+  ]
+ },
+ "The update did not finish: {why}.": {
+  "where": [
+   "index.html:5338"
+  ]
+ },
+ "The update of {tool} could not be followed. Look at Programs.": {
+  "where": [
+   "index.html:4813"
+  ]
+ },
+ "The update of {tool} did not finish: {why}.": {
+  "where": [
+   "index.html:4724"
+  ]
+ },
+ "The update of {tool} gave no answer after 30 minutes.": {
+  "where": [
+   "index.html:4822"
+  ]
+ },
+ "This link failed last time with {tool}.": {
+  "where": [
+   "index.html:1960"
+  ]
+ },
+ "This program needs Python: see Programs.": {
+  "where": [
+   "index.html:5359"
+  ]
+ },
+ "This short link could not be opened. If the download fails, paste the full link.": {
+  "where": [
+   "index.html:1129"
+  ]
+ },
+ "TikTokDownloader's author no longer maintains the part that signs Douyin's requests (its own README, 2026). If Douyin changed it, an update will not fix this.": {
+  "where": [
+   "index.html:4889"
+  ]
+ },
+ "Tip: if {tool} is refused, open {site} once with the button below. No log-in needed.": {
+  "where": [
+   "index.html:2301"
+  ]
+ },
+ "Tip: if {tool} is refused, open {site} once. No log-in needed.": {
+  "where": [
+   "index.html:2300"
+  ]
+ },
+ "title not read": {
+  "where": [
+   "index.html:5790"
+  ]
+ },
+ "To try {tool}, choose it above.": {
+  "where": [
+   "index.html:2407"
+  ]
+ },
+ "Try a newer test version": {
+  "where": [
+   "index.html:3183",
+   "index.html:4873"
+  ]
+ },
+ "Try anyway": {
+  "where": [
+   "index.html:1965"
+  ]
+ },
+ "Try updating {tool} first.": {
+  "where": [
+   "index.html:3116"
+  ]
+ },
+ "Try with {tool}": {
+  "where": [
+   "index.html:3177"
+  ]
+ },
+ "Turn them on in the Sites page.": {
+  "where": [
+   "index.html:2294"
+  ]
+ },
+ "unknown error": {
+  "where": [
+   "index.html:4723"
+  ]
+ },
+ "Unknown title · {link}": {
+  "where": [
+   "index.html:3666"
+  ]
+ },
+ "Update all": {
+  "where": [
+   "index.html:1094"
+  ]
+ },
+ "Update all ({n})": {
+  "where": [
+   "index.html:4696"
+  ]
+ },
+ "Update failed. Try again": {
+  "where": [
+   "index.html:4812",
+   "index.html:4826",
+   "index.html:5333",
+   "index.html:5337"
+  ]
+ },
+ "Update {tool}": {
+  "where": [
+   "index.html:1971"
+  ]
+ },
+ "Update {tool} and retry": {
+  "where": [
+   "index.html:3180"
+  ]
+ },
+ "Updates ready: {list}.": {
+  "where": [
+   "index.html:4710"
+  ]
+ },
+ "Updating {list}…": {
+  "where": [
+   "index.html:4709"
+  ]
+ },
+ "updating…": {
+  "where": [
+   "index.html:4801"
+  ]
+ },
+ "Updating…": {
+  "where": [
+   "index.html:5330"
+  ]
+ },
+ "Using the link you copied.": {
+  "where": [
+   "index.html:5447"
+  ],
+  "other": "Using the {n} links you copied."
+ },
+ "Using {chosen}: {usual}, the usual program for {site}, needs you to be logged in to {site}, and log-ins are switched off in the Sites page.": {
+  "where": [
+   "index.html:2342"
+  ]
+ },
+ "Using {chosen}: {usual}, the usual program for {site}, needs you to be logged in to {site}.": {
+  "where": [
+   "index.html:2343"
+  ]
+ },
+ "Using {used}: {usual} is not installed": {
+  "where": [
+   "index.html:6192"
+  ]
+ },
+ "Using {used}: {usual} needs a log-in": {
+  "where": [
+   "index.html:6191"
+  ]
+ },
+ "Video {n}": {
+  "where": [
+   "index.html:3489"
+  ]
+ },
+ "Videos not read yet come at their best size, without subtitles.": {
+  "where": [
+   "index.html:5658"
+  ]
+ },
+ "Videos not read yet come at their best size.": {
+  "where": [
+   "index.html:5659"
+  ]
+ },
+ "Videos not read yet come without subtitles.": {
+  "where": [
+   "index.html:5660"
+  ]
+ },
+ "Videos work without a log-in. Photos and stories need gallery-dl and your Instagram log-in.": {
+  "where": [
+   "index.html:2328"
+  ]
+ },
+ "Waiting": {
+  "where": [
+   "index.html:3330",
+   "index.html:3460",
+   "index.html:4139"
+  ]
+ },
+ "Waiting for the title…": {
+  "where": [
+   "index.html:5555"
+  ]
+ },
+ "Waiting: its program updates first": {
+  "where": [
+   "index.html:3330"
+  ]
+ },
+ "Working…": {
+  "where": [
+   "index.html:3369"
+  ]
+ },
+ "You are logged in now: press “Read again” to read the link with your log-in.": {
+  "where": [
+   "index.html:2266"
+  ]
+ },
+ "You get: {what}": {
+  "where": [
+   "index.html:2077"
+  ]
+ },
+ "You'll choose a folder: {tool} names the file.": {
+  "where": [
+   "index.html:2035"
+  ]
+ },
+ "Your copied link is in the box. Press Continue.": {
+  "where": [
+   "index.html:5439"
+  ],
+  "other": "Your {n} copied links are in the box. Press Continue."
+ },
+ "Your downloads will appear here.": {
+  "where": [
+   "index.html:1337"
+  ]
+ },
+ "Your saved {site} log-in has passed its date: logging in again may help.": {
+  "where": [
+   "index.html:2984"
+  ]
+ },
+ "Your visit to {site} is saved, but log-ins are switched off.": {
+  "where": [
+   "index.html:2292"
+  ]
+ },
+ "Your {site} log-in is saved, but log-ins are switched off.": {
+  "where": [
+   "index.html:2293"
+  ]
+ },
+ "{action}: {name}": {
+  "where": [
+   "index.html:3777"
+  ]
+ },
+ "{app} could not check for a newer {tool}.": {
+  "where": [
+   "index.html:3089"
+  ]
+ },
+ "{app} did not answer. Restart {app}.": {
+  "where": [
+   "index.html:5418"
+  ]
+ },
+ "{app} does not download {site}.": {
+  "where": [
+   "index.html:2803",
+   "index.html:6131"
+  ]
+ },
+ "{app} does not know this error.": {
+  "where": [
+   "index.html:3110"
+  ]
+ },
+ "{app} gave an answer this page cannot read ({code}). Reload the page (F5).": {
+  "where": [
+   "index.html:1812"
+  ]
+ },
+ "{app} got no answer while reading the title.": {
+  "where": [
+   "index.html:2986"
+  ]
+ },
+ "{app} only shows which programs have a newer version.": {
+  "where": [
+   "index.html:4896"
+  ]
+ },
+ "{app} restarted. Reload this page (F5)": {
+  "where": [
+   "index.html:4621"
+  ]
+ },
+ "{app} restarted. Reload this page (F5) to continue.": {
+  "where": [
+   "index.html:1808"
+  ]
+ },
+ "{app} stopped answering": {
+  "where": [
+   "index.html:5948"
+  ]
+ },
+ "{app} stopped answering. Close it and open it again.": {
+  "where": [
+   "index.html:1803"
+  ]
+ },
+ "{app} was closed during this download.": {
+  "where": [
+   "index.html:3625"
+  ]
+ },
+ "{done} of {total} added, then {app} stopped answering.": {
+  "where": [
+   "index.html:1856"
+  ]
+ },
+ "{done} of {total} done": {
+  "where": [
+   "index.html:3502"
+  ]
+ },
+ "{done} of {total} downloads continue.": {
+  "where": [
+   "index.html:4293"
+  ]
+ },
+ "{done} of {total} downloads started again.": {
+  "where": [
+   "index.html:4315"
+  ]
+ },
+ "{done} of {total} started again, then {app} stopped answering.": {
+  "where": [
+   "index.html:4277"
+  ]
+ },
+ "{link}: the same video as link {n}.": {
+  "where": [
+   "index.html:6072"
+  ]
+ },
+ "{m} min {s} s": {
+  "where": [
+   "index.html:3416"
+  ]
+ },
+ "{name} (automatic)": {
+  "where": [
+   "index.html:5873"
+  ]
+ },
+ "{name} and {n} more": {
+  "where": [
+   "index.html:3661"
+  ]
+ },
+ "{name} {n}": {
+  "where": [
+   "index.html:4173"
+  ]
+ },
+ "{name}: download failed.": {
+  "where": [
+   "index.html:4045"
+  ]
+ },
+ "{name}: download finished.": {
+  "where": [
+   "index.html:4044"
+  ]
+ },
+ "{name}: nothing was downloaded.": {
+  "where": [
+   "index.html:4044"
+  ]
+ },
+ "{n} download added.": {
+  "where": [
+   "index.html:6419",
+   "index.html:6507"
+  ],
+  "other": "{n} downloads added."
+ },
+ "{n} download continues.": {
+  "where": [
+   "index.html:4290"
+  ],
+  "other": "{n} downloads continue."
+ },
+ "{n} download did not finish when {app} closed.": {
+  "where": [
+   "index.html:4222"
+  ],
+  "other": "{n} downloads did not finish when {app} closed."
+ },
+ "{n} download started again.": {
+  "where": [
+   "index.html:4312"
+  ],
+  "other": "{n} downloads started again."
+ },
+ "{n} download stopped.": {
+  "where": [
+   "index.html:6523"
+  ],
+  "other": "{n} downloads stopped."
+ },
+ "{n} failed": {
+  "where": [
+   "index.html:3503"
+  ]
+ },
+ "{n} file": {
+  "where": [
+   "index.html:3311",
+   "index.html:3505"
+  ],
+  "other": "{n} files"
+ },
+ "{n} file so far": {
+  "where": [
+   "index.html:3504"
+  ],
+  "other": "{n} files so far"
+ },
+ "{n} items: you get all {n}": {
+  "where": [
+   "index.html:3018"
+  ]
+ },
+ "{n} kbps": {
+  "where": [
+   "index.html:2578",
+   "index.html:3671",
+   "index.html:5834",
+   "index.html:6283"
+  ]
+ },
+ "{n} link": {
+  "where": [
+   "index.html:6174"
+  ],
+  "other": "{n} links"
+ },
+ "{n} link left out is back in the box: press Read to add it.": {
+  "where": [
+   "index.html:6438"
+  ],
+  "other": "{n} links left out are back in the box: press Read to add them."
+ },
+ "{n} link was given twice: added once.": {
+  "where": [
+   "index.html:6146"
+  ],
+  "other": "{n} links were given twice: added once."
+ },
+ "{n} link was left out: paste it again.": {
+  "where": [
+   "index.html:6413",
+   "index.html:6504"
+  ],
+  "other": "{n} links were left out: paste them again."
+ },
+ "{n} links left out: {max} at most at once. Paste the rest after.": {
+  "where": [
+   "index.html:6144"
+  ]
+ },
+ "{n} part": {
+  "where": [
+   "index.html:6172"
+  ],
+  "other": "{n} parts"
+ },
+ "{n} part of the video added, one row each.": {
+  "where": [
+   "index.html:6417"
+  ],
+  "other": "{n} parts of the video added, one row each."
+ },
+ "{n} unfinished piece of this download is still in your folder.": {
+  "where": [
+   "index.html:3635"
+  ],
+  "other": "{n} unfinished pieces of this download are still in your folder."
+ },
+ "{n} update ready": {
+  "where": [
+   "index.html:4699"
+  ],
+  "other": "{n} updates ready"
+ },
+ "{n} video": {
+  "where": [
+   "index.html:6173",
+   "index.html:6174"
+  ],
+  "other": "{n} videos"
+ },
+ "{n} video of the playlist added, one row each.": {
+  "where": [
+   "index.html:6418"
+  ],
+  "other": "{n} videos of the playlist added, one row each."
+ },
+ "{n} videos left out: {max} at most when choosing for each video.": {
+  "where": [
+   "index.html:6151"
+  ]
+ },
+ "{n} videos, one row each: the list may be slow.": {
+  "where": [
+   "index.html:6157"
+  ]
+ },
+ "{reader} could not read the title. {tool} reads it when it downloads.": {
+  "where": [
+   "index.html:1985"
+  ]
+ },
+ "{site} asks for an account. Logging in may help.": {
+  "where": [
+   "index.html:2315"
+  ]
+ },
+ "{site} needs {tool}, not installed yet.": {
+  "where": [
+   "index.html:2458"
+  ]
+ },
+ "{site} refused this video, even with your {site} log-in.": {
+  "where": [
+   "index.html:2002"
+  ]
+ },
+ "{site}'s cookies from the log-in window are saved, but {app} cannot check a log-in yet. Download uses them.": {
+  "where": [
+   "index.html:2273"
+  ]
+ },
+ "{size} GB": {
+  "where": [
+   "index.html:3392"
+  ]
+ },
+ "{size} MB": {
+  "where": [
+   "index.html:2454"
+  ]
+ },
+ "{size} so far": {
+  "where": [
+   "index.html:3406"
+  ]
+ },
+ "{size}/s": {
+  "where": [
+   "index.html:3411"
+  ]
+ },
+ "{step}…": {
+  "where": [
+   "index.html:3357"
+  ]
+ },
+ "{s} s": {
+  "where": [
+   "index.html:3415"
+  ]
+ },
+ "{time} left": {
+  "where": [
+   "index.html:3376"
+  ]
+ },
+ "{time} of {minutes} min": {
+  "where": [
+   "index.html:3345"
+  ]
+ },
+ "{tool} ({size})": {
+  "where": [
+   "index.html:2453"
+  ]
+ },
+ "{tool} comes with it.": {
+  "where": [
+   "index.html:2459"
+  ]
+ },
+ "{tool} could not read this link.": {
+  "where": [
+   "index.html:2987"
+  ]
+ },
+ "{tool} installed.": {
+  "where": [
+   "index.html:4728"
+  ]
+ },
+ "{tool} installed: {version}.": {
+  "where": [
+   "index.html:4727"
+  ]
+ },
+ "{tool} is already the newest version.": {
+  "where": [
+   "index.html:3084"
+  ]
+ },
+ "{tool} is not installed yet. Every download needs it.": {
+  "where": [
+   "index.html:2460"
+  ]
+ },
+ "{tool} is not installed. Paste this link alone to install it.": {
+  "where": [
+   "index.html:6019"
+  ]
+ },
+ "{tool} is reading the post. This takes about 20 seconds…": {
+  "where": [
+   "index.html:2942"
+  ]
+ },
+ "{tool} is up to date. Its test version may help.": {
+  "where": [
+   "index.html:3114"
+  ]
+ },
+ "{tool} is up to date. Try again in a few days.": {
+  "where": [
+   "index.html:2013",
+   "index.html:3115"
+  ]
+ },
+ "{tool} makes no MP3.": {
+  "where": [
+   "index.html:2394"
+  ]
+ },
+ "{tool} names the file from the post's text, or \"{name}\" if it has none.": {
+  "where": [
+   "index.html:2042"
+  ]
+ },
+ "{tool} needs Python, which is not on this PC. See the Programs page.": {
+  "where": [
+   "index.html:4720"
+  ]
+ },
+ "{tool} needs you to be logged in to {site}.": {
+  "where": [
+   "index.html:2317"
+  ]
+ },
+ "{tool} now uses its Preview version ({version}).": {
+  "where": [
+   "index.html:4730"
+  ]
+ },
+ "{tool} now uses its Stable version ({version}).": {
+  "where": [
+   "index.html:4731"
+  ]
+ },
+ "{tool} says this needs a log-in.": {
+  "where": [
+   "index.html:3094"
+  ]
+ },
+ "{tool} updated: {before} → {after}.": {
+  "where": [
+   "index.html:4732"
+  ]
+ },
+ "{tool} → Preview version": {
+  "where": [
+   "index.html:4667"
+  ]
+ },
+ "{tool} → Stable version": {
+  "where": [
+   "index.html:4668"
+  ]
+ },
+ "“Same for all” takes the whole playlist.": {
+  "where": [
+   "index.html:6152"
+  ]
+ },
+ "“{text}”: not a link.": {
+  "where": [
+   "index.html:6257"
+  ]
+ },
+ "…and {n} more videos": {
+  "where": [
+   "index.html:6235"
+  ]
+ },
+ "…and {n} more videos (not ticked)": {
+  "where": [
+   "index.html:6236"
+  ]
+ }
+}
