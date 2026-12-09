@@ -25,7 +25,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from . import commands, console, cookies, dialogs, explain, login, needs, notify, runners, signs, toolservers, tools, ytdlp
+from . import commands, console, cookies, dialogs, explain, login, needs, notify, runners, signs, texts, toolservers, tools, ytdlp
 from .config import APP_NAME, APP_REPO, APP_VERSION
 from .detect import Detection, detect
 from .jobs import DONE, ERROR, Queue, SameNameBusy, SameVideoBusy, TargetInUse, target_clashes
@@ -183,6 +183,11 @@ def load_settings() -> dict:
         # A Windows message when a download ends and the window is not in
         # front (Phase 2 item 6). On by default; some people dislike them.
         "notify_done": bool(stored.get("notify_done", True)),
+        # The app's language (the roadmap's step 1, 2026-12-09): English
+        # only until a second table exists; "pseudo" is the test language,
+        # set by hand in settings.json, never offered.
+        "language": stored.get("language") if stored.get("language")
+                    in (*texts.LANGUAGES, texts.TEST_LANGUAGE) else "en",
     }
 
 
@@ -1008,6 +1013,14 @@ class Handler(BaseHTTPRequestHandler):
             page = (page.replace("__APP_TOKEN__", TOKEN).replace("__APP_NAME__", APP_NAME)
                     .replace("__APP_VERSION__", APP_VERSION)
                     .replace("__APP_REPO__", APP_REPO))
+            # The texts last: a translation is data, never read for the
+            # names above. Every "<" is written <, so no text can end
+            # the script ("</script>") or open a comment ("<!--").
+            problem = texts.set_language(load_settings()["language"])
+            if problem:
+                console.add("texts", problem, "err")
+            page = page.replace("__APP_TEXTS__", json.dumps(texts.page_table(), ensure_ascii=False)
+                                .replace("<", "\\u003c"))
             self._send(page.encode("utf-8"), "text/html; charset=utf-8")
             return
 
@@ -1764,6 +1777,10 @@ def start_background(port: int = 8777,
     keeps the main thread for itself, so starting must not block.
     """
     httpd = httpd or claim(port)
+    # The language before any sentence is made (a page load sets it again).
+    problem = texts.set_language(load_settings()["language"])
+    if problem:
+        console.add("texts", problem, "err")
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd, f"http://127.0.0.1:{httpd.server_address[1]}/"
 
