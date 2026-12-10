@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Callable
 
 from .paths import BIN_DIR, DATA_DIR, ensure_dirs
+from .texts import N, tr, tr_n
 
 CACHE_FILE = DATA_DIR / "tools.json"
 _cache_lock = threading.RLock()
@@ -117,17 +118,17 @@ class ToolSpec:
 
 SPECS: tuple[ToolSpec, ...] = (
     ToolSpec("yt-dlp", "yt-dlp", "yt-dlp/yt-dlp", "exe",
-             what_for="Downloads from almost every site.", essential=True,
+             what_for=N("Downloads from almost every site."), essential=True,
              exe_name="yt-dlp.exe", asset_keywords=("yt-dlp.exe",),
              requires=("FFmpeg",),       # for MP3, and to join video with sound
              # Read 2026-10-21: its latest release holds a plain yt-dlp.exe.
              preview_repo="yt-dlp/yt-dlp-nightly-builds",
              licence="Unlicense", licence_url="https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE",
              report_alone=True,
-             report_ask="First update yt-dlp, then try the link with yt-dlp -v in the Console."),
+             report_ask=N("First update yt-dlp, then try the link with yt-dlp -v in the Console.")),
 
     ToolSpec("ffmpeg", "FFmpeg", "GyanD/codexffmpeg", "zip",
-             what_for="Makes MP3s, and joins picture and sound.", essential=True,
+             what_for=N("Makes MP3s, and joins picture and sound."), essential=True,
              exe_name="ffmpeg.exe", asset_keywords=("essentials_build.zip",),
              asset_exclude=("shared",), extract_only=("ffmpeg.exe", "ffprobe.exe"),
              # The build's repository has no licence file (GitHub: 404); the
@@ -136,19 +137,19 @@ SPECS: tuple[ToolSpec, ...] = (
              licence="GPL-3.0 or later", licence_url="https://ffmpeg.org/legal.html", homepage="https://ffmpeg.org"),
 
     ToolSpec("n-m3u8dl-re", "N_m3u8DL-RE", "nilaoda/N_m3u8DL-RE", "zip",
-             what_for="Stream links (.m3u8, .mpd).",
+             what_for=N("Stream links (.m3u8, .mpd)."),
              exe_name="N_m3u8DL-RE.exe", asset_keywords=("win-x64",),
              extract_only=("N_m3u8DL-RE.exe",),
              licence="MIT", licence_url="https://github.com/nilaoda/N_m3u8DL-RE/blob/main/LICENSE",
              report_alone=True,
-             report_ask="First try the link with N_m3u8DL-RE --log-level DEBUG in the Console."),
+             report_ask=N("First try the link with N_m3u8DL-RE --log-level DEBUG in the Console.")),
 
     # No command line at all: `--help` opens a language menu (checked 2026-09-21).
     # version_args empty = never start it just to read a version.
     ToolSpec("tiktokdownloader", "TikTokDownloader", "JoeanAmier/TikTokDownloader", "zip",
              # "without the watermark" until 2026-09-25: on the same TikTok
              # video neither this tool nor yt-dlp had one (decision 38).
-             what_for="TikTok and Douyin.",
+             what_for=N("TikTok and Douyin."),
              # "X64": the release has an ARM64 twin, listed first -- with
              # "Windows" alone, Update fetched the ARM64 build (found by the
              # silent-failure hunt, 2026-10-18; both names read from the 5.8
@@ -156,56 +157,56 @@ SPECS: tuple[ToolSpec, ...] = (
              exe_name="DouK-Downloader.exe", asset_keywords=("Windows", "X64"),
              version_args=(),
              licence="GPL-3.0", licence_url="https://github.com/JoeanAmier/TikTokDownloader/blob/master/license",
-             report_ask="Paste this row's report, and say what you expected.", report_form_lang="Chinese"),
+             report_ask=N("Paste this row's report, and say what you expected."), report_form_lang=N("Chinese")),
 
     # The same author's Kuaishou tool, driven the same way (by its server).
     # Its program is called `main.exe`; the release has an ARM64 twin, hence
     # "x64" (file names read from the 1.6 release, 2026-09-23). Never started
     # for a version: without `api` it opens its own menu.
     ToolSpec("ks-downloader", "KS-Downloader", "JoeanAmier/KS-Downloader", "zip",
-             what_for="Kuaishou.",
+             what_for=N("Kuaishou."),
              exe_name="main.exe", asset_keywords=("Windows", "X64"),
              version_args=(),
              licence="GPL-3.0", licence_url="https://github.com/JoeanAmier/KS-Downloader/blob/master/LICENSE",
-             report_ask="Paste this row's report, and say what you expected.", report_form_lang="Chinese"),
+             report_ask=N("Paste this row's report, and say what you expected."), report_form_lang=N("Chinese")),
 
     # Ships two programs; the plain one is the command-line one. Without
     # exe_name we picked XHS-Downloader-GUI.exe, the graphical one.
     ToolSpec("xhs-downloader", "XHS-Downloader", "JoeanAmier/XHS-Downloader", "zip",
-             what_for="Xiaohongshu, video and photos.",
+             what_for=N("Xiaohongshu, video and photos."),
              # "X64" for the same reason as TikTokDownloader (2.8 release).
              exe_name="XHS-Downloader.exe", asset_keywords=("Windows", "X64"),
              licence="GPL-3.0", licence_url="https://github.com/JoeanAmier/XHS-Downloader/blob/master/LICENSE",
-             report_ask="Paste this row's report, and say what you expected.", report_form_lang="Chinese"),
+             report_ask=N("Paste this row's report, and say what you expected."), report_form_lang=N("Chinese")),
 
     ToolSpec("streamlink", "Streamlink", "streamlink/windows-builds", "zip",
-             what_for="Records live streams.",
+             what_for=N("Records live streams."),
              exe_name="streamlink.exe", asset_keywords=(".zip",),
              # The program's own licence; its Windows builds' repository has
              # the same one (both BSD-2-Clause, read 2026-11-21).
              licence="BSD-2-Clause", licence_url="https://github.com/streamlink/streamlink/blob/master/LICENSE",
              issues_repo="streamlink/streamlink", report_alone=True,
-             report_ask="First try the link with streamlink --loglevel debug in the Console."),
+             report_ask=N("First try the link with streamlink --loglevel debug in the Console.")),
 
     ToolSpec("gallery-dl", "gallery-dl", "mikf/gallery-dl", "pip",
-             what_for="Instagram and Pinterest photos and videos.",
+             what_for=N("Instagram and Pinterest photos and videos."),
              pip_name="gallery-dl", module="gallery_dl", needs_python=True,
              requires=("Python",),
              licence="GPL-2.0", licence_url="https://github.com/mikf/gallery-dl/blob/master/LICENSE",
              report_alone=True,
-             report_ask="First try the link with gallery-dl -v in the Console."),
+             report_ask=N("First try the link with gallery-dl -v in the Console.")),
 
     # The second Bilibili tool, the user's choice 2026-11-09: with a log-in
     # it saved the whole 1080p video where yt-dlp's "Best" got a file
     # Bilibili's main server cuts. Needs Python 3.11 or newer (its own
     # "Requires-Python", read from 2.3.1).
     ToolSpec("yutto", "yutto", "yutto-dev/yutto", "pip",
-             what_for="Bilibili: 1080p with your log-in, 480p without.",
+             what_for=N("Bilibili: 1080p with your log-in, 480p without."),
              pip_name="yutto", module="yutto", needs_python=True,
              python_min=(3, 11), requires=("Python",),
              licence="GPL-3.0", licence_url="https://github.com/yutto-dev/yutto/blob/main/LICENSE",
              report_alone=True,
-             report_ask="First check your internet, then try the link with yutto --debug in the Console.", report_form_lang="Chinese"),
+             report_ask=N("First check your internet, then try the link with yutto --debug in the Console."), report_form_lang=N("Chinese")),
 
 )
 
@@ -298,7 +299,7 @@ def install_python_with_winget(timeout: float = 1800) -> dict:
     so Windows asks, not us.
     """
     if not has_winget():
-        return {"ok": False, "error": "winget is not on this PC"}
+        return {"ok": False, "error": tr("winget is not on this PC")}
     try:
         finished = subprocess.run(
             ["winget", "install", "--id", WINGET_PYTHON_ID, "--exact",
@@ -310,10 +311,11 @@ def install_python_with_winget(timeout: float = 1800) -> dict:
             timeout=timeout, creationflags=_NO_WINDOW,
         )
     except subprocess.TimeoutExpired:
-        return {"ok": False, "error": f"Windows took more than {int(timeout // 60)} minutes and was "
-                                      "stopped. Try again, or download Python yourself"}
+        return {"ok": False, "error": tr("Windows took more than {minutes} minutes and was "
+                                         "stopped. Try again, or download Python yourself",
+                                         minutes=int(timeout // 60))}
     except Exception as exc:
-        return {"ok": False, "error": f"winget could not run ({type(exc).__name__}: {exc})"}
+        return {"ok": False, "error": tr("winget could not run ({why})", why=f"{type(exc).__name__}: {exc}")}
 
     if find_python():
         return {"ok": True, "error": ""}
@@ -322,12 +324,12 @@ def install_python_with_winget(timeout: float = 1800) -> dict:
         # afterwards: the page said "Not installed: Successfully installed"
         # (silent-failure hunt, 2026-11-22).
         return {"ok": False, "installed": True,
-                "error": "Windows installed Python. Close and open Teleloadzai so it can use it."}
+                "error": tr("Windows installed Python. Close and open {app} so it can use it.")}
     tail = (finished.stdout or finished.stderr or "").strip().splitlines()
     return {
         "ok": False,
         # A new PATH only reaches programs started afterwards.
-        "error": tail[-1][:200] if tail else "Python still not found. Restart Teleloadzai.",
+        "error": tail[-1][:200] if tail else tr("Python still not found. Restart {app}."),
     }
 
 
@@ -585,13 +587,14 @@ def _github_problem(exc: Exception) -> str:
         if exc.code in (403, 429) and headers.get("X-RateLimit-Remaining") == "0":
             try:
                 opens = datetime.fromtimestamp(int(headers.get("X-RateLimit-Reset", "")))
-                return f"GitHub's hourly limit is used up (it opens again at {opens:%H:%M})"
+                return tr("GitHub's hourly limit is used up (it opens again at {time})",
+                          time=f"{opens:%H:%M}")
             except (TypeError, ValueError, OSError):
-                return "GitHub's hourly limit is used up (try again in an hour)"
-        return f"GitHub answered with an error (HTTP {exc.code})"   # no cause guessed (decision 38)
+                return tr("GitHub's hourly limit is used up (try again in an hour)")
+        return tr("GitHub answered with an error (HTTP {code})", code=exc.code)   # no cause guessed (decision 38)
     if isinstance(exc, ValueError):         # json.JSONDecodeError, a cut answer
-        return "GitHub's answer could not be read"
-    return f"cannot reach GitHub ({type(exc).__name__})"
+        return tr("GitHub's answer could not be read")
+    return tr("cannot reach GitHub ({why})", why=type(exc).__name__)
 
 
 def latest_release(tool_id: str, force: bool = False,
@@ -625,10 +628,10 @@ def latest_release(tool_id: str, force: bool = False,
         # age limit: a check (1 h) marked it, the Programs list (6 h) took
         # the mark away, and "already the newest version" came back (round 15).
         if _failed_lately(entry) and _failed_since_answer(entry):
-            kept["stale"] = "cannot reach GitHub (tried less than an hour ago)"
+            kept["stale"] = tr("cannot reach GitHub (tried less than an hour ago)")
         return kept
     if not force and _failed_lately(entry):
-        return {"error": "cannot reach GitHub (tried less than an hour ago)"}
+        return {"error": tr("cannot reach GitHub (tried less than an hour ago)")}
 
     try:
         request = urllib.request.Request(
@@ -657,7 +660,7 @@ def latest_release(tool_id: str, force: bool = False,
     if tool.kind != "pip":
         asset = _pick_asset(tool, data.get("assets") or [])
         if asset is None:
-            return {"error": f"no Windows file in the {tool.name} release"}
+            return {"error": tr("no Windows file in the {tool} release", tool=tool.name)}
         found["url"], found["size"] = asset["browser_download_url"], asset.get("size", 0)
 
     # The entry is merged, not replaced: replacing it dropped the cached
@@ -702,7 +705,12 @@ def _pick_asset(tool: ToolSpec, assets: list[dict]) -> dict | None:
 # --------------------------------------------------------------------------
 
 class InstallError(RuntimeError):
-    pass
+    """`why`: a code word for our own code ("gone", "held"), never the sentence:
+    the sentence is in the user's language."""
+
+    def __init__(self, words: str, why: str = "") -> None:
+        super().__init__(words)
+        self.why = why
 
 
 DOWNLOAD_TRIES = 3
@@ -737,12 +745,13 @@ def _download(url: str, target: Path, on_progress: ProgressFn | None, label: str
                             on_progress(label, int(done * 100 / total))
 
             if total and done < total:
-                raise InstallError(f"received {done} bytes out of {total}")
+                raise InstallError(tr("received {done} bytes out of {total}", done=done, total=total))
             # The release's own size, from GitHub: with no Content-Length a
             # cut yt-dlp.exe (8 KB, a valid header) replaced the working one
             # and the row said "Updated" (round 30, probed).
             if expected and done != expected:
-                raise InstallError(f"received {done} bytes, the release has {expected}")
+                raise InstallError(tr("received {done} bytes, the release has {total}",
+                                      done=done, total=expected))
 
             if on_progress:
                 on_progress(label, 100)
@@ -759,16 +768,17 @@ def _download(url: str, target: Path, on_progress: ProgressFn | None, label: str
                 pass
             if attempt < DOWNLOAD_TRIES:
                 if on_progress:
-                    on_progress(f"{label} · connection lost, trying again "
-                                f"({attempt + 1} of {DOWNLOAD_TRIES})", 0)
+                    on_progress(tr("{step} · connection lost, trying again ({this} of {total})",
+                                   step=label, this=attempt + 1, total=DOWNLOAD_TRIES), 0)
                 time.sleep(2 * attempt)
 
     # Windows' sentence for the reason, not Python's whole object ("<urlopen
     # error [WinError 10054] ...>" reached the row, round 9 of the hunt).
     reason = getattr(last_error, "reason", last_error)
     why = getattr(reason, "strerror", None) or str(reason) or type(last_error).__name__
-    raise InstallError(f"the download broke off {DOWNLOAD_TRIES} times ({why}). "
-                       "Check the internet connection and try again")
+    raise InstallError(tr("the download broke off {times} times ({why}). "
+                          "Check the internet connection and try again",
+                          times=DOWNLOAD_TRIES, why=why))
 
 
 # One FFmpeg install at a time: two tools installed at once on a PC without
@@ -785,7 +795,7 @@ def _ffmpeg_turn(on_progress: ProgressFn | None):
     owning it, and every later FFmpeg install waited forever -- round 27.)"""
     if not _ffmpeg_lock.acquire(blocking=False):
         if on_progress:
-            on_progress("waiting for FFmpeg's install to finish", 5)
+            on_progress(tr("waiting for FFmpeg's install to finish"), 5)
         _ffmpeg_lock.acquire()
     try:
         yield
@@ -820,8 +830,8 @@ def _install(tool_id: str, on_progress: ProgressFn | None = None) -> str:
                 try:
                     install("ffmpeg", on_progress)
                 except InstallError as problem:
-                    raise InstallError(f"FFmpeg, which every download needs, could not be "
-                                       f"installed: {problem}") from problem
+                    raise InstallError(tr("FFmpeg, which every download needs, could not be "
+                                          "installed: {why}", why=problem)) from problem
 
     release: dict = {}
     if tool.kind == "pip":
@@ -843,7 +853,7 @@ def _install(tool_id: str, on_progress: ProgressFn | None = None) -> str:
         "installed_from", {"channel": channel(tool_id), "release": release.get("version", "")}))
 
     if on_progress:
-        on_progress("done", 100)
+        on_progress(tr("done"), 100)
     return installed_version(tool_id)
 
 
@@ -863,9 +873,9 @@ def _check_program(path: Path, tool: ToolSpec) -> None:
     except OSError as problem:
         # Not opened (gone, or held -- by an antivirus, for one) is not "not a
         # Windows program": Windows' reason is said instead (round 23).
-        raise InstallError(f"the downloaded {tool.name} could not be opened "
-                           f"(Windows says: {problem.strerror or problem}); "
-                           "the installed one was kept") from problem
+        raise InstallError(tr("the downloaded {tool} could not be opened (Windows says: {why}); "
+                              "the installed one was kept", tool=tool.name,
+                              why=problem.strerror or problem)) from problem
     try:
         start = struct.unpack_from("<I", head, 0x3C)[0]
         machine = struct.unpack_from("<H", head, start + 4)[0]
@@ -873,17 +883,18 @@ def _check_program(path: Path, tool: ToolSpec) -> None:
     except struct.error:
         is_program, machine = False, 0
     if not is_program:
-        raise InstallError(f"the downloaded {tool.name} is not a Windows program; "
-                           "the installed one was kept")
+        raise InstallError(tr("the downloaded {tool} is not a Windows program; "
+                              "the installed one was kept", tool=tool.name))
     if machine not in _RUNS_HERE:
-        raise InstallError(f"the downloaded {tool.name} is built for another kind of "
-                           f"processor (code {machine:#06x}); the installed one was kept")
+        raise InstallError(tr("the downloaded {tool} is built for another kind of "
+                              "processor (code {code}); the installed one was kept",
+                              tool=tool.name, code=f"{machine:#06x}"))
 
 
 def _install_exe(tool: ToolSpec, url: str, on_progress: ProgressFn | None, size: int = 0) -> None:
     target = BIN_DIR / tool.exe_name
     temporary = target.with_suffix(target.suffix + ".part")
-    _download(url, temporary, on_progress, f"downloading {tool.name}", size)
+    _download(url, temporary, on_progress, tr("downloading {tool}", tool=tool.name), size)
     try:
         _check_program(temporary, tool)
     except InstallError:
@@ -910,8 +921,9 @@ def _put_in_place(temporary: Path, target: Path, tool: ToolSpec) -> None:
             # The new file gone before it could be put in place (an antivirus
             # took it): Windows' bare "[WinError 2]" reached the row (round 36).
             # No cause given: none is known (decision 38).
-            raise InstallError(f"The new {tool.name} disappeared from the disk before it could be "
-                               "put in place. The installed one was kept: try again.") from None
+            raise InstallError(tr("The new {tool} disappeared from the disk before it could be "
+                                  "put in place. The installed one was kept: try again.",
+                                  tool=tool.name), why="gone") from None
     # The new file itself may be what is held (an antivirus scanning it): its
     # removal raised Windows' "[WinError 5] Access is denied", and the
     # sentences below were never said (final hunt, 2026-12-02).
@@ -919,15 +931,17 @@ def _put_in_place(temporary: Path, target: Path, tool: ToolSpec) -> None:
     try:
         temporary.unlink(missing_ok=True)
     except OSError:
-        raise InstallError(f"The new {tool.name} is held by another program and could not be "
-                           "put in place. The installed one was kept: try again in a moment.") from None
+        raise InstallError(tr("The new {tool} is held by another program and could not be "
+                              "put in place. The installed one was kept: try again in a moment.",
+                              tool=tool.name), why="held") from None
     # Our own daily check can hold it for minutes, not "a moment" (round 16).
     from . import paths
     if paths.quality_check_running():
-        raise InstallError(f"{tool.name} is in use by Teleloadzai's quality check, running "
-                           "right now. The installed one was kept: try again in a few minutes.")
-    raise InstallError(f"{tool.name} is in use by another program. "
-                       "The installed one was kept: try again in a moment.")
+        raise InstallError(tr("{tool} is in use by {app}'s quality check, running "
+                              "right now. The installed one was kept: try again in a few minutes.",
+                              tool=tool.name))
+    raise InstallError(tr("{tool} is in use by another program. "
+                          "The installed one was kept: try again in a moment.", tool=tool.name))
 
 
 def _install_zip(tool: ToolSpec, url: str, on_progress: ProgressFn | None, size: int = 0) -> None:
@@ -939,13 +953,14 @@ def _install_zip(tool: ToolSpec, url: str, on_progress: ProgressFn | None, size:
         try:
             old.rename(folder)
         except OSError as problem:
-            raise InstallError(
-                f"your {tool.name} is saved as bin\\{old.name} and could not be put back. "
-                f"Close Teleloadzai, rename that folder to {tool.id}, and try again.") from problem
+            raise InstallError(tr(
+                "your {tool} is saved as {folder} and could not be put back. "
+                "Close {app}, rename that folder to {name}, and try again.",
+                tool=tool.name, folder=f"bin\\{old.name}", name=tool.id)) from problem
     archive = BIN_DIR / f"{tool.id}.zip.part"
-    _download(url, archive, on_progress, f"downloading {tool.name}", size)
+    _download(url, archive, on_progress, tr("downloading {tool}", tool=tool.name), size)
     if on_progress:
-        on_progress(f"unpacking {tool.name}", 0)
+        on_progress(tr("unpacking {tool}", tool=tool.name), 0)
 
     # The working tool is never touched until its replacement is COMPLETE on
     # the disk. Until 2026-09-26 the old folder was deleted first and the new
@@ -965,7 +980,8 @@ def _install_zip(tool: ToolSpec, url: str, on_progress: ProgressFn | None, size:
                             shutil.copyfileobj(source, out)
                         taken.append((temporary, target))
                 if not taken:
-                    raise InstallError(f"{', '.join(tool.extract_only)} not found in the archive")
+                    raise InstallError(tr("{files} not found in the archive",
+                                          files=", ".join(tool.extract_only)))
                 for temporary, target in taken:
                     if target.suffix.lower() == ".exe":
                         _check_program(temporary, tool)
@@ -982,13 +998,17 @@ def _install_zip(tool: ToolSpec, url: str, on_progress: ProgressFn | None, size:
                         # not "in use" (round 37 of the hunt).
                         # ...and the new file itself held is not the installed one
                         # "in use" (round 25: the wrong file was named).
-                        why = (f"the new {target.name} disappeared from the disk before it could "
-                               "be put in place" if "disappeared" in str(problem)
-                               else f"the new {target.name} is held by another program"
-                               if "is held by another program" in str(problem)
-                               else f"{target.name} is in use by another program")
-                        raise InstallError(f"{', '.join(done)} {'was' if len(done) == 1 else 'were'} updated, "
-                                           f"but {why}. Update {tool.name} again in a moment.") from problem
+                        # Read from its code word, never from its sentence: that one is in
+                        # the user's language.
+                        why = (tr("the new {file} disappeared from the disk before it could "
+                                  "be put in place", file=target.name) if problem.why == "gone"
+                               else tr("the new {file} is held by another program", file=target.name)
+                               if problem.why == "held"
+                               else tr("{file} is in use by another program", file=target.name))
+                        raise InstallError(tr_n(
+                            len(done), "{files} was updated, but {why}. Update {tool} again in a moment.",
+                            "{files} were updated, but {why}. Update {tool} again in a moment.",
+                            files=", ".join(done), why=why, tool=tool.name)) from problem
                     done.append(target.name)
             else:
                 folder = BIN_DIR / tool.id
@@ -1008,25 +1028,27 @@ def _install_zip(tool: ToolSpec, url: str, on_progress: ProgressFn | None, size:
                         inside = any(Path(n).name.lower() == tool.exe_name.lower()
                                      for n in zipped.namelist())
                         raise InstallError(
-                            f"{tool.exe_name} was in the downloaded archive but is not on the disk "
-                            f"after unpacking (something on this PC removed it); the installed "
-                            f"{tool.name} was kept" if inside else
-                            f"{tool.exe_name} is not in the downloaded "
-                            f"archive; the installed {tool.name} was kept")
+                            tr("{file} was in the downloaded archive but is not on the disk "
+                               "after unpacking (something on this PC removed it); the installed "
+                               "{tool} was kept", file=tool.exe_name, tool=tool.name) if inside else
+                            tr("{file} is not in the downloaded archive; the installed {tool} "
+                               "was kept", file=tool.exe_name, tool=tool.name))
                     _check_program(program, tool)
                 if folder.exists() and old.exists():
                     # An older copy Windows would not let go: every update
                     # said "in use by another program", a cause not known
                     # (round 59).
-                    raise InstallError(f"an older copy, bin\\{old.name}, could not be deleted. "
-                                       f"The installed {tool.name} was kept: close Teleloadzai, "
-                                       "delete that folder, and try again.")
+                    raise InstallError(tr("an older copy, {folder}, could not be deleted. "
+                                          "The installed {tool} was kept: close {app}, "
+                                          "delete that folder, and try again.",
+                                          folder=f"bin\\{old.name}", tool=tool.name))
                 if folder.exists():
                     try:
                         folder.rename(old)          # fails cleanly if the tool is in use
                     except OSError as problem:      # said in words, not Windows' raw ones
-                        raise InstallError(f"{tool.name} is in use by another program. The "
-                                           "installed one was kept: try again in a moment.") from problem
+                        raise InstallError(tr("{tool} is in use by another program. The "
+                                              "installed one was kept: try again in a moment.",
+                                              tool=tool.name)) from problem
                 try:
                     fresh.rename(folder)
                 except OSError as problem:
@@ -1036,27 +1058,29 @@ def _install_zip(tool: ToolSpec, url: str, on_progress: ProgressFn | None, size:
                         except OSError:
                             # Its own error hid the first, and the program
                             # looked gone (round 58): where it is, said.
-                            raise InstallError(
-                                f"the new {tool.name} could not be put in place, and the "
-                                f"installed one could not be put back: it is saved as "
-                                f"bin\\{old.name}. Close Teleloadzai, rename that folder to "
-                                f"{tool.id}, and try again.") from problem
-                    raise InstallError(f"the new {tool.name} could not be put in place "
-                                       f"({problem.strerror or problem}). The installed one was "
-                                       "kept: try again in a moment.") from problem
+                            raise InstallError(tr(
+                                "the new {tool} could not be put in place, and the "
+                                "installed one could not be put back: it is saved as "
+                                "{folder}. Close {app}, rename that folder to "
+                                "{name}, and try again.", tool=tool.name,
+                                folder=f"bin\\{old.name}", name=tool.id)) from problem
+                    raise InstallError(tr("the new {tool} could not be put in place ({why}). The "
+                                          "installed one was kept: try again in a moment.",
+                                          tool=tool.name, why=problem.strerror or problem)) from problem
                 shutil.rmtree(old, ignore_errors=True)
     # Said in words, as every other install failure: these two reached the
     # Programs row as "BadZipFile: File is not a zip file" and "[Errno 28]"
     # (round 16 of the hunt). The working tool is untouched in both.
     except zipfile.BadZipFile as problem:
-        raise InstallError(f"the downloaded {tool.name} file is damaged or is not a zip "
-                           "(something on the network may have answered instead of GitHub). "
-                           "The installed one was kept: try again.") from problem
+        raise InstallError(tr("the downloaded {tool} file is damaged or is not a zip "
+                              "(something on the network may have answered instead of GitHub). "
+                              "The installed one was kept: try again.", tool=tool.name)) from problem
     except OSError as problem:
         if problem.errno != errno.ENOSPC and getattr(problem, "winerror", None) not in (39, 112):
             raise
-        raise InstallError(f"there is not enough space on the disk to unpack {tool.name}. "
-                           "The installed one was kept: free some space and try again.") from problem
+        raise InstallError(tr("there is not enough space on the disk to unpack {tool}. "
+                              "The installed one was kept: free some space and try again.",
+                              tool=tool.name)) from problem
     finally:
         # Each guarded: an antivirus still scanning the archive raised here,
         # in place of the install's own result -- a done update said
@@ -1071,7 +1095,7 @@ def _install_zip(tool: ToolSpec, url: str, on_progress: ProgressFn | None, size:
             shutil.rmtree(leftover, ignore_errors=True)
 
     if on_progress:
-        on_progress(f"unpacking {tool.name}", 100)
+        on_progress(tr("unpacking {tool}", tool=tool.name), 100)
 
 
 _PYTHON_VERSIONS: dict[str, tuple[float, tuple[int, ...]]] = {}
@@ -1110,13 +1134,13 @@ def _install_pip(tool: ToolSpec, on_progress: ProgressFn | None) -> None:
         # No button named: the "Install Python" block shows only when Python
         # is missing. A newly installed Python is seen after a restart (the
         # PATH Teleloadzai started with).
-        raise InstallError(
-            f"{tool.name} needs Python {need} or newer, and this PC has Python "
-            f"{'.'.join(map(str, have))}. Install a newer one from {PYTHON_DOWNLOAD_PAGE}, "
-            "then close and reopen Teleloadzai.")
+        raise InstallError(tr(
+            "{tool} needs Python {need} or newer, and this PC has Python {have}. "
+            "Install a newer one from {link}, then close and reopen {app}.",
+            tool=tool.name, need=need, have=".".join(map(str, have)), link=PYTHON_DOWNLOAD_PAGE))
     if not _pip_lock.acquire(blocking=False):
         if on_progress:
-            on_progress("waiting for another program's pip install to finish", 5)
+            on_progress(tr("waiting for another program's pip install to finish"), 5)
         _pip_lock.acquire()
     try:
         _install_pip_now(tool, python, on_progress)
@@ -1127,7 +1151,7 @@ def _install_pip(tool: ToolSpec, on_progress: ProgressFn | None) -> None:
 def _install_pip_now(tool: ToolSpec, python: str, on_progress: ProgressFn | None) -> None:
     """pip itself, with `_pip_lock` held by the caller."""
     if on_progress:
-        on_progress(f"installing {tool.name} with pip", 10)
+        on_progress(tr("installing {tool} with pip", tool=tool.name), 10)
 
     global _pip_running
     with _pylibs_lock:                  # waits only for a clean-up's file work
@@ -1143,8 +1167,9 @@ def _install_pip_now(tool: ToolSpec, python: str, on_progress: ProgressFn | None
         except subprocess.TimeoutExpired as problem:
             # Python's own words, with the whole command line, reached the
             # row (silent-failure hunt, 2026-11-22).
-            raise InstallError(f"pip took more than 15 minutes to install {tool.name} and was "
-                               "stopped. Check the internet connection and try again.") from problem
+            raise InstallError(tr("pip took more than 15 minutes to install {tool} and was "
+                                  "stopped. Check the internet connection and try again.",
+                                  tool=tool.name)) from problem
         if finished.returncode != 0:
             # pip's "[notice] A new release of pip…" comes after its error
             # (its version check runs at the end): never the reason (round 25).
@@ -1154,7 +1179,7 @@ def _install_pip_now(tool: ToolSpec, python: str, on_progress: ProgressFn | None
             # last line is the reason: that one, not the bare heading (round 26).
             errors = [line for line in last if line.lstrip().startswith("ERROR:")
                       and not line.strip().endswith("Exception:")]
-            raise InstallError((errors or last or ["pip failed"])[-1])
+            raise InstallError((errors or last or [tr("pip failed")])[-1])
         _drop_old_records()
     finally:
         with _pylibs_lock:
@@ -1559,14 +1584,14 @@ def status(tool_id: str, check_online: bool = True) -> dict:
     return {
         "id": tool.id,
         "name": tool.name,
-        "what_for": tool.what_for,
+        "what_for": tr(tool.what_for),
         "licence": tool.licence,
         "licence_url": tool.licence_url,
         # The failed row's report icon (model A, 2026-12-08): no sentence, no icon.
         "issues_url": f"https://github.com/{tool.issues_repo or tool.repo}/issues" if tool.report_ask else "",
-        "report_ask": tool.report_ask,
+        "report_ask": tr(tool.report_ask) if tool.report_ask else "",
         "report_alone": tool.report_alone,
-        "report_form_lang": tool.report_form_lang,
+        "report_form_lang": tr(tool.report_form_lang) if tool.report_form_lang else "",
         "project_url": tool.homepage or f"https://github.com/{tool.issues_repo or tool.repo}",
         "essential": tool.essential,
         "kind": tool.kind,
