@@ -31,6 +31,7 @@ from .detect import Detection, detect
 from .jobs import DONE, ERROR, Queue, SameNameBusy, SameVideoBusy, TargetInUse, target_clashes
 from .paths import DATA_DIR, DEFAULT_DOWNLOAD_DIR, WEB_DIR, ensure_dirs
 from .platforms import PLATFORMS, tool_name
+from .texts import tr, tr_n
 
 SETTINGS_FILE = DATA_DIR / "settings.json"
 _settings_lock = threading.Lock()
@@ -711,13 +712,19 @@ def _set_install(tool_id: str, **fields) -> None:
         _installs.setdefault(tool_id, {}).update(fields)
 
 
+def _short_version(text: str) -> str:
+    """The page's shortVersion: "0.6.0" out of "0.6.0+df70f0b3…"."""
+    number = re.search(r"\d+(?:\.\d+)+", text or "")
+    return number.group(0) if number else (text or "")[:24]
+
+
 def start_install(tool_id: str) -> dict:
     """Install one tool in the background so the window stays alive."""
     with _installs_lock:
         current = _installs.get(tool_id)
         if current and current.get("state") == "running":
             return dict(current)        # a copy: the live one changes while it is sent (round 25)
-        _installs[tool_id] = {"state": "running", "stage": "starting",
+        _installs[tool_id] = {"state": "running", "stage": tr("starting"),
                               "percent": 0, "error": ""}
 
     # The Console shows installs and updates too (the user, 2026-10-26): a
@@ -738,7 +745,8 @@ def start_install(tool_id: str) -> dict:
         updating = False
         try:
             updating = tools.status(tool_id, check_online=False)["installed"]
-            console.add(line_id, f"{'Updating' if updating else 'Installing'} {name}", "head")
+            console.add(line_id, tr("Updating {tool}", tool=name) if updating
+                        else tr("Installing {tool}", tool=name), "head")
             # Never while this tool downloads (decision 19): it waits, and
             # says so. Its new downloads do not start meanwhile.
             # Held FIRST, then the wait: a Console command checks `held`, so
@@ -748,9 +756,9 @@ def start_install(tool_id: str) -> dict:
             try:
                 while QUEUE.busy(tool_id) or commands.busy(tool_id):
                     count = QUEUE.busy(tool_id)
-                    _set_install(tool_id, stage=(f"waits for {count} download"
-                                 f"{'s' if count > 1 else ''} to finish") if count
-                                 else "waits for the Console's command to finish", percent=0)
+                    _set_install(tool_id, stage=tr_n(
+                        count, "waits for {n} download to finish", "waits for {n} downloads to finish")
+                        if count else tr("waits for the Console's command to finish"), percent=0)
                     time.sleep(2)
                 before = tools.status(tool_id, check_online=False)
                 tools.install(tool_id, step)
@@ -761,6 +769,7 @@ def start_install(tool_id: str) -> dict:
             # tool itself, or the release we installed when it prints none.
             old = before["version"] or before["release_installed"]
             new = after["version"] or after["release_installed"]
+            changed = old != new
             _set_install(tool_id, state="done", stage="done", percent=100,
                          before=old if before["installed"] else "", after=new,
                          changed=(not before["installed"]) or old != new
@@ -768,22 +777,30 @@ def start_install(tool_id: str) -> dict:
                          switched=before["installed"] and before["channel"] != after["channel"],
                          channel=after["channel"])
             # Our words, the same as the page's (installSentence): "updated"
-            # only when the version read really changed.
-            console.add(line_id, f"{name} installed: {new}." if not before["installed"]
-                        else f"Updated: {old} → {new}." if old != new
-                        else f"Switched to the {after['channel'].capitalize()} version: {new}." if before["channel"] != after["channel"]
-                        else f"The update did not change {name}: {new} is kept.", "end")
+            # only when the version read really changed. The version as the
+            # page shows it: whole, its long code ("0.6.0+df70f0b3…") was
+            # washed as a secret, "[hidden] is kept" (2026-12-10).
+            old, new = _short_version(old), _short_version(new)
+            console.add(line_id, tr("{tool} installed: {version}.", tool=name, version=new)
+                        if not before["installed"]
+                        else tr("Updated: {before} → {after}.", before=old, after=new) if changed
+                        else (tr("Switched to the Preview version: {version}.", version=new)
+                              if after["channel"] == "preview"
+                              else tr("Switched to the Stable version: {version}.", version=new))
+                        if before["channel"] != after["channel"]
+                        else tr("The update did not change {tool}: {version} is kept.",
+                                tool=name, version=new), "end")
         except tools.InstallError as exc:
             # "python_missing" is not a failure, it is a question for the user.
             _set_install(tool_id, state="error", error=str(exc), updating=updating)
             # The page reads the code word; the Console gets the sentence
             # (round 5 of the hunt, 2026-11-22: "Failed: python_missing").
-            said = (f"{name} needs Python, which is not on this PC. See the Programs page."
-                    if str(exc) == "python_missing" else f"Failed: {exc}")
+            said = (tr("{tool} needs Python, which is not on this PC. See the Programs page.", tool=name)
+                    if str(exc) == "python_missing" else tr("Failed: {why}", why=exc))
             console.add(line_id, said, "err")
         except Exception as exc:
             _set_install(tool_id, state="error", error=f"{type(exc).__name__}: {exc}", updating=updating)
-            console.add(line_id, f"Failed: {type(exc).__name__}: {exc}", "err")
+            console.add(line_id, tr("Failed: {why}", why=f"{type(exc).__name__}: {exc}"), "err")
 
     threading.Thread(target=work, daemon=True).start()
     with _installs_lock:

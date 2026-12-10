@@ -1626,58 +1626,58 @@
   <!-- Programs: its own page in the left menu since 2026-10-25 (model S1);
        until then a section of Settings. -->
   <div data-view="programs" id="programs-page">
-    <h2 class="pane-title page-title" id="set-tools" tabindex="-1">Programs</h2>
+    <h2 class="pane-title page-title" id="set-tools" tabindex="-1" data-t>Programs</h2>
     <div class="set-group">
       <div class="set-row">
         <span class="opt-icon icon-tool" aria-hidden="true"></span>
-        <span class="set-main set-name">Installed programs</span>
+        <span class="set-main set-name" data-t>Installed programs</span>
         <span class="set-control">
-          <button class="tiny hidden" id="tools-update-all">Update all</button>
-          <button class="ghost tiny" id="tools-refresh">Check versions</button>
+          <button class="tiny hidden" id="tools-update-all" data-t>Update all</button>
+          <button class="ghost tiny" id="tools-refresh" data-t>Check versions</button>
         </span>
       </div>
-      <div id="tools-list" class="hint">Loading…</div>
+      <div id="tools-list" class="hint" data-t>Loading…</div>
     </div>
     <div class="set-group">
       <div class="set-row">
         <span class="opt-icon icon-refresh" aria-hidden="true"></span>
         <div class="set-main">
-          <label class="set-name" for="update-mode">Updates</label>
+          <label class="set-name" for="update-mode" data-t>Updates</label>
           <!-- What the chosen mode does, as the yt-dlp row below says its
                line (impeccable loop 2026-11-27: "Manual" was a bare word). -->
           <span class="set-sub" id="update-mode-sub"></span>
         </div>
         <span class="set-control">
           <select id="update-mode">
-            <option value="ask">Ask me first (recommended)</option>
-            <option value="auto">Automatic</option>
-            <option value="manual">Manual</option>
+            <option value="ask" data-t>Ask me first (recommended)</option>
+            <option value="auto" data-t>Automatic</option>
+            <option value="manual" data-t>Manual</option>
           </select>
         </span>
       </div>
       <div class="set-row">
         <span class="opt-icon icon-branch" aria-hidden="true"></span>
         <div class="set-main">
-          <label class="set-name" for="ytdlp-channel">yt-dlp version</label>
+          <label class="set-name" for="ytdlp-channel" data-t>yt-dlp version</label>
           <!-- The one line a user needs to choose (the user, 2026-10-23:
                without it the row was a puzzle). -->
-          <span class="set-sub">Preview gets fixes for broken sites sooner.</span>
+          <span class="set-sub" data-t>Preview gets fixes for broken sites sooner.</span>
         </div>
         <span class="set-control">
           <select id="ytdlp-channel">
-            <option value="stable">Stable (recommended)</option>
-            <option value="preview">Preview</option>
+            <option value="stable" data-t>Stable (recommended)</option>
+            <option value="preview" data-t>Preview</option>
           </select>
         </span>
       </div>
     </div>
     <div class="card warn hidden" id="python-help">
-      <div class="title" id="python-help-title">Python is needed</div>
+      <div class="title" id="python-help-title" data-t>Python is needed</div>
       <div class="hint" style="margin:6px 0 10px" id="python-help-text"></div>
       <div class="row" style="flex-wrap:wrap">
-        <button id="python-install">Install Python</button>
-        <button class="ghost" id="python-manual">Download it myself</button>
-        <button class="ghost" id="python-recheck">Check again</button>
+        <button id="python-install" data-t>Install Python</button>
+        <button class="ghost" id="python-manual" data-t>Download it myself</button>
+        <button class="ghost" id="python-recheck" data-t>Check again</button>
       </div>
       <div class="hint" id="python-help-status" style="margin-top:8px"></div>
     </div>
@@ -4336,7 +4336,7 @@ let toolsPolling = false;
  *  No version known (TikTokDownloader and KS-Downloader are never started
  *  just to ask, decision 31): said, not left blank. */
 function installedVersion(tool) {
-  return shortVersion(tool.version || tool.release_installed || "") || "version not known";
+  return shortVersion(tool.version || tool.release_installed || "") || tr("version not known");
 }
 
 function toolRow(tool, progress) {
@@ -4346,9 +4346,9 @@ function toolRow(tool, progress) {
   const badges = [];
   // "base" was jargon, and a green "installed" on 8 rows of a list called
   // "Installed programs" said nothing (loop round 1, 2026-10-23).
-  if (tool.essential) badges.push('<span class="badge">always needed</span>');
-  if (tool.installed && tool.outside) badges.push('<span class="badge alert">installed elsewhere</span>');
-  if (tool.update_available) badges.push('<span class="badge new">update</span>');
+  if (tool.essential) badges.push(`<span class="badge">${escapeHtml(tr("always needed"))}</span>`);
+  if (tool.installed && tool.outside) badges.push(`<span class="badge alert">${escapeHtml(tr("installed elsewhere"))}</span>`);
+  if (tool.update_available) badges.push(`<span class="badge new">${escapeHtml(tr("update"))}</span>`);
   for (const need of tool.requires || []) {
     const missing = need === "Python" ? tool.blocked
       : !(toolsData.tools.find((t) => t.name === need) || {}).installed;
@@ -4358,30 +4358,31 @@ function toolRow(tool, progress) {
     if (tool.installed && !missing) continue;
     // yutto: "needs Python 3.11+" -- an older Python cannot install it.
     const least = need === "Python" && tool.python_min ? ` ${tool.python_min}+` : "";
-    badges.push(`<span class="badge ${missing ? "alert" : ""}">needs ${need}${least}</span>`);
+    badges.push(`<span class="badge ${missing ? "alert" : ""}">${escapeHtml(tr("needs {program}", { program: need + least }))}</span>`);
   }
 
   const running = progress && progress.state === "running";
   const failed = progress && progress.state === "error";
 
   let buttons = "";
-  if (running) buttons = '<span class="small">working…</span>';
-  else if (!tool.installed) buttons = `<button class="tiny" data-install="${tool.id}">Install</button>`;
+  if (running) buttons = `<span class="small">${escapeHtml(tr("working…"))}</span>`;
+  else if (!tool.installed) buttons = `<button class="tiny" data-install="${tool.id}">${escapeHtml(tr("Install"))}</button>`;
   else {
     // Outlined: "Update all" above is the page's filled button (review of
     // 2026-10-25). Each button names its program for a screen reader: eight
     // buttons all called "Remove".
     if (tool.update_available) buttons += `<button class="ghost tiny" data-install="${tool.id}"
-      aria-label="${tool.channel_change ? "Switch" : "Update"} ${tool.name}">${
-      tool.channel_change ? (tool.channel === "preview" ? "Switch to Preview" : "Switch to Stable")
-        : "Update"}</button>`;
-    if (!tool.essential) buttons += `<button class="ghost tiny" data-remove="${tool.id}" aria-label="Remove ${tool.name}">Remove</button>`;
+      aria-label="${escapeHtml(tool.channel_change ? tr("Switch {tool}", { tool: tool.name })
+        : tr("Update {tool}", { tool: tool.name }))}">${
+      escapeHtml(tool.channel_change ? (tool.channel === "preview" ? tr("Switch to Preview") : tr("Switch to Stable"))
+        : tr("Update"))}</button>`;
+    if (!tool.essential) buttons += `<button class="ghost tiny" data-remove="${tool.id}" aria-label="${escapeHtml(tr("Remove {tool}", { tool: tool.name }))}">${escapeHtml(tr("Remove"))}</button>`;
   }
 
-  const size = tool.size ? ` · ${Math.round(tool.size / 1048576)} MB` : "";
+  const size = tool.size ? " · " + tr("{size} MB", { size: Math.round(tool.size / 1048576) }) : "";
   const version = tool.installed
     ? installedVersion(tool)
-    :(tool.latest ? "not installed · latest " + shortVersion(tool.latest) + size : "not installed");
+    : (tool.latest ? tr("not installed · latest {version}", { version: shortVersion(tool.latest) }) + size : tr("not installed"));
 
   row.innerHTML = `
     <div class="tool-top">
@@ -4392,7 +4393,7 @@ function toolRow(tool, progress) {
       <div class="tool-buttons">${buttons}</div>
     </div>
     ${running ? `<div class="bar"><i style="width:${progress.percent || 0}%"></i></div>
-                 <div class="small" style="margin-top:4px">${progress.stage || ""}</div>` : ""}
+                 <div class="small" style="margin-top:4px">${escapeHtml(progress.stage || "")}</div>` : ""}
     ${failed ? `<div class="err"></div>` : ""}`;
 
   row.querySelector(".tool-name").textContent = tool.name;
@@ -4401,7 +4402,7 @@ function toolRow(tool, progress) {
   if (failed) {
     row.querySelector(".err").textContent =
       progress.error === "python_missing"
-        ? "Python is needed for this program. See below."
+        ? tr("Python is needed for this program. See below.")
         : progress.error;
   }
   return row;
@@ -4423,20 +4424,19 @@ function renderTools() {
     for (const button of list.querySelectorAll("[data-remove]")) {
       const name = (toolsData.tools.find((t) => t.id === button.dataset.remove) || {}).name
         || button.dataset.remove;
-      button.addEventListener("click", () => twoClicks(button, `Remove ${name}? Click again`, async () => {
+      button.addEventListener("click", () => twoClicks(button, tr("Remove {tool}? Click again", { tool: name }), async () => {
         const answer = await api("/api/tools/remove", { id: button.dataset.remove });
         // A removal Windows refused (a file still open) left the row saying
         // "installed" with no word why (decision 34).
         if (answer.busy) {
           // Refused before anything was touched (rounds 5-6 of the hunt, 2026-11-22).
           setStatus(answer.busy === "console"
-            ? `${name} is running in the Console, so it was not removed. Remove it when the command ends.`
+            ? tr("{tool} is running in the Console, so it was not removed. Remove it when the command ends.", { tool: name })
             : answer.busy === "updating"
-            ? `${name} is being installed or updated, so it was not removed. Remove it when that ends.`
-            : `${name} is downloading now, so it was not removed. Remove it when its downloads end.`);
+            ? tr("{tool} is being installed or updated, so it was not removed. Remove it when that ends.", { tool: name })
+            : tr("{tool} is downloading now, so it was not removed. Remove it when its downloads end.", { tool: name }));
         } else if (!answer.removed) {
-          setStatus(`${name} could not be removed completely. Close any download `
-            + "that uses it, then try again.");
+          setStatus(tr("{tool} could not be removed completely. Close any download that uses it, then try again.", { tool: name }));
         }
         loadTools();
       }));
@@ -4450,12 +4450,13 @@ function renderTools() {
     // The programs that need it, by name: since 2026-11-09 not only
     // gallery-dl (yutto too).
     const names = toolsData.tools.filter((t) => t.blocked).map((t) => t.name);
-    const who = names.length > 1
-      ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} are Python programs.`
-      : `${names[0]} is a Python program.`;
-    $("python-help-text").textContent = python.winget
-      ? `${who} Python is not on this PC. Windows can install it for you.`
-      : `${who} Python is not on this PC. Install it from python.org.`;
+    const who = tr_n(names.length, "{names} is a Python program.", "{names} are Python programs.", {
+      names: names.length > 1
+        ? tr("{names} and {last}", { names: names.slice(0, -1).join(", "), last: names[names.length - 1] })
+        : names[0] });
+    $("python-help-text").textContent = who + " " + (python.winget
+      ? tr("Python is not on this PC. Windows can install it for you.")
+      : tr("Python is not on this PC. Install it from python.org."));
     $("python-install").classList.toggle("hidden", !python.winget);
   }
   renderAbout();
@@ -4521,10 +4522,12 @@ function renderAbout() {
 }
 
 /** What "Copy version" gives: the app and every installed program, one per
- *  line -- what a problem report needs. */
+ *  line -- what a problem report needs. In English whatever the language, as
+ *  the failure report: its readers are the programs' and our authors. */
 function versionsText() {
   return [`${APP_NAME} ${APP_VERSION}`,
-    ...toolsData.tools.filter((t) => t.installed).map((t) => `${t.name} ${installedVersion(t)}`)].join("\n");
+    ...toolsData.tools.filter((t) => t.installed).map((t) =>
+      `${t.name} ${shortVersion(t.version || t.release_installed || "") || "version not known"}`)].join("\n");
 }
 
 $("about-github").addEventListener("click", () => window.open(APP_PAGE, "_blank", "noopener,noreferrer"));
@@ -4549,7 +4552,7 @@ async function loadTools(refresh) {
   } catch (problem) {
     toolsLoadFailed = true;
     if (!(toolsData.tools || []).length) {
-      $("tools-list").textContent = "The programs list could not be loaded. Open this page again to try.";
+      $("tools-list").textContent = tr("The programs list could not be loaded. Open this page again to try.");
     } else {
       // A list shown before stays, redrawn ("Asking GitHub…" stayed for
       // good), and the failure is said (round 25 of the hunt).
@@ -4622,11 +4625,11 @@ async function waitForInstall(id) {
       }
       if (!(answer && answer.progress)) await new Promise((resolve) => setTimeout(resolve, 800));
     }
-    if (!answer || !answer.progress) return { state: "error", error: (answer && answer.error) || `${APP_NAME} did not answer` };
+    if (!answer || !answer.progress) return { state: "error", error: (answer && answer.error) || tr("{app} did not answer") };
     const progress = answer.progress[id];
     // No entry: the install never started -- not "no answer after 30 minutes",
     // which callers say for null (final hunt, 2026-12-02).
-    if (!progress) return { state: "error", error: "it did not start" };
+    if (!progress) return { state: "error", error: tr("it did not start") };
     if (progress.state !== "running") return progress;
     await new Promise((resolve) => setTimeout(resolve, 800));
   }
@@ -4712,6 +4715,12 @@ function renderUpdateBar() {
   $("update-bar-later").classList.toggle("hidden", working.length > 0);
 }
 
+/** A reason placed before our own period: some end with theirs ("try again.."
+ *  was shown, 2026-12-10). */
+function noDot(text) {
+  return String(text).trim().replace(/[.。]+$/, "");
+}
+
 /** What an update really did: "updated" only when the version changed. */
 function installSentence(id, p) {
   const name = toolName(id);
@@ -4721,8 +4730,8 @@ function installSentence(id, p) {
   }
   // A first install is not an update (round 9 of the hunt, 2026-11-22).
   const why = p.error || tr("unknown error");
-  if (p.state === "error") return p.updating ? tr("The update of {tool} did not finish: {why}.", { tool: name, why })
-    : tr("The install of {tool} did not finish: {why}.", { tool: name, why });
+  if (p.state === "error") return p.updating ? tr("The update of {tool} did not finish: {why}.", { tool: name, why: noDot(why) })
+    : tr("The install of {tool} did not finish: {why}.", { tool: name, why: noDot(why) });
   if (!p.changed) return tr("The update did not change {tool}: {version} is kept.", { tool: name, version: shortVersion(p.after || "") });
   if (!p.before) return p.after ? tr("{tool} installed: {version}.", { tool: name, version: shortVersion(p.after) })
     : tr("{tool} installed.", { tool: name });
@@ -4782,7 +4791,7 @@ async function updateAll() {
       // Only the list's own sentence, never an older unrelated line (round
       // 29); one period, a server error may already end with one.
       const listFailed = tr("The programs list could not be refreshed: the last one is shown.");
-      updateFailureSaid = [tr("Not updated: {list}.", { list: refused.join(" · ").replace(/\.\s*$/, "") }),
+      updateFailureSaid = [tr("Not updated: {list}.", { list: noDot(refused.join(" · ")) }),
         $("status-text").textContent.includes(listFailed) ? listFailed : ""].filter(Boolean).join(" ");
       setStatus(updateFailureSaid);
     }
@@ -4904,7 +4913,7 @@ $("update-mode").addEventListener("change", async () => {
   updateMode = $("update-mode").value;
   paintUpdateSub();
   await api("/api/settings", { update_mode: updateMode });
-  notify("Saved: updates · " + $("update-mode").selectedOptions[0].text + ".");
+  notify(tr("Saved: updates · {choice}.", { choice: $("update-mode").selectedOptions[0].text }));
   renderUpdateBar();
 });
 
@@ -4913,8 +4922,8 @@ $("ytdlp-channel").addEventListener("change", async () => {
   await api("/api/settings", { ytdlp_channel: preview ? "preview" : "stable" });
   await api("/api/tools/check", { id: "yt-dlp" });       // that channel's release, now
   await loadTools();
-  notify(preview ? "Saved: yt-dlp will use its Preview version. Press “Switch to Preview” to change it now."
-    : "Saved: yt-dlp will use its Stable version.");
+  notify(preview ? tr("Saved: yt-dlp will use its Preview version. Press “Switch to Preview” to change it now.")
+    : tr("Saved: yt-dlp will use its Stable version."));
 });
 
 $("update-bar-all").addEventListener("click", updateAll);
@@ -4935,13 +4944,13 @@ $("welcome-tools-open").addEventListener("click", async () => {
 });
 
 $("tools-refresh").addEventListener("click", async () => {
-  document.getElementById("tools-list").textContent = "Asking GitHub…";
+  document.getElementById("tools-list").textContent = tr("Asking GitHub…");
   if (!(await loadTools(true))) return;     // said, the last list shown again (round 25)
   // Offline, the old versions came back as if new, with no word (silent-
   // failure hunt, 2026-11-22).
   if (toolsData.github_problem) {
-    setStatus(`New versions could not be checked: ${toolsData.github_problem}. `
-      + "The versions shown are from the last check. Try again later.");
+    setStatus(tr("New versions could not be checked: {why}. The versions shown are from the last check. Try again later.",
+      { why: noDot(toolsData.github_problem) }));
   }
 });
 
@@ -4953,20 +4962,20 @@ $("python-recheck").addEventListener("click", async () => {
   // up to 30 minutes (round 43 of the hunt).
   if ($("python-install").disabled) {
     $("python-help-status").textContent =
-      "Windows is still installing Python. Check again once its window has closed.";
+      tr("Windows is still installing Python. Check again once its window has closed.");
     return;
   }
-  $("python-help-status").textContent = "Checking…";
+  $("python-help-status").textContent = tr("Checking…");
   // Not checked is not "Still not found." (round 25 of the hunt).
   if (!(await loadTools())) {
-    $("python-help-status").textContent = `${APP_NAME} did not answer: Python was not checked. Try again.`;
+    $("python-help-status").textContent = tr("{app} did not answer: Python was not checked. Try again.");
     return;
   }
   // After Windows installed it, only a restart lets the app see it: "Still not
   // found." hid that advice (round 5 of the hunt, 2026-11-22).
-  $("python-help-status").textContent = (toolsData.python || {}).found ? "Python found."
-    : pythonNeedsRestart ? `Windows installed Python: close and open ${APP_NAME} so it can use it.`
-    : "Still not found.";
+  $("python-help-status").textContent = (toolsData.python || {}).found ? tr("Python found.")
+    : pythonNeedsRestart ? tr("Windows installed Python: close and open {app} so it can use it.")
+    : tr("Still not found.");
 });
 let pythonNeedsRestart = false;     // winget said it installed Python
 $("python-install").addEventListener("click", async () => {
@@ -4976,17 +4985,16 @@ $("python-install").addEventListener("click", async () => {
   if (button.disabled) return;
   button.disabled = true;
   $("python-help-status").textContent =
-    "Windows is installing Python. Answer its window if it asks. This can take minutes…";
+    tr("Windows is installing Python. Answer its window if it asks. This can take minutes…");
   try {
     const result = await api("/api/python/install", {});
     if (result.installed) pythonNeedsRestart = true;
     $("python-help-status").textContent = result.ok
-      ? "Python installed."
+      ? tr("Python installed.")
       : result.installed ? result.error      // installed; the app restarts to see it
-      : "Not installed: " + (result.error || "unknown") + `. You may need to restart ${APP_NAME}.`;
+      : tr("Not installed: {why}. You may need to restart {app}.", { why: noDot(result.error || tr("unknown")) });
   } catch {
-    $("python-help-status").textContent = `${APP_NAME} did not answer, so it is not known whether `
-      + "Python was installed. Press “Check again”.";
+    $("python-help-status").textContent = tr("{app} did not answer, so it is not known whether Python was installed. Press “Check again”.");
   } finally {
     button.disabled = false;
   }
@@ -5335,7 +5343,7 @@ $("probe-update").addEventListener("click", async () => {
   $("probe-update").disabled = false;
   if (!result || result.state === "error") {
     $("probe-update").textContent = tr("Update failed. Try again");
-    setStatus(result && result.error ? tr("The update did not finish: {why}.", { why: result.error })
+    setStatus(result && result.error ? tr("The update did not finish: {why}.", { why: noDot(result.error) })
       : tr("The update did not finish: no answer after 30 minutes."));
     return;
   }
