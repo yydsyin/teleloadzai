@@ -24,6 +24,7 @@ from pathlib import Path
 
 from . import children, console, tools
 from .runners import _NO_WINDOW, _child_environment, _encoding
+from .texts import N, tr
 
 # tool id -> (shown name, how it prints). TikTokDownloader and KS-Downloader
 # are left out: they are servers with a menu, not commands (`toolservers`).
@@ -47,41 +48,41 @@ RUNNABLE: dict[str, tuple[str, str]] = {
 # the first one when an example is put in the box.
 GUIDE: dict[str, list[tuple[str, str]]] = {
     "yt-dlp": [
-        ("-F <link>", "List every quality the video has"),
-        ('-f "bv*[height<=720]+ba" <link>', "The best video up to 720p, with its sound"),
-        ("-x --audio-format mp3 <link>", "The sound only, as an MP3"),
-        ("--list-subs <link>", "List the subtitles"),
-        ("--write-subs --sub-langs en --skip-download <link>", "Only the English subtitles, no video"),
-        ("--version", "Which version is installed"),
+        ("-F <link>", N("List every quality the video has")),
+        ('-f "bv*[height<=720]+ba" <link>', N("The best video up to 720p, with its sound")),
+        ("-x --audio-format mp3 <link>", N("The sound only, as an MP3")),
+        ("--list-subs <link>", N("List the subtitles")),
+        ("--write-subs --sub-langs en --skip-download <link>", N("Only the English subtitles, no video")),
+        ("--version", N("Which version is installed")),
     ],
     "ffmpeg": [
-        ('-i "<file>" -vn -b:a 192k "sound.mp3"', "Take the sound out of a video, as an MP3"),
-        ('-i "<file>" -ss 00:00:10 -to 00:00:20 -c copy "part.mp4"', "Cut a part (seconds 10 to 20), no re-encoding"),
-        ("-version", "Which version is installed"),
+        ('-i "<file>" -vn -b:a 192k "sound.mp3"', N("Take the sound out of a video, as an MP3")),
+        ('-i "<file>" -ss 00:00:10 -to 00:00:20 -c copy "part.mp4"', N("Cut a part (seconds 10 to 20), no re-encoding")),
+        ("-version", N("Which version is installed")),
     ],
     "ffprobe": [
-        ('-hide_banner "<file>"', "What a file holds: length, picture, sound"),
-        ('-v error -show_entries format=duration -of csv=p=0 "<file>"', "Its length in seconds"),
+        ('-hide_banner "<file>"', N("What a file holds: length, picture, sound")),
+        ('-v error -show_entries format=duration -of csv=p=0 "<file>"', N("Its length in seconds")),
     ],
     "gallery-dl": [
-        ("-g <link>", "List the post's files, download nothing"),
-        ("<link>", "Download the post's files"),
-        ("--version", "Which version is installed"),
+        ("-g <link>", N("List the post's files, download nothing")),
+        ("<link>", N("Download the post's files")),
+        ("--version", N("Which version is installed")),
     ],
     "streamlink": [
-        ("<link>", "List a live stream's qualities"),
-        ('<link> best -o "live.ts" --hls-duration 00:00:30', "Record 30 seconds of it in the best quality"),
-        ("--version", "Which version is installed"),
+        ("<link>", N("List a live stream's qualities")),
+        ('<link> best -o "live.ts" --hls-duration 00:00:30', N("Record 30 seconds of it in the best quality")),
+        ("--version", N("Which version is installed")),
     ],
     "n-m3u8dl-re": [
         # Without --auto-select it asks which stream, and with nobody to
         # answer it crashes ("Cannot see if a key has been pressed", seen).
-        ("<link> --auto-select --save-name video", "Download a stream link (.m3u8), best quality"),
-        ("--version", "Which version is installed"),
+        ("<link> --auto-select --save-name video", N("Download a stream link (.m3u8), best quality")),
+        ("--version", N("Which version is installed")),
     ],
     "yutto": [
-        ("<link>", "Download a Bilibili video (480p without a log-in)"),
-        ("<link> --audio-only", "The sound only"),
+        ("<link>", N("Download a Bilibili video (480p without a log-in)")),
+        ("<link> --audio-only", N("The sound only")),
     ],
 }
 
@@ -117,7 +118,7 @@ def split(text: str) -> list[str]:
             current.append(char)
             started = True
     if quoted:
-        raise CommandError("A quote (\") is not closed.")
+        raise CommandError(tr("A quote (\") is not closed."))
     if started:
         words.append("".join(current))
     return words
@@ -129,12 +130,12 @@ def _program(tool_id: str) -> list[str]:
         ffmpeg = tools.installed_path("ffmpeg")
         probe = ffmpeg.with_name("ffprobe.exe") if ffmpeg else None
         if probe is None or not probe.is_file():
-            raise CommandError("FFprobe is not installed. It comes with FFmpeg: install FFmpeg on Programs.")
+            raise CommandError(tr("FFprobe is not installed. It comes with FFmpeg: install FFmpeg on Programs."))
         return [str(probe)]
     spec = tools.spec(tool_id)
     found = tools.installed_path(tool_id)
     if spec is None or found is None:
-        raise CommandError(f"{RUNNABLE[tool_id][0]} is not installed. Install it on Programs first.")
+        raise CommandError(tr("{tool} is not installed. Install it on Programs first.", tool=RUNNABLE[tool_id][0]))
     if spec.module:
         return [sys.executable, "-m", spec.module]
     return [str(found)]
@@ -147,7 +148,7 @@ def available() -> list[dict]:
         try:
             _program(tool_id)
             answer.append({"id": tool_id, "name": name,
-                           "guide": [{"args": a, "what": w} for a, w in GUIDE.get(tool_id, [])]})
+                           "guide": [{"args": a, "what": tr(w)} for a, w in GUIDE.get(tool_id, [])]})
         except CommandError:
             continue
     return answer
@@ -170,7 +171,7 @@ def run(tool_id: str, text: str, folder: Path) -> None:
     """Start one command; its lines reach the Console as they come."""
     global _process, _tool
     if tool_id not in RUNNABLE:
-        raise CommandError("The Console runs only Teleloadzai's own programs.")
+        raise CommandError(tr("The Console runs only {app}'s own programs."))
     words = split(text)
     head = _program(tool_id)
     # "yt-dlp -F <link>" pasted from a web page: the program's name is not
@@ -179,16 +180,16 @@ def run(tool_id: str, text: str, folder: Path) -> None:
         words = words[1:]
     shell = [w for w in words if w in _SHELL_WORDS]
     if shell:
-        raise CommandError(f"The Console runs one program, with no shell: “{shell[0]}” is not supported.")
+        raise CommandError(tr("The Console runs one program, with no shell: “{word}” is not supported.", word=shell[0]))
     try:
         folder.mkdir(parents=True, exist_ok=True)
     except OSError as problem:
-        raise CommandError(f"The download folder cannot be used: {problem.strerror}.") from problem
+        raise CommandError(tr("The download folder cannot be used: {why}.", why=problem.strerror)) from problem
 
     shown = RUNNABLE[tool_id][0]
     with _lock:
         if _process is not None and _process.poll() is None:
-            raise CommandError("A command is already running. Stop it first.")
+            raise CommandError(tr("A command is already running. Stop it first."))
         console.add(LINE, f"> {shown} {subprocess.list2cmdline(words)}".rstrip(), "head")
         module = (tools.spec(tool_id).module if tools.spec(tool_id) else "") or ""
         try:
@@ -200,14 +201,15 @@ def run(tool_id: str, text: str, folder: Path) -> None:
                 env=_child_environment(module), cwd=str(folder), creationflags=_NO_WINDOW)
         except OSError as problem:
             _process = None
-            console.add(LINE, f"{shown} could not start: {problem.strerror or problem}", "err")
-            raise CommandError(f"{shown} could not start: {problem.strerror or problem}.") from problem
+            said = tr("{tool} could not start: {why}.", tool=shown, why=problem.strerror or problem)
+            console.add(LINE, said, "err")
+            raise CommandError(said) from problem
         _tool = tool_id
         process = _process
     if not children.bind(process):
         # Said, not assumed (round 25): untied, it goes on after a crash.
-        console.add(LINE, "Teleloadzai: Windows refused to tie this command to Teleloadzai. "
-                    "Stop it before closing: if Teleloadzai crashes, it goes on.", "err")
+        console.add(LINE, tr("{app}: Windows refused to tie this command to {app}. "
+                       "Stop it before closing: if {app} crashes, it goes on."), "err")
     threading.Thread(target=_read, args=(process, shown), daemon=True).start()
 
 
@@ -223,7 +225,7 @@ def _read(process: subprocess.Popen, shown: str) -> None:
     # Not after a Stop: then the closed pipe is expected. Otherwise the rest
     # of its words were lost, and "done." alone hid it (round 29).
     if lost and not getattr(process, "_stopped_by_user", False):
-        console.add(LINE, f"Teleloadzai: the rest of {shown}'s words could not be read ({lost}).", "err")
+        console.add(LINE, tr("{app}: the rest of {tool}'s words could not be read ({why}).", tool=shown, why=lost), "err")
     if code >= 2 ** 31:
         code -= 2 ** 32             # Windows gives FFmpeg's -2 as 4294967294
     with _lock:
@@ -231,11 +233,11 @@ def _read(process: subprocess.Popen, shown: str) -> None:
         if _process is process:
             _process = None
     if stopped:
-        console.add(LINE, f"{shown}: stopped.", "end")
+        console.add(LINE, tr("{tool}: stopped.", tool=shown), "end")
     elif code == 0:
-        console.add(LINE, f"{shown}: done.", "end")
+        console.add(LINE, tr("{tool}: done.", tool=shown), "end")
     else:
-        console.add(LINE, f"{shown} ended with code {code}.", "err")
+        console.add(LINE, tr("{tool} ended with code {code}.", tool=shown, code=code), "err")
 
 
 def stop() -> bool:

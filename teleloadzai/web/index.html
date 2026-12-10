@@ -1368,7 +1368,7 @@
   <div id="settings">
     <div class="settings-page">
     <section class="pane" id="pane-downloads" data-view="settings">
-      <h2 class="pane-title page-title" id="set-downloads" tabindex="-1">Settings</h2>
+      <h2 class="pane-title page-title" id="set-downloads" tabindex="-1" data-t>Settings</h2>
       <!-- A damaged settings file: said here too, where it matters -- the
            bottom message was replaced by the next one within seconds. -->
       <p class="hint warn-text hidden" id="settings-problem" style="margin:0 0 12px"></p>
@@ -1376,16 +1376,16 @@
         <div class="set-row set-row-wide">
           <span class="opt-icon icon-folder" aria-hidden="true"></span>
           <div class="set-main">
-            <label class="set-name" for="folder">Download folder</label>
+            <label class="set-name" for="folder" data-t>Download folder</label>
             <input type="text" id="folder" spellcheck="false">
           </div>
           <div class="set-control">
-            <button class="ghost" id="browse">Browse…</button>
+            <button class="ghost" id="browse" data-t>Browse…</button>
           </div>
         </div>
         <label class="set-row" style="cursor:pointer">
           <span class="opt-icon icon-file" aria-hidden="true"></span>
-          <span class="set-main set-name">Ask where to save each file</span>
+          <span class="set-main set-name" data-t>Ask where to save each file</span>
           <span class="set-control"><input type="checkbox" class="toggle" id="ask-where"></span>
         </label>
         <!-- The user, 2026-10-26: a pasted link was read before it could be
@@ -1393,8 +1393,8 @@
         <label class="set-row" style="cursor:pointer">
           <span class="opt-icon icon-play" aria-hidden="true"></span>
           <span class="set-main">
-            <span class="set-name">Read a link as soon as it is pasted</span>
-            <span class="set-sub">Off: the link waits until you press Continue.</span>
+            <span class="set-name" data-t>Read a link as soon as it is pasted</span>
+            <span class="set-sub" data-t>Off: the link waits until you press Continue.</span>
           </span>
           <span class="set-control"><input type="checkbox" class="toggle" id="auto-read"></span>
         </label>
@@ -1403,8 +1403,8 @@
         <label class="set-row" style="cursor:pointer">
           <span class="opt-icon icon-clipboard" aria-hidden="true"></span>
           <span class="set-main">
-            <span class="set-name">Use a link I copied</span>
-            <span class="set-sub">When you come back to Teleloadzai. Only links are taken.</span>
+            <span class="set-name" data-t>Use a link I copied</span>
+            <span class="set-sub" data-t>When you come back to {app}. Only links are taken.</span>
           </span>
           <span class="set-control"><input type="checkbox" class="toggle" id="use-clipboard"></span>
         </label>
@@ -1413,14 +1413,14 @@
         <label class="set-row" style="cursor:pointer">
           <span class="opt-icon icon-bell" aria-hidden="true"></span>
           <span class="set-main">
-            <span class="set-name">Tell me when a download ends</span>
-            <span class="set-sub">Only while you are in another window.</span>
+            <span class="set-name" data-t>Tell me when a download ends</span>
+            <span class="set-sub" data-t>Only while you are in another window.</span>
           </span>
           <span class="set-control"><input type="checkbox" class="toggle" id="notify-done"></span>
         </label>
         <div class="set-row">
           <span class="opt-icon icon-stack" aria-hidden="true"></span>
-          <label class="set-main set-name" for="parallel">Downloads at the same time</label>
+          <label class="set-main set-name" for="parallel" data-t>Downloads at the same time</label>
           <span class="set-control">
             <select id="parallel">
               <option value="1">1</option><option value="2">2</option>
@@ -1430,15 +1430,15 @@
         </div>
         <div class="set-row">
           <span class="opt-icon icon-live" aria-hidden="true"></span>
-          <label class="set-main set-name" for="record-minutes">Stop a live recording after</label>
+          <label class="set-main set-name" for="record-minutes" data-t>Stop a live recording after</label>
           <span class="set-control">
             <select id="record-minutes">
-              <option value="15">15 minutes</option>
-              <option value="30">30 minutes</option>
-              <option value="60">1 hour</option>
-              <option value="120">2 hours</option>
-              <option value="240">4 hours</option>
-              <option value="0">No limit</option>
+              <option value="15" data-t>15 minutes</option>
+              <option value="30" data-t>30 minutes</option>
+              <option value="60" data-t>1 hour</option>
+              <option value="120" data-t>2 hours</option>
+              <option value="240" data-t>4 hours</option>
+              <option value="0" data-t>No limit</option>
             </select>
           </span>
         </div>
@@ -1588,35 +1588,35 @@
        also runs one of our programs with ANY of its arguments -- no shell --
        and shows a guide of examples beside it. -->
   <div data-view="console" id="console-page">
-    <h2 class="pane-title page-title" id="con-title" tabindex="-1">Console</h2>
+    <h2 class="pane-title page-title" id="con-title" tabindex="-1" data-t>Console</h2>
     <div class="con-head">
-      <span class="con-chip" id="con-chip">idle</span>
-      <span class="con-state" id="con-state">No download running</span>
+      <span class="con-chip" id="con-chip" data-t>idle</span>
+      <span class="con-state" id="con-state" data-t>No download running</span>
       <span class="con-tools">
-        <button class="ghost tiny" id="con-clear">Clear</button>
-        <button class="ghost tiny" id="con-copy">Copy all</button>
-        <button class="ghost tiny" id="con-save">Save as file</button>
-        <button class="ghost tiny" id="con-scroll" aria-pressed="true">Auto-scroll</button>
-        <button class="ghost tiny" id="con-wrap" aria-pressed="false">Wrap lines</button>
-        <button class="ghost tiny" id="con-guide-toggle" aria-pressed="true" aria-controls="con-guide">Guide</button>
+        <button class="ghost tiny" id="con-clear" data-t>Clear</button>
+        <button class="ghost tiny" id="con-copy" data-t>Copy all</button>
+        <button class="ghost tiny" id="con-save" data-t>Save as file</button>
+        <button class="ghost tiny" id="con-scroll" aria-pressed="true" data-t>Auto-scroll</button>
+        <button class="ghost tiny" id="con-wrap" aria-pressed="false" data-t>Wrap lines</button>
+        <button class="ghost tiny" id="con-guide-toggle" aria-pressed="true" aria-controls="con-guide" data-t>Guide</button>
       </span>
     </div>
     <div class="con-body" id="con-body">
       <div class="con-main">
-        <div class="con-box" id="con-box" role="log" aria-label="What the programs say" tabindex="0"></div>
+        <div class="con-box" id="con-box" role="log" aria-label="What the programs say" data-t-attr="aria-label" tabindex="0"></div>
         <form class="con-bar" id="con-bar" autocomplete="off">
-          <label class="sr-only" for="con-tool">Program</label>
+          <label class="sr-only" for="con-tool" data-t>Program</label>
           <select id="con-tool"></select>
-          <label class="sr-only" for="con-args">Its arguments</label>
+          <label class="sr-only" for="con-args" data-t>Its arguments</label>
           <input id="con-args" type="text" spellcheck="false" placeholder="-F https://…">
-          <button type="submit" id="con-run">Run</button>
+          <button type="submit" id="con-run" data-t>Run</button>
         </form>
-        <p class="con-where" id="con-where">Runs in your download folder.</p>
+        <p class="con-where" id="con-where" data-t>Runs in your download folder.</p>
       </div>
-      <aside class="con-guide" id="con-guide" aria-label="Basic commands">
+      <aside class="con-guide" id="con-guide" aria-label="Basic commands" data-t-attr="aria-label">
         <div class="con-guide-head">
-          <h3 class="con-guide-title" id="con-guide-title">Basic commands</h3>
-          <button class="ghost tiny con-back" id="con-back" type="button">← Back to the log</button>
+          <h3 class="con-guide-title" id="con-guide-title" data-t>Basic commands</h3>
+          <button class="ghost tiny con-back" id="con-back" type="button" data-t>← Back to the log</button>
         </div>
         <div id="con-guide-list"></div>
       </aside>
@@ -1688,22 +1688,22 @@
        programs it runs with their licences -- each licence read from that
        program's own project (tools.ToolSpec.licence). -->
   <div data-view="about" id="about-page">
-    <h2 class="pane-title page-title" id="set-about" tabindex="-1">About</h2>
+    <h2 class="pane-title page-title" id="set-about" tabindex="-1" data-t>About</h2>
     <div class="set-group about-card">
       <div class="about-name">__APP_NAME__ <span class="about-version">__APP_VERSION__</span></div>
-      <p class="set-sub about-line">One window for the best video and audio download programs.
+      <p class="set-sub about-line" data-t>One window for the best video and audio download programs.
         Free and open source (MIT licence).</p>
       <div class="about-actions">
-        <button type="button" class="ghost" id="about-github"><span class="nav-icon icon-github" aria-hidden="true"></span>Open on GitHub</button>
-        <button type="button" class="ghost" id="about-report"><span class="nav-icon icon-bug" aria-hidden="true"></span>Report a problem</button>
-        <button type="button" class="ghost" id="about-copy"><span class="copy-icon" aria-hidden="true"></span>Copy version</button>
+        <button type="button" class="ghost" id="about-github"><span class="nav-icon icon-github" aria-hidden="true"></span><span data-t>Open on GitHub</span></button>
+        <button type="button" class="ghost" id="about-report"><span class="nav-icon icon-bug" aria-hidden="true"></span><span data-t>Report a problem</span></button>
+        <button type="button" class="ghost" id="about-copy"><span class="copy-icon" aria-hidden="true"></span><span data-t>Copy version</span></button>
       </div>
       <p class="set-sub about-line">github.com/__APP_REPO__</p>
     </div>
     <div class="set-group about-card">
-      <h3 class="set-name about-title">The programs __APP_NAME__ runs</h3>
-      <div class="about-tools" id="about-tools"><span class="soft" style="grid-column:1/-1">Loading…</span></div>
-      <p class="set-sub about-line">Each belongs to its own authors. __APP_NAME__ only starts them.</p>
+      <h3 class="set-name about-title" data-t>The programs {app} runs</h3>
+      <div class="about-tools" id="about-tools"><span class="soft" style="grid-column:1/-1" data-t>Loading…</span></div>
+      <p class="set-sub about-line" data-t>Each belongs to its own authors. {app} only starts them.</p>
     </div>
   </div>
 
@@ -4488,12 +4488,12 @@ function renderAbout() {
     empty.style.gridColumn = "1 / -1";
     // "Loading…" forever when the list never came (round 24 of the hunt).
     empty.textContent = toolsData.tools.length
-      ? "No program is installed yet. Programs lists them all."
-      : toolsLoadFailed ? "The programs list could not be loaded. Open this page again to try." : "Loading…";
+      ? tr("No program is installed yet. Programs lists them all.")
+      : toolsLoadFailed ? tr("The programs list could not be loaded. Open this page again to try.") : tr("Loading…");
     list.appendChild(empty);
     return;
   }
-  for (const heading of ["Program", "Version", "Licence", "Project"]) {
+  for (const heading of [tr("Program"), tr("Version"), tr("Licence"), tr("Project")]) {
     const head = document.createElement("span");
     head.className = "about-head";
     head.textContent = heading;
@@ -4520,13 +4520,13 @@ function renderAbout() {
     version.textContent = installedVersion(tool);
     list.append(name, version);
     list.appendChild(tool.licence_url
-      ? outLink(tool.licence_url, tool.licence, `${tool.name} licence: ${tool.licence}, opens in your browser`)
+      ? outLink(tool.licence_url, tool.licence, tr("{tool} licence: {licence}, opens in your browser", { tool: tool.name, licence: tool.licence }))
       : document.createElement("span"));
     let host = "";
     try { host = new URL(tool.project_url).hostname; } catch { /* no address: an empty cell */ }
     list.appendChild(host
       ? outLink(tool.project_url, host === "github.com" ? "GitHub" : host,
-                `${tool.name}'s own page, opens in your browser`)
+                tr("{tool}'s own page, opens in your browser", { tool: tool.name }))
       : document.createElement("span"));
   }
 }
@@ -4547,8 +4547,8 @@ $("about-copy").addEventListener("click", async () => {
   // "Version copied." gave the app's line alone (round 10 of the hunt).
   const listed = toolsData.tools.length > 0;
   if (await copyText(versionsText())) {
-    notify(listed ? "Version copied." : "Version copied, without the programs' versions: their list is still loading.");
-  } else setStatus("Could not copy the version.");
+    notify(listed ? tr("Version copied.") : tr("Version copied, without the programs' versions: their list is still loading."));
+  } else setStatus(tr("Could not copy the version."));
 });
 
 let toolsLoadFailed = false;
@@ -5118,13 +5118,13 @@ async function pollConsoleOnce() {
   const running = data.running || [];
   showCommand(data.command);
   const busy = running.length > 0 || commandRunning;
-  $("con-chip").textContent = busy ? "running" : "idle";
+  $("con-chip").textContent = busy ? tr("running") : tr("idle");
   $("con-chip").classList.toggle("running", busy);
   const tool = consoleTools.find((t) => t.id === (data.command || {}).tool);
-  const yours = commandRunning ? `Your ${tool ? tool.name : ""} command is running`.replace("  ", " ") : "";
-  $("con-state").textContent = !running.length ? (yours || "No download running")
-    : (running.length === 1 ? `1 download: ${running[0].title} (${running[0].tool})`
-      : `${running.length} downloads: ` + running.map((r) => r.title).join(" · "))
+  const yours = !commandRunning ? "" : tool ? tr("Your {tool} command is running", { tool: tool.name }) : tr("Your command is running");
+  $("con-state").textContent = !running.length ? (yours || tr("No download running"))
+    : (running.length === 1 ? tr("1 download: {title} ({tool})", { title: running[0].title, tool: running[0].tool })
+      : tr("{n} downloads: {list}", { n: running.length, list: running.map((r) => r.title).join(" · ") }))
       + (yours ? ` · ${yours}` : "");
 }
 
@@ -5140,7 +5140,7 @@ async function loadConsoleTools() {
   if (!data || data.error) {
     // Not "no program installed": the list could not be asked at all
     // (hunt, 2026-11-15). The page says why, the next visit asks again.
-    setStatus("The Console's program list could not be loaded. Open the Console again.");
+    setStatus(tr("The Console's program list could not be loaded. Open the Console again."));
     return;
   }
   consoleTools = data.tools || [];
@@ -5148,22 +5148,22 @@ async function loadConsoleTools() {
   const keep = select.value;
   select.textContent = "";
   for (const tool of consoleTools) select.appendChild(new Option(tool.name, tool.id));
-  if (!consoleTools.length) select.appendChild(new Option("No program installed", ""));
+  if (!consoleTools.length) select.appendChild(new Option(tr("No program installed"), ""));
   if (consoleTools.some((t) => t.id === keep)) select.value = keep;
   renderGuide();
 }
 
 function renderGuide() {
   const tool = consoleTools.find((t) => t.id === $("con-tool").value);
-  $("con-guide-title").textContent = tool ? `Basic commands: ${tool.name}` : "Basic commands";
+  $("con-guide-title").textContent = tool ? tr("Basic commands: {tool}", { tool: tool.name }) : tr("Basic commands");
   const list = $("con-guide-list");
   list.textContent = "";
   if (!tool || !tool.guide.length) {
     const none = document.createElement("p");
     none.className = "none";
     none.textContent = tool
-      ? `No examples yet. --help lists its options.`
-      : "Install a program on Programs first.";
+      ? tr("No examples yet. --help lists its options.")
+      : tr("Install a program on Programs first.");
     list.appendChild(none);
     return;
   }
@@ -5179,8 +5179,8 @@ function renderGuide() {
     const put = document.createElement("button");
     put.type = "button";
     put.className = "ghost tiny";
-    put.textContent = "Put in box";
-    put.setAttribute("aria-label", `Put ${example.args} in the box`);
+    put.textContent = tr("Put in box");
+    put.setAttribute("aria-label", tr("Put {command} in the box", { command: example.args }));
     put.addEventListener("click", () => {
       const box = $("con-args");
       box.value = example.args;
@@ -5197,7 +5197,7 @@ function renderGuide() {
 
 function showCommand(state) {
   commandRunning = Boolean(state && state.running);
-  $("con-run").textContent = commandRunning ? "Stop" : "Run";
+  $("con-run").textContent = commandRunning ? tr("Stop") : tr("Run");
   $("con-tool").disabled = commandRunning;
 }
 
@@ -5206,7 +5206,7 @@ $("con-bar").addEventListener("submit", async (event) => {
   event.preventDefault();
   // No answer at all (Teleloadzai stopped): said, never a button that does
   // nothing -- above all Stop (hunt round 5, 2026-11-15).
-  const silent = `${APP_NAME} did not answer. Restart ${APP_NAME}.`;
+  const silent = tr("{app} did not answer. Restart {app}.");
   // A look already on its way was answered before this press: thrown away,
   // or it put the old Run / Stop state back for a second (round 12 of the
   // hunt). Its lines are asked again from the same line number.
@@ -5218,7 +5218,7 @@ $("con-bar").addEventListener("submit", async (event) => {
     return;
   }
   const tool = $("con-tool").value;
-  if (!tool) { setStatus("Install a program on Programs first."); return; }
+  if (!tool) { setStatus(tr("Install a program on Programs first.")); return; }
   let answer;
   try { answer = await api("/api/console/run", { tool, args: $("con-args").value }); }
   catch (problem) { if (!(problem && problem.said)) setStatus(silent); return; }
@@ -5239,12 +5239,12 @@ if (window.matchMedia("(max-width: 1100px)").matches) setGuide(false);
 
 // Two clicks, like every other button that destroys (review of 2026-10-25):
 // the lines cannot come back.
-$("con-clear").addEventListener("click", () => twoClicks($("con-clear"), "Clear all? Click again", async () => {
+$("con-clear").addEventListener("click", () => twoClicks($("con-clear"), tr("Clear all? Click again"), async () => {
   consoleEpoch++;             // a look already on its way brings back nothing (round 11)
   let answer;
   // Our server gone: the click said nothing (round 35 of the hunt).
   try { answer = await api("/api/console/clear", {}); }
-  catch (problem) { if (!(problem && problem.said)) setStatus(`${APP_NAME} did not answer, so the Console was not cleared. Restart ${APP_NAME}.`); return; }
+  catch (problem) { if (!(problem && problem.said)) setStatus(tr("{app} did not answer, so the Console was not cleared. Restart {app}.")); return; }
   if (answer.error) return;   // not cleared on the server: the lines stay shown, api() said why
   // Raised again: a look sent between the first raise and the server's
   // clear carried the new number and could bring old lines back (round 13).
@@ -5253,16 +5253,16 @@ $("con-clear").addEventListener("click", () => twoClicks($("con-clear"), "Clear 
 }));
 $("con-copy").addEventListener("click", async () => {
   const text = [...$("con-box").children].map((row) => row.textContent).join("\n");
-  if (!text) { notify("Nothing to copy yet."); return; }
-  if (!(await copyText(text))) { setStatus("Could not copy the console."); return; }
-  notify("Console copied.");
+  if (!text) { notify(tr("Nothing to copy yet.")); return; }
+  if (!(await copyText(text))) { setStatus(tr("Could not copy the console.")); return; }
+  notify(tr("Console copied."));
 });
 $("con-save").addEventListener("click", async () => {
   let answer;
   try { answer = await api("/api/console/save", {}); }
-  catch (problem) { if (!(problem && problem.said)) setStatus(`${APP_NAME} did not answer, so nothing was saved. Restart ${APP_NAME}.`); return; }
-  if (answer.error) setStatus("Not saved: " + answer.error);
-  else if (!answer.cancelled) notify(`Saved: ${answer.path}`);
+  catch (problem) { if (!(problem && problem.said)) setStatus(tr("{app} did not answer, so nothing was saved. Restart {app}.")); return; }
+  if (answer.error) setStatus(tr("Not saved: {why}", { why: answer.error }));
+  else if (!answer.cancelled) notify(tr("Saved: {path}", { path: answer.path }));
 });
 for (const id of ["con-scroll", "con-wrap"]) {
   $(id).addEventListener("click", () => {
@@ -6569,22 +6569,22 @@ function folderSaved(state, folder) {
     === String(folder || "").replace(/[\\/]+$/, "").toLowerCase();
   const busy = (lastJobs || []).filter((j) => (j.state === "waiting" || j.state === "running")
     && !same(j.target ? j.target.replace(/[\\/][^\\/]*$/, "") : j.folder)).length;
-  const parts = ["Folder saved."];
-  if (state === "missing") parts.push("It does not exist yet: it will be made at the first download.");
+  const parts = [tr("Folder saved.")];
+  if (state === "missing") parts.push(tr("It does not exist yet: it will be made at the first download."));
   // Not "made at the first download": it cannot be (round 16).
-  if (state === "file") parts.push("But a file has that name: downloads will fail until you choose another folder.");
-  if (state === "no_drive") parts.push("But its drive is not connected: downloads will fail until it is.");
-  if (state === "refused") parts.push("But Windows does not let Teleloadzai write in it: downloads will fail until you choose another folder.");
-  if (busy) parts.push(`The ${busy} download${busy > 1 ? "s" : ""} already in the list keep${busy > 1 ? "" : "s"} the old folder.`);
+  if (state === "file") parts.push(tr("But a file has that name: downloads will fail until you choose another folder."));
+  if (state === "no_drive") parts.push(tr("But its drive is not connected: downloads will fail until it is."));
+  if (state === "refused") parts.push(tr("But Windows does not let {app} write in it: downloads will fail until you choose another folder."));
+  if (busy) parts.push(tr_n(busy, "The {n} download already in the list keeps the old folder.", "The {n} downloads already in the list keep the old folder."));
   if (parts.length > 1) setStatus(parts.join(" "));   // stays: read it
   else notify(parts[0]);
 }
 
 $("browse").addEventListener("click", async () => {
-  setStatus("Choose a folder…");
+  setStatus(tr("Choose a folder…"));
   const result = await api("/api/browse", {});
   // A window that failed to open is not the same as the user cancelling.
-  if (result.error) { setStatus("Error: " + result.error); return; }
+  if (result.error) { setStatus(tr("Error: {error}", { error: result.error })); return; }
   if (result.cancelled) setStatus(""); else folderSaved(result.folder_state || "there", result.download_folder);
   if (result.download_folder) { $("folder").value = result.download_folder; showFolderEnd(); }
   if (batch.length) renderBatch();       // an open card shows this folder
@@ -6597,19 +6597,19 @@ $("folder").addEventListener("change", async () => {
   const typed = $("folder").value.trim();
   // A network folder that is off can take a while to answer: said, not a
   // field sitting still (round 17 of the hunt).
-  if (typed) setStatus("Saving the folder…");
+  if (typed) setStatus(tr("Saving the folder…"));
   let settings;
   try { settings = await api("/api/settings", { download_folder: typed }); }
   catch (problem) {
     // Not left on "Saving the folder…" when the server did not answer
     // (round 18); a refused save was already said by api().
-    if (!problem.said) setStatus(`${APP_NAME} did not answer: the folder may not be saved. Restart ${APP_NAME}.`);
+    if (!problem.said) setStatus(tr("{app} did not answer: the folder may not be saved. Restart {app}."));
     return;
   }
   $("folder").value = settings.download_folder || "";
   // An empty field is ignored by the server: the old folder came back with
   // "Folder saved." (silent-failure hunt, 2026-11-22).
-  if (!typed) setStatus("A download folder is needed: the folder before was kept.");
+  if (!typed) setStatus(tr("A download folder is needed: the folder before was kept."));
   else if (!settings.error) folderSaved(settings.folder_state || "there", settings.download_folder);
   if (batch.length) renderBatch();       // an open card shows this folder
 });
@@ -6618,33 +6618,34 @@ $("folder").addEventListener("change", async () => {
 // that was kept from one that was lost (critique of 2026-09-25).
 $("parallel").addEventListener("change", async () => {
   await api("/api/settings", { max_parallel: Number($("parallel").value) });
-  notify(`Saved: ${$("parallel").value} download${$("parallel").value === "1" ? "" : "s"} at the same time.`);
+  const n = Number($("parallel").value);
+  notify(tr_n(n, "Saved: {n} download at the same time.", "Saved: {n} downloads at the same time."));
 });
 
 $("record-minutes").addEventListener("change", async () => {
   await api("/api/settings", { record_minutes: Number($("record-minutes").value) });
-  notify("Saved: live recordings stop after "
-    + $("record-minutes").selectedOptions[0].text + ".");
+  notify($("record-minutes").value === "0" ? tr("Saved: live recordings have no limit.")
+    : tr("Saved: live recordings stop after {time}.", { time: $("record-minutes").selectedOptions[0].text }));
 });
 
 $("notify-done").addEventListener("change", async () => {
   const on = $("notify-done").checked;
   await api("/api/settings", { notify_done: on });
-  notify(on ? "Saved: a message when a download ends."
-            : "Saved: no message.");
+  notify(on ? tr("Saved: a message when a download ends.")
+            : tr("Saved: no message."));
 });
 
 $("auto-read").addEventListener("change", async () => {
   autoRead = $("auto-read").checked;
   await api("/api/settings", { auto_read: autoRead });
-  notify(autoRead ? "Saved: a pasted link is read at once."
-                  : "Saved: a pasted link waits for Continue.");
+  notify(autoRead ? tr("Saved: a pasted link is read at once.")
+                  : tr("Saved: a pasted link waits for Continue."));
 });
 $("use-clipboard").addEventListener("change", async () => {
   const on = $("use-clipboard").checked;
   await api("/api/settings", { use_clipboard: on });
-  notify(on ? "Saved: copied links are used when you come back."
-            : "Saved: copied links are left alone.");
+  notify(on ? tr("Saved: copied links are used when you come back.")
+            : tr("Saved: copied links are left alone."));
 });
 
 $("ask-where").addEventListener("change", async () => {
@@ -6654,8 +6655,8 @@ $("ask-where").addEventListener("change", async () => {
   // asks where" after the switch went off (round 10 of the hunt, 2026-11-22).
   if (batch.length) renderBatch();
   await api("/api/settings", { ask_where: askWhere });
-  notify(askWhere ? "Saved: Windows will ask where to save each file."
-                  : "Saved: files go to your Download folder without asking.");
+  notify(askWhere ? tr("Saved: Windows will ask where to save each file.")
+                  : tr("Saved: files go to your Download folder without asking."));
 });
 
 // ---- log-in cookies -------------------------------------------------------
@@ -7395,11 +7396,12 @@ function showSettings(settings, start = true) {
   qualityLists = await api("/api/qualities");
   const sites = (await api("/api/sites")).sites || [];
   $("sites-hint").textContent = sites.length > 5
-    ? `Works with ${sites.slice(0, 5).join(", ")} and ${sites.length - 5} other sites.` : "";
+    ? tr_n(sites.length - 5, "Works with {sites} and {n} other site.", "Works with {sites} and {n} other sites.",
+      { sites: sites.slice(0, 5).join(", ") }) : "";
   fillQualities();
   const settings = await api("/api/settings");
   // Not read at all: said, not a page of defaults with an empty folder box (round 28).
-  if (settings.error) setStatus(`The settings could not be read: ${settings.error}`);
+  if (settings.error) setStatus(tr("The settings could not be read: {why}", { why: settings.error }));
   // A damaged settings file: said, never a silent return to the defaults.
   if (settings.load_problem) {
     setStatus(settings.load_problem);
