@@ -57,6 +57,7 @@ from pathlib import Path
 from typing import Iterator
 
 from .paths import DATA_DIR
+from .texts import N, tr
 
 # Our copy. `.gitignore` excludes it -- it holds live sessions.
 COOKIE_FILE = DATA_DIR / "cookies.txt"
@@ -127,9 +128,9 @@ def for_one_run(path: Path | None) -> Iterator[Path | None]:
         if not Path(path).is_file():
             # Forgotten between Add and the start: never run on as if there
             # were none without saying so (round 2 of the hunt, 2026-10-18).
-            raise CookieFileError(
+            raise CookieFileError(tr(
                 "Your log-ins were forgotten after this download was added. "
-                "Press Retry to download without them.")
+                "Press Retry to download without them."))
         copy = RUN_DIR / f"{uuid.uuid4().hex}.txt"
         try:
             RUN_DIR.mkdir(parents=True, exist_ok=True)
@@ -137,8 +138,8 @@ def for_one_run(path: Path | None) -> Iterator[Path | None]:
         except OSError as problem:
             copy.unlink(missing_ok=True)
             # Never run on as if there were no cookies: the user turned them on.
-            raise CookieFileError(
-                f"The cookies could not be prepared for this download: {problem.strerror}"
+            raise CookieFileError(tr(
+                "The cookies could not be prepared for this download: {why}", why=problem.strerror)
             ) from problem
     try:
         yield copy
@@ -175,9 +176,9 @@ def for_one_run(path: Path | None) -> Iterator[Path | None]:
                         left = True
                 if left:
                     from . import console
-                    console.add("app", "Teleloadzai: the copy of your log-ins given to this "
-                                "download could not be deleted yet; it is deleted at the next "
-                                "start.", "err")
+                    console.add("app", tr("{app}: the copy of your log-ins given to this "
+                                   "download could not be deleted yet; it is deleted at the next "
+                                   "start."), "err")
 
 
 def _whole_jar(path: Path) -> bool:
@@ -238,11 +239,11 @@ FILE_CAPABLE = ("yt-dlp", "gallery-dl", "streamlink")
 # oversight. The reason is shown to the user, never swallowed (decision 34).
 COMMAND_LINE_ONLY = {
     "xhs-downloader":
-        "XHS-Downloader only takes a cookie typed on the command line, "
-        "where another program on this PC could read it",
+        N("XHS-Downloader only takes a cookie typed on the command line, "
+          "where another program on this PC could read it"),
     "n-m3u8dl-re":
-        "N_m3u8DL-RE only takes a cookie inside a command-line header, "
-        "where another program on this PC could read it",
+        N("N_m3u8DL-RE only takes a cookie inside a command-line header, "
+          "where another program on this PC could read it"),
 }
 
 # TikTokDownloader takes the cookie in the BODY of a request to its own local
@@ -314,8 +315,8 @@ def yutto_auth(enabled: bool) -> Iterator[Path | None]:
     except OSError as problem:
         path.unlink(missing_ok=True)
         # Never run on as a visitor without saying so: the user turned them on.
-        raise CookieFileError(
-            f"The Bilibili log-in could not be prepared for yutto: {problem.strerror}"
+        raise CookieFileError(tr(
+            "The Bilibili log-in could not be prepared for yutto: {why}", why=problem.strerror)
         ) from problem
     try:
         yield path
@@ -327,8 +328,8 @@ def yutto_auth(enabled: bool) -> Iterator[Path | None]:
             path.unlink(missing_ok=True)
         except OSError:
             from . import console
-            console.add("app", "Teleloadzai: the copy of your Bilibili log-in given to yutto "
-                        "could not be deleted yet; it is deleted at the next start.", "err")
+            console.add("app", tr("{app}: the copy of your Bilibili log-in given to yutto "
+                           "could not be deleted yet; it is deleted at the next start."), "err")
 
 _MAX_BYTES = 8 * 1024 * 1024        # a real export is a few kB; 8 MB is absurd
 
@@ -442,19 +443,19 @@ class CookieFileError(ValueError):
 def _read_lines(path: Path) -> list[str]:
     size = path.stat().st_size
     if size == 0:
-        raise CookieFileError(
+        raise CookieFileError(tr(
             "That file is empty. Export your cookies again. The extension may "
             "have saved nothing."
-        )
+        ))
     if size > _MAX_BYTES:
-        raise CookieFileError(
-            f"That file is {size // (1024 * 1024)} MB, far too big for a cookie "
-            "export. Check you picked the right file."
-        )
+        raise CookieFileError(tr(
+            "That file is {size} MB, far too big for a cookie "
+            "export. Check you picked the right file.", size=size // (1024 * 1024)
+        ))
     try:
         raw = path.read_text(encoding="utf-8", errors="replace")
     except OSError as problem:
-        raise CookieFileError(f"That file could not be read: {problem.strerror}") from problem
+        raise CookieFileError(tr("That file could not be read: {why}", why=problem.strerror)) from problem
     return raw.splitlines()
 
 
@@ -545,15 +546,15 @@ def inspect(path: Path) -> dict:
 
     if not rows:
         if any("{" in line for line in lines[:5]):
-            raise CookieFileError(
+            raise CookieFileError(tr(
                 "That file is JSON, not the format the download programs read. In "
                 "your cookie extension, choose the export called "
                 "\"Netscape\" or \"cookies.txt\"."
-            )
-        raise CookieFileError(
+            ))
+        raise CookieFileError(tr(
             "No cookies were found in that file. It should start with "
             "\"# Netscape HTTP Cookie File\" and have one cookie per line."
-        )
+        ))
 
     known = known_domains()
     now = time.time()
@@ -585,18 +586,17 @@ def inspect(path: Path) -> dict:
 
     if not kept:
         others = sorted(dropped_domains)[:4]
-        raise CookieFileError(
-            "That file has no cookies for a site Teleloadzai can download from"
-            + (f". It holds {', '.join(others)} and others" if others else "")
-            + ". Log in to the site you want, then export again. If you need a "
-              "site Teleloadzai does not know yet, it cannot use that site's cookies."
-        )
+        raise CookieFileError(" ".join(filter(None, [
+            tr("That file has no cookies for a site {app} can download from."),
+            tr("It holds {sites} and others.", sites=", ".join(others)) if others else "",
+            tr("Log in to the site you want, then export again. If you need a "
+               "site {app} does not know yet, it cannot use that site's cookies.")])))
 
     if expired == len(kept):
-        raise CookieFileError(
+        raise CookieFileError(tr(
             "Every usable cookie in that file has expired. Log in to the site "
             "again in your browser, then export a fresh file."
-        )
+        ))
 
     top = sorted(kept_domains.items(), key=lambda pair: (-pair[1], pair[0]))
     return {
@@ -668,7 +668,7 @@ def import_file(chosen: Path) -> dict:
     """
     chosen = Path(chosen)
     if not chosen.is_file():
-        raise CookieFileError("That file no longer exists. Choose it again.")
+        raise CookieFileError(tr("That file no longer exists. Choose it again."))
 
     summary = inspect(chosen)     # raises with a reason
 
@@ -683,9 +683,9 @@ def import_file(chosen: Path) -> dict:
             stored = COOKIE_FILE.read_text(encoding="utf-8")
         except (OSError, ValueError) as problem:
             # Said, and nothing written: the log-ins already saved stay.
-            raise CookieFileError(
-                f"Your saved log-ins could not be read ({type(problem).__name__}), so "
-                "nothing was imported. They were not changed.") from None
+            raise CookieFileError(tr(
+                "Your saved log-ins could not be read ({why}), so "
+                "nothing was imported. They were not changed.", why=type(problem).__name__)) from None
         for _domain, _when, raw in _rows(stored.splitlines()):
             keeping[_key(raw)] = raw
     # ...except a cookie past its date over one still alive: an old export
@@ -706,8 +706,8 @@ def import_file(chosen: Path) -> dict:
     try:
         _write_store(keeping.values())
     except OSError as problem:
-        raise CookieFileError(
-            f"The cookies could not be saved: {problem.strerror}"
+        raise CookieFileError(tr(
+            "The cookies could not be saved: {why}", why=problem.strerror)
         ) from problem
 
     summary.pop("lines", None)          # never hand cookie lines back upwards
@@ -941,9 +941,9 @@ def unusable_reason(tool_id: str, enabled: bool) -> str | None:
     if not enabled or not have_file():
         return None
     if tool_id in COMMAND_LINE_ONLY:
-        return COMMAND_LINE_ONLY[tool_id]
+        return tr(COMMAND_LINE_ONLY[tool_id])
     if tool_id not in FILE_CAPABLE and not takes_site_cookies(tool_id):
-        return f"Teleloadzai cannot give cookies to {tool_id} yet"
+        return tr("{app} cannot give cookies to {tool} yet", tool=tool_id)
     return None
 
 

@@ -23,6 +23,7 @@ import time
 
 from . import signs
 from .paths import DATA_DIR
+from .texts import tr
 
 FILE = DATA_DIR / "needs.json"
 KINDS = ("visit", "none", "account")
@@ -38,7 +39,7 @@ KINDS = ("visit", "none", "account")
 def quality_note(site: str, program: str) -> str:
     """The card's line under Quality for this site and program, or ""."""
     seen = signs.get("quality", site, program)
-    return f"{seen['text']} (checked {seen['seen']})" if seen else ""
+    return tr("{note} (checked {date})", note=tr(seen["text"]), date=seen["seen"]) if seen else ""
 
 
 # What the quality check's DOWNLOAD TEST saw failing (dev/quality_check.py,
@@ -113,8 +114,9 @@ def fails_note(site: str, program: str) -> str:
         return ""
     from .platforms import tool_name
     who = entry.get("who") or tool_name(program)
-    return " ".join(filter(None, [f"{who} failed on this site in our last check ({entry['seen']}).",
-                                  entry.get("next", "")]))
+    return " ".join(filter(None, [
+        tr("{tool} failed on this site in our last check ({date}).", tool=who, date=entry["seen"]),
+        tr(entry["next"]) if entry.get("next") else ""]))
 
 
 _lock = threading.Lock()
@@ -148,8 +150,8 @@ def _read(strict: bool = False) -> dict | None:
         if not strict:
             if not _said_unreadable:
                 _said_unreadable = True
-                _say(f"{FILE.name} is damaged: the Sites page shows only what Teleloadzai "
-                     "knew before. It is set aside at the next download.")
+                _say(tr("{file} is damaged: the Sites page shows only what {app} "
+                        "knew before. It is set aside at the next download.", file=FILE.name))
             return {}
         aside, number = FILE.with_name("needs (unreadable).json"), 2
         while aside.exists():
@@ -157,20 +159,20 @@ def _read(strict: bool = False) -> dict | None:
         try:
             os.replace(FILE, aside)
         except OSError:
-            _say(f"{FILE.name} is damaged and could not be set aside: what each site "
-                 "needs is not updated.")
+            _say(tr("{file} is damaged and could not be set aside: what each site "
+                    "needs is not updated.", file=FILE.name))
             return None
-        _say(f"{FILE.name} was damaged. It was kept as {aside.name}; the Sites page "
-             "starts again from what Teleloadzai knew before.")
+        _say(tr("{file} was damaged. It was kept as {kept}; the Sites page "
+                "starts again from what {app} knew before.", file=FILE.name, kept=aside.name))
         return {}
     except OSError as problem:
         if strict:
-            _say(f"{FILE.name} could not be read ({problem.strerror or problem}): this download's "
-                 "result is not kept on the Sites page.")
+            _say(tr("{file} could not be read ({why}): this download's "
+                    "result is not kept on the Sites page.", file=FILE.name, why=problem.strerror or problem))
         elif not _said_unreadable:
             _said_unreadable = True
-            _say(f"{FILE.name} could not be read ({problem.strerror or problem}): the Sites page "
-                 "shows only what Teleloadzai knew before.")
+            _say(tr("{file} could not be read ({why}): the Sites page "
+                    "shows only what {app} knew before.", file=FILE.name, why=problem.strerror or problem))
         return None if strict else {}
     _said_unreadable = False    # read again: a later damage is said again (hunt round 5)
     if strict:
@@ -214,5 +216,6 @@ def record(site: str, program: str, need: str) -> None:
                 temp.unlink(missing_ok=True)
             except OSError:
                 pass
-            _say(f"{FILE.name} could not be written ({problem.strerror or problem}): this "
-                 "download's result is not kept on the Sites page.")
+            _say(tr("{file} could not be written ({why}): this "
+                    "download's result is not kept on the Sites page.",
+                    file=FILE.name, why=problem.strerror or problem))

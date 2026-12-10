@@ -33,6 +33,7 @@ import urllib.request
 from pathlib import Path
 
 from .paths import DATA_DIR
+from .texts import N, tr
 
 FORMAT = 1                                  # the file's shape; a newer one needs a newer app
 BUNDLED = Path(__file__).resolve().parent / "signs.json"
@@ -56,9 +57,10 @@ _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _STAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
 
 _lock = threading.Lock()                    # the cache file's reads and its replace
-_state = {"signs": None, "said": set(), "tried": 0.0, "running": False, "generation": 0,
+_state = {"signs": None, "said": set(), "fetch_said": set(), "tried": 0.0, "running": False, "generation": 0,
           "problem": ""}         # why the last fetch from GitHub failed, "" when it worked
-_NOT_UPDATED = "the sign list was not updated"
+# Where a list came from: the keys our code uses; their words are shown by tr().
+_FETCHED, _SHIPPED = N("fetched from GitHub"), N("shipped with the app")
 
 
 def _say(text: str) -> None:
@@ -116,12 +118,12 @@ def clean(data) -> tuple[dict | None, list[str]]:
     """The file's good lines, and why the others were left out. None when the
     file itself cannot be used (its shape, its format, its date)."""
     if not isinstance(data, dict):
-        return None, ["not a list of signs"]
+        return None, [tr("not a list of signs")]
     if data.get("format") != FORMAT:
         newer = isinstance(data.get("format"), int) and data["format"] > FORMAT
-        return None, ["it needs a newer Teleloadzai" if newer else "an unknown format"]
+        return None, [tr("it needs a newer {app}") if newer else tr("an unknown format")]
     if not (isinstance(data.get("updated"), str) and _STAMP.fullmatch(data["updated"])):
-        return None, ["no date of update"]
+        return None, [tr("no date of update")]
     from .platforms import PLATFORMS
     from .tools import SPECS
     sites, programs = {p.id for p in PLATFORMS}, {s.id for s in SPECS}
@@ -164,20 +166,20 @@ def _load(path: Path, where: str) -> dict | None:
         # No fetched copy yet is normal; no shipped one is a broken install,
         # and every sign would vanish without a word (hunt round 2).
         if path == BUNDLED:
-            _say(f"the sign list {where} is missing: no sign about sites or programs is shown.")
+            _say(tr("the sign list {where} is missing: no sign about sites or programs is shown.", where=tr(where)))
         return None
     except OSError as problem:
-        _say(f"the sign list {where} could not be read ({problem.strerror or problem}).")
+        _say(tr("the sign list {where} could not be read ({why}).", where=tr(where), why=problem.strerror or problem))
         return None
     if len(raw) > MAX_BYTES:
-        _say(f"the sign list {where} is too big to be one ({len(raw)} bytes): not used.")
+        _say(tr("the sign list {where} is too big to be one ({size} bytes): not used.", where=tr(where), size=len(raw)))
         return None
     signs, problems = read_text(raw)
     if signs is None:
-        _say(f"the sign list {where} is not used — {problems[0]}.")
+        _say(tr("the sign list {where} is not used — {why}.", where=tr(where), why=problems[0]))
         return None
     for problem in problems:
-        _say(f"a line of the sign list {where} was left out — {problem}.")
+        _say(tr("a line of the sign list {where} was left out — {why}.", where=tr(where), why=problem))
     _state.setdefault("left_out", {})[where] = signs.pop("_left_out", {})
     return signs
 
@@ -189,7 +191,7 @@ def read_text(raw: bytes) -> tuple[dict | None, list[str]]:
     try:
         data = json.loads(raw.decode("utf-8-sig"))
     except (UnicodeDecodeError, ValueError, RecursionError):
-        return None, ["it is damaged"]
+        return None, [tr("it is damaged")]
     return clean(data)
 
 
@@ -202,14 +204,14 @@ def current() -> dict:
         # list read here is kept only if no fetch landed meanwhile (hunt).
         generation = _state["generation"]
         with _lock:
-            fetched = _load(CACHE, "fetched from GitHub")
-        shipped = _load(BUNDLED, "shipped with the app")
+            fetched = _load(CACHE, _FETCHED)
+        shipped = _load(BUNDLED, _SHIPPED)
         # A fetched list of the same date wins: it is the same, or newer.
         if fetched and (not shipped or fetched["updated"] >= shipped["updated"]):
             signs = fetched
             # A line left out of the fetched list: the shipped line for that
             # key, never "no line" ("Works again" for a damaged warning).
-            left = _state.get("left_out", {}).get("fetched from GitHub", {})
+            left = _state.get("left_out", {}).get(_FETCHED, {})
             if left and shipped:
                 signs = {**fetched}
                 for section, keys in left.items():
@@ -334,19 +336,21 @@ def changes() -> dict:
     except FileNotFoundError:
         why = _save_seen(signs)
         if why:
-            _say(f"what changed in the sign list cannot be followed: {SEEN.name} could not be written ({why}).")
+            _say(tr("what changed in the sign list cannot be followed: {file} could not be written ({why}).",
+                    file=SEEN.name, why=why))
         return {"changes": [], "date": signs["updated"]}
     except OSError as problem:
         # Held for a moment (an antivirus): said, and the file KEPT -- saved
         # over, the changes not yet seen were lost, never shown (round 28).
-        _say(f"{SEEN.name} could not be read ({problem.strerror or problem}): "
-             "what changed in the sign list is shown when it can be read again.")
+        _say(tr("{file} could not be read ({why}): "
+                "what changed in the sign list is shown when it can be read again.",
+                file=SEEN.name, why=problem.strerror or problem))
         return {"changes": [], "date": signs["updated"]}
     except (ValueError, RecursionError) as problem:
         # Damaged: said, and started again from the list in use (nothing
         # here is the user's work -- it only marks what was seen).
-        _say(f"{SEEN.name} could not be read ({getattr(problem, 'strerror', None) or problem}): "
-             "the signs in use are taken as seen.")
+        _say(tr("{file} could not be read ({why}): the signs in use are taken as seen.",
+                file=SEEN.name, why=getattr(problem, "strerror", None) or problem))
         _save_seen(signs)
         return {"changes": [], "date": signs["updated"]}
     now, out = _visible(signs), []
@@ -389,7 +393,7 @@ def mark_seen(shown: str | None = None) -> str:
     "changed" then, and the page shows the new list."""
     signs = current()
     if not signs:       # an empty snapshot would show every sign as "new" later
-        return "the sign list is not loaded"
+        return tr("the sign list is not loaded")
     if shown is not None and shown != signs.get("updated", ""):
         return "changed"
     return _save_seen(signs)
@@ -417,24 +421,24 @@ def refresh() -> str:
         with urllib.request.urlopen(request, timeout=20) as response:
             # Only from GitHub's file host, whatever a redirect says.
             if not response.geturl().startswith("https://raw.githubusercontent.com/"):
-                return "the answer came from another address"
+                return tr("the answer came from another address")
             raw = response.read(MAX_BYTES + 1)
     except urllib.error.HTTPError as problem:
         # 404: the file is not on GitHub (not pushed yet, or the repository moved).
-        return f"GitHub answered {problem.code}"
+        return tr("GitHub answered {code}", code=problem.code)
     except Exception as problem:
-        return f"GitHub could not be reached ({type(problem).__name__})"
+        return tr("GitHub could not be reached ({why})", why=type(problem).__name__)
     if len(raw) > MAX_BYTES:
-        return "the answer is too big to be a sign list"
+        return tr("the answer is too big to be a sign list")
     signs, problems = read_text(raw)
     if signs is None:
-        return f"the list was not used — {problems[0]}"
+        return tr("the list was not used — {why}", why=problems[0])
     with _lock:
-        kept = _load(CACHE, "fetched from GitHub")
+        kept = _load(CACHE, _FETCHED)
     if kept and kept["updated"] > signs["updated"]:
         # An old copy from GitHub's cache (max-age=300) must not bring a
         # removed sign back over a newer one already kept.
-        return "GitHub gave an older list than the one kept"
+        return tr("GitHub gave an older list than the one kept")
     temp = CACHE.with_suffix(".tmp")
     try:
         with _lock:
@@ -446,13 +450,15 @@ def refresh() -> str:
             temp.unlink(missing_ok=True)
         except OSError:
             pass
-        return f"the list could not be saved ({problem.strerror or problem})"
+        return tr("the list could not be saved ({why})", why=problem.strerror or problem)
     for problem in problems:
-        _say(f"a line of the sign list fetched from GitHub was left out — {problem}.")
+        _say(tr("a line of the sign list {where} was left out — {why}.", where=tr(_FETCHED), why=problem))
     _state["generation"] += 1
     _state["signs"] = None                  # read again, the newer of the two
     # A failure after this success is said again (it was said once already).
-    _state["said"] = {t for t in _state["said"] if _NOT_UPDATED not in t}
+    # (Kept apart, not found by its words: they are in the user's language.)
+    _state["said"] -= _state["fetch_said"]
+    _state["fetch_said"] = set()
     return ""
 
 
@@ -468,13 +474,15 @@ def refresh_soon() -> None:
         try:
             why = refresh()
         except Exception as problem:        # never a thread dying in silence
-            why = f"an error in Teleloadzai ({type(problem).__name__})"
+            why = tr("an error in {app} ({why})", why=type(problem).__name__)
         finally:
             _state["running"] = False
         # Kept for the Sites page too: only the Console said it, and the page
         # showed a week-old list with no word (round 17 of the hunt).
         _state["problem"] = why
         if why:
-            _say(f"{_NOT_UPDATED}: {why}. The last one stays.")
+            said = tr("the sign list was not updated: {why}. The last one stays.", why=why)
+            _state["fetch_said"].add(said)
+            _say(said)
 
     threading.Thread(target=work, daemon=True).start()
