@@ -129,13 +129,50 @@ class Markup(HTMLParser):
 
 Markup().feed(page[:script_at])
 
+# ---- The markup's sentences nobody marked: they would stay in English
+# (2026-12-10: a mark put in the closing tag left "About" untranslated).
+SHOWN_AS_IT_IS = {"MP3", "MP4", "-F https://…"}        # the same in every language
+unmarked: list[str] = []
+
+
+class Unmarked(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.open: list[tuple[str, bool]] = []
+
+    def say(self, text):
+        text = re.sub(r"\s+", " ", text).strip()
+        if re.search("[A-Za-z]", re.sub("__[A-Z_]+__|github.com/", "", text)) and text not in SHOWN_AS_IT_IS:
+            unmarked.append(f"index.html:{self.getpos()[0]} {text[:60]}")
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        for attr in ("aria-label", "placeholder", "title", "data-key"):
+            if a.get(attr) and attr not in (a.get("data-t-attr") or "").split():
+                self.say(a[attr])
+        if tag not in ("meta", "link", "input", "br", "img", "hr"):
+            self.open.append((tag, "data-t" in a))
+
+    def handle_endtag(self, tag):
+        while self.open and self.open.pop()[0] != tag:
+            pass
+
+    def handle_data(self, data):
+        if not any(marked or tag in ("style", "title") for tag, marked in self.open):
+            self.say(data)
+
+
+Unmarked().feed(page[:script_at])
+for text in unmarked:
+    print("NOT MARKED for translation:", text)
+
 new = json.dumps(dict(sorted(table.items(), key=lambda kv: kv[0].lower())), ensure_ascii=False, indent=1) + "\n"
 old = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
 counts = f"{len(table)} sentences ({sum('other' in e for e in table.values())} with a count form)"
 if "--check" in sys.argv:
     print(counts, "· table", "up to date" if new == old else "STALE: run dev/texts_table.py")
     print(f"{len(dynamic)} tr() calls with no written sentence:", ", ".join(dynamic[:40]))
-    sys.exit(0 if new == old else 1)
+    sys.exit(0 if new == old and not unmarked else 1)
 OUT.parent.mkdir(exist_ok=True)
 tmp = OUT.with_suffix(".tmp")
 tmp.write_text(new, encoding="utf-8")

@@ -41,6 +41,7 @@ _settings_lock = threading.Lock()
 _settings_change = threading.RLock()
 # A damaged settings file, said once on the page (GET /api/settings).
 settings_problem = ""
+_settings_kept = False          # it says "the old file was kept as...": that stays true
 _settings_stuck = False         # damaged and not set aside: never written over
 # The last settings read whole: used while Windows refuses a read for a moment
 # (round 28: a download started then took the default folder and log-ins off,
@@ -53,7 +54,7 @@ def _set_aside_settings() -> dict:
     never read as "no settings" in silence: the next save wrote the defaults
     over every choice -- the folder, the log-ins switch (hunt of 2026-11-08,
     as needs.json and jobs.json on 2026-10-31). Called under the lock."""
-    global settings_problem
+    global settings_problem, _settings_kept
     aside, number = SETTINGS_FILE.with_name("settings (unreadable).json"), 2
     while aside.exists():
         aside, number = SETTINGS_FILE.with_name(f"settings (unreadable {number}).json"), number + 1
@@ -64,13 +65,15 @@ def _set_aside_settings() -> dict:
         # Not set aside: then never written over either -- the old settings
         # would be lost for good (hunt of 2026-11-08). Tried again each read.
         _settings_stuck = True
-        settings_problem = (f"Your settings file is damaged and could not be set aside "
-                            f"({problem.strerror}): Teleloadzai uses its usual settings, and "
-                            f"changes are not saved until the file can be moved.")
+        settings_problem = tr("Your settings file is damaged and could not be set aside "
+                              "({why}): {app} uses its usual settings, and "
+                              "changes are not saved until the file can be moved.", why=problem.strerror)
+        _settings_kept = False
     else:
         _settings_stuck = False
-        settings_problem = (f"Your settings file was damaged, so Teleloadzai went back to its "
-                            f"usual settings. The old file was kept as {aside.name}.")
+        settings_problem = tr("Your settings file was damaged, so {app} went back to its "
+                              "usual settings. The old file was kept as {file}.", file=aside.name)
+        _settings_kept = True
     # The page says it, and its own messages reach the Console: added here
     # too, the Console showed it twice (seen).
     return {}
@@ -92,7 +95,7 @@ def _settings_recovered() -> None:
     Called under the lock."""
     global _settings_stuck, settings_problem
     _settings_stuck = False
-    if settings_problem and "kept as" not in settings_problem:
+    if settings_problem and not _settings_kept:     # (a flag: the sentence is in the user's language)
         settings_problem = ""
 
 
@@ -101,7 +104,7 @@ def load_settings() -> dict:
     # refused (seen on this PC 2026-11-01), and a refused read would give the
     # DEFAULTS -- cookies off, the default folder -- for the next save to
     # write over every setting.
-    global _settings_stuck, settings_problem, _last_stored
+    global _settings_stuck, settings_problem, _settings_kept, _last_stored
     with _settings_lock:
         try:
             stored = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
@@ -119,9 +122,12 @@ def load_settings() -> dict:
             # for now, but never saved over the real file (hunt of 2026-11-08).
             _settings_stuck = True
             kept = _last_stored is not None
-            settings_problem = (f"Your settings file could not be read ({problem.strerror}): "
-                                f"Teleloadzai uses {'the settings it read last' if kept else 'its usual settings'}, "
-                                f"and changes are not saved until it can be read.")
+            settings_problem = (
+                tr("Your settings file could not be read ({why}): {app} uses the settings it read last, "
+                   "and changes are not saved until it can be read.", why=problem.strerror) if kept else
+                tr("Your settings file could not be read ({why}): {app} uses its usual settings, "
+                   "and changes are not saved until it can be read.", why=problem.strerror))
+            _settings_kept = False
             stored = json.loads(json.dumps(_last_stored)) if kept else {}
         else:
             _settings_recovered()
@@ -1388,10 +1394,10 @@ class Handler(BaseHTTPRequestHandler):
             # no shell, split in commands.split, run in the download folder.
             tool_id = str(body.get("tool") or "")
             typed = str(body.get("args") or "")
-            busy_words = "This program is being updated. Run the command when it is done."
+            busy_words = tr("This program is being updated. Run the command when it is done.")
             if len(typed) > 8000:
                 # Cut, it would run a different command than the one typed.
-                self._json({"error": "This command is too long (8,000 characters at most)."}, 400)
+                self._json({"error": tr("This command is too long (8,000 characters at most).")}, 400)
                 return
             if QUEUE.held(tool_id):
                 self._json({"error": busy_words}, 400)
@@ -1430,10 +1436,10 @@ class Handler(BaseHTTPRequestHandler):
             # kept (already washed) -- never text the page sends.
             if not console.since(0)[0]:
                 # After Clear: a blank file and "Saved" (round 35 of the hunt).
-                self._json({"error": "the Console is empty, so there is nothing to save"}, 400)
+                self._json({"error": tr("the Console is empty, so there is nothing to save")}, 400)
                 return
             try:
-                chosen = dialogs.save_file("Teleloadzai console", "txt", download_folder())
+                chosen = dialogs.save_file(tr("{app} console"), "txt", download_folder())
             except dialogs.DialogError as problem:
                 self._json({"error": str(problem)}, 500)
                 return
@@ -1446,7 +1452,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 chosen.write_text(text + "\n", encoding="utf-8")
             except OSError as problem:
-                self._json({"error": f"Windows could not write the file: {problem}"}, 500)
+                self._json({"error": tr("Windows could not write the file: {why}", why=problem)}, 500)
                 return
             self._json({"path": str(chosen), "lines": len(lines)})
             return
@@ -1709,8 +1715,8 @@ class Handler(BaseHTTPRequestHandler):
                 # A real % in a folder's name is allowed (round 5): an unknown
                 # %VARIABLE% stays relative and is refused by isabs alone.
                 if not os.path.isabs(whole):
-                    self._json({"error": "Type the whole path of the folder, for example "
-                                         "C:\\Users\\you\\Videos, or press Browse….", "not_saved": True}, 409)
+                    self._json({"error": tr("Type the whole path of the folder, for example {example}, or press Browse….",
+                                            example="C:\\Users\\you\\Videos"), "not_saved": True}, 409)
                     return
                 # Windows' own spelling: "D:/Videos" stayed as typed while the
                 # rows held "D:\Videos", and the page judged them different
