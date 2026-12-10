@@ -1826,7 +1826,7 @@
    "tools.py:183"
   ]
  },
- "Reddit blocked it in our last check, with and without a log-in. It may work on another network, or after an update.": {
+ "Reddit blocked it in our last check. It may work on another network, or after an update.": {
   "where": [
    "signs.json:download_fails"
   ]
