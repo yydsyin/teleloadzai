@@ -32,6 +32,10 @@ reviewed sign list (teleloadzai/signs.json, its download_fails) is tested every 
 or program loses its warning. On a day with no test, the last result is
 kept with its date and gives no new message.
 
+NEW VERSIONS (the user, 2026-12-10): the daily run first installs the tested
+programs' new versions (install_new_versions), and the report says what each
+gives now beside what it gave before (new_versions).
+
 Both are under data/, which git ignores: the report says which sites the
 developer is logged in on, and the repository is public. Nothing here
 changes the app; a change reaches the app only after a review: a difference
@@ -73,6 +77,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -1257,6 +1262,183 @@ def full_test_reasons(sites: list[str], table: dict, read_reasons: dict[str, str
         elif entry["downloaded"] <= _days_ago(WEEK_DAYS):
             reasons[site] = f"last full test on {entry['downloaded']}"
     return reasons
+
+
+# ---------------------------------------------------------------- new versions
+
+APP_PORT = 8777                 # the app's own port (server.claim): taken = the app is open
+
+
+def _app_is_open() -> bool:
+    try:
+        with socket.create_connection(("127.0.0.1", APP_PORT), timeout=2):
+            return True
+    except OSError:
+        return False
+
+
+def install_new_versions(tool_ids: list[str]) -> list[str]:
+    """The tested programs' new versions, installed BEFORE the day's tests
+    (the user, 2026-12-10: "after every new version we test directly" -- the
+    app installs them only at its own start: gallery-dl 1.32.22, published
+    2026-12-04, was tested on 12-07). Returns what could not be done, in words.
+
+    The app's own settings decide: only in its Automatic mode, on its yt-dlp
+    channel. Never while the app is open: it may be using or installing the
+    same program, and it installs its own."""
+    for _ in range(5):          # the app may be replacing the file this instant
+        try:
+            settings = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
+            break
+        except FileNotFoundError:
+            return []           # no settings: the app's default is "ask me first"
+        except (OSError, ValueError):
+            time.sleep(0.2)
+    else:
+        return ["no new version was looked for: the app's settings file could not be read"]
+    if not isinstance(settings, dict) or settings.get("update_mode") != "auto":
+        return []
+    tools.set_preview("yt-dlp", settings.get("ytdlp_channel") == "preview")
+    said: list[str] = []
+    not_looked: dict[str, list[str]] = {}       # why -> the programs
+    for tool in tool_ids:
+        name = tool_name(tool)
+        # The tests need their time: what is left waits for the next run.
+        left = _time_left()
+        if left is not None and left < RUN_BUDGET - 10 * 60:
+            said.append(f"new versions not looked for, the run's time: {name} and after it")
+            break
+        try:
+            if tools.installed_path(tool) is None:
+                continue
+            found = tools.latest_release(tool, max_age_hours=1)
+            why = found.get("error") or found.get("stale")
+            if why:
+                not_looked.setdefault(why, []).append(name)
+            now = tools.status(tool)
+            if now.get("outside") or not now.get("update_available"):
+                continue
+            latest = f"{name} {now.get('latest', '')}".strip()
+            if _app_is_open():
+                said.append(f"{latest} is out but not installed before the tests: the app is open")
+                continue
+            before = now.get("version") or now.get("release_installed")
+            print(f"Installing {latest}…", flush=True)
+            tools.install(tool)
+            then = tools.status(tool, check_online=False)
+            after = then.get("version") or then.get("release_installed")
+            if after == before:
+                said.append(f"{latest}: the update did not change the program ({before} is kept)")
+        except Exception as problem:        # one program's update never stops the day's check
+            said.append(cookies.redact(f"{name}: its new version could not be installed "
+                                       f"({str(problem) or type(problem).__name__})")[:240])
+    for why, names in not_looked.items():
+        said.append(cookies.redact(f"no new version could be looked for ({why}): {', '.join(names)}")[:240])
+    return said
+
+
+def _ytdlp_version() -> str:
+    # A time limit: a hung yt-dlp here waited for Windows' 1-hour kill, in
+    # silence (the hunt); a timeout goes to the crash path, which says it.
+    # The whole family, bound and stopped at the limit: subprocess.run's
+    # timeout kills only yt-dlp's launcher, then waits without end on its
+    # helper (round 3, as _git and ytdlp._run already do).
+    process = subprocess.Popen([str(ytdlp.require_ytdlp()), "--version"], stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    children.bind(process)
+    try:
+        out, err = process.communicate(timeout=120)
+    except subprocess.TimeoutExpired:
+        children.stop_tree(process)
+        raise RuntimeError("yt-dlp --version gave no answer in 120 s")    # the crash path says it
+    version = (out or "").strip()
+    if process.returncode != 0 or not _tag(version):
+        # Never go on with an empty version: every release would look new
+        # (hunt, 2026-11-15). The crash path says it in the log and a message.
+        raise RuntimeError(f"yt-dlp --version answered code {process.returncode}: "
+                           f"{cookies.redact((err or out or '').strip())[:160]}")
+    return version
+
+
+def _site_result(entry: dict | None, today: bool = False) -> str | None:
+    """A site's yt-dlp result in one word: "works" (a file came whole),
+    "read" (its qualities read, no file tried -- or skipped, too big),
+    "fails", "login" (it asks for a log-in) or None (nothing known: our side,
+    the network). `today`: a test kept from an earlier day does not count."""
+    entry = entry or {}
+    if entry.get("broken") or entry.get("retry"):       # retry: the table's line kept from a better day
+        links = (entry.get("last_failure") or entry).get("failed_links") or []
+        return "fails" if links and not any(f.get("check_broken") for f in links) else None
+    plain, mine = entry.get("no_cookies") or {}, entry.get("your_cookies") or {}
+    tests = [d for d in (s.get("download") or {} for s in (plain, mine)) if not (today and d.get("from"))]
+    if any(d.get("ok") is False and not d.get("check_broken") for d in tests):
+        return "fails"
+    if any(d.get("ok") for d in tests):
+        return "works"
+    if plain.get("ok"):
+        return "read"
+    return "login" if plain.get("needs_login") and not plain.get("check_broken") else None
+
+
+def _program_result(entry: dict | None) -> str | None:
+    entry = entry or {}
+    if entry.get("not_installed") or entry.get("port_taken") or entry.get("check_broken"):
+        return None
+    return "fails" if entry.get("fails") else "works" if entry.get("link") else None
+
+
+_NOW_SAID = [("now", "works now, failed before:"), ("lost", "FAILS NOW, worked before:"),
+             ("again", "failed before, read again but no file tried:"), ("fails", "still fails:"), ("login", "still asks for a log-in:"),
+             ("asks", "asks for a log-in now:"), ("new", "fails:"), ("none", "not judged:")]
+
+
+def new_versions(ytdlp_was: str, ytdlp_now: str, old: dict, new: dict,
+                 old_programs: dict, new_programs: dict) -> tuple[list[str], list[str]]:
+    """(one line per program whose version changed since its last test: what
+    it gives now beside what it gave before; the short ones for the Windows
+    message). Only what is seen: "works now", never "fixed by this version"
+    -- one day proves no cause (decision 38). A warning still goes only
+    after 2 days and the user's yes."""
+    names = {p.id: p.name for p in PLATFORMS}
+    changed: dict[str, list] = {}       # program -> [its versions, [(site, was, is)]]
+    if _tag(ytdlp_was) and _tag(ytdlp_now) and _tag(ytdlp_was) != _tag(ytdlp_now):
+        changed["yt-dlp"] = [f"{ytdlp_was} → {ytdlp_now}",
+                             [(site, _site_result(old.get(site)), _site_result(now, today=True)) for site, now in new.items()]]
+    for key, now in new_programs.items():
+        site, _, tool = key.partition("|")
+        before = old_programs.get(key) or {}
+        was, is_ = before.get("version"), now.get("version")
+        if not was or not is_ or was == is_:
+            continue
+        # A program with no readable version gives its file's stamp: no number to show.
+        short = lambda v: ".".join(map(str, tools._numbers(v))) or "?"
+        words = "a new file" if re.fullmatch(r"\d+-\d+", is_) else f"{short(was)} → {short(is_)}"
+        changed.setdefault(tool, [words, []])[1].append((site, _program_result(before), _program_result(now)))
+    lines, told = [], []
+    for tool, (versions, results) in changed.items():
+        groups: dict[str, list[str]] = {}
+        works = read = 0
+        for site, was, is_ in results:
+            if is_ in ("works", "read") and was != "fails":
+                works += is_ == "works"
+                read += is_ == "read"
+                continue
+            # Read before, no read at all now: lost too (no file was tried either day).
+            unread = was == "read" and bool((new.get(site) or {}).get("broken"))
+            kind = ("now" if is_ == "works" else "again" if is_ == "read" else "none" if is_ is None
+                    else ("lost" if was == "works" or unread else "fails" if was == "fails" else "new")
+                    if is_ == "fails"
+                    else "login" if was == "login" else "asks")
+            groups.setdefault(kind, []).append(names.get(site, site))
+        parts = [f"{words} {', '.join(groups[kind])}" for kind, words in _NOW_SAID if kind in groups]
+        parts += [f"downloads on {works} site{'s' if works != 1 else ''}"] if works else []
+        parts += [f"{read} other site{'s' if read != 1 else ''} read, no file tried"] if read else []
+        lines.append(f"{tool_name(tool)} {versions}: " + " · ".join(parts))
+        for kind, words in (("now", "works now on"), ("lost", "fails now on")):
+            if kind in groups:
+                told.append(f"new {tool_name(tool)} {words} {', '.join(groups[kind])}")
+    return lines, told
 
 
 # ---------------------------------------------------------------- what is due
@@ -3170,27 +3352,13 @@ def main() -> int:
     old: dict = table.get("sites", {})
     old_programs: dict = table.get("programs", {})
 
-    # A time limit: a hung yt-dlp here waited for Windows' 1-hour kill, in
-    # silence (the hunt); a timeout goes to the crash path, which says it.
-    # The whole family, bound and stopped at the limit: subprocess.run's
-    # timeout kills only yt-dlp's launcher, then waits without end on its
-    # helper (round 3, as _git and ytdlp._run already do).
-    process = subprocess.Popen([str(ytdlp.require_ytdlp()), "--version"], stdin=subprocess.DEVNULL,
-                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    children.bind(process)
-    try:
-        out, err = process.communicate(timeout=120)
-    except subprocess.TimeoutExpired:
-        children.stop_tree(process)
-        raise RuntimeError("yt-dlp --version gave no answer in 120 s")    # the crash path says it
-    asked = subprocess.CompletedProcess(process.args, process.returncode, out, err)
-    version = (asked.stdout or "").strip()
-    if asked.returncode != 0 or not _tag(version):
-        # Never go on with an empty version: every release would look new
-        # (hunt, 2026-11-15). The crash path says it in the log and a message.
-        raise RuntimeError(f"yt-dlp --version answered code {asked.returncode}: "
-                           f"{cookies.redact((asked.stderr or asked.stdout or '').strip())[:160]}")
+    install_notes: list[str] = []       # said after the other notes: the message shows the first one
+    # New versions first, so today's tests are theirs. The real daily run
+    # only: never by hand, never from a test's folder, once a day.
+    if args.due and not args.site and not args.no_download and not _ran_today() \
+            and OUT_DIR.resolve() == (ROOT / "data" / "quality-check").resolve():
+        install_notes = install_new_versions(["yt-dlp", *sorted({tool for _, tool in pairs})])
+    version = _ytdlp_version()
     # The release notes already taken into account: at first, the yt-dlp the
     # table was made with.
     notes_seen = table.get("notes_seen") or table.get("ytdlp") or version
@@ -3261,6 +3429,7 @@ def main() -> int:
         if not sites and not pairs:
             # A test folder Windows refused to delete at the start is said
             # on a quiet day too (hunt, 2026-11-17).
+            notes += install_notes
             problems += [f"a download test folder was left: {left}" for left in _LEFT_BEHIND]
             log_run("nothing due" + "".join(f" · PROBLEM: {p}" for p in problems)
                     + "".join(f" · NOTE: {n}" for n in notes))
@@ -3579,7 +3748,10 @@ def main() -> int:
             notes.append(f"{name}: no download test could run since {since} — "
                          f"{str(now['full_test_none']).split('nothing was downloaded: ', 1)[-1][:120]} (look yourself)")
             merged[site]["untestable_told"] = True
-    table_text = json.dumps({"ytdlp": version, "notes_seen": notes_seen, "sites": merged,
+    notes += install_notes
+    table_text = json.dumps({"ytdlp": version, "notes_seen": notes_seen,
+                             "ytdlp_tested": (table.get("ytdlp_tested") or table.get("ytdlp") or version)
+                             if partial else version, "sites": merged,
                              "programs": programs_kept, "cut_by_time": cut_by_time,
                              "failed_jobs_seen": seen_after(table, rows, tested_now, testable)},
                             ensure_ascii=False, indent=1)
@@ -3600,18 +3772,31 @@ def main() -> int:
             except OSError as problem:
                 problems.append(f"a test's log-in or reading file could not be deleted (the next "
                                 f"run deletes it): {leftover.name}: {problem.strerror or problem}")
+    # The app can update yt-dlp while the check runs (2026-12-10, 17:15: the
+    # report named the old version for every test).
+    try:
+        version_end = _ytdlp_version()
+    except Exception:           # a label only: the day's results are not lost for it
+        version_end = "a version that could not be read"
+    version_said = version if version_end == version else (
+        f"{version}, then {version_end} (changed while the check ran)")
     switch = "unknown (settings unreadable)" if cookies_on is None else ("on" if cookies_on else "off")
     # Read = a link answered: "25 read" counted Odysee and Snapchat, which no
     # link answered (round 14, the real report of 2026-11-30).
     read_ok = [s for s in sites if not new[s].get("broken")]
     unread = [s for s in sites if new[s].get("broken")]
-    header = [f"- yt-dlp {version} · “Use my log-ins” {switch} · {len(read_ok)} sites read"
+    # A hand run on some sites keeps the version the others were tested with.
+    ytdlp_was = table.get("ytdlp_tested") or table.get("ytdlp") or ""
+    new_lines, new_told = new_versions(ytdlp_was, version, old, new,
+                                       old_programs, new_programs)
+    header = [f"- yt-dlp {version_said} · “Use my log-ins” {switch} · {len(read_ok)} sites read"
               + (f", {len(unread)} not read ({', '.join(unread)})" if unread else "")
               + f" · {len(pairs)} other program tests",
               ("- Download test: off — ffprobe is missing" if no_probe else
                "- Download test: off (--no-download)") if args.no_download else
               f"- Download test: on — the file \"Best\" picks, checked with ffprobe, then deleted; "
               f"not over {MAX_MB} MB"]
+    header += [f"- **New version** · {line}" for line in new_lines]
     if missing_links:
         header.append(f"- No test link yet for: {', '.join(missing_links)}")
     if reasons:
@@ -3680,6 +3865,7 @@ def main() -> int:
             # "6 not downloading" counted two failed reads (round 14).
             + f" · {fails} failure{'s' if fails != 1 else ''}"
             + (f" · {len(fresh)} new sign{'s' if len(fresh) != 1 else ''} to review" if fresh else "")
+            + "".join(f" · NEW VERSION: {line}" for line in new_lines)
             + "".join(f" · PROBLEM: {p}" for p in problems)
             + "".join(f" · NOTE: {n}" for n in notes) + f" · {report_file.name}")
     print(f"\nReport: {report_file}")
@@ -3715,7 +3901,7 @@ def main() -> int:
             if untold:
                 problems.append(untold)
                 log_run(f"PROBLEM: {untold}")
-    if changed or broken or problems or notes or new_fails or fresh or published:
+    if changed or broken or problems or notes or new_fails or fresh or published or new_told:
         # The held publish first: the one thing to act on, and the box's cut
         # dropped it when it came after the counts (round 12, probed).
         # A NOTE goes with the notes below: twice in the box, it cut the counts (round 26).
@@ -3727,6 +3913,7 @@ def main() -> int:
             parts += [f"{len(asked)} sign{'s' if len(asked) != 1 else ''} wait for your yes"] if asked else []
         else:
             parts += [f"{len(fresh)} sign{'s' if len(fresh) != 1 else ''} to review"] if fresh else []
+        parts += [told[:90] for told in new_told]
         parts += [f"{new_fails} new download failure{'s' if new_fails != 1 else ''}"] if new_fails else []
         parts += [f"{changed} change{'s' if changed != 1 else ''} to review"] if changed else []
         parts += [f"{broken} broken check{'s' if broken != 1 else ''}"] if broken else []

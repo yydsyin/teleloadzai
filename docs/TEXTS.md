@@ -1028,7 +1028,7 @@
 | 18 | Bilibili keeps “1080p high bitrate” for its premium members: a normal log-in did not unlock it. |
 | 18 | An update may fix it: see the Programs page. |
 | 29 | yt-dlp cannot read Snapchat at the moment. Its authors know (yt-dlp issue 18052); Teleloadzai updates yt-dlp when a fix comes out. |
-| 30 | Reddit blocked it in our last check, with and without a log-in. It may work on another network, or after an update. |
+| 30 | Reddit blocked it in our last check. It may work on another network, or after an update. |
 
 ## `signs.py` (43)
 
