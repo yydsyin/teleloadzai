@@ -42,6 +42,7 @@ from .platforms import PLATFORMS
 # The profile of the login window: its own folder, inside ours, so nothing
 # touches the user's real browser and everything can be deleted in one go.
 from .paths import DATA_DIR
+from .texts import N, tr
 
 BROWSER_PROFILE = DATA_DIR / "login-profile"
 
@@ -133,8 +134,8 @@ _PRESS_TRIES = 8
 # 14, 16, 16, 18, 18 and 32 s; scripted clicks (the 登录 button, the pop-up's
 # close icon) changed nothing. So no press -- the wait is said instead.
 _LOGIN_HINT = {
-    "douyin": "Douyin shows its QR code by itself after about 15 to 30 seconds. "
-              "Scan it with the Douyin app.",
+    "douyin": N("Douyin shows its QR code by itself after about 15 to 30 seconds. "
+                "Scan it with the Douyin app."),
 }
 
 # The cookies that exist only once logged in. Where the address never
@@ -435,23 +436,27 @@ def _history() -> dict:
             try:
                 os.replace(HISTORY_FILE, aside)
             except OSError as problem:
-                said = f"is damaged and could not be set aside ({problem.strerror})"
+                said = tr("{app}: {file} is damaged and could not be set aside ({why}): the Sites page "
+                          "does not show how you logged in, and new log-ins are not noted in it.",
+                          file=HISTORY_FILE.name, why=problem.strerror)
             else:
                 from . import console
-                console.add("app", f"Teleloadzai: {HISTORY_FILE.name} was damaged. It was kept as "
-                            f"{aside.name}; the Sites page forgets how you logged in.", "err")
+                console.add("app", tr("{app}: {file} was damaged. It was kept as {kept}; the Sites "
+                                      "page forgets how you logged in.",
+                                      file=HISTORY_FILE.name, kept=aside.name), "err")
                 data = {}
         except OSError as problem:
             # Held by another program: an empty history now, never written
             # over the real one by the next log-in (hunt of 2026-11-08).
-            said = f"could not be read ({problem.strerror})"
+            said = tr("{app}: {file} could not be read ({why}): the Sites page does not show how you "
+                      "logged in, and new log-ins are not noted in it.",
+                      file=HISTORY_FILE.name, why=problem.strerror)
         if said:
             _history_stuck = True
             if not _history_said:       # read often: said once, not each time
                 _history_said = True
                 from . import console
-                console.add("app", f"Teleloadzai: {HISTORY_FILE.name} {said}: the Sites page does "
-                            f"not show how you logged in, and new log-ins are not noted in it.", "err")
+                console.add("app", said, "err")
             return {}
         _history_stuck = _history_said = False      # readable again: a later problem is said too
         return data
@@ -480,8 +485,9 @@ def _remember(platform_id: str, how: str) -> None:
             # A sign, not a need: the cookies are saved. Said, not swallowed
             # (hunt of 2026-11-08): the Sites page will not show how or when.
             from . import console
-            console.add("app", f"Teleloadzai: the log-in is saved, but {HISTORY_FILE.name} could not "
-                        f"be written ({problem.strerror}): the Sites page will not show when it was made.", "err")
+            console.add("app", tr("{app}: the log-in is saved, but {file} could not be written ({why}): "
+                                  "the Sites page will not show when it was made.",
+                                  file=HISTORY_FILE.name, why=problem.strerror), "err")
 
 
 def forget_history() -> None:
@@ -500,12 +506,12 @@ def unavailable_reason() -> str | None:
     try:
         import webview
     except ImportError:
-        return ("the window engine is not installed, so Teleloadzai cannot open "
-                "a log-in window. Import a cookies.txt instead")
+        return tr("the window engine is not installed, so {app} cannot open "
+                  "a log-in window. Import a cookies.txt instead")
     if not webview.windows:
-        return ("Teleloadzai is running in a browser tab, not in its own window, "
-                "so it has no window to open the log-in in. Start it normally, "
-                "or import a cookies.txt instead")
+        return tr("{app} is running in a browser tab, not in its own window, "
+                  "so it has no window to open the log-in in. Start it normally, "
+                  "or import a cookies.txt instead")
     return None
 
 
@@ -622,7 +628,7 @@ def open_for(platform_id: str) -> dict:
 
     url = login_url(platform_id)
     if not url:
-        raise LoginError(f"Teleloadzai does not know where to log in for {platform_id}")
+        raise LoginError(tr("{app} does not know where to log in for {site}", site=platform_id))
 
     import webview
 
@@ -630,9 +636,9 @@ def open_for(platform_id: str) -> dict:
 
     with _lock:
         if _window is not None or _opening:
-            raise LoginError("a log-in window is already open. Finish that one first")
+            raise LoginError(tr("a log-in window is already open. Finish that one first"))
         if _shutting:
-            raise LoginError("Teleloadzai is closing")
+            raise LoginError(tr("{app} is closing"))
         name = next((p.name for p in PLATFORMS if p.id == platform_id), platform_id)
         _last_read.clear()              # never an earlier window's cookies
         _opening = True
@@ -641,7 +647,7 @@ def open_for(platform_id: str) -> dict:
     # the lock (see _opening).
     try:
         window = webview.create_window(
-            f"Log in to {name}", url, width=980, height=760,
+            tr("Log in to {site}", site=name), url, width=980, height=760,
         )
     except BaseException:
         with _lock:
@@ -657,7 +663,7 @@ def open_for(platform_id: str) -> dict:
             window.destroy()        # the app closed meanwhile: never kept alive by it
         except Exception:
             pass
-        raise LoginError("Teleloadzai is closing")
+        raise LoginError(tr("{app} is closing"))
 
     # Closing the window by hand used to take NOTHING and say nothing, and
     # left a dead handle that refused the next log-in ("already open"). Seen
@@ -669,7 +675,7 @@ def open_for(platform_id: str) -> dict:
                      daemon=True).start()
     return {"platform": platform_id, "url": url,
             "popups_in_browser": popups_go_to_browser,
-            "hint": _LOGIN_HINT.get(platform_id, "")}
+            "hint": tr(_LOGIN_HINT[platform_id]) if platform_id in _LOGIN_HINT else ""}
 
 
 _popups_kept = False
@@ -753,8 +759,8 @@ def _report(platform_id: str, kept: int, how: str, error: str = "") -> None:
         try:
             problem = on_saved(kept) or ""
         except Exception as failure:
-            problem = (f"The cookies are saved, but “Use my log-ins” could not be switched on "
-                       f"({type(failure).__name__}).")
+            problem = tr("The cookies are saved, but “Use my log-ins” could not be switched on ({why}).",
+                         why=type(failure).__name__)
     # Published last, in one step, with everything in it: published first,
     # the page read it before the sentence above was added and never showed
     # it (hunt of 2026-11-08, round 5).
@@ -925,7 +931,7 @@ def finish() -> int:
         window, platform_id = _window, _open_for
 
     if window is None:
-        raise LoginError("no log-in window is open")
+        raise LoginError(tr("no log-in window is open"))
 
     try:
         # Only move if we are NOT already on the site. YouTube finishes its
@@ -958,11 +964,11 @@ def finish() -> int:
             # followed (silent-failure hunt, 2026-11-22).
             # No cause given: any failure of the window's engine lands here,
             # not only a slow site (final hunt, 2026-12-02; decision 38).
-            raise LoginError(
+            raise LoginError(tr(
                 "The cookies could not be read from the log-in window "
-                f"({type(problem).__name__}), and the window was closed. Open the "
-                "log-in again on the Sites page: you may need to log in once more."
-            ) from problem
+                "({why}), and the window was closed. Open the "
+                "log-in again on the Sites page: you may need to log in once more.",
+                why=type(problem).__name__)) from problem
 
         fresh = _only_site(_netscape_lines(jar), platform_id)
         kept = cookies.merge_lines(fresh) if fresh else 0

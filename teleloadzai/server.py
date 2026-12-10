@@ -325,8 +325,8 @@ def _not_saved(problem: OSError | None = None) -> dict:
     """The answer to a settings change that could not be written: the page
     said "Saved: …" and showed the new folder while nothing changed (hunt of
     2026-11-08). `problem`: Windows refused the write itself."""
-    said = (f"Your settings could not be saved ({problem.strerror or problem}). Try again."
-            if problem else settings_problem or "Your settings could not be saved.")
+    said = (tr("Your settings could not be saved ({why}). Try again.", why=problem.strerror or problem)
+            if problem else settings_problem or tr("Your settings could not be saved."))
     return {"error": said, "not_saved": True}
 
 
@@ -444,7 +444,7 @@ def _login_saved(kept: int) -> str:
     if problem or was_on:
         return problem
     # No "again": a first log-in ever turns it on from off too (round 44).
-    return "“Use my log-ins” is now on: your saved log-ins are used for downloads."
+    return tr("“Use my log-ins” is now on: your saved log-ins are used for downloads.")
 
 
 def _switch_cookies_on() -> str:
@@ -459,11 +459,11 @@ def _switch_cookies_on() -> str:
         try:
             if save_settings(settings):
                 return ""
-            reason = "your settings cannot be saved now"
+            reason = tr("your settings cannot be saved now")
         except OSError as problem:
             reason = problem.strerror or str(problem)
-    return (f"The cookies are saved, but “Use my log-ins” could not be switched on "
-            f"({reason}). Switch it on on the Sites page.")
+    return tr("The cookies are saved, but “Use my log-ins” could not be switched on "
+              "({why}). Switch it on on the Sites page.", why=reason)
 
 
 login.on_saved = _login_saved
@@ -1295,9 +1295,9 @@ class Handler(BaseHTTPRequestHandler):
             why = signs.mark_seen(shown if isinstance(shown, str) else None)
             if why == "changed":        # a newer list arrived while the box was up (round 17)
                 self._json({"ok": False, "changed": True,
-                            "error": "The sign list changed while you looked: here is the new one."})
+                            "error": tr("The sign list changed while you looked: here is the new one.")})
                 return
-            self._json({"ok": not why, "error": f"Not saved: {why}." if why else ""})
+            self._json({"ok": not why, "error": tr("Not saved: {why}.", why=why) if why else ""})
             return
 
         if path == "/api/tools/refresh":
@@ -1569,7 +1569,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/cookies/import":
             # The user points at the cookies.txt his browser extension wrote.
             try:
-                chosen = dialogs.open_file("Choose your cookies.txt", download_folder())
+                chosen = dialogs.open_file(tr("Choose your cookies.txt"), download_folder())
             except dialogs.DialogError as problem:
                 self._json({"error": str(problem)}, 500)
                 return
@@ -1604,8 +1604,9 @@ class Handler(BaseHTTPRequestHandler):
                 # Windows refused (the file held by another program): nothing
                 # was forgotten, and the page said "Cookies forgotten." with
                 # the log-ins still used (silent-failure hunt, 2026-11-22).
-                self._json({"error": f"Your log-ins could not be forgotten ({problem.strerror or problem}). "
+                self._json({"error": tr("Your log-ins could not be forgotten ({why}). "
                                      "Close any download that uses them, then try again.",
+                                     why=problem.strerror or problem),
                             "cookies": cookies.state(bool(load_settings().get("cookies_enabled")))})
                 return
             try:
@@ -1614,8 +1615,9 @@ class Handler(BaseHTTPRequestHandler):
                 # The cookies ARE gone: the rest still runs, and this is said
                 # (round 2 of the hunt, 2026-11-22: a raise here skipped the
                 # switch and showed a bare "unexpected problem").
-                console.add("app", f"Teleloadzai: the list of past log-ins could not be cleared "
-                            f"({problem.strerror or problem}); it is cleared at the next Forget.", "err")
+                console.add("app", tr("{app}: the list of past log-ins could not be cleared "
+                                      "({why}); it is cleared at the next Forget.",
+                                      why=problem.strerror or problem), "err")
             # The log-in window's folder is tidied too. It holds no log-in --
             # the window runs in private mode (found 2026-09-26) -- so this is
             # housekeeping, and the page no longer claims otherwise.
@@ -1654,7 +1656,7 @@ class Handler(BaseHTTPRequestHandler):
                 # Never a silent failure here: the user has just typed a
                 # password somewhere and is waiting to be told it worked.
                 self._json({"error": cookies.redact(
-                    f"The log-in window could not be read: {problem}")}, 500)
+                    tr("The log-in window could not be read: {why}", why=problem))}, 500)
                 return
             switch_problem = _switch_cookies_on() if kept else ""
             self._json({"kept": kept, "cookies": cookies.state(bool(kept) and not switch_problem),

@@ -57,6 +57,14 @@ for path in sorted(APP.glob("*.py")):
         elif name != "N":
             dynamic.append(where)
 
+# ---- The sign list's sentences (decision 43): shown through tr(); one that
+# comes later, from GitHub, stays in English until the app's next version.
+signs = json.loads((APP / "signs.json").read_text(encoding="utf-8"))
+for section, field in (("quality", "text"), ("download_fails", "next")):
+    for entry in signs.get(section, {}).values():
+        if entry.get(field):
+            add(entry[field], f"signs.json:{section}")
+
 # ---- The page's script: tr / tr_n / N with written strings
 page = PAGE.read_text(encoding="utf-8")
 script_at = page.index("<script>")
