@@ -1372,10 +1372,13 @@ def _site_result(entry: dict | None, today: bool = False) -> str | None:
         return "fails" if links and not any(f.get("check_broken") for f in links) else None
     plain, mine = entry.get("no_cookies") or {}, entry.get("your_cookies") or {}
     tests = [d for d in (s.get("download") or {} for s in (plain, mine)) if not (today and d.get("from"))]
+    # A file that came whole -- with your log-in, or one size down -- is
+    # "works": YouTube refused its 4K once without a log-in ("not a bot")
+    # and gave it with one, and the report said "FAILS NOW" (2026-12-11).
+    if any(d.get("ok") or any(i.get("ok") for i in d.get("instead") or []) for d in tests):
+        return "works"
     if any(d.get("ok") is False and not d.get("check_broken") for d in tests):
         return "fails"
-    if any(d.get("ok") for d in tests):
-        return "works"
     if plain.get("ok"):
         return "read"
     return "login" if plain.get("needs_login") and not plain.get("check_broken") else None
@@ -1420,7 +1423,11 @@ def new_versions(ytdlp_was: str, ytdlp_now: str, old: dict, new: dict,
         groups: dict[str, list[str]] = {}
         works = read = 0
         for site, was, is_ in results:
-            if is_ in ("works", "read") and was != "fails":
+            # Failed a download before, only read today (no file tried): no
+            # news of this version -- Twitch's failure of 2026-11-18 was said
+            # again with every yt-dlp. A failed READ read again is news.
+            read_before = not ((old.get(site) or {}).get("broken") or (old.get(site) or {}).get("retry"))
+            if is_ in ("works", "read") and (was != "fails" or (is_ == "read" and read_before)):
                 works += is_ == "works"
                 read += is_ == "read"
                 continue
