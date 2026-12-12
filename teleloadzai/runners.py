@@ -40,8 +40,8 @@ from pathlib import Path
 from typing import Callable, Iterator
 
 from . import children, cookies, explain, toolservers, tools, ytdlp
-from .texts import N
-from .dialogs import (NAME_ENDING, UNKNOWN, PathTooLong, fit_name, free_name, name_room,
+from .texts import N, tr, tr_n
+from .dialogs import (NAME_ENDING, NAME_TOO_LONG, UNKNOWN, PathTooLong, fit_name, free_name, name_room,
                       units, without_media_ending)
 from .paths import BIN_DIR, DATA_DIR, make_folder
 
@@ -122,6 +122,7 @@ class RunResult:
     # When nothing was written: the tool's OWN reason for skipping, in plain
     # words. Never inferred from "no new file" alone (decision 38).
     skip_reason: str = ""
+    skip_kind: str = ""         # jobs.Job.skip_kind: what the reason says, in a code word
     # A sentence for the finished row, when the run worked but not quite as
     # asked (yutto ran without the log-in it was given).
     note: str = ""
@@ -159,6 +160,7 @@ class Recipe:
     # note, no network -- ended with exit code 0 and no file, and the app
     # said "This file was already there" (found by step 5b, 2026-09-23).
     skipped: Callable[[list[str]], str] | None = None
+    skipped_kind: str = ""      # jobs.Job.skip_kind for that reason
     # How the tool writes its text. "" = UTF-8. "oem" = the code page Windows
     # gives console programs -- 936 (Chinese) on the developer's PC, while
     # Windows itself speaks French. N_m3u8DL-RE (.NET) writes that way, so a
@@ -446,7 +448,7 @@ def _gallery_dl_skipped(tail: list[str]) -> str:
     is already there -- and the file IS there (seen 2026-09-23: second run on
     the same image, same folder, 1 file, exit code 0)."""
     if any(line.startswith("# ") for line in tail):
-        return "The file is already in this folder, so gallery-dl did not download it again."
+        return tr("The file is already in this folder, so gallery-dl did not download it again.")
     return ""
 
 
@@ -460,17 +462,17 @@ def _xhs_skipped(tail: list[str]) -> str:
     of every note it ever downloaded. Saying "already there" would be false.
     """
     if any("存在下载记录" in line for line in tail):
-        return ("XHS-Downloader already downloaded this note once. Press "
-                "\"Download again\" to get it here.")
+        return tr("XHS-Downloader already downloaded this note once. Press "
+                  "\"Download again\" to get it here.")
     return ""
 
 
 RECIPES: dict[str, Recipe] = {
     "gallery-dl": Recipe("gallery-dl", _gallery_dl, module="gallery_dl",
-                         skipped=_gallery_dl_skipped, reported=_gallery_dl_reported),
+                         skipped=_gallery_dl_skipped, skipped_kind="here", reported=_gallery_dl_reported),
     "streamlink": Recipe("streamlink", _streamlink, after=_repackage_to_mp4),
     "xhs-downloader": Recipe("xhs-downloader", _xhs, ignore=("*.db",),
-                             litter=("ExploreData.db",), skipped=_xhs_skipped),
+                             litter=("ExploreData.db",), skipped=_xhs_skipped, skipped_kind="history"),
     # "Live stream found": read on a real YouTube live, 2026-10-21.
     "n-m3u8dl-re": Recipe("n-m3u8dl-re", _n_m3u8dl_re, encoding="oem",
                           live_sign="Live stream found"),
@@ -562,12 +564,12 @@ def _tiktok(request: Request, on_progress: Callable[[int], None] | None,
 
     # Said on the row: starting its server can take seconds, and reading
     # the post more (decision 33 -- a step, not only a clock).
-    _say(on_step, "starting TikTokDownloader")
+    _say(on_step, tr("starting {tool}", tool="TikTokDownloader"))
     toolservers.TIKTOK.start(request.stop)
     try:
         # Stopped while it started: the post is not read, the cookie not sent.
         _check_stop(request)
-        _say(on_step, "reading the post")
+        _say(on_step, tr("reading the post"))
         data = _read_unless_stopped(lambda: toolservers.detail(request.url, douyin, cookie),
                                     request)
     finally:
@@ -585,13 +587,13 @@ def _tiktok(request: Request, on_progress: Callable[[int], None] | None,
             # "It may be a photo post, or an ended live stream" was a guess
             # (decision 38): photo links are now said before this, by
             # toolservers.video_id, and nothing else was seen.
-            "TikTokDownloader's answer had no video file for this post.")
+            tr("TikTokDownloader's answer had no video file for this post."))
 
     name = _file_name(request, _clean_name(data))
     name = _reserve(request, name)
     reason = _already_there(request.out_dir / (name + "." + request.mode), request)
     if reason:
-        return RunResult([], [], skip_reason=reason)
+        return RunResult([], [], skip_reason=reason, skip_kind="here")
     if not douyin:
         cookie = _with_page_cookies(request.url, cookie)
     if request.mode == "mp3":
@@ -631,11 +633,11 @@ def _kuaishou(request: Request, on_progress: Callable[[int], None] | None,
     _log_ins_still_there(request)
     cookie = cookies.header_for("kuaishou.com", True) if request.cookie_header else ""
 
-    _say(on_step, "starting KS-Downloader")
+    _say(on_step, tr("starting {tool}", tool="KS-Downloader"))
     toolservers.KS.start(request.stop)
     try:
         _check_stop(request)
-        _say(on_step, "reading the post")
+        _say(on_step, tr("reading the post"))
         data = _read_unless_stopped(lambda: toolservers.ks_detail(request.url, cookie), request)
     finally:
         toolservers.KS.release()
@@ -646,16 +648,15 @@ def _kuaishou(request: Request, on_progress: Callable[[int], None] | None,
     if not isinstance(address, str) or not address.startswith("http"):
         # Its own label for the post, not our guess about why (decision 38).
         kind = data.get("photoType") or "unknown"
-        raise RunnerError(
-            f"KS-Downloader found the post (type: {kind}) but gave no single "
-            "video file to download.")
+        raise RunnerError(tr("KS-Downloader found the post (type: {kind}) but gave no single "
+                             "video file to download.", kind=kind))
 
     name = _file_name(request, _clean_name(
         {"nickname": data.get("name") or "", "desc": data.get("caption") or ""}))
     name = _reserve(request, name)
     reason = _already_there(request.out_dir / (name + "." + request.mode), request)
     if reason:
-        return RunResult([], [], skip_reason=reason)
+        return RunResult([], [], skip_reason=reason, skip_kind="here")
     if request.mode == "mp3":
         # The video is only a step, so it gets a name of its own. Fetched as
         # `<name>.mp4` it overwrote -- then deleted -- the user's own MP4 of
@@ -685,7 +686,7 @@ def _to_mp3_or_clean(video: Path, target: Path, request: Request,
     try:
         # Said before the cover is fetched (up to 20 s on a slow site): a
         # row at 100% with nothing beside it looks frozen (decision 33).
-        _say(on_step, "making the MP3")
+        _say(on_step, tr("making the MP3"))
         cover = _cover(cover_address, video, site)
         if _stopped(request) and cover:
             _drop(cover)
@@ -743,8 +744,8 @@ def _not_installed(tool_id: str) -> str:
     15) -- "gallery-dl is not installed" led to a Retry refused the same way
     (round 5 of the hunt, 2026-11-22)."""
     spec = tools.spec(tool_id)
-    return (f"{spec.name if spec else tool_id} is not installed. Install it on the Programs page, "
-            "then press Retry.")
+    return tr("{tool} is not installed. Install it on the Programs page, then press Retry.",
+              tool=spec.name if spec else tool_id)
 
 
 def _log_ins_still_there(request: Request) -> None:
@@ -754,9 +755,9 @@ def _log_ins_still_there(request: Request) -> None:
     (`cookies.for_one_run`) -- the same sentence here (round 3 of the hunt,
     2026-11-22)."""
     if request.cookie_header and not cookies.have_file():
-        raise cookies.CookieFileError(
+        raise cookies.CookieFileError(tr(
             "Your log-ins were forgotten after this download was added. "
-            "Press Retry to download without them.")
+            "Press Retry to download without them."))
 
 
 def _already_there(target: Path, request: Request) -> str:
@@ -770,7 +771,7 @@ def _already_there(target: Path, request: Request) -> str:
     """
     if request.force or request.out_name or not target.exists():
         return ""
-    return (f"\"{target.name}\" is already in this folder.")
+    return tr("\"{name}\" is already in this folder.", name=target.name)
 
 
 def _cover(address: object, beside: Path, site: str) -> Path | None:
@@ -834,11 +835,11 @@ def _to_mp3(video: Path, target: Path, quality: str = "best", remove: bool = Tru
                 cover.unlink(missing_ok=True)
             except OSError:
                 pass                    # the said error below wins
-        raise RunnerError(
-            f"The video was downloaded ({video.name}), but FFmpeg is not "
-            "installed, so it could not be turned into an MP3.")
+        raise RunnerError(tr(
+            "The video was downloaded ({name}), but FFmpeg is not "
+            "installed, so it could not be turned into an MP3.", name=video.name))
     if on_step:
-        on_step("making the MP3")       # the row says it, never a frozen 100%
+        on_step(tr("making the MP3"))   # the row says it, never a frozen 100%
     rate = ["-q:a", "0"] if quality == "best" else ["-b:a", f"{int(quality)}k"]
     # The cover as a JPEG marked "front cover", whatever the site sent
     # (TikTok's may be WebP); without one, the sound only, as before.
@@ -863,10 +864,12 @@ def _to_mp3(video: Path, target: Path, quality: str = "best", remove: bool = Tru
                 cover.unlink(missing_ok=True)
             except OSError:
                 pass
-        raise RunnerError(
-            f"The video was downloaded ({video.name}), but FFmpeg could not be started "
-            f"({problem.strerror or problem}), so it could not be turned into an MP3. "
-            "The video is kept.") from problem
+        failure = RunnerError(tr(
+            "The video was downloaded ({name}), but FFmpeg could not be started "
+            "({why}), so it could not be turned into an MP3. "
+            "The video is kept.", name=video.name, why=problem.strerror or problem))
+        failure.kept_said = True        # _mp3_not_made: it says what was kept
+        raise failure from problem
     if on_start:
         on_start(process)
     try:
@@ -882,9 +885,10 @@ def _to_mp3(video: Path, target: Path, quality: str = "best", remove: bool = Tru
                 pass
     if code != 0 or not partial.is_file() or partial.stat().st_size == 0:
         _drop(partial)
-        raise RunnerError(
-            f"The video was downloaded ({video.name}), but turning it into an "
-            "MP3 failed. The video is kept.")
+        failure = RunnerError(tr("The video was downloaded ({name}), but turning it into an "
+                                 "MP3 failed. The video is kept.", name=video.name))
+        failure.kept_said = True        # _mp3_not_made: it says what was kept
+        raise failure
     try:
         partial.replace(target)
     except PermissionError as problem:
@@ -898,8 +902,9 @@ def _to_mp3(video: Path, target: Path, quality: str = "best", remove: bool = Tru
         # The MP3 is made: a held video never undoes it -- but it stays
         # beside the MP3, said rather than silent (round 60).
         from . import console
-        console.add("app", f"Teleloadzai: the MP3 is made, but {video.name} could not be "
-                    f"deleted (Windows still holds it). It is in {video.parent}.", "err")
+        console.add("app", tr("{app}: the MP3 is made, but {name} could not be "
+                              "deleted (Windows still holds it). It is in {folder}.",
+                              name=video.name, folder=video.parent), "err")
     return target
 
 
@@ -933,9 +938,14 @@ def _mp3_not_made(problem: Exception) -> str:
     """A kept recording whose MP3 could not be made: the reason, washed, and
     what was kept, said once (`_sound_of`'s own sentence may say it)."""
     said = cookies.redact(str(problem))[:200].strip()
-    if said and not said.endswith((".", "!", "?")):
+    # A flag, not the word "kept" looked for: translated, it is another word.
+    if getattr(problem, "kept_said", False):
+        return said
+    if not said:
+        return tr("The MP3 could not be made. The recording was kept as it was.")
+    if not said.endswith((".", "!", "?", "。", "！", "？")):
         said += "."
-    return said if "kept" in said else f"The MP3 could not be made. {said} The recording was kept as it was.".replace("  ", " ")
+    return tr("The MP3 could not be made. {why} The recording was kept as it was.", why=said)
 
 
 def _sound_of(written: list[Path], request: Request,
@@ -953,16 +963,16 @@ def _sound_of(written: list[Path], request: Request,
     """
     candidates = [p for p in written if p.suffix.lower() in _SOUND_SUFFIXES and p.is_file()]
     if not candidates:
-        raise RunnerError(
+        raise RunnerError(tr(
             "The program downloaded no video or sound file, so there is no MP3 to "
-            "make.")
+            "make."))
     # A track with no sound is a step, not a source: N_m3u8DL-RE hands back
     # the picture and the sound as two files, and the picture failed first --
     # the row said "the MP3 failed" beside a real MP3 (round 8, real tool).
     sources = [p for p in candidates if _has_sound(p)]
     if not sources:
-        raise RunnerError("The program downloaded a video with no sound, so there is "
-                          "no MP3 to make.")
+        raise RunnerError(tr("The program downloaded a video with no sound, so there is "
+                             "no MP3 to make."))
     # The "Save as" name fits one file; several keep the tool's own names.
     chosen = request.out_name if len(sources) == 1 else ""
     final = [(p, p.name) for p in written if p not in candidates]
@@ -1044,8 +1054,9 @@ def _work_folder(out_dir: Path, tool_id: str = "") -> Path:
     try:
         work.mkdir()            # a new name: never someone else's folder
     except OSError as problem:
-        raise RunnerError(f"Teleloadzai could not write in {out_dir}. Choose another "
-                          f"folder. (Windows says: {problem.strerror or problem})") from problem
+        raise RunnerError(tr("{app} could not write in {folder}. Choose another folder. "
+                             "(Windows says: {why})", folder=out_dir,
+                             why=problem.strerror or problem)) from problem
     _note_work(work, True)
     try:
         # Which tool, for the start-up sweep after a crash.
@@ -1166,9 +1177,11 @@ def _move_out(pairs: list[tuple[Path, str]], request: Request,
                     break
                 except OSError:
                     pass
-                failure = RunnerError(
-                    f"\"{name}\" was downloaded, but could not be put in the folder: "
-                    f"{problem.strerror or problem}. It is moved there at the next start.")
+                failure = RunnerError(tr(
+                    "\"{name}\" was downloaded, but could not be put in the folder: "
+                    "{why}. It is moved there at the next start.",
+                    name=name, why=problem.strerror or problem))
+                failure.moves_later = True  # jobs.Job.moves_later
                 failure.saved = moved       # the files before it ARE there: said
                 failure.keep_work = True    # never deleted with the work folder
                 raise failure from problem
@@ -1260,9 +1273,7 @@ def _file_name(request: Request, found: str = "") -> str:
     if request.out_name:
         # The user's own name is never cut: Windows asked about that one.
         if units(request.out_name) > name_room(request.out_dir):
-            raise PathTooLong("The name chosen in \"Save as\" is too long for Windows. "
-                              "Choose a shorter name "
-                              "or folder.")
+            raise PathTooLong(tr(NAME_TOO_LONG))
         return request.out_name
     # Cut to what the folder leaves (a deep folder + a long caption went over
     # Windows' 260 characters, 2026-10-24).
@@ -1327,20 +1338,20 @@ def _fetch(address: str, target: Path, site: str,
                     if on_bytes:
                         on_bytes(done, total)       # the size the site sent
         if partial.stat().st_size == 0:
-            raise RunnerError("The download came back empty.")
+            raise RunnerError(tr("The download came back empty."))
         # A connection that ends early is not an error to Python: the read
         # just returns nothing, and the loop ends as if the file were whole.
         # A server announcing 1,000,000 bytes and sending 300,000 gave a
         # 300,000-byte video under its real name, shown "done" (silent-
         # failure hunt, 2026-10-18).
         if total and done < total:
-            raise RunnerError(
-                f"The download was cut off at {done / 1048576:.1f} MB of "
-                f"{total / 1048576:.1f} MB. Nothing was kept: try again.")
+            raise RunnerError(tr(
+                "The download was cut off at {done} MB of {total} MB. Nothing was kept: try again.",
+                done=f"{done / 1048576:.1f}", total=f"{total / 1048576:.1f}"))
         if keep_theirs and target.exists():
-            raise RunnerError(f"\"{target.name}\" appeared in this folder during the download. "
-                              "It was kept, and nothing was saved over it. To replace it, press "
-                              "Retry, then Download again.")
+            raise RunnerError(tr("\"{name}\" appeared in this folder during the download. "
+                                 "It was kept, and nothing was saved over it. To replace it, press "
+                                 "Retry, then Download again.", name=target.name))
         try:
             partial.replace(target)
         except PermissionError as problem:
@@ -1351,19 +1362,19 @@ def _fetch(address: str, target: Path, site: str,
         _drop(partial)
         # Its `reason` alone said "Forbidden": the 403 the user can search
         # for, or report, was dropped (round 28).
-        raise RunnerError(f"The video could not be downloaded: the server answered "
-                          f"HTTP {problem.code} ({problem.reason}).") from problem
+        raise RunnerError(tr("The video could not be downloaded: the server answered "
+                             "HTTP {code} ({why}).", code=problem.code, why=problem.reason)) from problem
     except urllib.error.URLError as problem:
         _drop(partial)                      # never leave half a file behind
-        raise RunnerError(f"The video could not be downloaded: {problem.reason}") from problem
+        raise RunnerError(tr("The video could not be downloaded: {why}", why=problem.reason)) from problem
     except (TimeoutError, ConnectionError, http.client.HTTPException, ssl.SSLError) as problem:
         # Cut DURING the fetch (Wi-Fi lost, the site closed the line): Python's
         # bare words reached the row, with no step (silent-failure hunt, 2026-11-22).
         _drop(partial)
         # Washed: http.client's InvalidURL quotes the signed file link, which
         # reached the row and jobs.json whole (round 29).
-        raise RunnerError(f"The connection was lost during the download ({cookies.redact(str(problem)) or type(problem).__name__}). "
-                          "Nothing was kept: try again.") from problem
+        raise RunnerError(tr("The connection was lost during the download ({why}). Nothing was kept: try again.",
+                             why=cookies.redact(str(problem)) or type(problem).__name__)) from problem
     except OSError as problem:
         # The folder refused the file (read-only, a full disk): Windows' bare
         # "[Errno 13]" reached the row after a minute's wait (round 4 of the hunt).
@@ -1377,10 +1388,11 @@ def _fetch(address: str, target: Path, site: str,
                                      errno.EISDIR)
                    or getattr(problem, "winerror", None) in (3, 5, 32, 39, 112))
         if not on_disk:
-            raise RunnerError(f"The connection was lost during the download "
-                              f"({cookies.redact(str(problem)) or type(problem).__name__}). Nothing was kept: try again.") from problem
-        raise RunnerError(f"The video could not be saved in the folder ({problem.strerror or problem}). "
-                          "Check that the folder can be written to and the disk has room.") from problem
+            raise RunnerError(tr("The connection was lost during the download ({why}). Nothing was kept: try again.",
+                             why=cookies.redact(str(problem)) or type(problem).__name__)) from problem
+        raise RunnerError(tr("The video could not be saved in the folder ({why}). "
+                             "Check that the folder can be written to and the disk has room.",
+                             why=problem.strerror or problem)) from problem
     except Exception:
         _drop(partial)          # a held half file hid the said cut-off (round 60)
         raise
@@ -1453,7 +1465,7 @@ def unavailable_reason(tool_id: str) -> str | None:
     if tool_id in NOT_READY:
         return NOT_READY[tool_id]
     if not can_run(tool_id):
-        return "Teleloadzai does not know how to drive this program yet"
+        return tr("{app} does not know how to drive this program yet")
     return None
 
 
@@ -1742,14 +1754,14 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
                 mp3_problem = _mp3_not_made(problem)
         else:
             if recipe.after is _repackage_to_mp4:
-                _say(on_step, "making the MP4")     # as below (round 13)
+                _say(on_step, tr("making the MP4"))     # as below (round 13)
             pairs = [(p, p.name) for p in (recipe.after(recorded) if recipe.after else recorded)]
         moved, _ = _move_out(pairs, request, own_names)
         # The stopped recording too (round 5 of the hunt): as the note below.
         stayed_ts = (recipe.after is _repackage_to_mp4 and request.mode != "mp3"
                      and _ts_alone(moved))
-        return RunResult(moved, tail, note=("The recording could not be turned into an MP4, so it "
-                                            "was kept as .ts. It plays in VLC.") if stayed_ts
+        return RunResult(moved, tail, note=tr("The recording could not be turned into an MP4, so it "
+                                              "was kept as .ts. It plays in VLC.") if stayed_ts
                          else mp3_problem)
 
     if code != 0:
@@ -1760,7 +1772,7 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
         # folder. They are said on the row, never claimed as the download.
         said = _short_error(tail)
         problem = explain.from_tool(RunnerError(said)) if said else \
-            RunnerError(f"{tool_id} stopped with code {code}")
+            RunnerError(tr("{tool} stopped with code {code}", tool=tool_id, code=code))
         # The tool's own error comes first: a file that could not be moved
         # (open in a viewer) must not hide it. A normal N_m3u8DL-RE run keeps
         # nothing: what it merged before failing is the picture without its
@@ -1784,12 +1796,12 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
     if not written:
         reason = recipe.skipped(tail) if recipe.skipped else ""
         if reason:
-            return RunResult([], tail, skip_reason=reason)
+            return RunResult([], tail, skip_reason=reason, skip_kind=recipe.skipped_kind)
         said = _short_error(tail)
         if said:
             raise explain.from_tool(RunnerError(said))      # its words (decision 38)
-        raise RunnerError(f"{tool_id} finished without downloading anything, "
-                          "and said nothing about why.")
+        raise RunnerError(tr("{tool} finished without downloading anything, "
+                             "and said nothing about why.", tool=tool_id))
 
     if request.mode == "mp3":
         # The sound only, straight from what the tool wrote: a .ts recording
@@ -1817,7 +1829,7 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
             # Up to 30 minutes for a long recording: the row said nothing and
             # kept its last speed (round 13 of the hunt; decision 33).
             if recipe.after is _repackage_to_mp4:
-                _say(on_step, "making the MP4")
+                _say(on_step, tr("making the MP4"))
             written = recipe.after(written)
         # A recording's name is the one we built ("Save as" or the title).
         pairs = [(p, p.name) for p in written]
@@ -1827,21 +1839,22 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
         _check_stop(request)
     moved, already = _move_out(pairs, request, own_names)
     if not moved:
-        return RunResult([], tail, skip_reason=(
-            f"\"{already[0]}\" is already in this folder."))
-    note = (f"yutto said it had no Bilibili log-in, so this video is {TOP_WITHOUT_LOGIN['yutto']}p "
-            "at most." if no_login else "")
+        return RunResult([], tail, skip_kind="here", skip_reason=tr(
+            "\"{name}\" is already in this folder.", name=already[0]))
+    note = (tr("yutto said it had no Bilibili log-in, so this video is {size}p at most.",
+               size=TOP_WITHOUT_LOGIN["yutto"]) if no_login else "")
     if already:
         # Some of the post was already there: said, not dropped -- the row
         # showed 5 files of 8 as a plain success (silent-failure hunt, 2026-11-22).
-        kept = (f"{len(already)} file{'s were' if len(already) != 1 else ' was'} already in this "
-                f"folder and not downloaded again (\"{already[0]}\"{', …' if len(already) > 1 else ''}).")
+        kept = tr_n(len(already), "{n} file was already in this folder and not downloaded again (\"{name}\").",
+                    "{n} files were already in this folder and not downloaded again (\"{name}\", …).",
+                    name=already[0])
         note = f"{note} {kept}".strip()
     if recipe.after is _repackage_to_mp4 and _ts_alone(moved):
         # The MP4 could not be made (FFmpeg missing or failed): the .ts was
         # kept with no word (round 4 of the hunt, 2026-11-22).
-        note = (f"{note} The recording could not be turned into an MP4, so it was kept as "
-                ".ts. It plays in VLC.").strip()
+        note = " ".join(filter(None, [note, tr(
+            "The recording could not be turned into an MP4, so it was kept as .ts. It plays in VLC.")]))
     return RunResult(moved, tail, note=note)
 
 

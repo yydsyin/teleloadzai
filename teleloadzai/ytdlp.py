@@ -24,8 +24,10 @@ from pathlib import Path
 from typing import Callable
 
 from . import children, cookies, explain
-from .dialogs import MEDIA_ENDING, NAME_ENDING, PATH_LIMIT, PathTooLong, name_room, units
+from .config import APP_NAME
+from .dialogs import MEDIA_ENDING, NAME_ENDING, NAME_TOO_LONG, PATH_LIMIT, PathTooLong, name_room, units
 from .paths import BIN_DIR, make_writable_folder
+from .texts import N, tr, tr_n
 
 # Keeps the black console window from flashing when the GUI runs a tool.
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -69,23 +71,23 @@ _SIZES_TEMPLATE = (
 # The steps after the download, as yt-dlp announces them (both seen
 # 2026-09-25): joining picture and sound for an MP4, converting for an MP3.
 _STEPS = (
-    ("[Merger]", "joining picture and sound"),
-    ("[ExtractAudio]", "making the MP3"),
+    ("[Merger]", N("joining picture and sound")),
+    ("[ExtractAudio]", N("making the MP3")),
     # After the join, a 342 MB lecture took seconds here, and the row still
     # said "joining picture and sound" (seen 2026-11-01).
-    ("[EmbedSubtitle]", "adding the subtitles"),
+    ("[EmbedSubtitle]", N("adding the subtitles")),
     # yt-dlp's other post-processors (the tags `_STEP_LINE` already knows):
     # a big HLS file's [FixupM3u8] left the row on "800 MB / 800 MB" with no
     # moving seconds (round 62, decision 33). Named plainly: what each one
     # does to a given file is yt-dlp's business, not a claim of ours.
-    ("[Fixup", "finishing the file"),
-    ("[VideoRemuxer]", "finishing the file"),
-    ("[VideoConvertor]", "finishing the file"),
+    ("[Fixup", N("finishing the file")),
+    ("[VideoRemuxer]", N("finishing the file")),
+    ("[VideoConvertor]", N("finishing the file")),
     # Not [ThumbnailsConvertor]: an MP3's `--convert-thumbnails` runs it
     # BEFORE the download, and the row said "Finishing the file…" over a
     # download not begun (round 63).
-    ("[EmbedThumbnail]", "finishing the file"),
-    ("[Metadata]", "finishing the file"),
+    ("[EmbedThumbnail]", N("finishing the file")),
+    ("[Metadata]", N("finishing the file")),
 )
 _FILE_TEMPLATE = f"after_move:{_FILE_TAG}\t%(filepath)s"
 # Said before the download starts: is this a live stream? Stop is how a live
@@ -297,6 +299,7 @@ class DownloadResult:
     skipped: list[Path] = field(default_factory=list)
     # Why, when "nothing downloaded" needs more words (as runners.RunResult).
     skip_reason: str = ""
+    skip_kind: str = ""         # jobs.Job.skip_kind: what the reason says, in a code word
 
     @property
     def nothing_downloaded(self) -> bool:
@@ -315,7 +318,7 @@ def find_tool(name: str) -> Path | None:
 def require_ytdlp() -> Path:
     tool = find_tool("yt-dlp")
     if tool is None:
-        raise ToolMissing("yt-dlp is not installed")
+        raise ToolMissing(tr("{tool} is not installed", tool="yt-dlp"))
     return tool
 
 
@@ -372,8 +375,9 @@ def cover_note(files: list[Path]) -> str:
     if not bare:
         return ""
     if len(mp3s) == 1:
-        return "Saved without a cover picture."
-    return f"{len(bare)} of {len(mp3s)} MP3s were saved without a cover picture."
+        return tr("Saved without a cover picture.")
+    return tr_n(len(bare), "{n} of {total} MP3s was saved without a cover picture.",
+                "{n} of {total} MP3s were saved without a cover picture.", total=len(mp3s))
 
 
 def subs_note(files: list[Path], subs: str) -> str:
@@ -383,21 +387,25 @@ def subs_note(files: list[Path], subs: str) -> str:
     videos = [f for f in files if f.suffix.lower() in (".mp4", ".mkv", ".webm")]
     if subs == "embed":
         bare = [f for f in videos if has_cover(f, "s") is False]
-        missing = "without subtitles"
     elif subs == "file":
         # Per video, as "embed" is: a playlist of 5 with 2 subtitle files said
         # nothing of the other 3 (round 34 of the hunt). yt-dlp names each
         # one after its video: "<name>.<language>.srt".
         texts = [f.name for f in files if f.suffix.lower() == ".srt"]
         bare = [f for f in videos if not any(t.startswith(f.stem + ".") for t in texts)]
-        missing = "without the subtitle file"
     else:
         return ""
     if not bare:
         return ""
+    # Whole sentences, not one with "without subtitles" slotted in: a
+    # translation needs each whole.
     if len(videos) > 1 and len(bare) < len(videos):
-        return f"{len(bare)} of {len(videos)} videos were saved {missing}."
-    return f"Saved {missing}."
+        if subs == "embed":
+            return tr_n(len(bare), "{n} of {total} videos was saved without subtitles.",
+                        "{n} of {total} videos were saved without subtitles.", total=len(videos))
+        return tr_n(len(bare), "{n} of {total} videos was saved without the subtitle file.",
+                    "{n} of {total} videos were saved without the subtitle file.", total=len(videos))
+    return tr("Saved without subtitles.") if subs == "embed" else tr("Saved without the subtitle file.")
 
 
 def _kbps(path: Path) -> int | None:
@@ -427,7 +435,8 @@ def kbps_note(files: list[Path], asked: str) -> str:
     for f in files:
         real = _kbps(f) if f.suffix.lower() == ".mp3" else None
         if real and real < int(asked) * 0.9:
-            return (f"Saved at {real} kbps, not {asked}: the site's own MP3, kept as it is.")
+            return tr("Saved at {real} kbps, not {asked}: the site's own MP3, kept as it is.",
+                      real=real, asked=asked)
     return ""
 
 
@@ -435,7 +444,7 @@ def _ffmpeg_arguments() -> list[str]:
     """Tell yt-dlp where ffmpeg is, when it is not beside it."""
     ffmpeg = find_tool("ffmpeg")
     if ffmpeg is None:
-        raise ToolMissing("ffmpeg is not installed")
+        raise ToolMissing(tr("{tool} is not installed", tool="ffmpeg"))
     return ["--ffmpeg-location", str(ffmpeg.parent)]
 
 
@@ -464,7 +473,7 @@ def _run(command: list[str], timeout: float) -> subprocess.CompletedProcess[str]
     except subprocess.TimeoutExpired:
         children.stop_tree(process)
         process.communicate()
-        raise DownloadFailed(f"yt-dlp did not answer within {int(timeout)} seconds.")
+        raise DownloadFailed(tr("yt-dlp did not answer within {seconds} seconds.", seconds=int(timeout)))
     return subprocess.CompletedProcess(command, process.returncode, out, err)
 
 
@@ -566,13 +575,13 @@ def probe(url: str, timeout: float = 60.0, cookie_file: Path | None = None,
         try:
             title, links = _parts(tool, url, cookie_file, timeout)
         except Exception as exc:        # the part read stays downloadable
-            parts_problem = f"This video has several parts, but their list could not be read: {exc}"
+            parts_problem = tr("This video has several parts, but their list could not be read: {why}", why=exc)
         else:
             if not _asks_one_part(url) and len(links) > 1:
                 # The series itself: the several-videos card, one row per
                 # part. Names come later, as a playlist's titles do.
                 return MediaInfo(
-                    title=title or data.get("title") or "(no title)",
+                    title=title or data.get("title") or tr("(no title)"),
                     uploader=data.get("uploader") or "", duration=None,
                     thumbnail=data.get("thumbnail"),
                     extractor=data.get("extractor_key") or "",
@@ -596,7 +605,7 @@ def probe(url: str, timeout: float = 60.0, cookie_file: Path | None = None,
         items = tuple((e["url"], e.get("title") or "", e.get("duration")) for e in entries)
 
     return MediaInfo(
-        title=data.get("title") or "(no title)",
+        title=data.get("title") or tr("(no title)"),
         uploader=data.get("uploader") or data.get("channel") or "",
         duration=data.get("duration"),
         thumbnail=data.get("thumbnail"),
@@ -709,9 +718,7 @@ def _output_arguments(
         # The user's name is never cut (Windows asked about that one); one
         # that leaves no room for yt-dlp's endings is said in words.
         if units(str(out_path.with_suffix(""))) + NAME_ENDING > PATH_LIMIT:
-            raise PathTooLong("The name chosen in \"Save as\" is too long for Windows. "
-                              "Choose a shorter name "
-                              "or folder.")
+            raise PathTooLong(tr(NAME_TOO_LONG))
         # The user's name is text, not a template: a "%" in it is doubled.
         target = str(out_path.with_suffix("")).replace("%", "%%") + number + tag + ".%(ext)s"
         tidy: list[str] = []
@@ -922,8 +929,8 @@ def download(
             info_file.write_text(saved, encoding="utf-8")
         except OSError as problem:          # said; the link is read as before
             if on_line:
-                on_line(f"Teleloadzai: the card's reading could not be used "
-                        f"({problem.strerror or problem}); reading the link again.")
+                on_line(tr("{app}: the card's reading could not be used ({why}); reading the link again.",
+                           why=problem.strerror or problem))
             # A half-written copy (a full disk) stayed until the app closed:
             # it may hold cookies (round 53 of the hunt).
             try:
@@ -1064,7 +1071,7 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
             if on_step:
                 for prefix, step in _STEPS:
                     if line.startswith(prefix):
-                        on_step(step)
+                        on_step(tr(step))
             tail.append(line)
             del tail[:-40]          # keep only the last 40 lines
 
@@ -1074,7 +1081,7 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
         # on the site's refusal, never after a Stop (no HTTP error then).
         if info_file is not None and not files and _EXPIRED.search("\n".join(tail)):
             if on_line:
-                on_line("Teleloadzai: the card's reading had expired; reading the link again.")
+                on_line(tr("{app}: the card's reading had expired; reading the link again."))
             return download(**{**asked, "reuse_key": None})
         problem = _tool_said("\n".join(tail))
         # An MP3 run that failed on its 2nd item had finished the others
@@ -1091,7 +1098,7 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
                 # really there are listed on the row (round 9).
                 problem.saved = getattr(naming, "kept", [])
                 if on_line:
-                    on_line(f"Teleloadzai: {naming}")
+                    on_line(f"{APP_NAME}: {naming}")
         elif files:
             # An MP4 playlist whose 1st video failed still downloaded the 2nd
             # (seen 2026-10-31: 5,672,839 bytes on the disk), and the row said
@@ -1104,9 +1111,10 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
     # hunt, 2026-10-18). Our sentence, so it is not marked as yt-dlp's words.
     if not files:
         last = next((l.strip() for l in reversed(tail) if l.strip()), "")
-        raise DownloadFailed("yt-dlp finished without downloading anything."
+        raise DownloadFailed(tr("yt-dlp finished without downloading anything.")
                              # washed, then cut (round 20, as _short_error)
-                             + (f" Its last line: {cookies.redact(last)[:200]}" if last else ""))
+                             + (" " + tr("Its last line: {line}", line=cookies.redact(last)[:200])
+                                if last else ""))
 
     if tag:
         return _untag(files, tail, out_path, force, tag)
@@ -1170,17 +1178,19 @@ def _untag(files: list[Path], tail: list[str], out_path: Path | None,
             if isinstance(problem, PermissionError) and target.exists():
                 if _opens_for_writing(target):
                     # His file is free: the held one is our new copy (round 25).
-                    failure = DownloadFailed(
-                        f"The new MP3 is held by another program, so it could not replace "
-                        f"\"{target.name}\". It is in the folder as \"{path.name}\". Try again in a moment.")
+                    failure = DownloadFailed(tr(
+                        "The new MP3 is held by another program, so it could not replace "
+                        "\"{old}\". It is in the folder as \"{new}\". Try again in a moment.",
+                        old=target.name, new=path.name))
                 else:
                     # The old MP3 held or read-only (round 7 of the hunt).
-                    failure = DownloadFailed(f"{held_sentence(target)} The new one is in the folder as "
-                                             f"\"{path.name}\".")
+                    failure = DownloadFailed(held_sentence(target) + " " + tr(
+                        "The new one is in the folder as \"{new}\".", new=path.name))
             else:
-                failure = DownloadFailed(
-                    f"\"{target.name}\" was made, but could not be given its name: "
-                    f"{problem.strerror or problem}. It is in the folder as \"{path.name}\".")
+                failure = DownloadFailed(tr(
+                    "\"{old}\" was made, but could not be given its name: {why}. "
+                    "It is in the folder as \"{new}\".",
+                    old=target.name, why=problem.strerror or problem, new=path.name))
             # What is really in the folder now: those already renamed, this
             # one under its tagged name, those not reached -- the row listed
             # none of them (round 9 of the hunt, 2026-11-22).
@@ -1190,11 +1200,11 @@ def _untag(files: list[Path], tail: list[str], out_path: Path | None,
             raise failure from problem
         final.append(target)
     if stray:
-        return DownloadResult(final, tail, already, skip_reason=(
-            # " but ": the page shows a reason only then (skipInFolder, round 26).
+        # "here_but": the page shows a reason only then (skipInFolder, round 26).
+        return DownloadResult(final, tail, already, skip_kind="here_but", skip_reason=tr(
             "The MP3 was already in this folder and was not replaced, but the new copy could not "
-            "be removed (another program holds it): it is in the folder as "
-            + ", ".join(f"\"{p.name}\"" for p in stray) + "."))
+            "be removed (another program holds it): it is in the folder as {names}.",
+            names=", ".join(f"\"{p.name}\"" for p in stray)))
     return DownloadResult(final, tail, already)
 
 
@@ -1225,8 +1235,9 @@ def held_sentence(target: Path) -> str:
     """A file of the user's that Windows will not let us replace: open in a
     player most often, or read-only -- the same refusal (rounds 6-7 of the
     hunt, 2026-11-22). Shared with runners.py."""
-    return (f"\"{target.name}\" is open in another program (a video or music player?) or is "
-            "read-only, so it could not be replaced. Close it, or allow changes to it, then try again.")
+    return tr("\"{name}\" is open in another program (a video or music player?) or is "
+              "read-only, so it could not be replaced. Close it, or allow changes to it, then try again.",
+              name=target.name)
 
 
 # yt-dlp's own step lines after a download (its post-processors' tags).
@@ -1253,7 +1264,7 @@ def _tool_said(text: str) -> DownloadFailed:
         # Also a step after the download, cut off: joining, the MP3, the
         # subtitles, the cover (round 31) -- its line was shown as the error.
         if last.startswith(_DESTINATION) or _STEP_LINE.match(last):
-            return DownloadFailed("yt-dlp stopped without saying why.")
+            return DownloadFailed(tr("yt-dlp stopped without saying why."))
     problem = DownloadFailed(said)
     return explain.from_tool(problem) if (text or "").strip() else problem
 
@@ -1283,4 +1294,4 @@ def _short_error(text: str) -> str:
                 return cookies.redact(" ".join(["ERROR:", *after]))[:400]
             return cookies.redact(clean)
     body = (text or "").strip()
-    return cookies.redact(body.splitlines()[-1]) if body else "unknown error"
+    return cookies.redact(body.splitlines()[-1]) if body else tr("unknown error")

@@ -63,6 +63,7 @@ import urllib.request
 from pathlib import Path
 
 from . import children, cookies, explain, paths, tools
+from .texts import N, tr
 
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
@@ -158,9 +159,9 @@ class _Server:
                         process.stdin.write(reply + "\n")
                         process.stdin.flush()
                     except OSError as problem:
-                        raise ToolServerError(
-                            f"{self.name} stopped listening while starting: {problem}"
-                        ) from problem
+                        raise ToolServerError(tr(
+                            "{tool} stopped listening while starting: {why}",
+                            tool=self.name, why=problem)) from problem
                     seen = ""               # do not answer the same prompt twice
                     break
             if len(seen) > 8000:            # never grow without bound
@@ -176,12 +177,12 @@ class _Server:
             # The app is closing: a start in progress held the lock for up
             # to 120 s, and the app stayed alive with no window (round 3).
             if self._closed:
-                raise ToolServerError(f"Teleloadzai is closing, so {self.name} was stopped.")
+                raise ToolServerError(tr("{app} is closing, so {tool} was stopped.", tool=self.name))
             if stuck_at is None and any(_STUCK in line for line in list(self._said)):
                 stuck_at = time.time()
             if stuck_at is not None and time.time() - stuck_at > _STUCK_GRACE:
                 raise ToolServerError(
-                    f"{self.name} could not connect while starting, and did not go on."
+                    tr("{tool} could not connect while starting, and did not go on.", tool=self.name)
                     + self._last_words()
                 )
             if not self._alive():
@@ -189,10 +190,10 @@ class _Server:
                 # another tool we know nothing more than that it stopped.
                 # Said as advice, never as the cause: a port taken in a way our
                 # check does not see ends it too (round 43; decision 38).
-                advice = (" If it asks you to accept its disclaimer, open it once by hand and "
-                          "accept it, then try again." if self._prompts else "")
+                advice = (" " + tr("If it asks you to accept its disclaimer, open it once by hand and "
+                                   "accept it, then try again.") if self._prompts else "")
                 raise ToolServerError(
-                    f"{self.name} closed itself while starting." + advice
+                    tr("{tool} closed itself while starting.", tool=self.name) + advice
                     + self._last_words()
                 )
             with socket.socket() as probe:
@@ -201,7 +202,7 @@ class _Server:
                     return
             time.sleep(0.4)
         raise ToolServerError(
-            f"{self.name} did not start within {int(_START_TIMEOUT)} seconds."
+            tr("{tool} did not start within {seconds} seconds.", tool=self.name, seconds=int(_START_TIMEOUT))
             + self._last_words()
         )
 
@@ -215,7 +216,7 @@ class _Server:
             if any(w in low for w in ("error", "failed", "exception", "失败")):
                 # Washed, then cut: a token across the cut kept up to 23
                 # characters, too few for redact to see (round 20).
-                return " Its last words: " + cookies.redact(line)[:220]
+                return " " + tr("Its last words: {words}", words=cookies.redact(line)[:220])
         return ""
 
     def start(self, stop=None) -> None:
@@ -223,14 +224,14 @@ class _Server:
         the job's Stop, which ends a start still waiting for the port."""
         with self._lock:
             if self._closed:
-                raise ToolServerError(f"Teleloadzai is closing, so {self.name} was not started.")
+                raise ToolServerError(tr("{app} is closing, so {tool} was not started.", tool=self.name))
             if self._alive():
                 self._users += 1
                 return
 
             exe = tools.installed_path(self.tool_id)
             if exe is None:
-                raise ToolServerError(f"{self.name} is not installed")
+                raise ToolServerError(tr("{tool} is not installed", tool=self.name))
 
             # Something else may already hold the port, and the tool cannot
             # move: TikTokDownloader's is a constant in its code
@@ -244,15 +245,19 @@ class _Server:
                     if paths.quality_check_running():
                         # Its holder is our own check: "Close it" pointed
                         # at a process the user cannot find (round 16).
-                        raise ToolServerError(
-                            f"Port {self.port}, which {self.name} must use, is taken by "
-                            "Teleloadzai's quality check, running right now. Try again "
-                            "in a few minutes, or use another program.")
-                    raise ToolServerError(
-                        f"Port {self.port}, which {self.name} must use, is taken by "
-                        + (holder if holder else "another program")
-                        + ". Close it and try again, or use another program."
-                    )
+                        raise ToolServerError(tr(
+                            "Port {port}, which {tool} must use, is taken by "
+                            "{app}'s quality check, running right now. Try again "
+                            "in a few minutes, or use another program.", port=self.port, tool=self.name))
+                    # Two whole sentences, not one with "another program"
+                    # slotted in: a translation needs each whole.
+                    raise ToolServerError(tr(
+                        "Port {port}, which {tool} must use, is taken by {holder}. "
+                        "Close it and try again, or use another program.",
+                        port=self.port, tool=self.name, holder=holder) if holder else tr(
+                        "Port {port}, which {tool} must use, is taken by another program. "
+                        "Close it and try again, or use another program.",
+                        port=self.port, tool=self.name))
 
             self._said = []
             try:
@@ -268,8 +273,8 @@ class _Server:
                 # Blocked or quarantined: Windows' bare "[WinError 5]" reached
                 # the row without the program's name (round 27). No cause given.
                 self._process = None
-                raise ToolServerError(f"{self.name} could not be started: "
-                                      f"{problem.strerror or problem}.") from problem
+                raise ToolServerError(tr("{tool} could not be started: {why}.", tool=self.name,
+                                         why=problem.strerror or problem)) from problem
             # It dies with Teleloadzai even when the app is killed: closing
             # the console used to leave it listening on 0.0.0.0, with the
             # user's cookie, until the PC restarted (children.py).
@@ -277,9 +282,10 @@ class _Server:
                 # Said, not assumed (final hunt, 2026-12-02): without the job,
                 # a crash of Teleloadzai leaves this server open.
                 from . import console
-                console.add("app", f"Teleloadzai: Windows refused to tie {self.name}'s server "
-                            "to Teleloadzai. It is stopped as usual when its job ends; if "
-                            "Teleloadzai crashes, it may stay open until the PC restarts.", "err")
+                console.add("app", tr("{app}: Windows refused to tie {tool}'s server "
+                                      "to {app}. It is stopped as usual when its job ends; if "
+                                      "{app} crashes, it may stay open until the PC restarts.",
+                                      tool=self.name), "err")
             reader = threading.Thread(
                 target=self._answer_prompts, args=(self._process,), daemon=True)
             reader.start()
@@ -348,7 +354,7 @@ _KNOWN_HOLDERS = {
     # 2026-09-23, on the developer's PC: D:\Program Files\Tencent\Androws\
     # ...\AndrowsBox\ABoxHeadless.exe, child of ABoxSVC.exe. 5555 is the port
     # Android's debug bridge uses, which is why an Android tool sits on it.
-    "aboxheadless.exe": "Tencent Androws (it runs Android apps on Windows)",
+    "aboxheadless.exe": N("Tencent Androws (it runs Android apps on Windows)"),
 }
 
 
@@ -386,7 +392,7 @@ def port_holder(port: int) -> str:
     if not name:
         return ""
     known = _KNOWN_HOLDERS.get(name.lower())
-    return f"{name} ({known})" if known else name
+    return f"{name} ({tr(known)})" if known else name
 
 
 # --------------------------------------------------------------------------
@@ -411,7 +417,7 @@ def _post(path: str, body: dict, timeout: float = 90.0,
         # A list or a word, not an object: every caller's `.get` gave the row
         # Python's "'list' object has no attribute 'get'" (round 14).
         if not isinstance(said, dict):
-            raise ToolServerError(f"{server.name} answered something Teleloadzai does not understand")
+            raise ToolServerError(tr("{tool} answered something {app} does not understand", tool=server.name))
         return said
     except urllib.error.HTTPError as problem:
         # It answered, with an error: "did not answer" was false and its own
@@ -421,21 +427,22 @@ def _post(path: str, body: dict, timeout: float = 90.0,
         except (OSError, http.client.HTTPException):    # cut mid-body: round 27
             words = ""
         words = " ".join(cookies.redact(words).split())[:200]
-        raise ToolServerError(f"{server.name} answered with an error (HTTP {problem.code} {problem.reason})"
+        raise ToolServerError(tr("{tool} answered with an error (HTTP {code} {why})", tool=server.name,
+                                 code=problem.code, why=problem.reason)
                               + (f": {words}" if words else "")) from problem
     except urllib.error.URLError as problem:
-        raise ToolServerError(
-            f"{server.name} did not answer: {problem.reason}") from problem
+        raise ToolServerError(tr("{tool} did not answer: {why}", tool=server.name,
+                                 why=problem.reason)) from problem
     except ValueError as problem:
         # Not JSON -- or not UTF-8 at all, a UnicodeDecodeError that escaped
         # as raw Python words (round 27). JSONDecodeError is a ValueError.
-        raise ToolServerError(
-            f"{server.name} answered something that is not JSON") from problem
+        raise ToolServerError(tr("{tool} answered something that is not JSON",
+                                 tool=server.name)) from problem
     except (OSError, http.client.HTTPException) as problem:
         # A read that timed out, or a connection it closed half-way: these
         # reached the row as raw Python words, without the tool's name.
-        raise ToolServerError(
-            f"{server.name} did not answer: {problem or type(problem).__name__}") from problem
+        raise ToolServerError(tr("{tool} did not answer: {why}", tool=server.name,
+                                 why=str(problem) or type(problem).__name__)) from problem
 
 
 _ID_IN_URL = re.compile(r"/video/(\d{6,})")
@@ -458,9 +465,9 @@ def video_id(url: str, douyin: bool) -> str:
         # It could not open the link: its own words, not "no video number"
         # -- that blamed a good link the tool failed to follow (round 13).
         said = answer.get("message")
-        raise ToolServerError("TikTokDownloader could not open this link: "
-                              + (cookies.redact(said) if isinstance(said, str) and said
-                                 else "no reason given"))
+        raise ToolServerError(tr("TikTokDownloader could not open this link: {why}",
+                                 why=cookies.redact(said) if isinstance(said, str) and said
+                                 else tr("no reason given")))
     found = _ID_IN_URL.search(full)
     if not found:
         raise ToolServerError(_no_video_sentence(full or url))
@@ -479,15 +486,15 @@ def _no_video_sentence(url: str) -> str:
     # needs each whole (docs/TEXTS.md).
     kind = _NOT_A_VIDEO.search(url)
     if kind and kind.group(1) == "photo":
-        return ("This link is a photo post, not a video. Teleloadzai downloads "
-                "only video links (…/video/<number>) with TikTokDownloader.")
+        return tr("This link is a photo post, not a video. {app} downloads "
+                  "only video links (…/video/<number>) with TikTokDownloader.")
     if kind:
-        return ("This link is a note, not a video. Teleloadzai downloads "
-                "only video links (…/video/<number>) with TikTokDownloader.")
+        return tr("This link is a note, not a video. {app} downloads "
+                  "only video links (…/video/<number>) with TikTokDownloader.")
     # Only our side: "not a profile or a search" named two causes nobody
     # checked (a Douyin slides link is neither -- round 13).
-    return ("No video number in that link. Teleloadzai downloads only video "
-            "links (…/video/<number>) with TikTokDownloader.")
+    return tr("No video number in that link. {app} downloads only video "
+              "links (…/video/<number>) with TikTokDownloader.")
 
 
 def detail(url: str, douyin: bool, cookie: str) -> dict:
@@ -508,7 +515,7 @@ def detail(url: str, douyin: bool, cookie: str) -> dict:
         # network" -- a guess, written as if it were known.
         # Washed (decision 37): these words went to the row as they came.
         said = cookies.redact(str(answer.get("message") or ""))
-        problem = ToolServerError("TikTokDownloader: " + (said or "no answer about this video"))
+        problem = ToolServerError("TikTokDownloader: " + (said or tr("no answer about this video")))
         raise explain.from_tool(problem) if said else problem
     return data
 
@@ -534,7 +541,7 @@ def ks_detail(url: str, cookie: str = "") -> dict:
     data = answer.get("data")
     if not isinstance(data, dict):
         said = cookies.redact(str(answer.get("message") or ""))     # washed (decision 37)
-        problem = ToolServerError("KS-Downloader: " + (said or "no answer about this post"))
+        problem = ToolServerError("KS-Downloader: " + (said or tr("no answer about this post")))
         raise explain.from_tool(problem) if said else problem
     return data
 

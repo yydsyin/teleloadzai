@@ -241,7 +241,7 @@ def clipboard_links() -> list[str]:
             break
         time.sleep(0.05)
     else:
-        raise OSError("another program is using the clipboard")
+        raise OSError(tr("another program is using the clipboard"))
     try:
         handle = user32.GetClipboardData(13)        # CF_UNICODETEXT
         if not handle:
@@ -250,7 +250,7 @@ def clipboard_links() -> list[str]:
         if not pointer:
             # Text there, not readable: "No link in what you copied" was false
             # (round 44). Said like a held clipboard (the route says it).
-            raise OSError("the copied text could not be read just now")
+            raise OSError(tr("the copied text could not be read just now"))
         try:
             text = ctypes.wstring_at(pointer)
         finally:
@@ -293,7 +293,7 @@ def tool_choices() -> list[dict]:
             "id": platform.id, "name": platform.name,
             "chosen": offered[0].tool_id,
             "default": usable_default,
-            "tools": [{"id": o.tool_id, "name": tool_name(o.tool_id), "why": o.why,
+            "tools": [{"id": o.tool_id, "name": tool_name(o.tool_id), "why": tr(o.why) if o.why else "",
                        # The warning sign of the reviewed download test, as on the card.
                        "fails_note": needs.fails_note(platform.id, o.tool_id)}
                       for o in platform.tools
@@ -493,8 +493,8 @@ def _folder_note(old, answer: dict) -> dict:
     if (old.folder and not old.target and not answer.get("error") and not _retry_folder(old)
             and os.path.normcase(os.path.abspath(str(old.folder)))
             != os.path.normcase(os.path.abspath(str(download_folder())))):
-        moved = (f"The folder “{Path(old.folder).name or old.folder}” no longer exists, "
-                 f"so this download goes to {download_folder()}.")
+        moved = tr("The folder “{old}” no longer exists, so this download goes to {new}.",
+                   old=Path(old.folder).name or old.folder, new=download_folder())
         # Added to a note already there (what the new program drops, round 45).
         answer = {**answer, "note": f"{answer.get('note', '')} {moved}".strip()}
     return answer
@@ -565,32 +565,35 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
     # never receives is not carried as if it were: "best" is what happens.
     can = runners.CHOICES.get(tool, {})
     if mode not in can:
-        return {"error": f"{tool_name(tool)} cannot make an MP3. Choose MP4, or another program."}, 400
+        return {"error": tr("{tool} cannot make an MP3. Choose MP4, or another program.",
+                            tool=tool_name(tool))}, 400
     # What is dropped is said (the answer's note): "Try with yutto" on a
     # failed row lost its subtitles and its 720p with no word (round 45).
-    dropped: list[str] = []
+    lost_quality, lost_subs = "", False
     if not can[mode]:
         if quality != "best":
-            dropped.append(f"the {quality}{'p' if mode == 'mp4' else ' kbps'} you chose")
+            lost_quality = quality + ("p" if mode == "mp4" else " kbps")
         quality = "best"
     # A height the tool would silently lower (yutto without a log-in gives
     # 480p for 1080p): refused in words, never carried as if it would happen.
     top = runners.top_height(tool, login.logged_in(platform, bool(load_settings()["cookies_enabled"])))
     if mode == "mp4" and top and quality != "best" and int(quality) > top:
-        return {"error": f"{tool_name(tool)} gives {top}p at most without your log-in "
-                         f"to this site. Choose {top}p or less, or log in on the Sites page."}, 400
+        return {"error": tr("{tool} gives {size}p at most without your log-in "
+                            "to this site. Choose {size}p or less, or log in on the Sites page.",
+                            tool=tool_name(tool), size=top)}, 400
     if not runners.reads_link(tool, url):
-        return {"error": f"{tool_name(tool)} cannot read this link. Choose another program."}, 400
+        return {"error": tr("{tool} cannot read this link. Choose another program.",
+                            tool=tool_name(tool))}, 400
     if tools.installed_path(tool) is None:
         # Its name and a way out (decision 15): "gallery-dl is not installed"
         # was a dead end on a Retry (round 5 of the hunt, 2026-11-22).
-        return {"error": f"{tool_name(tool)} is not installed. Install it on the Programs page, "
-                         "then try again."}, 400
+        return {"error": tr("{tool} is not installed. Install it on the Programs page, "
+                            "then try again.", tool=tool_name(tool))}, 400
     # Subtitles (Phase 2 item 7): only in MP4, only for a program that makes
     # them (runners.CHOICES "subs"), only a code shaped like one. Anything
     # else is dropped, never passed on as if it would happen.
     if subs in ("embed", "file") and mode == "mp4" and not can.get("subs"):
-        dropped.append("subtitles")
+        lost_subs = True
     if subs not in ("embed", "file") or mode != "mp4" or not can.get("subs") \
             or not ytdlp.SUB_LANG.fullmatch(sub_lang or ""):
         subs, sub_lang = "", ""
@@ -600,8 +603,9 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
     if folder and not Path(folder).is_dir():
         # The advice the run gives (paths.make_folder): a bare "does not
         # exist" for a stick just unplugged (round 42 of the hunt).
-        return {"error": f"The folder {folder} does not exist. If it was on a drive that was "
-                         "removed, plug it back in; otherwise choose another folder."}, 400
+        return {"error": tr("The folder {folder} does not exist. If it was on a drive that was "
+                            "removed, plug it back in; otherwise choose another folder.",
+                            folder=folder)}, 400
     # Cookies, when the user has them on AND this tool can take them. `note`
     # is the sentence for the case where it cannot -- it travels with the job
     # so the row can say it instead of failing in silence.
@@ -623,21 +627,27 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
                         replace=replace, subs=subs, sub_lang=sub_lang, items=items,
                         group=group)
     except TargetInUse as taken:
-        return {"error": f"Another download in the list is already saving to “{taken}”. "
-                         "Choose another name."}, 409
+        return {"error": tr("Another download in the list is already saving to “{name}”. "
+                            "Choose another name.", name=taken)}, 409
     except SameVideoBusy:
-        return {"error": "This video is already downloading to this folder. Wait for it to end, "
-                         "or choose another folder."}, 409
+        return {"error": tr("This video is already downloading to this folder. Wait for it to end, "
+                            "or choose another folder.")}, 409
     except SameNameBusy as name:
-        return {"error": f"Another video with the same name (“{name}”) is already downloading to this "
-                         "folder. Download this one when it ends, or choose another folder."}, 409
+        return {"error": tr("Another video with the same name (“{name}”) is already downloading to this "
+                            "folder. Download this one when it ends, or choose another folder.",
+                            name=name)}, 409
     if job is None:
-        return {"error": "that download is still running, or no longer exists"}, 409
+        return {"error": tr("that download is still running, or no longer exists")}, 409
     answer = job.as_dict()
-    if dropped:
-        answer["note"] = (f"{tool_name(tool)} makes no subtitles" if dropped == ["subtitles"]
-                          else f"{tool_name(tool)} cannot take {' and '.join(dropped)}") \
-            + ": this download goes without."
+    # Whole sentences, not pieces put together: a translation needs each whole.
+    if lost_quality and lost_subs:
+        answer["note"] = tr("{tool} cannot take the {quality} you chose and subtitles: "
+                            "this download goes without.", tool=tool_name(tool), quality=lost_quality)
+    elif lost_quality:
+        answer["note"] = tr("{tool} cannot take the {quality} you chose: this download goes without.",
+                            tool=tool_name(tool), quality=lost_quality)
+    elif lost_subs:
+        answer["note"] = tr("{tool} makes no subtitles: this download goes without.", tool=tool_name(tool))
     return answer, 200
 
 
@@ -695,6 +705,9 @@ notify.enabled = lambda: load_settings()["notify_done"]
 # ...and only once nothing waits or runs: one message for a whole playlist.
 notify.busy = lambda: QUEUE.unfinished() > 0
 tools.set_preview("yt-dlp", load_settings()["ytdlp_channel"] == "preview")
+# The language too, before the kept list is read at start (its sentences are
+# ours). A language that cannot be read is said by start_background.
+texts.set_language(load_settings()["language"])
 
 
 # --------------------------------------------------------------------------
@@ -838,10 +851,10 @@ def _console_read(read_id: str, answer: dict) -> None:
     """How a title read by the site's own tool ended, in the Console: the
     title or the error (its first line is written as the read starts)."""
     if answer.get("error"):
-        console.add(read_id, f"Could not read the title: {answer['error']}", "err")
+        console.add(read_id, tr("Could not read the title: {why}", why=answer["error"]), "err")
     else:
-        console.add(read_id, f"Title: {answer['title']}" if answer.get("title")
-                    else "No title in the answer.", "end")
+        console.add(read_id, tr("Title: {title}", title=answer["title"]) if answer.get("title")
+                    else tr("No title in the answer."), "end")
 
 
 def tool_probe(platform_id: str, url: str) -> dict:
@@ -889,9 +902,10 @@ def _lock_note(platform, tool_id: str, cookies_on: bool, site_logged_in: bool) -
     if not top:
         return ""
     if login.site_state(platform.id) == "logged_in" and not cookies_on:
-        return (f"Above {top}p, {tool_name(tool_id)} needs your log-in: "
-                "turn on “Use my log-ins” on the Sites page.")
-    return f"Above {top}p, {tool_name(tool_id)} needs your {platform.name} log-in. Log in on the Sites page."
+        return tr("Above {size}p, {tool} needs your log-in: "
+                  "turn on “Use my log-ins” on the Sites page.", size=top, tool=tool_name(tool_id))
+    return tr("Above {size}p, {tool} needs your {site} log-in. Log in on the Sites page.",
+              size=top, tool=tool_name(tool_id), site=platform.name)
 
 
 def detection_json(result: Detection) -> dict:
@@ -907,13 +921,14 @@ def detection_json(result: Detection) -> dict:
 
     # A platform whose tools all exist but none of which we can drive is not
     # "supported": saying so would promise a download we cannot make.
-    note = platform.note
+    note = tr(platform.note) if platform.note else ""
     if platform.tools and not offered:
         note = (note + " " if note else "") + " · ".join(
             f"{b['name']}: {b['why']}" for b in blocked)
 
     return {
-        "platform": platform.name,
+        # A brand's name is never translated; these two are words.
+        "platform": tr(platform.name) if platform.id in ("stream", "unknown") else platform.name,
         "platform_id": platform.id,
         "supported": bool(offered),
         "note": note,
@@ -937,7 +952,7 @@ def detection_json(result: Detection) -> dict:
             {
                 "id": option.tool_id,
                 "name": tool_name(option.tool_id),
-                "why": option.why,
+                "why": tr(option.why) if option.why else "",
                 # So the window can offer to install it instead of refusing
                 # (decision 6). Never a dead end.
                 "installed": tools.installed_path(option.tool_id) is not None,
@@ -1023,8 +1038,8 @@ class Handler(BaseHTTPRequestHandler):
             traceback.print_exc()
             if not self._answered:
                 words = cookies.redact(str(problem))[:300]
-                self._json({"error": f"Teleloadzai hit an unexpected problem "
-                                     f"({type(problem).__name__}: {words})."}, 500)
+                self._json({"error": tr("{app} hit an unexpected problem ({kind}: {words}).",
+                                        kind=type(problem).__name__, words=words)}, 500)
 
     def _do_get(self) -> None:
         path = urlsplit(self.path).path
@@ -1170,8 +1185,8 @@ class Handler(BaseHTTPRequestHandler):
             traceback.print_exc()
             if not self._answered:
                 words = cookies.redact(str(problem))[:300]
-                self._json({"error": f"Teleloadzai hit an unexpected problem "
-                                     f"({type(problem).__name__}: {words})."}, 500)
+                self._json({"error": tr("{app} hit an unexpected problem ({kind}: {words}).",
+                                        kind=type(problem).__name__, words=words)}, 500)
 
     def _do_post(self) -> None:
         path = urlsplit(self.path).path
@@ -1204,12 +1219,12 @@ class Handler(BaseHTTPRequestHandler):
                 # and the Console said nothing until the end (grids of
                 # 2026-10-26).
                 name = "TikTokDownloader" if platform_id == "douyin" else "KS-Downloader"
-                console.add(read_id, f"Reading the title · {name} · {url}", "head")
+                console.add(read_id, tr("Reading the title · {tool} · {link}", tool=name, link=url), "head")
                 answer = tool_probe(platform_id, url)
                 _console_read(read_id, answer)
                 self._json(answer)
                 return
-            console.add(read_id, f"Reading the title · yt-dlp · {url}", "head")
+            console.add(read_id, tr("Reading the title · {tool} · {link}", tool="yt-dlp", link=url), "head")
             try:
                 # A private post has no readable title without the cookies,
                 # and the window would show "(no title)" with no reason why.
@@ -1225,17 +1240,18 @@ class Handler(BaseHTTPRequestHandler):
                                        # part already: no list of its parts.
                                        list_parts=not body.get("row"))
             except ytdlp.ToolMissing as exc:
-                console.add(read_id, f"Could not read the title: {exc}", "err")
+                console.add(read_id, tr("Could not read the title: {why}", why=exc), "err")
                 self._json({"error": str(exc), "kind": "tool_missing"})
                 return
             except Exception as exc:
                 said = cookies.redact(str(exc))
-                console.add(read_id, f"Could not read the title: {said}", "err")
+                console.add(read_id, tr("Could not read the title: {why}", why=said), "err")
                 self._json({"error": said, "kind": "probe_failed",
                             "explain": explain.explain(said, "yt-dlp"),
                             "from_tool": explain.said_by_tool(exc)})
                 return
-            console.add(read_id, f"Title: {info.title}" if info.title else "No title in the answer.", "end")
+            console.add(read_id, tr("Title: {title}", title=info.title) if info.title
+                        else tr("No title in the answer."), "end")
             self._json({
                 "title": info.title, "uploader": info.uploader,
                 "duration": info.duration, "thumbnail": info.thumbnail,
@@ -1381,7 +1397,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 self._json({"links": clipboard_links()})
             except OSError as problem:
-                self._json({"links": [], "error": f"The clipboard could not be read: {problem}."})
+                self._json({"links": [], "error": tr("The clipboard could not be read: {why}.", why=problem)})
             return
 
         if path == "/api/console/clear":
@@ -1427,7 +1443,7 @@ class Handler(BaseHTTPRequestHandler):
             # console.add like every line; one line, 500 characters at most.
             text = " ".join(str(body.get("text") or "").split())[:500]
             if text:
-                console.add("app", f"Teleloadzai: {text}", "note")
+                console.add("app", f"{APP_NAME}: {text}", "note")
             self._json({"ok": True})
             return
 
@@ -1476,7 +1492,7 @@ class Handler(BaseHTTPRequestHandler):
             # tool the wrong kind.
             old = QUEUE.get(path[len("/api/job/"):-len("/switch")])
             if old is None:
-                self._json({"error": "that download no longer exists"}, 404)
+                self._json({"error": tr("that download no longer exists")}, 404)
                 return
             answer, status = queue_download(
                 url=old.url, mode=old.mode, quality=old.quality, title=old.title,
@@ -1512,8 +1528,8 @@ class Handler(BaseHTTPRequestHandler):
             if not saved and job and action == "reveal" and job.state == ERROR:
                 saved = [Path(p) for p in job.pieces if Path(p).is_file()]
             if not saved:
-                self._json({"error": "The file is no longer where it was saved: "
-                                     "it may have been moved or deleted."}, 404)
+                self._json({"error": tr("The file is no longer where it was saved: "
+                                        "it may have been moved or deleted.")}, 404)
                 return
             try:
                 if action == "open":
@@ -1525,7 +1541,7 @@ class Handler(BaseHTTPRequestHandler):
                     # A Windows path cannot contain a quote.
                     subprocess.Popen(f'explorer /select,"{saved[0]}"')
             except OSError as problem:
-                self._json({"error": f"Windows could not open it: {problem}"}, 500)
+                self._json({"error": tr("Windows could not open it: {why}", why=problem)}, 500)
                 return
             self._json({"ok": True})
             return
@@ -1535,7 +1551,7 @@ class Handler(BaseHTTPRequestHandler):
             # of stacking a new row under it (asked 2026-09-23).
             old = QUEUE.get(path[len("/api/job/"):-len("/retry")])
             if old is None:
-                self._json({"error": "that download no longer exists"}, 404)
+                self._json({"error": tr("that download no longer exists")}, 404)
                 return
             # A stopped or interrupted live row that kept a recording: "Record
             # again" / Continue get a row of their own. Replaced, a failed try
@@ -1547,7 +1563,7 @@ class Handler(BaseHTTPRequestHandler):
             recorded_before = (old.state == "cancelled"
                                and (old.live or old.tool in runners.LIVE_RECORDERS)
                                and (any(Path(f).is_file() for f in old.files)
-                                    or "still in the folder as" in (old.error or "")))
+                                    or old.recording_held))
             answer, status = queue_download(
                 url=old.url, mode=old.mode, quality=old.quality, title=old.title,
                 target=_retry_target(old, replace_own=bool(body.get("force"))),

@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .texts import N
+
 
 # --------------------------------------------------------------------------
 # Tools
@@ -77,8 +79,10 @@ class Platform:
         return bool(self.tools)
 
 
-_DRM = ("This site protects its videos and music against copying (DRM). "
-        "Teleloadzai does not download protected content.")
+# Marked here, translated where they are shown (server.py: tr(platform.note),
+# tr(option.why), and the two names that are words, not a brand).
+_DRM = N("This site protects its videos and music against copying (DRM). "
+         "{app} does not download protected content.")
 
 
 def _only_ytdlp(why: str = "") -> tuple[ToolOption, ...]:
@@ -96,20 +100,20 @@ PLATFORMS: tuple[Platform, ...] = (
              # the whole 1080p with -- where yt-dlp's "Best" took an AV1 file
              # Bilibili's main server cuts. yutto reads bilibili.com only
              # (runners.READS_ONLY).
-             (ToolOption("yt-dlp", "1080p, no log-in needed"),
-              ToolOption("yutto", "1080p with your log-in, 480p without"))),
+             (ToolOption("yt-dlp", N("1080p, no log-in needed")),
+              ToolOption("yutto", N("1080p with your log-in, 480p without")))),
     Platform("instagram", "Instagram",
              ("instagram.com", "instagr.am"),
-             (ToolOption("gallery-dl", "Photos, videos and stories"),
-              ToolOption("yt-dlp", "Videos only"))),
+             (ToolOption("gallery-dl", N("Photos, videos and stories")),
+              ToolOption("yt-dlp", N("Videos only")))),
     Platform("tiktok", "TikTok",
              ("tiktok.com",),
              # Measured 2026-09-25 on the same video: TikTokDownloader
              # 1280x720 (27.0 MB), yt-dlp 1024x576 (18.3 MB) -- and NEITHER
              # had a watermark. These lines said "no watermark" / "may keep
              # the watermark" until then, never checked (decision 38).
-             (ToolOption("tiktokdownloader", "Better quality"),
-              ToolOption("yt-dlp", "Smaller file"))),
+             (ToolOption("tiktokdownloader", N("Better quality")),
+              ToolOption("yt-dlp", N("Smaller file")))),
     Platform("douyin", "Douyin",
              ("douyin.com", "iesdouyin.com"),
              (ToolOption("tiktokdownloader", ""),)),
@@ -130,27 +134,27 @@ PLATFORMS: tuple[Platform, ...] = (
     # Removed from Teleloadzai (decision 39).
     Platform("weibo", "Weibo",
              ("weibo.com", "weibo.cn"),
-             (ToolOption("gallery-dl", "Videos and photos, as posted"),
-              ToolOption("yt-dlp", "Videos, or MP3"))),
+             (ToolOption("gallery-dl", N("Videos and photos, as posted")),
+              ToolOption("yt-dlp", N("Videos, or MP3")))),
     Platform("twitter", "X (Twitter)",
              ("twitter.com", "x.com"),
-             (ToolOption("yt-dlp", "Videos"),
-              ToolOption("gallery-dl", "Images and threads"))),
+             (ToolOption("yt-dlp", N("Videos")),
+              ToolOption("gallery-dl", N("Images and threads")))),
     Platform("facebook", "Facebook",
              ("facebook.com", "fb.watch", "fb.com"),
-             _only_ytdlp("Private videos need your log-in")),
+             _only_ytdlp(N("Private videos need your log-in"))),
     Platform("reddit", "Reddit",
              ("reddit.com", "redd.it"),
-             (ToolOption("yt-dlp", "Videos"),
-              ToolOption("gallery-dl", "Images and galleries"))),
+             (ToolOption("yt-dlp", N("Videos")),
+              ToolOption("gallery-dl", N("Images and galleries")))),
     Platform("twitch", "Twitch",
              ("twitch.tv",),
-             (ToolOption("streamlink", "Live streams"),
-              ToolOption("yt-dlp", "Past videos and clips"))),
+             (ToolOption("streamlink", N("Live streams")),
+              ToolOption("yt-dlp", N("Past videos and clips")))),
     Platform("pinterest", "Pinterest",
              ("pinterest.com", "pin.it"),
-             (ToolOption("gallery-dl", "Boards and pins"),
-              ToolOption("yt-dlp", "Video pins"))),
+             (ToolOption("gallery-dl", N("Boards and pins")),
+              ToolOption("yt-dlp", N("Video pins")))),
     Platform("vimeo", "Vimeo", ("vimeo.com",), _only_ytdlp()),
     Platform("dailymotion", "Dailymotion", ("dailymotion.com", "dai.ly"), _only_ytdlp()),
     Platform("rumble", "Rumble", ("rumble.com",), _only_ytdlp()),
@@ -179,10 +183,10 @@ PLATFORMS: tuple[Platform, ...] = (
              # Said to the user, so in the user's words and with a next step
              # (§6: "v1 shows a clear message + link"). It used to speak of
              # "the user" and a "root certificate", and stopped there.
-             note="WeChat videos cannot be downloaded from a link. A separate "
-                  "program does it from inside the WeChat PC app: "
-                  "github.com/ltaoo/wx_channels_download. It needs "
-                  "administrator rights, so Teleloadzai does not run it for you."),
+             note=N("WeChat videos cannot be downloaded from a link. A separate "
+                    "program does it from inside the WeChat PC app: "
+                    "github.com/ltaoo/wx_channels_download. It needs "
+                    "administrator rights, so {app} does not run it for you.")),
     # Decision 10: protected against copying (DRM), out of scope for good.
     # Named here so a link is REFUSED on sight. Before 2026-09-25 a Netflix
     # link fell through to "Unknown site" and was offered for download with
@@ -196,17 +200,17 @@ PLATFORMS: tuple[Platform, ...] = (
 
 # A link that points straight at a stream manifest, whatever the site is.
 STREAM = Platform(
-    "stream", "Direct stream link", (),
-    (ToolOption("yt-dlp", "Works most of the time"),
-     ToolOption("n-m3u8dl-re", "Faster, opens locked streams")),
+    "stream", N("Direct stream link"), (),
+    (ToolOption("yt-dlp", N("Works most of the time")),
+     ToolOption("n-m3u8dl-re", N("Faster, opens locked streams"))),
 )
 
 # Nothing matched. yt-dlp still knows more than 1,700 sites, so we try it.
 # No exact number on screen: it moves with each version (1752 on 2026-09-20,
 # 1747 loaded / 1755 listed by 2026.11.04 on 2026-11-10).
 UNKNOWN = Platform(
-    "unknown", "Unknown site", (),
-    _only_ytdlp("Unknown site: yt-dlp may still work"),
+    "unknown", N("Unknown site"), (),
+    _only_ytdlp(N("Unknown site: yt-dlp may still work")),
 )
 
 STREAM_EXTENSIONS = (".m3u8", ".mpd")

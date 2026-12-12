@@ -9,6 +9,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+from .texts import tr
+
 
 def _root() -> Path:
     """The folder that holds `bin/` and `data/`."""
@@ -105,8 +107,8 @@ def make_writable_folder(folder: Path) -> None:
     make_folder(folder)
     refused = write_refused(folder)
     if refused is not None:
-        raise FolderError(f"Teleloadzai could not write in {folder}. Choose another folder. "
-                          f"(Windows says: {refused.strerror or refused})")
+        raise FolderError(tr("{app} could not write in {folder}. Choose another folder. "
+                             "(Windows says: {why})", folder=folder, why=refused.strerror or refused))
 
 
 def make_folder(folder: Path) -> None:
@@ -124,8 +126,8 @@ def make_folder(folder: Path) -> None:
         # "Choose another folder in Settings" was wrong for a folder picked
         # in "Save as" or on the card, and a removed drive got the same words
         # (round 13 of the hunt). Advice, not a cause: Windows' reason follows.
-        raise FolderError(
-            f"Teleloadzai could not create the download folder {folder}. "
+        raise FolderError(tr(
+            "{app} could not create the download folder {folder}. "
             "If it was on a drive that was removed, plug it back in; "
-            "otherwise choose another folder. "
-            f"(Windows says: {problem.strerror or problem})") from problem
+            "otherwise choose another folder. (Windows says: {why})",
+            folder=folder, why=problem.strerror or problem)) from problem

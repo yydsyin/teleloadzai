@@ -22,6 +22,8 @@ from pathlib import Path
 from typing import Callable
 
 from . import children, console, cookies, explain, login, needs, notify, runners, ytdlp
+from .config import APP_NAME
+from .texts import tr, tr_n
 
 WAITING, RUNNING, DONE, ERROR, CANCELLED = "waiting", "running", "done", "error", "cancelled"
 ACTIVE_STATES = (WAITING, RUNNING)
@@ -77,6 +79,7 @@ _KEPT = ("id", "url", "mode", "quality", "title", "folder", "target", "tool",
          # still owes the old rows their removal, else a later Retry listed
          # every file twice (hunt of 2026-11-08).
          "old_parts", "tool_version",
+         "skip_kind", "moves_later", "recording_held",
          # A yt-dlp live recording's files while it records: after a crash its
          # .part is kept at the next start, never written over by Continue (round 38).
          "live_parts")
@@ -266,8 +269,8 @@ def _as_mp3(kept: list[Path], quality: str) -> tuple[list[Path], str]:
             final.append(runners._to_mp3(path, target, quality, on_start=children.bind))
         except Exception as exc:
             final.append(path)
-            problem = (f"The MP3 could not be made ({cookies.redact(str(exc))[:160]}): "
-                       f"the recording was kept as it was ({path.suffix}).")
+            problem = tr("The MP3 could not be made ({why}): the recording was kept as it was ({ending}).",
+                         why=cookies.redact(str(exc))[:160], ending=path.suffix)
     return final, problem
 
 
@@ -303,8 +306,8 @@ def _held_parts(destinations: list[Path]) -> str:
                 held.append(d.name + ".part")
         except OSError:
             pass
-    return (f"The recording is still in the folder as {held[0]}: Windows did not let "
-            "Teleloadzai rename it. It plays in VLC.") if held else ""
+    return tr("The recording is still in the folder as {name}: Windows did not let "
+              "{app} rename it. It plays in VLC.", name=held[0]) if held else ""
 
 
 @dataclass
@@ -324,6 +327,11 @@ class Job:
     # checked by the file's date and needs none; XHS-Downloader's is NOT
     # "already there" -- it skips anything in its own history (decision 38).
     skip_reason: str = ""
+    # What that reason says, in a code word: "here" (the file is in the
+    # folder), "here_but" (it is, and something more must be read),
+    # "history" (the program's own list, not the folder). Never read from
+    # the sentence: translated, its English words are gone.
+    skip_kind: str = ""
     limit_minutes: int = 60     # how long a live recording may last
     cookie_file: str = ""       # our copy of the cookie file, when it applies
     # Why this job runs WITHOUT the cookies although they are switched on.
@@ -371,6 +379,9 @@ class Job:
     reason_for: dict | None = field(default=None, repr=False)
     error: str = ""
     error_from_tool: bool = False   # is `error` the tool's own words? (decision 38)
+    # What `error` promises or names, in flags for the code (the sentence is translated).
+    moves_later: bool = False       # a file is put in the folder at the next start
+    recording_held: bool = False    # a recording left as .part, which Windows would not rename
     # The program's version when it failed, for the row's report (asked
     # once the run has failed: a success never waits for it).
     tool_version: str = ""
@@ -422,7 +433,7 @@ class Job:
             "id": self.id, "url": self.url, "mode": self.mode, "quality": self.quality,
             "title": self.title, "folder": self.folder, "target": self.target,
             "tool": self.tool, "force": self.force, "skipped": self.skipped,
-            "skip_reason": self.skip_reason,
+            "skip_reason": self.skip_reason, "skip_kind": self.skip_kind,
             "state": self.state, "percent": self.percent, "speed": self.speed,
             "eta": self.eta, "done_bytes": self.done_bytes, "total_bytes": self.total_bytes,
             "estimated": self.estimated, "files": self.files, "error": self.error,
@@ -508,6 +519,16 @@ class Queue:
             for row in rows:
                 kept = {k: row[k] for k in _KEPT if k in row}
                 job = Job(**kept)
+                # A row saved before these fields (2026-12-10): read once from
+                # its sentence, which was always English then.
+                if "skip_kind" not in row and job.skip_reason:
+                    here = "already in this folder" in job.skip_reason
+                    job.skip_kind = ("here_but" if here and " but " in job.skip_reason
+                                     else "here" if here else "history")
+                if "moves_later" not in row:
+                    job.moves_later = "at the next start" in job.error
+                if "recording_held" not in row:
+                    job.recording_held = "still in the folder as" in job.error
                 if job.state in ACTIVE_STATES:
                     job.state, job.interrupted = CANCELLED, True
                     if job.live and job.live_parts:
@@ -518,7 +539,7 @@ class Queue:
                         kept = _keep_recording([Path(p) for p in job.live_parts])
                         job.files += [str(k) for k in kept if str(k) not in job.files]
                         if kept:
-                            job.note = "What was recorded before Teleloadzai closed was kept as .ts."
+                            job.note = tr("What was recorded before {app} closed was kept as .ts.")
                         else:
                             # Windows refused the rename (held by another
                             # program): the .part is named, never forgotten (round 39).
@@ -527,9 +548,10 @@ class Queue:
                             if held:
                                 # The error line: a stopped or interrupted row shows
                                 # it, not the note (round 40).
-                                job.error = (f"What was recorded before Teleloadzai closed is still in "
-                                            f"the folder as {held[0]}: Windows did not let Teleloadzai "
-                                            f"rename it.")
+                                job.error = tr("What was recorded before {app} closed is still in "
+                                               "the folder as {name}: Windows did not let {app} "
+                                               "rename it.", name=held[0])
+                                job.recording_held = True
                 job.live_parts = []
                 # Every row, not only the active ones: a row the app's closing
                 # stopped while waiting (or whose worker took over 8 s) was
@@ -551,13 +573,16 @@ class Queue:
             except OSError as moved:
                 # Not set aside: then it must not be written over either.
                 self._store_blocked = True
-                self.load_problem = (f"The list of your last downloads could not be read "
-                                     f"({type(problem).__name__}), nor set aside ({moved.strerror}). "
-                                     f"It is left as it is in {self._store.parent}, and this "
-                                     f"session's downloads are not kept in it.")
+                self.load_problem = tr("The list of your last downloads could not be read "
+                                       "({why}), nor set aside ({why_not}). "
+                                       "It is left as it is in {folder}, and this "
+                                       "session's downloads are not kept in it.",
+                                       why=type(problem).__name__, why_not=moved.strerror,
+                                       folder=self._store.parent)
                 return
-            self.load_problem = (f"The list of your last downloads could not be read "
-                                 f"({type(problem).__name__}). It was kept as {aside.name}.")
+            self.load_problem = tr("The list of your last downloads could not be read "
+                                   "({why}). It was kept as {file}.",
+                                   why=type(problem).__name__, file=aside.name)
             return
         with self._lock:
             for job in loaded[-HISTORY_LIMIT:]:
@@ -603,9 +628,10 @@ class Queue:
                         del self._jobs[job_id]
                         self._order.remove(job_id)
                     if failed:
-                        console.add("app", f"Teleloadzai: the list keeps {HISTORY_LIMIT} rows: "
-                                    f"{failed} old failed or cut-off "
-                                    f"{'download' if failed == 1 else 'downloads'} left it.", "err")
+                        console.add("app", tr_n(
+                            failed, "{app}: the list keeps {rows} rows: {n} old failed or cut-off download left it.",
+                            "{app}: the list keeps {rows} rows: {n} old failed or cut-off downloads left it.",
+                            rows=HISTORY_LIMIT), "err")
                 rows = [{k: getattr(self._jobs[i], k) for k in _KEPT} for i in self._order]
             text = json.dumps({"version": 1, "jobs": rows}, ensure_ascii=False, indent=1)
             temp = self._store.with_name(self._store.name + ".tmp")
@@ -622,10 +648,11 @@ class Queue:
                     temp.unlink(missing_ok=True)
                 except OSError:
                     pass
-                said = (f"The list of your downloads could not be saved ({problem.strerror or problem}). "
-                        "Downloads go on, but after a restart the list may be older.")
+                said = tr("The list of your downloads could not be saved ({why}). "
+                          "Downloads go on, but after a restart the list may be older.",
+                          why=problem.strerror or problem)
                 if said != self.save_problem:
-                    console.add("app", f"Teleloadzai: {said}", "err")
+                    console.add("app", f"{APP_NAME}: {said}", "err")
                 self.save_problem = said
                 print(said)
 
@@ -648,21 +675,21 @@ class Queue:
                             job.files.append(str(path))
                         if job_id in stuck:
                             continue    # another of its files is still held: its sentence stays
-                        if job.state == CANCELLED and "at the next start" in job.error:
-                            job.error = ""      # done: "Saved before it stopped" lists it
-                        elif job.state == ERROR and "at the next start" in job.error:
+                        if job.state == CANCELLED and job.moves_later:
+                            job.error, job.moves_later = "", False  # done: "Saved before it stopped" lists it
+                        elif job.state == ERROR and job.moves_later:
                             # Failed only at the move, the download whole: it is
                             # in the folder now. Left red with its promise and a
                             # Retry, it invited a second download (round 18).
-                            job.state, job.error = DONE, ""
-                            job.note = "Put in the folder at this start."
+                            job.state, job.error, job.moves_later = DONE, "", False
+                            job.note = tr("Put in the folder at this start.")
                     continue
                 if str(path) not in job.files:
                     job.files.append(str(path))
                 if job_id in stuck:
                     continue            # a file still held: not done, "Continue" stays
                 job.state, job.interrupted = DONE, False
-                job.note = "Saved from the download cut off last time."
+                job.note = tr("Saved from the download cut off last time.")
         self.save()
 
     def unfinished(self) -> int:
@@ -808,7 +835,7 @@ class Queue:
         if job.tool not in POST_TOOLS or job.skipped or len(job.files) < 2:
             return
         files = list(job.files)
-        job.group, job.group_title, job.group_index = job.id, job.title or "Post", 1
+        job.group, job.group_title, job.group_index = job.id, job.title or tr("Post"), 1
         job.files, job.title = files[:1], Path(files[0]).stem
         at = self._order.index(job.id)
         for k, path in enumerate(files[1:], start=2):
@@ -941,7 +968,7 @@ class Queue:
             for job in self._jobs.values():
                 if job.state == WAITING and (job.cookie_file or job.cookie_header):
                     job.cookie_file, job.cookie_header = "", False
-                    job.cookie_note = "“Use my log-ins” was switched off"
+                    job.cookie_note = tr("“Use my log-ins” was switched off")
                     changed += 1
         if changed:
             self.save()
@@ -1254,17 +1281,16 @@ class Queue:
                 old = [Path(f) for f in getattr(result, "skipped", [])
                        if f"{Path(f).stem}.{job.sub_lang}.srt" in texts]
                 if job.subs == "file" and old:
-                    note = " ".join(filter(None, [note, (
-                        "The video was already in this folder: only its subtitle file was written."
-                        if len(old) == 1 else
-                        f"{len(old)} videos were already in this folder: only their subtitle files were written.")]))
+                    note = " ".join(filter(None, [note, tr_n(
+                        len(old), "The video was already in this folder: only its subtitle file was written.",
+                        "{n} videos were already in this folder: only their subtitle files were written.")]))
             if job.mode == "mp4" and job.tool == "yt-dlp":
                 # MP4 asked, sound only came (an audio-only site): said, asked
                 # to the file -- the row said done (round 27 of the hunt).
                 made = [f for f in result.files if f not in getattr(result, "skipped", [])
                         and Path(f).suffix.lower() not in (".srt", ".vtt", ".ass")]
                 if made and all(ytdlp.has_video(Path(f)) is False for f in made):
-                    note = " ".join(filter(None, [note, "Saved with sound only: this link gave no picture."]))
+                    note = " ".join(filter(None, [note, tr("Saved with sound only: this link gave no picture.")]))
             # A title too long for Windows' path limit is cut in the file name
             # -- by the same rule the name was built with (yt-dlp: bytes; the
             # other programs: Windows' units). Said, not silent (round 29;
@@ -1280,7 +1306,7 @@ class Queue:
                     size = len(job.title.encode("utf-8"))
                     if size > room:
                         note = " ".join(filter(None, [
-                            note, "The title was too long for Windows: the file name was shortened."]))
+                            note, tr("The title was too long for Windows: the file name was shortened.")]))
                 except Exception:
                     pass        # a sentence not added is never a failed download
             # The run's own sentence (yutto without the log-in it was given).
@@ -1303,6 +1329,7 @@ class Queue:
                     # was written. "Done" would be a lie the user cannot see.
                     job.skipped = result.nothing_downloaded
                     job.skip_reason = getattr(result, "skip_reason", "")
+                    job.skip_kind = getattr(result, "skip_kind", "")
                     # Only when yt-dlp really said it embedded them: a site with
                     # no subtitles in that language adds nothing (round 19).
                     embedded = any(line.startswith("[EmbedSubtitle]")
@@ -1313,9 +1340,10 @@ class Queue:
                         # subtitles into that file, keeping its date (seen
                         # 2026-11-01, docs/BELIEFS.md): "nothing was downloaded"
                         # alone hid a change to the user's file (round 18).
-                        job.skip_reason = ("The file was already in this folder and was not "
-                                           "downloaded again, but yt-dlp still added the "
-                                           "subtitles into it.")
+                        job.skip_reason = tr("The file was already in this folder and was not "
+                                             "downloaded again, but yt-dlp still added the "
+                                             "subtitles into it.")
+                        job.skip_kind = "here_but"
                     top = runners.TOP_WITHOUT_LOGIN.get(job.tool)
                     if (top and not job.cookie_header and job.quality.isdigit()
                             and int(job.quality) > top and not job.skipped):
@@ -1323,7 +1351,8 @@ class Queue:
                         # switched off): 1080p asked, 480p came, "done" with no
                         # word -- the row's warning shows only before the end
                         # (round 37 of the hunt).
-                        cap = (f"It ran without your log-in, so {job.tool} gives {top}p at most.")
+                        cap = tr("It ran without your log-in, so {tool} gives {size}p at most.",
+                                 tool=job.tool, size=top)
                         note = f"{note} {cap}".strip() if note else cap
                     job.note = note
                     # A playlist where others really came down: a skipped
@@ -1354,7 +1383,7 @@ class Queue:
                 kept = _keep_recording(destinations)
                 mp3_problem = ""
                 if job.mode == "mp3":
-                    on_step("making the MP3")   # the row said "60 of 60 min" meanwhile (round 34)
+                    on_step(tr("making the MP3"))   # the row said "60 of 60 min" meanwhile (round 34)
                     kept, mp3_problem = _as_mp3(kept, job.quality)
                 with self._lock:
                     job.files = [str(p) for p in kept]
@@ -1364,9 +1393,9 @@ class Queue:
                     job.percent = "100%"
                     if not kept:
                         job.state = ERROR
-                        job.error = ("The live recording reached its time limit, but its "
-                                     "file could not be renamed. Look for a .part file "
-                                     "in the folder.")
+                        job.error = tr("The live recording reached its time limit, but its "
+                                       "file could not be renamed. Look for a .part file "
+                                       "in the folder.")
             with self._lock:
                 if limit:
                     pass                        # said above: done, or why not
@@ -1374,6 +1403,7 @@ class Queue:
                     # A stopped recording that could not be moved out: it is
                     # kept aside, and the row says so instead of nothing.
                     job.error = str(exc)
+                    job.moves_later = bool(getattr(exc, "moves_later", False))
                     # The files that did reach the folder are listed too
                     # (a stopped board, round 16).
                     job.files = [str(f) for f in getattr(exc, "saved", [])] or job.files
@@ -1384,6 +1414,7 @@ class Queue:
                 elif job.state != CANCELLED:    # a cancel is not a failure
                     job.state = ERROR
                     job.error = str(exc)
+                    job.moves_later = bool(getattr(exc, "moves_later", False))
                     job.error_from_tool = explain.said_by_tool(exc)
                     # Files a tool finished before it failed (3 pictures of
                     # 8): shown on the row, never as the download itself.
@@ -1397,7 +1428,7 @@ class Queue:
                 try:
                     version = tools.installed_version(job.tool)
                 except Exception as version_exc:     # the report says "unknown"
-                    console.add(job.id, f"Its version could not be read: {version_exc}")
+                    console.add(job.id, tr("Its version could not be read: {why}", why=version_exc))
                     version = ""
                 with self._lock:
                     job.tool_version = version
@@ -1419,13 +1450,14 @@ class Queue:
                 if not kept and _held_parts(destinations):
                     with self._lock:
                         job.error = _held_parts(destinations)
+                        job.recording_held = True
                 mp3_problem = ""
                 if job.mode == "mp3":
                     # The .ts first: closing the app during the MP3 left a row
                     # with no pointer to it (round 35).
                     with self._lock:
                         job.files = [str(p) for p in kept]
-                    on_step("making the MP3")   # minutes for a long one (round 33)
+                    on_step(tr("making the MP3"))   # minutes for a long one (round 33)
                     kept, mp3_problem = _as_mp3(kept, job.quality)
                 with self._lock:
                     job.files = [str(p) for p in kept]
@@ -1451,10 +1483,12 @@ class Queue:
                     # ...but said: "Stopped" with pieces left in the folder and
                     # no word (round 44 of the hunt; decision 34).
                     with self._lock:
-                        job.error = (f"{len(left)} unfinished piece{'s' if len(left) != 1 else ''} "
-                                     f"({left[0].name}{', …' if len(left) > 1 else ''}) could not be "
-                                     f"deleted: Windows refused. "
-                                     f"{'They are' if len(left) != 1 else 'It is'} in {left[0].parent}.")
+                        job.error = tr_n(
+                            len(left), "{n} unfinished piece ({name}) could not be deleted: "
+                            "Windows refused. It is in {folder}.",
+                            "{n} unfinished pieces ({name}, …) could not be deleted: "
+                            "Windows refused. They are in {folder}.",
+                            name=left[0].name, folder=left[0].parent)
             # A failure keeps its pieces -- yt-dlp picks them up on Retry --
             # and remembers them, so the row can say where they are. The same
             # narrow list as a Stop's: only names announced for THIS job. An
@@ -1501,9 +1535,9 @@ class Queue:
             # The console's last line for this download, in our words.
             # A failure is red, like a failed install or title read (grids of
             # 2026-10-26: downloads ended grey, installs red).
-            console.add(job.id, "Done." if state == DONE and not skipped
-                        else "Already there: nothing was downloaded." if state == DONE
-                        else f"Failed: {error}" if state == ERROR else "Stopped.",
+            console.add(job.id, tr("Done.") if state == DONE and not skipped
+                        else tr("Already there: nothing was downloaded.") if state == DONE
+                        else tr("Failed: {why}", why=error) if state == ERROR else tr("Stopped."),
                         "err" if state == ERROR else "end")
             with self._lock:
                 saved = Path(job.files[0]).name if job.files else ""
