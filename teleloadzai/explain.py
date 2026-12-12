@@ -21,6 +21,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .dialogs import NAME_TOO_LONG, TOO_LONG
+from .texts import N, tr
+
 
 @dataclass(frozen=True)
 class Known:
@@ -41,6 +44,12 @@ class Known:
     # is "Read the link again", Retry waits in its menu -- a Retry cannot
     # bring back a deleted video (the user's choice, 2026-11-08).
     action: str = ""
+    # `next_step` already says to press Retry (the card has no Retry to press,
+    # so it leaves that sentence out).
+    says_retry: bool = False
+    # OUR sentence, not a tool's: matched as it is shown, in the user's
+    # language -- its English words are gone once translated. `words` is empty.
+    ours: str = ""
 
 
 KNOWN: tuple[Known, ...] = (
@@ -50,8 +59,8 @@ KNOWN: tuple[Known, ...] = (
     Known(
         words=("modulenotfounderror: no module named",),
         tools=("gallery-dl", "yutto"),
-        title="Some of this program's files are missing.",
-        next_step="On the Programs page, remove it, then install it again.",
+        title=N("Some of this program's files are missing."),
+        next_step=N("On the Programs page, remove it, then install it again."),
         retry=False,
         seen=("2026-11-22, a COPY of bin/pylibs with its `requests` folder deleted, gallery-dl "
               "run from it: 'ModuleNotFoundError: No module named 'requests''. The real "
@@ -60,8 +69,8 @@ KNOWN: tuple[Known, ...] = (
     Known(
         words=("error while finding module specification", "importerror"),
         tools=("gallery-dl", "yutto"),
-        title="Some of this program's files are missing.",
-        next_step="On the Programs page, remove it, then install it again.",
+        title=N("Some of this program's files are missing."),
+        next_step=N("On the Programs page, remove it, then install it again."),
         retry=False,
         seen=("2026-11-22, the same copy with gallery_dl/util.py deleted: 'Error while finding "
               "module specification for 'gallery_dl.__main__' (ImportError: cannot import name "
@@ -70,10 +79,10 @@ KNOWN: tuple[Known, ...] = (
     Known(
         words=("your ip address is blocked from accessing this post",),
         tools=("yt-dlp",),
-        title="TikTok does not show this video on your internet connection.",
+        title=N("TikTok does not show this video on your internet connection."),
         retry=False,
-        next_step=("Other videos can still work. This one may be limited "
-                   "to some countries."),
+        next_step=(N("Other videos can still work. This one may be limited "
+                   "to some countries.")),
         seen=("2026-09-22/23, Telecom Malagasy (Madagascar): two videos gave "
               "TikTok code 10204, which yt-dlp prints as this sentence. A "
               "normal browser on the same PC got the same code. Another "
@@ -82,8 +91,8 @@ KNOWN: tuple[Known, ...] = (
     Known(
         words=("only works when logged-in",),
         tools=("yt-dlp",),
-        title="Vimeo shows this video only to a logged-in account.",
-        next_step="Log in to Vimeo, then try again.",
+        title=N("Vimeo shows this video only to a logged-in account."),
+        next_step=N("Log in to Vimeo, then try again."),
         action="login",
         seen=("2026-09-26: vimeo.com/56015672 and vimeo.com/68375962, no "
               "cookies -- yt-dlp: 'The web client only works when "
@@ -97,9 +106,9 @@ KNOWN: tuple[Known, ...] = (
         # 2026-11-22: "ERROR: [youtube] aaaaaaaaaaa: This video is unavailable".
         words=("[youtube]", "this video is unavailable"),
         tools=("yt-dlp",),
-        title="YouTube says this video is unavailable.",
-        next_step=("It may be deleted or private. If it is private, logging "
-                   "in to YouTube may help."),
+        title=N("YouTube says this video is unavailable."),
+        next_step=(N("It may be deleted or private. If it is private, logging "
+                   "in to YouTube may help.")),
         action="reread",
         seen=("2026-09-22: a private video and a video id that does not "
               "exist both answered 'This video is unavailable', word for "
@@ -112,10 +121,10 @@ KNOWN: tuple[Known, ...] = (
         # is part of the words now.
         words=("sign in to confirm you", "not a bot"),
         tools=("yt-dlp",),
-        title="YouTube asks this computer to prove it is not a robot.",
+        title=N("YouTube asks this computer to prove it is not a robot."),
         action="login",
-        next_step=("Log in to YouTube here, then try again. YouTube sometimes asks "
-                   "this of one internet connection and not another."),
+        next_step=(N("Log in to YouTube here, then try again. YouTube sometimes asks "
+                   "this of one internet connection and not another.")),
         seen=("2026-11-19, the quality check, no cookies: a9LDPn-MO4I -- 'Sign in "
               "to confirm you're not a bot. ... Use --cookies-from-browser or "
               "--cookies for the authentication'; read the same day with the "
@@ -128,9 +137,9 @@ KNOWN: tuple[Known, ...] = (
         # authentication is required".
         words=("[reddit]", "account authentication is required"),
         tools=("yt-dlp",),
-        title="Reddit shows this video only to a logged-in account.",
+        title=N("Reddit shows this video only to a logged-in account."),
         action="login",
-        next_step="Logging in to Reddit may let you download it.",
+        next_step=N("Logging in to Reddit may let you download it."),
         seen=("2026-11-15, the quality check, yt-dlp 2026.11.04: 'Account "
               "authentication is required. Use --cookies-from-browser or --cookies "
               "for the authentication', 4 public links of 4, with no cookies and "
@@ -139,10 +148,11 @@ KNOWN: tuple[Known, ...] = (
     Known(
         words=("[instagram]", "for the authentication"),
         tools=("yt-dlp",),
-        title="Instagram gave nothing for this post without a log-in.",
+        title=N("Instagram gave nothing for this post without a log-in."),
         action="login",
-        next_step=("It may be private, or not exist. If you can see it while "
-                   "logged in, log in to Instagram here, then press Retry."),
+        says_retry=True,
+        next_step=(N("It may be private, or not exist. If you can see it while "
+                   "logged in, log in to Instagram here, then press Retry.")),
         seen=("2026-09-22: post C1234567890 -- an id I INVENTED, so a post "
               "that does not exist. Until 2026-09-23 this entry called it 'a "
               "private post' and claimed a log-in was needed; that was never "
@@ -154,10 +164,10 @@ KNOWN: tuple[Known, ...] = (
         tools=("yt-dlp",),
         # True whichever program the card is on: "yt-dlp downloads videos
         # only" stayed red above gallery-dl (the beginner's walk, 2026-11-06).
-        title="yt-dlp found no video in this post.",
+        title=N("yt-dlp found no video in this post."),
         # Updating does not change it: yt-dlp builds nothing for a photo.
         retry=False,
-        next_step="For photos, try gallery-dl (it needs your Instagram log-in).",
+        next_step=N("For photos, try gallery-dl (it needs your Instagram log-in)."),
         seen=("2026-09-27, no cookies: instagram.com/p/DDhF_64RGd9 and "
               "/p/DGDRzmvALJW (named in gallery-dl issue 6688 and yt-dlp "
               "issue 12439) -- 'There is no video in this post'. The card offered "
@@ -169,13 +179,13 @@ KNOWN: tuple[Known, ...] = (
     Known(
         words=("could not resolve host",),
         tools=("yt-dlp",),
-        title="This PC could not find the site's address.",
+        title=N("This PC could not find the site's address."),
         # On the CARD, reading again is the step: it offered MP3 / MP4 and
         # "Try anyway", which led to a "Save as" window and the same failure
         # (loop round 5, 2026-10-18). A failed ROW keeps Retry: after an
         # internet hiccup it is the way out (decision 15; grids, same day).
         action="read",
-        next_step="Check your internet connection and the link, then read it again.",
+        next_step=N("Check your internet connection and the link, then read it again."),
         seen=("2026-10-05, the review agent, in the app: Instagram "
               "BQ0eAlwhDrw failed once with 'Could not resolve host: "
               "www.instagram.com'; curl reached the site seconds later. The "
@@ -185,13 +195,13 @@ KNOWN: tuple[Known, ...] = (
     Known(
         words=("failed to resolve", "getaddrinfo failed"),
         tools=("yt-dlp",),
-        title="This PC could not find the site's address.",
+        title=N("This PC could not find the site's address."),
         # On the CARD, reading again is the step: it offered MP3 / MP4 and
         # "Try anyway", which led to a "Save as" window and the same failure
         # (loop round 5, 2026-10-18). A failed ROW keeps Retry: after an
         # internet hiccup it is the way out (decision 15; grids, same day).
         action="read",
-        next_step="Check your internet connection and the link, then read it again.",
+        next_step=N("Check your internet connection and the link, then read it again."),
         seen=("2026-10-05: three made-up addresses (…tlz-4821.invalid, "
               "…tlz-4821.com, instagram.invalid) -- 'Failed to resolve '…' "
               "([Errno 11001] getaddrinfo failed)'. The other wording of the "
@@ -200,8 +210,8 @@ KNOWN: tuple[Known, ...] = (
     Known(
         words=("http error 403",),
         tools=("yt-dlp",),
-        title="The site refused the download.",
-        next_step="Update yt-dlp, then try again.",
+        title=N("The site refused the download."),
+        next_step=N("Update yt-dlp, then try again."),
         action="update",
         seen=("2026-09-20: HTTP 403 with a six-week-old yt-dlp; after "
               "updating to 2026.08.19 the same link downloaded."),
@@ -209,9 +219,9 @@ KNOWN: tuple[Known, ...] = (
     Known(
         words=("failed to retrieve data",),
         tools=("tiktokdownloader",),
-        title="TikTokDownloader could not read this video.",
-        next_step=("Check the link, log in to the site on the Sites page, "
-                   "or try another video."),
+        title=N("TikTokDownloader could not read this video."),
+        next_step=(N("Check the link, log in to the site on the Sites page, "
+                   "or try another video.")),
         seen=("2026-09-22: /douyin/detail without a cookie failed this way, "
               "and worked with one. 2026-09-23, WITH cookies: a NASA video "
               "that gives code 10204 in a normal browser, and an id that "
@@ -223,25 +233,25 @@ KNOWN: tuple[Known, ...] = (
     Known(
         words=("unsupported url",),
         tools=("yt-dlp", "gallery-dl"),
-        title="This program found nothing it can download on this page.",
+        title=N("This program found nothing it can download on this page."),
         retry=False,
-        next_step="Paste the link of the video itself, not a home page or a profile.",
+        next_step=N("Paste the link of the video itself, not a home page or a profile."),
         seen=("https://example.com/ -- a page that exists and has no video. "
               "yt-dlp: 'ERROR: Unsupported URL'; gallery-dl: 'Unsupported URL'."),
     ),
     Known(
         words=("unable to download webpage", "http error 404"),
         tools=("yt-dlp",),
-        title="The site says this page does not exist (error 404).",
+        title=N("The site says this page does not exist (error 404)."),
         retry=False,
-        next_step="Check the link: it may be mistyped, or the site removed the page.",
+        next_step=N("Check the link: it may be mistyped, or the site removed the page."),
         seen="https://example.com/some-page -- a page that does not exist.",
     ),
     Known(
         words=("unable to connect to proxy",),
         tools=("yt-dlp", "streamlink"),
-        title="Your PC sends programs through a proxy, and that proxy does not answer.",
-        next_step="If you use a VPN or a proxy program, check that it is running.",
+        title=N("Your PC sends programs through a proxy, and that proxy does not answer."),
+        next_step=N("If you use a VPN or a proxy program, check that it is running."),
         seen=("Proxy set to a closed port (127.0.0.1:9): yt-dlp and "
               "streamlink both said 'Unable to connect to proxy'. ⚠️ This "
               "is a BROKEN PROXY, not a missing internet connection -- true "
@@ -250,34 +260,35 @@ KNOWN: tuple[Known, ...] = (
     Known(
         words=("notfounderror",),
         tools=("gallery-dl",),
-        title="The site says it cannot find this item.",
+        title=N("The site says it cannot find this item."),
         retry=False,
-        next_step="The link may be wrong, or the item was deleted.",
+        next_step=N("The link may be wrong, or the item was deleted."),
         seen=("Pinterest pin 999999999999999999, which does not exist: "
               "'NotFoundError: Requested pin could not be found'."),
     ),
     Known(
         words=("http redirect to login page",),
         tools=("gallery-dl",),
-        title="Instagram sent gallery-dl to its log-in page.",
+        title=N("Instagram sent gallery-dl to its log-in page."),
         action="login",
-        next_step=("It may be private, or not exist. If you can see it while "
-                   "logged in, log in to Instagram here, then press Retry."),
+        says_retry=True,
+        next_step=(N("It may be private, or not exist. If you can see it while "
+                   "logged in, log in to Instagram here, then press Retry.")),
         seen="Instagram post C1234567890, an invented id that does not exist.",
     ),
     Known(
         words=("no plugin can handle url",),
         tools=("streamlink",),
-        title="Streamlink cannot read this page.",
+        title=N("Streamlink cannot read this page."),
         retry=False,
-        next_step="Streamlink records live streams: paste a live channel's link.",
+        next_step=N("Streamlink records live streams: paste a live channel's link."),
         seen="https://example.com/: 'error: No plugin can handle URL'.",
     ),
     Known(
         words=("no playable streams found",),
         tools=("streamlink",),
-        title="There is no live stream at this link right now.",
-        next_step="The channel may be offline, or its name wrong.",
+        title=N("There is no live stream at this link right now."),
+        next_step=N("The channel may be offline, or its name wrong."),
         seen=("Same words for twitch.tv/twitch, /nasa, /riotgames (exist, "
               "offline at the time) and for a channel name that does not "
               "exist. So the message cannot tell the two apart."),
@@ -285,17 +296,17 @@ KNOWN: tuple[Known, ...] = (
     Known(
         words=("提取小红书作品链接失败",),
         tools=("xhs-downloader",),
-        title="XHS-Downloader found no Xiaohongshu note in this link.",
+        title=N("XHS-Downloader found no Xiaohongshu note in this link."),
         retry=False,
-        next_step="Check that the link opens a note on xiaohongshu.com.",
+        next_step=N("Check that the link opens a note on xiaohongshu.com."),
         seen=("https://example.com/: '提取小红书作品链接失败' (could not "
               "extract a Xiaohongshu link), exit code 0."),
     ),
     Known(
         words=("获取数据失败",),
         tools=("xhs-downloader",),
-        title="XHS-Downloader could not get this note.",
-        next_step="Check the link and your internet connection.",
+        title=N("XHS-Downloader could not get this note."),
+        next_step=N("Check the link and your internet connection."),
         seen=("'<id> 获取数据失败' (could not get the data) for a note id "
               "that does not exist, AND for a real note with the proxy "
               "pointed at a closed port. Same words, two causes."),
@@ -303,25 +314,25 @@ KNOWN: tuple[Known, ...] = (
     Known(
         words=("does not indicate success: 404",),
         tools=("n-m3u8dl-re",),
-        title="The server says this stream does not exist (error 404).",
+        title=N("The server says this stream does not exist (error 404)."),
         retry=False,
-        next_step="Check the link: it may be mistyped, or no longer there.",
+        next_step=N("Check the link: it may be mistyped, or no longer there."),
         seen=("https://example.com/nothing-here.m3u8: 'Response status code "
               "does not indicate success: 404 (Not Found)', after 10 tries."),
     ),
     Known(
         words=("input not supported",),
         tools=("n-m3u8dl-re",),
-        title="N_m3u8DL-RE cannot read this link.",
+        title=N("N_m3u8DL-RE cannot read this link."),
         retry=False,
-        next_step="It reads links ending in .m3u8 or .mpd.",
+        next_step=N("It reads links ending in .m3u8 or .mpd."),
         seen="https://example.com/, a web page: 'Unhandled exception: ...: Input not supported'.",
     ),
     Known(
         words=("(10061)",),
         tools=("n-m3u8dl-re",),
-        title="The connection was refused (Windows code 10061).",
-        next_step="If you use a VPN or a proxy program, check that it is running.",
+        title=N("The connection was refused (Windows code 10061)."),
+        next_step=N("If you use a VPN or a proxy program, check that it is running."),
         seen=("Proxy pointed at a closed port: 'SocketException (10061)', in "
               "the language of Windows. Matched on the code, not the words, "
               "because the words change with the language of Windows."),
@@ -330,26 +341,26 @@ KNOWN: tuple[Known, ...] = (
     # tool's: listed so the failed row offers no Retry -- a Retry goes back
     # to the same folder and the same name, and gets the same answer.
     Known(
-        words=("folder's path is too long for windows",),
+        words=(), ours=TOO_LONG,
         tools=("yt-dlp", "gallery-dl", "streamlink", "n-m3u8dl-re", "xhs-downloader",
                "tiktokdownloader", "ks-downloader", "yutto"),
-        title="This folder's path is too long for Windows.",
+        title=N("This folder's path is too long for Windows."),
         retry=False,
-        next_step=("Choose a folder with a shorter path in Settings → Download folder, "
-                   "then paste the link again."),
+        next_step=(N("Choose a folder with a shorter path in Settings → Download folder, "
+                   "then paste the link again.")),
         seen=("2026-10-24, real runs (yt-dlp, N_m3u8DL-RE, TikTokDownloader) in "
               "a 205-character folder: refused in words, nothing created. "
               "Before, a 278-character path gave '[Errno 2] No such file or "
               "directory'."),
     ),
     Known(
-        words=("chosen in \"save as\" is too long for windows",),
+        words=(), ours=NAME_TOO_LONG,
         tools=("yt-dlp", "streamlink", "n-m3u8dl-re", "tiktokdownloader", "ks-downloader",
                "yutto"),
-        title="The name chosen in \"Save as\" is too long for Windows.",
+        title=N("The name chosen in \"Save as\" is too long for Windows."),
         retry=False,
-        next_step=("Paste the link again and choose a shorter name, or a folder "
-                   "with a shorter path."),
+        next_step=(N("Paste the link again and choose a shorter name, or a folder "
+                   "with a shorter path.")),
         seen=("2026-10-24, a real yt-dlp run: an 80-character name in a "
               "150-character folder was refused in words before starting."),
     ),
@@ -359,8 +370,8 @@ KNOWN: tuple[Known, ...] = (
         # (final hunt, 2026-12-02).
         words=("curl: (7)", "over proxy"),
         tools=("tiktokdownloader",),
-        title="TikTokDownloader could not reach the internet through this PC's proxy.",
-        next_step="If you use a VPN or a proxy program, check that it is running.",
+        title=N("TikTokDownloader could not reach the internet through this PC's proxy."),
+        next_step=N("If you use a VPN or a proxy program, check that it is running."),
         seen=("Proxy pointed at a closed port: at startup it printed 'curl: "
               "(7) Failed to connect to 127.0.0.1:9 over proxy' and never "
               "reached its menu."),
@@ -372,10 +383,10 @@ KNOWN: tuple[Known, ...] = (
         # maybe it only supports batch download".
         words=("url 不正确",),
         tools=("yutto",),
-        title="yutto cannot read this Bilibili link.",
+        title=N("yutto cannot read this Bilibili link."),
         retry=False,
-        next_step=("Remove the language part (…/zh-Hans/…) so the link reads "
-                   "bilibili.com/video/BV…, then paste it again."),
+        next_step=(N("Remove the language part (…/zh-Hans/…) so the link reads "
+                   "bilibili.com/video/BV…, then paste it again.")),
         seen=("2026-11-09, exit 14 on bilibili.com/zh-Hans/video/BV1DLnJ6xEKC/ "
               "and bilibili.com/en/video/BV1Gsnj6XE9M; the same video's "
               "bilibili.com/video/ link downloaded whole. Also on a bilibili.tv "
@@ -387,8 +398,9 @@ KNOWN: tuple[Known, ...] = (
         # "media download failed".
         words=("媒体下载失败", "error sending request"),
         tools=("yutto",),
-        title="yutto lost its connection to Bilibili's server, and gave up.",
-        next_step="Press Retry: it usually works the next time.",
+        title=N("yutto lost its connection to Bilibili's server, and gave up."),
+        says_retry=True,
+        next_step=N("Press Retry: it usually works the next time."),
         seen=("2026-11-09, 3 times in 15 yutto runs of one video, with and "
               "without a log-in: 'Timeout: error sending request' twice, "
               "'Transport: error sending request' once, exit 16; each time "
@@ -426,8 +438,11 @@ def explain(error: str, tool: str) -> dict:
     if not low:
         return {"known": False}
     for entry in KNOWN:
-        if tool in entry.tools and all(w in low for w in entry.words):
-            return {"known": True, "title": entry.title,
-                    "next_step": entry.next_step, "retry": entry.retry,
-                    "action": entry.action}
+        # The English too: a row saved before the language changed.
+        found = (any(said.lower() in low for said in (entry.ours, tr(entry.ours))) if entry.ours
+                 else all(w in low for w in entry.words))
+        if tool in entry.tools and found:
+            return {"known": True, "title": tr(entry.title),
+                    "next_step": tr(entry.next_step), "retry": entry.retry,
+                    "action": entry.action, "says_retry": entry.says_retry}
     return {"known": False}

@@ -2006,7 +2006,7 @@ function updateGoLabel() {
     $("title").textContent = refusedLoggedIn ? tr("{site} refused this video, even with your {site} log-in.", { site })
       : hopeless || doubtful || probeKnown ? probeReason : tr("No title found");
     const advice = knownHere && !hopeless && $("tool-need").classList.contains("hidden")
-      && !/retry/i.test(probeExplain.next_step || "") ? probeExplain.next_step || "" : "";
+      && !probeExplain.says_retry ? probeExplain.next_step || "" : "";
     const reason = $("tool-need").classList.contains("warn") || hopeless || doubtful ? advice : probeReason.trim();
     // The next step once: not under the title when the box above Download
     // already says it (Instagram said the gallery-dl advice twice).
@@ -3092,8 +3092,8 @@ function errorExplanation(job) {
   const unchecked = known && known.stale && !known.update_available
     ? " " + escapeHtml(tr("{app} could not check for a newer {tool}.", { tool: name })) : "";
   // "Update it, then try again" only while there is an update to take.
-  if (ex.known && ex.action === "update" && !updateReady(job.tool)) return `<b>${ex.title}</b>${newest}${unchecked}`;
-  if (ex.known) return `<b>${ex.title}</b> ${ex.next_step}`;
+  if (ex.known && ex.action === "update" && !updateReady(job.tool)) return `<b>${escapeHtml(ex.title)}</b>${newest}${unchecked}`;
+  if (ex.known) return `<b>${escapeHtml(ex.title)}</b> ${escapeHtml(ex.next_step)}`;
   if (job.needs_login) {
     return `<b>${escapeHtml(tr("{tool} says this needs a log-in.", { tool: name }))}</b> ${escapeHtml(tr("Log in, then press Retry."))}`;
   }
@@ -3290,7 +3290,8 @@ function recordedRow(job) {
 /** A skip because the file is in the folder (decision 24, gallery-dl's own
  *  "# path"), not a tool's history skip. */
 function skipInFolder(job) {
-  return !job.skip_reason || /already in this folder/.test(job.skip_reason);
+  // A code word, never the sentence's own words: it is translated.
+  return !job.skip_reason || ["here", "here_but"].includes(job.skip_kind);
 }
 
 /** What moves while a job runs: `right` is the status place (a percentage,
@@ -3627,7 +3628,7 @@ function jobRow(job) {
         ⚠️ ${escapeHtml(tr("Running without your log-in: {why}.", { why: job.cookie_note }))}
       </div>` : ""}
     ${(job.state === "done" || (stopped && recorded)) && job.note && !job.skipped ? '<div class="hint job-note" style="margin-top:6px"></div>' : ""}
-    ${already && (!skipInFolder(job) || / but /.test(job.skip_reason || "")) ? '<div class="hint skip-why" style="margin-top:4px"></div>' : ""}
+    ${already && (!skipInFolder(job) || job.skip_kind === "here_but") ? '<div class="hint skip-why" style="margin-top:4px"></div>' : ""}
     ${stopped && !recorded && job.on_disk ? `<div class="hint" style="margin-top:6px">
         <span class="saved-before"></span>
       </div>` : ""}

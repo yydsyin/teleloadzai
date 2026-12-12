@@ -15,6 +15,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from .texts import N, tr
+
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 # Characters Windows refuses in a file name. A video title often has some.
@@ -176,8 +178,10 @@ PATH_LIMIT = 259
 NAME_ENDING = 40
 # A folder that leaves less than this for a name is refused, in words.
 MIN_NAME = 20
-TOO_LONG = ("This folder's path is too long for Windows to save a file in it. "
-            "Choose a folder with a shorter path in Settings.")
+TOO_LONG = N("This folder's path is too long for Windows to save a file in it. "
+             "Choose a folder with a shorter path in Settings.")
+NAME_TOO_LONG = N("The name chosen in \"Save as\" is too long for Windows. "
+                  "Choose a shorter name or folder.")
 
 
 class PathTooLong(ValueError):
@@ -194,7 +198,7 @@ def name_room(folder: Path, ending: int = NAME_ENDING) -> int:
     PathTooLong when it is less than MIN_NAME."""
     room = PATH_LIMIT - units(str(folder)) - 1 - ending
     if room < MIN_NAME:
-        raise PathTooLong(TOO_LONG)
+        raise PathTooLong(tr(TOO_LONG))
     return room
 
 

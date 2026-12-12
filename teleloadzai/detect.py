@@ -23,6 +23,7 @@ import urllib.request
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
+from .texts import tr
 from .platforms import (
     STREAM,
     STREAM_EXTENSIONS,
@@ -142,7 +143,7 @@ def describe(result: Detection) -> str:
 
     if not result.is_supported:
         lines.append("tool      : NONE")
-        lines.append(f"note      : {result.platform.note}")
+        lines.append(f"note      : {tr(result.platform.note)}")
         return "\n".join(lines)
 
     default = result.platform.tools[0]
@@ -150,7 +151,7 @@ def describe(result: Detection) -> str:
     for option in result.alternatives:
         lines.append(f"or        : {tool_name(option.tool_id)}  ({option.why})")
     if result.platform.note:
-        lines.append(f"note      : {result.platform.note}")
+        lines.append(f"note      : {tr(result.platform.note)}")
     return "\n".join(lines)
 
 
