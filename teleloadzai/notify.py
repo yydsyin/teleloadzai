@@ -28,6 +28,7 @@ import threading
 from typing import Callable
 
 from .config import APP_NAME
+from .texts import tr, tr_n
 
 GROUP_SECONDS = 3.0         # ends this close together share one message
 
@@ -100,23 +101,25 @@ def words(ends: list[tuple[str, str, int]]) -> tuple[str, str]:
         name, how, files = ends[0]
         name = name if len(name) <= 120 else name[:119] + "…"
         if how == "failed":
-            return "Download failed", f"{name} failed. Open {APP_NAME} to see why."
+            return tr("Download failed"), tr("{name} failed. Open {app} to see why.", name=name)
         if how == "already":
-            return "Nothing downloaded", f"{name} was already in your folder."
+            return tr("Nothing downloaded"), tr("{name} was already in your folder.", name=name)
         if files > 1:
             # A playlist in one row: its first file's name said "one video
             # arrived" when 29 did (found 2026-10-24).
-            return "Download finished", f"{name}: {files} files are in your folder."
-        return "Download finished", f"{name} is in your folder."
+            return tr("Download finished"), tr("{name}: {files} files are in your folder.",
+                                               name=name, files=files)
+        return tr("Download finished"), tr("{name} is in your folder.", name=name)
     # "Already there" wrote nothing: never counted as finished (round 8 of the
     # hunt, 2026-11-22: "3 downloads finished" when one brought nothing).
     already = sum(1 for _, how, _n in ends if how == "already")
     done = len(ends) - failed - already
-    title = "Downloads finished" if not failed and not already else "Downloads ended"
-    parts = ([f"{done} download{'s' if done != 1 else ''} finished"] if done else []) \
-        + ([f"{already} already in your folder"] if already else []) \
-        + ([f"{failed} failed"] if failed else [])
-    text = " · ".join(parts) + f". Open {APP_NAME} to see them."
+    title = tr("Downloads finished") if not failed and not already else tr("Downloads ended")
+    parts = ([tr_n(done, "{n} download finished", "{n} downloads finished")] if done else []) \
+        + ([tr_n(already, "{n} already in your folder", "{n} already in your folder")]
+           if already else []) \
+        + ([tr_n(failed, "{n} failed", "{n} failed")] if failed else [])
+    text = tr("{parts}. Open {app} to see them.", parts=" · ".join(parts))
     return title, text
 
 
@@ -180,8 +183,9 @@ def _start() -> None:
         if not _refusal_said:
             _refusal_said = True
             from . import console
-            console.add("app", f"{APP_NAME}: Windows did not let {APP_NAME} show its "
-                        "message when a download ends. The list still shows how each download ended.", "err")
+            console.add("app", f"{APP_NAME}: " + tr(
+                "Windows did not let {app} show its message when a download ends. "
+                "The list still shows how each download ended."), "err")
 
 
 def _wake() -> None:
@@ -237,8 +241,9 @@ def _loop(ready: threading.Event) -> None:
             if not _refusal_said:
                 _refusal_said = True
                 from . import console
-                console.add("app", f"{APP_NAME}: Windows did not show {APP_NAME}'s message. "
-                            "The list still shows how each download ended.", "err")
+                console.add("app", f"{APP_NAME}: " + tr(
+                    "Windows did not show {app}'s message. "
+                    "The list still shows how each download ended."), "err")
 
     def proc(hwnd, msg, wparam, lparam):
         if msg == _SHOW:

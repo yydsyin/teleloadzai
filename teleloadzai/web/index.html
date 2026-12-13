@@ -3511,7 +3511,7 @@ function paintItems(row, job, right) {
   const failedCount = items.filter((i) => i.state === "failed").length;
   const summary = counted
     ? tr("{done} of {total} done", { done, total: items.length })
-      + (failedCount ? " · " + tr("{n} failed", { n: failedCount }) : "")
+      + (failedCount ? " · " + tr_n(failedCount, "{n} failed", "{n} failed") : "")
     : job.state === "running" ? tr_n(done, "{n} file so far", "{n} files so far")
     : tr_n(done, "{n} file", "{n} files");
   const small = row.querySelector(".small");

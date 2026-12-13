@@ -1,6 +1,6 @@
 # Texts shown by Teleloadzai
 
-> Made 2026-12-12 by a script that reads the code (`web/index.html` and the Python files).
+> Made 2026-12-13 by a script that reads the code (`web/index.html` and the Python files).
 > It is the list for translation: every sentence the window, its messages and its errors can show.
 > It is made by reading the code, so a line may still be a word nobody sees: check before translating.
 > `{…}` or `${…}` marks a value put in by the program (a name, a number).
@@ -619,37 +619,37 @@
 
 | Line | Text |
 |---|---|
-| 57 | {…} cannot start: it could not make its folders next to it ({…}). Put {…} in a folder you can write in, such as Documents, then start it again. |
-| 70 | {…} is already open. Look for its window in the taskbar. If that window does not answer, end {…} in Task Manager, then start it again. |
-| 73 | {…} cannot start: port {…} is in use. It may be {…} itself, open but not answering, or another program. End it in Task Manager, then start {…} again. |
-| 104 | {…} Close {…} anyway? |
-| 124 | {…} {…} - close the window to stop. |
-| 58 | in a folder you can write in, such as Documents, then start it again. |
-| 71 | in Task Manager, then start it again. |
-| 96 | A stopped recording is still being made into its MP4 or MP3. Closing ends that: the recording is kept as .ts. |
-| 98 | {…} stopped recordings are still being made into their MP4 or MP3. Closing ends that: the recordings are kept as .ts. |
-| 100 | {…} not finished. Close {…} anyway? {…} now, and {…} back the next time you open {…}, ready to continue. |
-| 191 | {…} download(s) stopped. |
-| 240 | open a browser tab instead of the app window |
-| 242 | only run the server, open nothing |
-| 269 | Your log-ins from the last run could not be forgotten ({…}). They are still saved: forget them on the Sites page. |
-| 278 | Teleloadzai: the folder data/cookie-runs could not be read, so copies of your log-ins may be left in it; tried again at the next start. |
-| 296 | Some files of downloads cut off last time could not be moved (still in use?). They stay in {…}; Teleloadzai tries again at the next start. |
-| 303 | The unfinished downloads of last time could not be cleaned up ({…}). Teleloadzai tries again at the next start. |
-| 313 | The cookies of sites no longer supported could not be removed ({…}). Teleloadzai tries again at the next start. |
-| 102 | back the next time you open |
-| 102 | , ready to continue. |
-| 116 | The window engine (pywebview) is missing -- using the browser. |
-| 196 | The Console's command was stopped. |
-| 202 | {…}'s server stopped. |
-| 281 | Teleloadzai: {…} cop{…} of your log-ins in data/cookie-runs could not be deleted (held by another program); tried again at the next start. |
-| 292 | Kept from downloads cut off last time: |
-| 297 | ; Teleloadzai tries again at the next start. |
-| 311 | {…} cookies of sites no longer supported were removed. |
-| 198 | Could not stop the Console's command: |
-| 211 | Could not forget the log-ins: |
-| 221 | {…} could not forget your log-ins ({…}). They are still saved: forget them on the Sites page. |
-| 100 | {…} downloads are |
+| 25 | {app} could not start. |
+| 26 | The details are in {file}. |
+| 27 | an unknown error |
+| 135 | {…} {…} - close the window to stop. |
+| 65 | {app} cannot start: it could not make its folders next to it ({why}). Put {app} in a folder you can write in, such as Documents, then start it again. |
+| 78 | {app} is already open. Look for its window in the taskbar. If that window does not answer, end {app} in Task Manager, then start it again. |
+| 81 | {app} cannot start: port {port} is in use. It may be {app} itself, open but not answering, or another program. End it in Task Manager, then start {app} again. |
+| 104 | A stopped recording is still being made into its MP4 or MP3. Closing ends that: the recording is kept as .ts. |
+| 106 | {n} stopped recordings are still being made into their MP4 or MP3. Closing ends that: the recordings are kept as .ts. |
+| 202 | {…} download(s) stopped. |
+| 260 | open a browser tab instead of the app window |
+| 262 | only run the server, open nothing |
+| 115 | Close {app} anyway? |
+| 127 | The window engine (pywebview) is missing -- using the browser. |
+| 207 | The Console's command was stopped. |
+| 213 | {…}'s server stopped. |
+| 289 | Your log-ins from the last run could not be forgotten ({why}). They are still saved: forget them on the Sites page. |
+| 320 | Some files of downloads cut off last time could not be moved (still in use?). They stay in {folders}. {app} tries again at the next start. |
+| 327 | The unfinished downloads of last time could not be cleaned up ({why}). {app} tries again at the next start. |
+| 335 | {…} cookies of sites no longer supported were removed. |
+| 337 | The cookies of sites no longer supported could not be removed ({why}). {app} tries again at the next start. |
+| 110 | Close {app} anyway? It stops now, and comes back the next time you open {app}, ready to continue. |
+| 112 | Close {app} anyway? They stop now, and come back the next time you open {app}, ready to continue. |
+| 209 | Could not stop the Console's command: |
+| 222 | Could not forget the log-ins: |
+| 299 | The folder data/cookie-runs could not be read, so copies of your log-ins may be left in it. {app} tries again at the next start. |
+| 108 | 1 download is not finished. |
+| 108 | {n} downloads are not finished. |
+| 232 | {app} could not forget your log-ins ({why}). They are still saved: forget them on the Sites page. |
+| 304 | 1 copy of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start. |
+| 306 | {n} copies of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start. |
 
 ## `commands.py` (30)
 
@@ -718,24 +718,19 @@
 | 139 | short link: could NOT follow it ({…}) |
 | 141 | real link : |
 
-## `dialogs.py` (14)
+## `dialogs.py` (9)
 
 | Line | Text |
 |---|---|
-| 36 | Add-Type -AssemblyName System.Windows.Forms Add-Type -TypeDefinition @' using System; using System.Runtime.InteropServices; [ComImport, Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] public interface IShellItem { void BindToHandler(); void GetParent(); void GetDisplayName(uint sigdn, [MarshalAs(UnmanagedType.LPWStr)] out string name); void GetAttributes(); void Compare(); } [ComImport, Guid("42F85136-DB7E-439C-85F1-E4075D135FC8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] public interface IFileOpenDialog { [PreserveSig] int Show(IntPtr parent); void SetFileTypes(); void SetFileTypeIndex(); void GetFileTypeIndex(); void Advise(); void Unadvise(); void SetOptions(uint fos); void GetOptions(out uint fos); void SetDefaultFolder(IShellItem item); void SetFolder(IShellItem item); void GetFolder(); void GetCurrentSelection(); void SetFileName([MarshalAs(UnmanagedType.LPWStr)] string name); void GetFileName(); void SetTitle([MarshalAs(UnmanagedType.LPWStr)] string title); void SetOkButtonLabel([MarshalAs(UnmanagedType.LPWStr)] string text); void SetFileNameLabel(); void GetResult(out IShellItem item); } [ComImport, Guid("DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7")] public class FileOpenDialogCoClass {} public static class ModernFolder { [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)] static extern void SHCreateItemFromParsingName(string path, IntPtr bc, [MarshalAs(UnmanagedType.LPStruct)] Guid riid, out IShellItem item); // FOS_PICKFOLDERS 0x20 \| FOS_FORCEFILESYSTEM 0x40 \| FOS_PATHMUSTEXIST 0x800 public static string Pick(IntPtr parent, string title, string start) { var dialog = (IFileOpenDialog)new FileOpenDialogCoClass(); dialog.SetOptions(0x20 \| 0x40 \| 0x800); dialog.SetTitle(title); try { IShellItem folder; SHCreateItemFromParsingName(start, IntPtr.Zero, typeof(IShellItem).GUID, out folder); dialog.SetFolder(folder); } catch { } // a start folder gone since: Windows opens its own default int shown = dialog.Show(parent); // Cancel or closed is ERROR_CANCELLED; any other failure is said, // never taken for a Cancel (hunt of 2026-11-08). if (shown == unchecked((int)0x800704C7)) return null; if (shown != 0) Marshal.ThrowExceptionForHR(shown); IShellItem result; dialog.GetResult(out result); string path; result.GetDisplayName(0x80058000, out path); // SIGDN_FILESYSPATH return path; } } '@ $parent = New-Object System.Windows.Forms.Form $parent.TopMost = $true $chosen = [ModernFolder]::Pick($parent.Handle, 'Choose the download folder', $env:TLZ_START) if ($chosen) { Write-Output $chosen } $parent.Dispose() |
+| 36 | Add-Type -AssemblyName System.Windows.Forms Add-Type -TypeDefinition @' using System; using System.Runtime.InteropServices; [ComImport, Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] public interface IShellItem { void BindToHandler(); void GetParent(); void GetDisplayName(uint sigdn, [MarshalAs(UnmanagedType.LPWStr)] out string name); void GetAttributes(); void Compare(); } [ComImport, Guid("42F85136-DB7E-439C-85F1-E4075D135FC8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] public interface IFileOpenDialog { [PreserveSig] int Show(IntPtr parent); void SetFileTypes(); void SetFileTypeIndex(); void GetFileTypeIndex(); void Advise(); void Unadvise(); void SetOptions(uint fos); void GetOptions(out uint fos); void SetDefaultFolder(IShellItem item); void SetFolder(IShellItem item); void GetFolder(); void GetCurrentSelection(); void SetFileName([MarshalAs(UnmanagedType.LPWStr)] string name); void GetFileName(); void SetTitle([MarshalAs(UnmanagedType.LPWStr)] string title); void SetOkButtonLabel([MarshalAs(UnmanagedType.LPWStr)] string text); void SetFileNameLabel(); void GetResult(out IShellItem item); } [ComImport, Guid("DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7")] public class FileOpenDialogCoClass {} public static class ModernFolder { [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)] static extern void SHCreateItemFromParsingName(string path, IntPtr bc, [MarshalAs(UnmanagedType.LPStruct)] Guid riid, out IShellItem item); // FOS_PICKFOLDERS 0x20 \| FOS_FORCEFILESYSTEM 0x40 \| FOS_PATHMUSTEXIST 0x800 public static string Pick(IntPtr parent, string title, string start) { var dialog = (IFileOpenDialog)new FileOpenDialogCoClass(); dialog.SetOptions(0x20 \| 0x40 \| 0x800); dialog.SetTitle(title); try { IShellItem folder; SHCreateItemFromParsingName(start, IntPtr.Zero, typeof(IShellItem).GUID, out folder); dialog.SetFolder(folder); } catch { } // a start folder gone since: Windows opens its own default int shown = dialog.Show(parent); // Cancel or closed is ERROR_CANCELLED; any other failure is said, // never taken for a Cancel (hunt of 2026-11-08). if (shown == unchecked((int)0x800704C7)) return null; if (shown != 0) Marshal.ThrowExceptionForHR(shown); IShellItem result; dialog.GetResult(out result); string path; result.GetDisplayName(0x80058000, out path); // SIGDN_FILESYSPATH return path; } } '@ $parent = New-Object System.Windows.Forms.Form $parent.TopMost = $true $chosen = [ModernFolder]::Pick($parent.Handle, $env:TLZ_TITLE, $env:TLZ_START) if ($chosen) { Write-Output $chosen } $parent.Dispose() |
 | 101 | Add-Type -AssemblyName System.Windows.Forms $dialog = New-Object System.Windows.Forms.SaveFileDialog $dialog.InitialDirectory = $env:TLZ_START $dialog.FileName = $env:TLZ_NAME $dialog.Filter = $env:TLZ_FILTER $dialog.OverwritePrompt = $true $dialog.AddExtension = $true $parent = New-Object System.Windows.Forms.Form $parent.TopMost = $true if ($dialog.ShowDialog($parent) -eq 'OK') {{ Write-Output $dialog.FileName }} $parent.Dispose() |
 | 117 | Add-Type -AssemblyName System.Windows.Forms $dialog = New-Object System.Windows.Forms.OpenFileDialog $dialog.InitialDirectory = $env:TLZ_START $dialog.Filter = $env:TLZ_FILTER $dialog.CheckFileExists = $true $dialog.Multiselect = $false $dialog.Title = $env:TLZ_TITLE $parent = New-Object System.Windows.Forms.Form $parent.TopMost = $true if ($dialog.ShowDialog($parent) -eq 'OK') {{ Write-Output $dialog.FileName }} $parent.Dispose() |
-| 132 | MP3 audio (*.mp3)\|*.mp3\|All files (*.*)\|*.* |
-| 133 | MP4 video (*.mp4)\|*.mp4\|All files (*.*)\|*.* |
-| 135 | Cookie file (*.txt)\|*.txt\|All files (*.*)\|*.* |
-| 137 | Text file (*.txt)\|*.txt\|All files (*.*)\|*.* |
-| 181 | This folder's path is too long for Windows to save a file in it. Choose a folder with a shorter path in Settings. |
-| 183 | The name chosen in "Save as" is too long for Windows. Choose a shorter name or folder. |
-| 273 | This window only exists on Windows. |
-| 288 | The file window stayed open for five minutes with no answer, so it was closed. Try again. |
-| 293 | Windows PowerShell could not be started, so the file window cannot open. Type the path by hand instead. |
-| 309 | The file window could not open: |
-| 310 | PowerShell stopped with code |
+| 189 | This folder's path is too long for Windows to save a file in it. Choose a folder with a shorter path in Settings. |
+| 191 | The name chosen in "Save as" is too long for Windows. Choose a shorter name or folder. |
+| 281 | This window only exists on Windows. |
+| 325 | Choose the download folder |
+| 296 | The file window stayed open for five minutes with no answer, so it was closed. Try again. |
+| 301 | Windows PowerShell could not be started, so the file window cannot open. Type the path by hand instead. |
 
 ## `explain.py` (53)
 
@@ -854,31 +849,32 @@
 
 | Line | Text |
 |---|---|
-| 42 | {note} (checked {date}) |
-| 146 | not a table |
-| 118 | {tool} failed on this site in our last check ({date}). |
-| 165 | {file} was damaged. It was kept as {kept}; the Sites page starts again from what {app} knew before. |
-| 158 | needs (unreadable {…}).json |
-| 170 | {file} could not be read ({why}): this download's result is not kept on the Sites page. |
-| 219 | {file} could not be written ({why}): this download's result is not kept on the Sites page. |
-| 153 | {file} is damaged: the Sites page shows only what {app} knew before. It is set aside at the next download. |
-| 162 | {file} is damaged and could not be set aside: what each site needs is not updated. |
-| 174 | {file} could not be read ({why}): the Sites page shows only what {app} knew before. |
+| 43 | {note} (checked {date}) |
+| 147 | not a table |
+| 119 | {tool} failed on this site in our last check ({date}). |
+| 166 | {file} was damaged. It was kept as {kept}; the Sites page starts again from what {app} knew before. |
+| 159 | needs (unreadable {…}).json |
+| 171 | {file} could not be read ({why}): this download's result is not kept on the Sites page. |
+| 220 | {file} could not be written ({why}): this download's result is not kept on the Sites page. |
+| 154 | {file} is damaged: the Sites page shows only what {app} knew before. It is set aside at the next download. |
+| 163 | {file} is damaged and could not be set aside: what each site needs is not updated. |
+| 175 | {file} could not be read ({why}): the Sites page shows only what {app} knew before. |
 
-## `notify.py` (10)
+## `notify.py` (11)
 
 | Line | Text |
 |---|---|
-| 110 | {…} is in your folder. |
-| 119 | to see them. |
-| 103 | {…} failed. Open {…} to see why. |
-| 105 | {…} was already in your folder. |
-| 109 | {…}: {…} files are in your folder. |
-| 183 | {…}: Windows did not let {…} show its message when a download ends. The list still shows how each download ended. |
-| 116 | {…} download{…} finished |
-| 117 | {…} already in your folder |
-| 240 | {…}: Windows did not show {…}'s message. The list still shows how each download ended. |
-| 258 | Could not bring the window to the front: |
+| 122 | {parts}. Open {app} to see them. |
+| 112 | {name} is in your folder. |
+| 104 | {name} failed. Open {app} to see why. |
+| 106 | {name} was already in your folder. |
+| 110 | {name}: {files} files are in your folder. |
+| 118 | {n} download finished |
+| 118 | {n} downloads finished |
+| 119 | {n} already in your folder |
+| 187 | Windows did not let {app} show its message when a download ends. The list still shows how each download ended. |
+| 245 | Windows did not show {app}'s message. The list still shows how each download ended. |
+| 263 | Could not bring the window to the front: |
 
 ## `paths.py` (2)
 
