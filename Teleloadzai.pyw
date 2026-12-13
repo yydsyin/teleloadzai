@@ -2,7 +2,7 @@
 
 A ".pyw" file opens with pythonw, the Python that opens no console (the
 user, 2026-12-08: "when a user uses it there is no such window").
-Temporary launcher: at step 6 this becomes a real Teleloadzai.exe.
+It is also the start of the packaged Teleloadzai.exe (dev/build.py, step 6).
 Teleloadzai.bat stays for development: it shows the app's own lines.
 
 With no console, a crash at start would be seen by nobody: it is said in a
@@ -14,7 +14,12 @@ import sys
 import traceback
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+# Packaged (step 6) this file is Teleloadzai.exe's start, and __file__ points
+# inside PyInstaller's _internal folder: data/ lives beside the exe.
+if getattr(sys, "frozen", False):
+    HERE = Path(sys.executable).resolve().parent
+else:
+    HERE = Path(__file__).resolve().parent
 os.chdir(HERE)
 sys.path.insert(0, str(HERE))
 

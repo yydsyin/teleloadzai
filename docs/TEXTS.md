@@ -613,7 +613,7 @@
 | 7410 | Works with {sites} and {n} other site. |
 | 7410 | Works with {sites} and {n} other sites. |
 
-## `__main__.py` (31)
+## `__main__.py` (33)
 
 | Line | Text |
 |---|---|
@@ -627,29 +627,31 @@
 | 104 | A stopped recording is still being made into its MP4 or MP3. Closing ends that: the recording is kept as .ts. |
 | 106 | {n} stopped recordings are still being made into their MP4 or MP3. Closing ends that: the recordings are kept as .ts. |
 | 202 | {…} download(s) stopped. |
-| 260 | open a browser tab instead of the app window |
-| 262 | only run the server, open nothing |
+| 278 | open a browser tab instead of the app window |
+| 280 | only run the server, open nothing |
+| 282 | for the installer: install the programs of these sites, then exit |
+| 284 | with --install-tools: where the installer reads the progress |
 | 115 | Close {app} anyway? |
 | 127 | The window engine (pywebview) is missing -- using the browser. |
 | 207 | The Console's command was stopped. |
 | 213 | {…}'s server stopped. |
-| 289 | Your log-ins from the last run could not be forgotten ({why}). They are still saved: forget them on the Sites page. |
-| 320 | Some files of downloads cut off last time could not be moved (still in use?). They stay in {folders}. {app} tries again at the next start. |
-| 327 | The unfinished downloads of last time could not be cleaned up ({why}). {app} tries again at the next start. |
-| 335 | {…} cookies of sites no longer supported were removed. |
-| 337 | The cookies of sites no longer supported could not be removed ({why}). {app} tries again at the next start. |
+| 320 | Your log-ins from the last run could not be forgotten ({why}). They are still saved: forget them on the Sites page. |
+| 351 | Some files of downloads cut off last time could not be moved (still in use?). They stay in {folders}. {app} tries again at the next start. |
+| 358 | The unfinished downloads of last time could not be cleaned up ({why}). {app} tries again at the next start. |
+| 366 | {…} cookies of sites no longer supported were removed. |
+| 368 | The cookies of sites no longer supported could not be removed ({why}). {app} tries again at the next start. |
 | 110 | Close {app} anyway? It stops now, and comes back the next time you open {app}, ready to continue. |
 | 112 | Close {app} anyway? They stop now, and come back the next time you open {app}, ready to continue. |
 | 209 | Could not stop the Console's command: |
 | 222 | Could not forget the log-ins: |
-| 299 | The folder data/cookie-runs could not be read, so copies of your log-ins may be left in it. {app} tries again at the next start. |
+| 330 | The folder data/cookie-runs could not be read, so copies of your log-ins may be left in it. {app} tries again at the next start. |
 | 108 | 1 download is not finished. |
 | 108 | {n} downloads are not finished. |
 | 232 | {app} could not forget your log-ins ({why}). They are still saved: forget them on the Sites page. |
-| 304 | 1 copy of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start. |
-| 306 | {n} copies of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start. |
+| 335 | 1 copy of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start. |
+| 337 | {n} copies of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start. |
 
-## `commands.py` (30)
+## `commands.py` (31)
 
 | Line | Text |
 |---|---|
@@ -674,15 +676,16 @@
 | 85 | The sound only |
 | 121 | A quote (") is not closed. |
 | 138 | {tool} is not installed. Install it on Programs first. |
-| 174 | The Console runs only {app}'s own programs. |
-| 183 | The Console runs one program, with no shell: “{word}” is not supported. |
-| 211 | {app}: Windows refused to tie this command to {app}. Stop it before closing: if {app} crashes, it goes on. |
-| 228 | {app}: the rest of {tool}'s words could not be read ({why}). |
+| 179 | The Console runs only {app}'s own programs. |
+| 188 | The Console runs one program, with no shell: “{word}” is not supported. |
+| 216 | {app}: Windows refused to tie this command to {app}. Stop it before closing: if {app} crashes, it goes on. |
+| 233 | {app}: the rest of {tool}'s words could not be read ({why}). |
 | 133 | FFprobe is not installed. It comes with FFmpeg: install FFmpeg on Programs. |
-| 187 | The download folder cannot be used: {why}. |
-| 192 | A command is already running. Stop it first. |
-| 204 | {tool} could not start: {why}. |
-| 240 | {tool} ended with code {code}. |
+| 144 | This program needs Python: see Programs. |
+| 192 | The download folder cannot be used: {why}. |
+| 197 | A command is already running. Stop it first. |
+| 209 | {tool} could not start: {why}. |
+| 245 | {tool} ended with code {code}. |
 
 ## `cookies.py` (17)
 
@@ -902,7 +905,7 @@
 | 155 | Past videos and clips |
 | 158 | Boards and pins |
 
-## `runners.py` (36)
+## `runners.py` (37)
 
 | Line | Text |
 |---|---|
@@ -914,9 +917,9 @@
 | 478 | Live stream found |
 | 945 | The MP3 could not be made. The recording was kept as it was. |
 | 1468 | {app} does not know how to drive this program yet |
-| 1844 | yutto said it had no Bilibili log-in, so this video is {size}p at most. |
-| 1849 | {n} file was already in this folder and not downloaded again ("{name}"). |
-| 1850 | {n} files were already in this folder and not downloaded again ("{name}", …). |
+| 1850 | yutto said it had no Bilibili log-in, so this video is {size}p at most. |
+| 1855 | {n} file was already in this folder and not downloaded again ("{name}"). |
+| 1856 | {n} files were already in this folder and not downloaded again ("{name}", …). |
 | 572 | reading the post |
 | 590 | TikTokDownloader's answer had no video file for this post. |
 | 651 | KS-Downloader found the post (type: {kind}) but gave no single video file to download. |
@@ -928,8 +931,8 @@
 | 967 | The program downloaded no video or sound file, so there is no MP3 to make. |
 | 974 | The program downloaded a video with no sound, so there is no MP3 to make. |
 | 1560 | no recipe for |
-| 1803 | {tool} finished without downloading anything, and said nothing about why. |
-| 1891 | Traceback (most recent call last) |
+| 1809 | {tool} finished without downloading anything, and said nothing about why. |
+| 1897 | Traceback (most recent call last) |
 | 868 | The video was downloaded ({name}), but FFmpeg could not be started ({why}), so it could not be turned into an MP3. The video is kept. |
 | 1034 | Could not note the work folder {…} in {…}. |
 | 1057 | {app} could not write in {folder}. Choose another folder. (Windows says: {why}) |
@@ -939,8 +942,9 @@
 | 1365 | The video could not be downloaded: the server answered HTTP {code} ({why}). |
 | 1376 | The connection was lost during the download ({why}). Nothing was kept: try again. |
 | 1393 | The video could not be saved in the folder ({why}). Check that the folder can be written to and the disk has room. |
-| 1757 | making the MP4 |
-| 1763 | The recording could not be turned into an MP4, so it was kept as .ts. It plays in VLC. |
+| 1570 | This program needs Python: see Programs. |
+| 1763 | making the MP4 |
+| 1769 | The recording could not be turned into an MP4, so it was kept as .ts. It plays in VLC. |
 | 1181 | "{name}" was downloaded, but could not be put in the folder: {why}. It is moved there at the next start. |
 
 ## `server.py` (53)
@@ -1000,6 +1004,12 @@
 | 780 | waits for the Console's command to finish |
 | 806 | Switched to the Preview version: {version}. |
 | 808 | Switched to the Stable version: {version}. |
+
+## `setup_tools.py` (1)
+
+| Line | Text |
+|---|---|
+| 127 | No program to install for this site. |
 
 ## `signs.json` (4)
 
