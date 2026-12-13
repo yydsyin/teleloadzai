@@ -42,10 +42,25 @@ except BaseException:
     except OSError:
         log = None
     import ctypes
-    last = details.strip().splitlines()[-1] if details.strip() else "an unknown error"
+    import re
+    # The box in the chosen language (its sentences live in __main__.py,
+    # where the text table is made from); in English when that is what broke.
+    try:
+        from teleloadzai.__main__ import START_DETAILS, START_FAILED, START_UNKNOWN
+        from teleloadzai.config import APP_NAME as name
+        from teleloadzai.texts import tr
+    except BaseException:
+        name = "Teleloadzai"
+        START_FAILED, START_DETAILS, START_UNKNOWN = (
+            "{app} could not start.", "The details are in {file}.", "an unknown error")
+
+        def tr(text, **values):
+            values = {"app": name, **values}
+            return re.sub(r"\{([a-z_]+)\}", lambda m: str(values.get(m.group(1), m.group(0))), text)
+    last = details.strip().splitlines()[-1] if details.strip() else tr(START_UNKNOWN)
     ctypes.windll.user32.MessageBoxW(
-        None, f"Teleloadzai could not start.\n\n{last}"
-        + (f"\n\nThe details are in {log}." if log else ""),
-        "Teleloadzai", 0x10)    # the red "x" icon
+        None, tr(START_FAILED) + f"\n\n{last}"
+        + ("\n\n" + tr(START_DETAILS, file=log) if log else ""),
+        name, 0x10)    # the red "x" icon
     code = 1
 sys.exit(code)

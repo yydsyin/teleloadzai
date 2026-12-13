@@ -31,6 +31,18 @@
    "ytdlp.py:584"
   ]
  },
+ "1 copy of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start.": {
+  "where": [
+   "__main__.py:302"
+  ],
+  "other": "{n} copies of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start."
+ },
+ "1 download is not finished.": {
+  "where": [
+   "__main__.py:108"
+  ],
+  "other": "{n} downloads are not finished."
+ },
  "1 download: {title} ({tool})": {
   "where": [
    "index.html:5127"
@@ -112,6 +124,12 @@
    "commands.py:121"
   ]
  },
+ "A stopped recording is still being made into its MP4 or MP3. Closing ends that: the recording is kept as .ts.": {
+  "where": [
+   "__main__.py:103"
+  ],
+  "other": "{n} stopped recordings are still being made into their MP4 or MP3. Closing ends that: the recordings are kept as .ts."
+ },
  "A visit is enough": {
   "where": [
    "index.html:7298"
@@ -169,6 +187,11 @@
    "index.html:4150"
   ]
  },
+ "All files": {
+  "where": [
+   "dialogs.py:146"
+  ]
+ },
  "All · {done} of {total} ticked": {
   "where": [
    "index.html:5757"
@@ -198,6 +221,11 @@
  "an older copy, {folder}, could not be deleted. The installed {tool} was kept: close {app}, delete that folder, and try again.": {
   "where": [
    "tools.py:1041"
+  ]
+ },
+ "an unknown error": {
+  "where": [
+   "__main__.py:27"
   ]
  },
  "an unknown format": {
@@ -462,6 +490,11 @@
    "index.html:1521"
   ]
  },
+ "Choose the download folder": {
+  "where": [
+   "dialogs.py:325"
+  ]
+ },
  "Choose the folder for these downloads…": {
   "where": [
    "index.html:6360"
@@ -544,6 +577,17 @@
    "index.html:1084"
   ]
  },
+ "Close {app} anyway?": {
+  "where": [
+   "__main__.py:115"
+  ]
+ },
+ "Close {app} anyway? It stops now, and comes back the next time you open {app}, ready to continue.": {
+  "where": [
+   "__main__.py:110"
+  ],
+  "other": "Close {app} anyway? They stop now, and come back the next time you open {app}, ready to continue."
+ },
  "Console": {
   "where": [
    "index.html:1064",
@@ -575,6 +619,11 @@
  "Continue them": {
   "where": [
    "index.html:1322"
+  ]
+ },
+ "Cookie file": {
+  "where": [
+   "dialogs.py:135"
   ]
  },
  "Cookies forgotten.": {
@@ -691,6 +740,17 @@
    "index.html:3617"
   ]
  },
+ "Download failed": {
+  "where": [
+   "notify.py:104"
+  ]
+ },
+ "Download finished": {
+  "where": [
+   "notify.py:112",
+   "notify.py:110"
+  ]
+ },
  "Download folder": {
   "where": [
    "index.html:1379"
@@ -768,6 +828,16 @@
  "Downloads at the same time": {
   "where": [
    "index.html:1423"
+  ]
+ },
+ "Downloads ended": {
+  "where": [
+   "notify.py:117"
+  ]
+ },
+ "Downloads finished": {
+  "where": [
+   "notify.py:117"
   ]
  },
  "Downloads from almost every site.": {
@@ -1276,6 +1346,11 @@
    "index.html:7101"
   ]
  },
+ "Kept from downloads cut off last time: {files}": {
+  "where": [
+   "__main__.py:316"
+  ]
+ },
  "KS-Downloader found the post (type: {kind}) but gave no single video file to download.": {
   "where": [
    "runners.py:651"
@@ -1487,6 +1562,16 @@
  "More: {name}": {
   "where": [
    "index.html:3791"
+  ]
+ },
+ "MP3 audio": {
+  "where": [
+   "dialogs.py:132"
+  ]
+ },
+ "MP4 video": {
+  "where": [
+   "dialogs.py:133"
   ]
  },
  "N_m3u8DL-RE cannot read this link.": {
@@ -1730,6 +1815,11 @@
    "index.html:6700"
   ]
  },
+ "Nothing downloaded": {
+  "where": [
+   "notify.py:106"
+  ]
+ },
  "Nothing to copy yet.": {
   "where": [
    "index.html:5257"
@@ -1954,6 +2044,11 @@
  "Post": {
   "where": [
    "jobs.py:838"
+  ]
+ },
+ "PowerShell stopped with code {code}": {
+  "where": [
+   "dialogs.py:318"
   ]
  },
  "Press Retry: it usually works the next time.": {
@@ -2555,6 +2650,11 @@
    "platforms.py:116"
   ]
  },
+ "Some files of downloads cut off last time could not be moved (still in use?). They stay in {folders}. {app} tries again at the next start.": {
+  "where": [
+   "__main__.py:320"
+  ]
+ },
  "Some of this program's files are missing.": {
   "where": [
    "explain.py:62",
@@ -2729,6 +2829,11 @@
    "toolservers.py:357"
   ]
  },
+ "Text file": {
+  "where": [
+   "dialogs.py:137"
+  ]
+ },
  "that download is still running, or no longer exists": {
   "where": [
    "server.py:640"
@@ -2866,9 +2971,19 @@
    "cookies.py:709"
   ]
  },
+ "The cookies of sites no longer supported could not be removed ({why}). {app} tries again at the next start.": {
+  "where": [
+   "__main__.py:337"
+  ]
+ },
  "the copied text could not be read just now": {
   "where": [
    "server.py:253"
+  ]
+ },
+ "The details are in {file}.": {
+  "where": [
+   "__main__.py:26"
   ]
  },
  "the download broke off {times} times ({why}). Check the internet connection and try again": {
@@ -2929,6 +3044,22 @@
  "The file will be named \"{name}\".": {
   "where": [
    "index.html:2044"
+  ]
+ },
+ "The file window could not open: {why}": {
+  "where": [
+   "dialogs.py:316",
+   "dialogs.py:305"
+  ]
+ },
+ "The file window stayed open for five minutes with no answer, so it was closed. Try again.": {
+  "where": [
+   "dialogs.py:295"
+  ]
+ },
+ "The folder data/cookie-runs could not be read, so copies of your log-ins may be left in it. {app} tries again at the next start.": {
+  "where": [
+   "__main__.py:298"
   ]
  },
  "The folder of download copies (data/cookie-runs) could not be read: copies of your log-ins may be left in it. {app} tries again at the next start.": {
@@ -3039,7 +3170,7 @@
  },
  "The name chosen in \"Save as\" is too long for Windows. Choose a shorter name or folder.": {
   "where": [
-   "dialogs.py:183"
+   "dialogs.py:191"
   ]
  },
  "The new MP3 is held by another program, so it could not replace \"{old}\". It is in the folder as \"{new}\". Try again in a moment.": {
@@ -3210,6 +3341,11 @@
    "jobs.py:1309"
   ]
  },
+ "The unfinished downloads of last time could not be cleaned up ({why}). {app} tries again at the next start.": {
+  "where": [
+   "__main__.py:327"
+  ]
+ },
  "The update did not change {tool}: {version} is kept.": {
   "where": [
    "server.py:810",
@@ -3305,7 +3441,7 @@
  },
  "This folder's path is too long for Windows to save a file in it. Choose a folder with a shorter path in Settings.": {
   "where": [
-   "dialogs.py:181"
+   "dialogs.py:189"
   ]
  },
  "This folder's path is too long for Windows.": {
@@ -3367,6 +3503,11 @@
  "This video is already downloading to this folder. Wait for it to end, or choose another folder.": {
   "where": [
    "server.py:633"
+  ]
+ },
+ "This window only exists on Windows.": {
+  "where": [
+   "dialogs.py:281"
   ]
  },
  "TikTok and Douyin.": {
@@ -3824,6 +3965,16 @@
    "server.py:1471"
   ]
  },
+ "Windows did not let {app} show its message when a download ends. The list still shows how each download ended.": {
+  "where": [
+   "notify.py:186"
+  ]
+ },
+ "Windows did not show {app}'s message. The list still shows how each download ended.": {
+  "where": [
+   "notify.py:244"
+  ]
+ },
  "Windows installed Python. Close and open {app} so it can use it.": {
   "where": [
    "tools.py:327"
@@ -3842,6 +3993,11 @@
  "Windows is still installing Python. Check again once its window has closed.": {
   "where": [
    "index.html:4976"
+  ]
+ },
+ "Windows PowerShell could not be started, so the file window cannot open. Type the path by hand instead.": {
+  "where": [
+   "dialogs.py:300"
   ]
  },
  "Windows took more than {minutes} minutes and was stopped. Try again, or download Python yourself": {
@@ -3959,6 +4115,11 @@
  "Your log-ins could not be forgotten ({why}). Close any download that uses them, then try again.": {
   "where": [
    "server.py:1629"
+  ]
+ },
+ "Your log-ins from the last run could not be forgotten ({why}). They are still saved: forget them on the Sites page.": {
+  "where": [
+   "__main__.py:289"
   ]
  },
  "Your log-ins were forgotten after this download was added. Press Retry to download without them.": {
@@ -4112,6 +4273,16 @@
    "cookies.py:946"
   ]
  },
+ "{app} cannot start: it could not make its folders next to it ({why}). Put {app} in a folder you can write in, such as Documents, then start it again.": {
+  "where": [
+   "__main__.py:65"
+  ]
+ },
+ "{app} cannot start: port {port} is in use. It may be {app} itself, open but not answering, or another program. End it in Task Manager, then start {app} again.": {
+  "where": [
+   "__main__.py:81"
+  ]
+ },
  "{app} console": {
   "where": [
    "server.py:1458"
@@ -4125,6 +4296,16 @@
  "{app} could not create the download folder {folder}. If it was on a drive that was removed, plug it back in; otherwise choose another folder. (Windows says: {why})": {
   "where": [
    "paths.py:129"
+  ]
+ },
+ "{app} could not forget your log-ins ({why}). They are still saved: forget them on the Sites page.": {
+  "where": [
+   "__main__.py:232"
+  ]
+ },
+ "{app} could not start.": {
+  "where": [
+   "__main__.py:25"
   ]
  },
  "{app} could not take the cookies: {why}": {
@@ -4209,6 +4390,11 @@
   "where": [
    "server.py:1041",
    "server.py:1188"
+  ]
+ },
+ "{app} is already open. Look for its window in the taskbar. If that window does not answer, end {app} in Task Manager, then start it again.": {
+  "where": [
+   "__main__.py:78"
   ]
  },
  "{app} is closing": {
@@ -4392,12 +4578,12 @@
  },
  "{file} could not be read ({why}): the Sites page shows only what {app} knew before.": {
   "where": [
-   "needs.py:174"
+   "needs.py:175"
   ]
  },
  "{file} could not be read ({why}): this download's result is not kept on the Sites page.": {
   "where": [
-   "needs.py:170"
+   "needs.py:171"
   ]
  },
  "{file} could not be read ({why}): what changed in the sign list is shown when it can be read again.": {
@@ -4407,17 +4593,17 @@
  },
  "{file} could not be written ({why}): this download's result is not kept on the Sites page.": {
   "where": [
-   "needs.py:219"
+   "needs.py:220"
   ]
  },
  "{file} is damaged and could not be set aside: what each site needs is not updated.": {
   "where": [
-   "needs.py:162"
+   "needs.py:163"
   ]
  },
  "{file} is damaged: the Sites page shows only what {app} knew before. It is set aside at the next download.": {
   "where": [
-   "needs.py:153"
+   "needs.py:154"
   ]
  },
  "{file} is in use by another program": {
@@ -4432,7 +4618,7 @@
  },
  "{file} was damaged. It was kept as {kept}; the Sites page starts again from what {app} knew before.": {
   "where": [
-   "needs.py:165"
+   "needs.py:166"
   ]
  },
  "{file} was in the downloaded archive but is not on the disk after unpacking (something on this PC removed it); the installed {tool} was kept": {
@@ -4471,6 +4657,21 @@
    "index.html:3672"
   ]
  },
+ "{name} failed. Open {app} to see why.": {
+  "where": [
+   "notify.py:104"
+  ]
+ },
+ "{name} is in your folder.": {
+  "where": [
+   "notify.py:112"
+  ]
+ },
+ "{name} was already in your folder.": {
+  "where": [
+   "notify.py:106"
+  ]
+ },
  "{name} {n}": {
   "where": [
    "index.html:4184"
@@ -4491,6 +4692,11 @@
    "index.html:4055"
   ]
  },
+ "{name}: {files} files are in your folder.": {
+  "where": [
+   "notify.py:110"
+  ]
+ },
  "{need} · seen {date}": {
   "where": [
    "index.html:6973"
@@ -4498,8 +4704,14 @@
  },
  "{note} (checked {date})": {
   "where": [
-   "needs.py:42"
+   "needs.py:43"
   ]
+ },
+ "{n} already in your folder": {
+  "where": [
+   "notify.py:119"
+  ],
+  "other": "{n} already in your folder"
  },
  "{n} cookie": {
   "where": [
@@ -4562,6 +4774,12 @@
   ],
   "other": "{n} downloads did not finish when {app} closed."
  },
+ "{n} download finished": {
+  "where": [
+   "notify.py:118"
+  ],
+  "other": "{n} downloads finished"
+ },
  "{n} download started again.": {
   "where": [
    "index.html:4323"
@@ -4581,8 +4799,10 @@
  },
  "{n} failed": {
   "where": [
+   "notify.py:121",
    "index.html:3514"
-  ]
+  ],
+  "other": "{n} failed"
  },
  "{n} file": {
   "where": [
@@ -4751,6 +4971,11 @@
    "index.html:6176"
   ]
  },
+ "{parts}. Open {app} to see them.": {
+  "where": [
+   "notify.py:122"
+  ]
+ },
  "{reader} could not read the title. {tool} reads it when it downloads.": {
   "where": [
    "index.html:1989"
@@ -4915,7 +5140,7 @@
  },
  "{tool} failed on this site in our last check ({date}).": {
   "where": [
-   "needs.py:118"
+   "needs.py:119"
   ]
  },
  "{tool} finished without downloading anything, and said nothing about why.": {

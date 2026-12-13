@@ -92,7 +92,7 @@ public static class ModernFolder {
 '@
 $parent = New-Object System.Windows.Forms.Form
 $parent.TopMost = $true
-$chosen = [ModernFolder]::Pick($parent.Handle, 'Choose the download folder', $env:TLZ_START)
+$chosen = [ModernFolder]::Pick($parent.Handle, $env:TLZ_TITLE, $env:TLZ_START)
 if ($chosen) { Write-Output $chosen }
 $parent.Dispose()
 """
@@ -129,13 +129,21 @@ $parent.Dispose()
 """
 
 _FILTERS = {
-    "mp3": "MP3 audio (*.mp3)|*.mp3|All files (*.*)|*.*",
-    "mp4": "MP4 video (*.mp4)|*.mp4|All files (*.*)|*.*",
+    "mp3": (N("MP3 audio"), "*.mp3"),
+    "mp4": (N("MP4 video"), "*.mp4"),
     # A cookie export is almost always literally named cookies.txt.
-    "cookies": "Cookie file (*.txt)|*.txt|All files (*.*)|*.*",
+    "cookies": (N("Cookie file"), "*.txt"),
     # The Console page's "Save as file" (2026-10-25).
-    "txt": "Text file (*.txt)|*.txt|All files (*.*)|*.*",
+    "txt": (N("Text file"), "*.txt"),
 }
+
+
+def _filter(kind: str, default: str) -> str:
+    """Windows' list of file types, in the chosen language. A "|" ends a
+    field in it, so none may come from a translation."""
+    name, pattern = _FILTERS.get(kind, _FILTERS[default])
+    words = lambda text: text.replace("|", " ")
+    return f"{words(tr(name))} ({pattern})|{pattern}|{words(tr('All files'))} (*.*)|*.*"
 
 
 # A title that already ends like a file: "UHDTV TEST 8K VIDEO.mp4" is a real
@@ -270,7 +278,7 @@ def _run_dialog(script: str, values: dict[str, str]) -> str | None:
     Raises ``DialogError`` when the window itself failed.
     """
     if sys.platform != "win32":
-        raise DialogError("This window only exists on Windows.")
+        raise DialogError(tr("This window only exists on Windows."))
     environment = {**os.environ, **{f"TLZ_{key}": str(value) for key, value in values.items()}}
     try:
         finished = subprocess.run(
@@ -284,17 +292,17 @@ def _run_dialog(script: str, values: dict[str, str]) -> str | None:
             creationflags=_NO_WINDOW,
         )
     except subprocess.TimeoutExpired as problem:
-        raise DialogError(
+        raise DialogError(tr(
             "The file window stayed open for five minutes with no answer, "
             "so it was closed. Try again."
-        ) from problem
+        )) from problem
     except FileNotFoundError as problem:
-        raise DialogError(
+        raise DialogError(tr(
             "Windows PowerShell could not be started, so the file window "
             "cannot open. Type the path by hand instead."
-        ) from problem
+        )) from problem
     except Exception as problem:
-        raise DialogError(f"The file window could not open: {problem}") from problem
+        raise DialogError(tr("The file window could not open: {why}", why=problem)) from problem
 
     chosen = (finished.stdout or "").strip()
     if chosen:
@@ -305,16 +313,16 @@ def _run_dialog(script: str, values: dict[str, str]) -> str | None:
         # ("At line:3 char:1", "+ FullyQualifiedErrorId : TypeNotFound").
         detail = [line.strip() for line in (finished.stderr or "").splitlines()
                   if line.strip() and not line.strip().startswith(("At line", "+"))]
-        raise DialogError(
-            "The file window could not open: "
-            + (detail[0][:160] if detail else f"PowerShell stopped with code {finished.returncode}")
-        )
+        raise DialogError(tr(
+            "The file window could not open: {why}",
+            why=detail[0][:160] if detail else tr("PowerShell stopped with code {code}",
+                                                  code=finished.returncode)))
     return None                      # the user pressed Cancel
 
 
 def pick_folder(start: Path) -> Path | None:
     """Open the Windows folder dialog. Returns None if the user cancels."""
-    chosen = _run_dialog(_PICK_FOLDER, {"START": start})
+    chosen = _run_dialog(_PICK_FOLDER, {"START": start, "TITLE": tr("Choose the download folder")})
     return Path(chosen) if chosen else None
 
 
@@ -332,7 +340,7 @@ def save_file(suggested_name: str, mode: str, start: Path,
     name = (free_name(start, base, extension, taken, disk=False) if base
             else free_name(start, UNKNOWN, extension, taken)) + f".{extension}"
     chosen = _run_dialog(_SAVE_FILE.format(), {
-        "START": start, "NAME": name, "FILTER": _FILTERS.get(mode, _FILTERS["mp4"])})
+        "START": start, "NAME": name, "FILTER": _filter(mode, "mp4")})
     return _with_ending(Path(chosen), extension, taken) if chosen else None
 
 
@@ -360,5 +368,5 @@ def open_file(title: str, start: Path, kind: str = "cookies") -> Path | None:
     Raises ``DialogError`` if the window itself could not open.
     """
     chosen = _run_dialog(_OPEN_FILE.format(), {
-        "START": start, "FILTER": _FILTERS.get(kind, _FILTERS["cookies"]), "TITLE": title})
+        "START": start, "FILTER": _filter(kind, "cookies"), "TITLE": title})
     return Path(chosen) if chosen else None

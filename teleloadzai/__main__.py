@@ -17,6 +17,14 @@ from . import commands, console, cookies, login, notify, runners, toolservers
 from .config import APP_NAME, APP_VERSION
 from .paths import ensure_dirs
 from .server import QUEUE, claim, forget_if_once, holder_is_us, serve, start_background
+from .texts import N, tr, tr_n
+
+# The box Teleloadzai.pyw shows when the app cannot start. Here, because the
+# text table is made from this folder's files; the launcher keeps an English
+# copy for when this file is what broke.
+START_FAILED = N("{app} could not start.")
+START_DETAILS = N("The details are in {file}.")
+START_UNKNOWN = N("an unknown error")
 
 WINDOW_SIZE = (860, 900)
 WINDOW_MINIMUM = (520, 560)
@@ -54,9 +62,9 @@ def say_port_taken(port: int, show_box: bool, folders: OSError | None = None) ->
     read-only stick): "port 8777 is in use" sent the user to Task Manager for
     nothing (round 37 of the hunt)."""
     if folders is not None:
-        text = (f"{APP_NAME} cannot start: it could not make its folders next to it "
-                f"({folders.strerror or folders}). Put {APP_NAME} in a folder you can write in, "
-                f"such as Documents, then start it again.")
+        text = tr("{app} cannot start: it could not make its folders next to it ({why}). "
+                  "Put {app} in a folder you can write in, such as Documents, then start it again.",
+                  why=folders.strerror or folders)
         print(text)
         if show_box and sys.platform == "win32":
             import ctypes
@@ -67,12 +75,12 @@ def say_port_taken(port: int, show_box: bool, folders: OSError | None = None) ->
     # SAME data folder, whose start-up sweep takes the first one's running
     # downloads (round 18 of the hunt). Both cases now point at Task Manager.
     if holder_is_us(port):
-        text = (f"{APP_NAME} is already open. Look for its window in the taskbar. "
-                f"If that window does not answer, end {APP_NAME} in Task Manager, then start it again.")
+        text = tr("{app} is already open. Look for its window in the taskbar. "
+                  "If that window does not answer, end {app} in Task Manager, then start it again.")
     else:
-        text = (f"{APP_NAME} cannot start: port {port} is in use. It may be {APP_NAME} itself, "
-                f"open but not answering, or another program. End it in Task Manager, then start "
-                f"{APP_NAME} again.")
+        text = tr("{app} cannot start: port {port} is in use. It may be {app} itself, "
+                  "open but not answering, or another program. End it in Task Manager, then start "
+                  "{app} again.", port=port)
     print(text)
     if show_box and sys.platform == "win32":
         import ctypes
@@ -92,16 +100,19 @@ def ask_before_closing() -> bool:
     # back "ready to continue": closing ends that step (round 34 of the hunt).
     making = QUEUE.making()
     left -= making
-    one = left == 1
-    saving = ("A stopped recording is still being made into its MP4 or MP3. "
-              "Closing ends that: the recording is kept as .ts." if making == 1 else
-              f"{making} stopped recordings are still being made into their MP4 or MP3. "
-              "Closing ends that: the recordings are kept as .ts.") if making else ""
-    text = (f"{'1 download is' if one else f'{left} downloads are'} not finished.\n\n"
-            f"Close {APP_NAME} anyway? {'It stops' if one else 'They stop'} now, and "
-            f"{'comes' if one else 'come'} back the next time you open {APP_NAME}, ready to continue."
+    saving = tr_n(making,
+                  "A stopped recording is still being made into its MP4 or MP3. "
+                  "Closing ends that: the recording is kept as .ts.",
+                  "{n} stopped recordings are still being made into their MP4 or MP3. "
+                  "Closing ends that: the recordings are kept as .ts.") if making else ""
+    text = (tr_n(left, "1 download is not finished.", "{n} downloads are not finished.")
+            + "\n\n"
+            + tr_n(left, "Close {app} anyway? It stops now, and comes back the next time "
+                         "you open {app}, ready to continue.",
+                   "Close {app} anyway? They stop now, and come back the next time "
+                   "you open {app}, ready to continue.")
             + (f"\n\n{saving}" if saving else "")) if left else (
-            f"{saving}\n\nClose {APP_NAME} anyway?")
+            f"{saving}\n\n" + tr("Close {app} anyway?"))
     # MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2 | MB_SETFOREGROUND | MB_TOPMOST
     answer = ctypes.windll.user32.MessageBoxW(None, text, APP_NAME, 0x4 | 0x20 | 0x100 | 0x10000 | 0x40000)
     return answer == 6          # IDYES
@@ -218,8 +229,9 @@ def close_down() -> bool:
         if sys.stdout is None and sys.platform == "win32":
             import ctypes
             ctypes.windll.user32.MessageBoxW(
-                None, f"{APP_NAME} could not forget your log-ins ({cookies.redact(str(problem))}). "
-                      "They are still saved: forget them on the Sites page.", APP_NAME,
+                None, tr("{app} could not forget your log-ins ({why}). "
+                         "They are still saved: forget them on the Sites page.",
+                         why=cookies.redact(str(problem))), APP_NAME,
                 0x30 | 0x40000 | 0x10000)   # warning icon, on top, in front: never hidden behind
     return failed
 
@@ -234,6 +246,14 @@ def serve_and_close(port: int, open_browser: bool, httpd=None) -> int:
 
 
 def main() -> int:
+    # A sentence in the chosen language, printed in a console whose code
+    # page lacks its letters (Chinese in a French console), stopped the app
+    # with an error (seen in a test, 2026-12-12): such a letter prints as "?".
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass            # pythonw has no console (None), or not a text stream
     parser = argparse.ArgumentParser(prog="teleloadzai")
     parser.add_argument("--port", type=int, default=8777)
     parser.add_argument("--browser", action="store_true",
@@ -266,21 +286,25 @@ def main() -> int:
     except Exception as problem:
         # Said on the Console page too: a print reaches no one in the app's
         # window (silent-failure hunt, 2026-11-22).
-        text = (f"Your log-ins from the last run could not be forgotten ({problem}). "
-                "They are still saved: forget them on the Sites page.")
+        text = tr("Your log-ins from the last run could not be forgotten ({why}). "
+                  "They are still saved: forget them on the Sites page.", why=problem)
         print(text)
-        console.add("app", f"Teleloadzai: {text}", "err")
+        console.add("app", f"{APP_NAME}: {text}", "err")
     # The per-run cookie copies a crash left behind (cookies.for_one_run).
     # One that cannot be deleted is a copy of a log-in left on the disk:
     # said, not passed over (round 17 of the hunt).
     held = cookies.clear_run_copies()
     if held < 0:
-        console.add("app", "Teleloadzai: the folder data/cookie-runs could not be read, so copies "
-                    "of your log-ins may be left in it; tried again at the next start.", "err")
+        console.add("app", f"{APP_NAME}: " + tr(
+            "The folder data/cookie-runs could not be read, so copies of your log-ins "
+            "may be left in it. {app} tries again at the next start."), "err")
     elif held:
-        console.add("app", f"Teleloadzai: {held} cop{'ies' if held > 1 else 'y'} of your log-ins "
-                    f"in data/cookie-runs could not be deleted (held by another program); "
-                    "tried again at the next start.", "err")
+        console.add("app", f"{APP_NAME}: " + tr_n(
+            held,
+            "1 copy of your log-ins in data/cookie-runs could not be deleted (held by "
+            "another program). {app} tries again at the next start.",
+            "{n} copies of your log-ins in data/cookie-runs could not be deleted (held by "
+            "another program). {app} tries again at the next start."), "err")
     # And the hidden work folders of downloads a crash cut off: what they
     # finished goes to the user's folder, the rest is deleted.
     try:
@@ -289,31 +313,31 @@ def main() -> int:
         stuck = [str(path) for owner, path in rescued if path.is_dir()]
         # Said in the Console too: the console window is hidden from the user.
         if files:
-            text = f"Kept from downloads cut off last time: {', '.join(files)}"
+            text = tr("Kept from downloads cut off last time: {files}", files=", ".join(files))
             print(text)
-            console.add("app", f"Teleloadzai: {text}", "note")
+            console.add("app", f"{APP_NAME}: {text}", "note")
         if stuck:
-            text = ("Some files of downloads cut off last time could not be moved "
-                    f"(still in use?). They stay in {', '.join(stuck)}; Teleloadzai tries "
-                    "again at the next start.")
+            text = tr("Some files of downloads cut off last time could not be moved "
+                      "(still in use?). They stay in {folders}. {app} tries again at the next start.",
+                      folders=", ".join(stuck))
             print(text)
-            console.add("app", f"Teleloadzai: {text}", "err")
+            console.add("app", f"{APP_NAME}: {text}", "err")
     except Exception as problem:
         rescued = []
-        text = (f"The unfinished downloads of last time could not be cleaned up ({problem}). "
-                "Teleloadzai tries again at the next start.")
+        text = tr("The unfinished downloads of last time could not be cleaned up ({why}). "
+                  "{app} tries again at the next start.", why=problem)
         print(text)
-        console.add("app", f"Teleloadzai: {text}", "err")   # round 2 of the hunt, 2026-11-22
+        console.add("app", f"{APP_NAME}: {text}", "err")   # round 2 of the hunt, 2026-11-22
     # A site refused since (Netflix) must not keep the cookies it had.
     try:
         dropped = cookies.drop_unsupported()
         if dropped:
             print(f"{dropped} cookies of sites no longer supported were removed.")
     except Exception as problem:
-        text = (f"The cookies of sites no longer supported could not be removed ({problem}). "
-                "Teleloadzai tries again at the next start.")
+        text = tr("The cookies of sites no longer supported could not be removed ({why}). "
+                  "{app} tries again at the next start.", why=problem)
         print(text)
-        console.add("app", f"Teleloadzai: {text}", "err")
+        console.add("app", f"{APP_NAME}: {text}", "err")
     # The list of the last run, after the sweep above has moved what cut-off
     # downloads finished: only now is the port ours (decision 21).
     QUEUE.load()

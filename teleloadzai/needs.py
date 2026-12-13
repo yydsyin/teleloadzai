@@ -22,6 +22,7 @@ import threading
 import time
 
 from . import signs
+from .config import APP_NAME
 from .paths import DATA_DIR
 from .texts import tr
 
@@ -125,7 +126,7 @@ _lock = threading.Lock()
 def _say(text: str) -> None:
     """A problem with this file, said in the Console (decision 34)."""
     from . import console
-    console.add("app", f"Teleloadzai: {text}", "err")
+    console.add("app", f"{APP_NAME}: {text}", "err")
 
 
 _said_unreadable = False
