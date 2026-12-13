@@ -32,6 +32,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from .config import APP_NAME
 from .paths import DATA_DIR
 from .texts import N, tr
 
@@ -69,7 +70,7 @@ def _say(text: str) -> None:
         return
     _state["said"].add(text)
     from . import console
-    console.add("app", f"Teleloadzai: {text}", "err")
+    console.add("app", f"{APP_NAME}: {text}", "err")
 
 
 def _text(value, limit: int = MAX_TEXT) -> bool:

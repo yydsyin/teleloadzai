@@ -36,6 +36,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
+from .config import APP_NAME
 from .paths import BIN_DIR, DATA_DIR, ensure_dirs
 from .texts import N, tr, tr_n
 
@@ -511,12 +512,13 @@ def _set_aside(problem: Exception) -> dict:
     aside = CACHE_FILE.with_name(f"tools.bad-{time.strftime('%Y%m%d-%H%M%S')}.json")
     try:
         os.replace(CACHE_FILE, aside)
-        where = f"set aside as {aside.name}"
+        text = tr("data/{file} could not be read ({why}); set aside as {aside}. "
+                  "Program versions are asked again.", file=CACHE_FILE.name, why=problem, aside=aside.name)
     except OSError:
-        where = "left as it is"
+        text = tr("data/{file} could not be read ({why}); left as it is. "
+                  "Program versions are asked again.", file=CACHE_FILE.name, why=problem)
     from . import console
-    console.add("app", f"Teleloadzai: data/{CACHE_FILE.name} could not be read ({problem}); "
-                f"{where}. Program versions are asked again.", "err")
+    console.add("app", f"{APP_NAME}: {text}", "err")
     return {}
 
 
@@ -545,8 +547,9 @@ def _save_cache(cache: dict) -> None:
     except OSError:
         pass
     from . import console
-    console.add("app", f"Teleloadzai: data/{CACHE_FILE.name} could not be saved "
-                f"({problem.strerror or problem}); a version record was not kept this time.", "err")
+    console.add("app", f"{APP_NAME}: " + tr(
+        "data/{file} could not be saved ({why}); a version record was not kept this time.",
+        file=CACHE_FILE.name, why=problem.strerror or problem), "err")
 
 
 def _change_cache(change: Callable[[dict], None]) -> None:
@@ -559,8 +562,9 @@ def _change_cache(change: Callable[[dict], None]) -> None:
             # and said -- raised, it turned a finished install into "Failed:
             # PermissionError" (round 17 of the hunt). Asked again next time.
             from . import console
-            console.add("app", f"Teleloadzai: data/{CACHE_FILE.name} is held by another program; "
-                        "a version record was not saved this time.", "err")
+            console.add("app", f"{APP_NAME}: " + tr(
+                "data/{file} is held by another program; a version record was not saved this time.",
+                file=CACHE_FILE.name), "err")
             return
         change(cache)
         _save_cache(cache)
@@ -1329,9 +1333,9 @@ def unneeded_packages() -> list[str]:
     # broke (round 11 of the hunt, 2026-11-22).
     if any(_package_key(name) not in packages for name in installed):
         from . import console
-        console.add("app", "Teleloadzai: unused packages were kept: a program's install record is "
-                    "missing, so what it needs is not known. Remove that program and install it "
-                    "again to tidy up.", "note")      # said, not silent (round 12 of the hunt)
+        console.add("app", f"{APP_NAME}: " + tr(
+            "unused packages were kept: a program's install record is missing, so what it "
+            "needs is not known. Remove that program and install it again to tidy up."), "note")      # said, not silent (round 12 of the hunt)
         return []
     roots = [*APP_PACKAGES] + installed
     env = _marker_env()
@@ -1450,8 +1454,9 @@ def remove_unneeded() -> list[str]:
             # there are not yet named by any record, and would look unneeded
             # (hunt, 2026-11-15).
             from . import console
-            console.add("app", "Teleloadzai: a program is installing, so unused packages are "
-                               "kept for now. They go the next time a program is removed.", "note")
+            console.add("app", f"{APP_NAME}: " + tr(
+                "a program is installing, so unused packages are kept for now. "
+                "They go the next time a program is removed."), "note")
             return []
         return _remove_unneeded()
 
@@ -1470,11 +1475,13 @@ def _remove_unneeded() -> list[str]:
     _drop_empty_folders()
     from . import console
     if gone:
-        console.add("app", f"Teleloadzai: removed {len(gone)} package(s) no program needs any more: "
-                           + ", ".join(gone), "end")
+        console.add("app", f"{APP_NAME}: " + tr_n(
+            len(gone), "removed {n} package no program needs any more: {names}",
+            "removed {n} packages no program needs any more: {names}", names=", ".join(gone)), "end")
     if len(gone) < len(names):
-        console.add("app", "Teleloadzai: these packages no program needs could not be removed: "
-                           + ", ".join(n for n in names if n not in gone), "err")
+        console.add("app", f"{APP_NAME}: " + tr(
+            "these packages no program needs could not be removed: {names}",
+            names=", ".join(n for n in names if n not in gone)), "err")
     return gone
 
 
