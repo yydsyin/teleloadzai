@@ -245,6 +245,24 @@ def serve_and_close(port: int, open_browser: bool, httpd=None) -> int:
     return 1 if failed else 0
 
 
+RUNNING_MUTEX = "Teleloadzai-app"     # the installer's AppMutex (dev/installer.iss)
+_running = None
+
+
+def _say_running() -> None:
+    """A Windows mutex that lives as long as the app: the installer and the
+    uninstaller look for it and ask the user to close Teleloadzai first,
+    instead of replacing files the app is using. Windows frees it when the
+    process ends, even after a crash. Not made: the installer cannot warn,
+    nothing else changes."""
+    global _running
+    try:
+        import ctypes
+        _running = ctypes.windll.kernel32.CreateMutexW(None, False, RUNNING_MUTEX)
+    except (AttributeError, OSError):
+        _running = None
+
+
 def main() -> int:
     # A sentence in the chosen language, printed in a console whose code
     # page lacks its letters (Chinese in a French console), stopped the app
@@ -260,7 +278,19 @@ def main() -> int:
                         help="open a browser tab instead of the app window")
     parser.add_argument("--no-browser", action="store_true",
                         help="only run the server, open nothing")
+    parser.add_argument("--install-tools", metavar="SITES",
+                        help="for the installer: install the programs of these sites, then exit")
+    parser.add_argument("--progress-file", metavar="FILE",
+                        help="with --install-tools: where the installer reads the progress")
     args = parser.parse_args()
+
+    # The installer's sites page (step 6): no window, no server, no port.
+    if args.install_tools is not None:
+        if not args.progress_file:
+            return 2
+        from . import setup_tools
+        ensure_dirs()
+        return setup_tools.run(args.install_tools, args.progress_file)
 
     # The port FIRST: one Teleloadzai at a time. A second copy stops here,
     # before the lines below touch the first copy's log-ins.
@@ -274,6 +304,7 @@ def main() -> int:
     except OSError:
         say_port_taken(args.port, show_box=not args.no_browser)
         return 1
+    _say_running()
 
     # "Forget when I close" also has to survive NOT being closed properly.
     # A crash, Task Manager, or a PC switched off at the wall all skip the

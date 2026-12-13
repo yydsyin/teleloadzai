@@ -1560,10 +1560,16 @@ def run(
         raise RunnerError(f"no recipe for {tool_id}")
 
     if recipe.module:
-        exe = Path(sys.executable)
-        head = [str(exe), "-m", recipe.module]
         if tools.installed_path(tool_id) is None:
             raise RunnerError(_not_installed(tool_id))
+        # The user's Python, the one pip installed the package with -- never
+        # the Python running Teleloadzai: packaged (step 6), that is
+        # Teleloadzai.exe itself, and "-m gallery_dl" started a second app.
+        python = tools.find_python()
+        if python is None:
+            raise RunnerError(tr("This program needs Python: see Programs."))
+        exe = Path(python)
+        head = [python, "-m", recipe.module]
     else:
         found = tools.installed_path(tool_id)
         if found is None:

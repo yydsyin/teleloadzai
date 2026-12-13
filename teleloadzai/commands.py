@@ -137,7 +137,12 @@ def _program(tool_id: str) -> list[str]:
     if spec is None or found is None:
         raise CommandError(tr("{tool} is not installed. Install it on Programs first.", tool=RUNNABLE[tool_id][0]))
     if spec.module:
-        return [sys.executable, "-m", spec.module]
+        # The user's Python, as for a download (runners.run): packaged,
+        # sys.executable is Teleloadzai.exe itself.
+        python = tools.find_python()
+        if python is None:
+            raise CommandError(tr("This program needs Python: see Programs."))
+        return [python, "-m", spec.module]
     return [str(found)]
 
 

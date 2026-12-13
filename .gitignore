@@ -9,6 +9,9 @@ data/cookies.txt
 cookies.txt
 # anything the user downloads
 downloads/
+# dev/build.py's work and its two downloads (published on GitHub Releases, not in git)
+build/
+dist/
 *.log
 __pycache__/
 *.pyc

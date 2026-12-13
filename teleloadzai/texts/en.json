@@ -7,7 +7,7 @@
  "\"{name}\" is already in this folder.": {
   "where": [
    "runners.py:774",
-   "runners.py:1842"
+   "runners.py:1848"
   ]
  },
  "\"{name}\" is open in another program (a video or music player?) or is read-only, so it could not be replaced. Close it, or allow changes to it, then try again.": {
@@ -33,7 +33,7 @@
  },
  "1 copy of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start.": {
   "where": [
-   "__main__.py:302"
+   "__main__.py:333"
   ],
   "other": "{n} copies of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start."
  },
@@ -85,7 +85,7 @@
  },
  "A command is already running. Stop it first.": {
   "where": [
-   "commands.py:192"
+   "commands.py:197"
   ]
  },
  "A cookies.txt from your browser": {
@@ -1424,7 +1424,7 @@
  },
  "Kept from downloads cut off last time: {files}": {
   "where": [
-   "__main__.py:316"
+   "__main__.py:347"
   ]
  },
  "KS-Downloader found the post (type: {kind}) but gave no single video file to download.": {
@@ -1621,8 +1621,8 @@
  },
  "making the MP4": {
   "where": [
-   "runners.py:1757",
-   "runners.py:1832"
+   "runners.py:1763",
+   "runners.py:1838"
   ]
  },
  "Manage programs": {
@@ -1774,6 +1774,11 @@
  "No program is installed yet. Programs lists them all.": {
   "where": [
    "index.html:4494"
+  ]
+ },
+ "No program to install for this site.": {
+  "where": [
+   "setup_tools.py:127"
   ]
  },
  "no reason given": {
@@ -2820,7 +2825,7 @@
  },
  "Some files of downloads cut off last time could not be moved (still in use?). They stay in {folders}. {app} tries again at the next start.": {
   "where": [
-   "__main__.py:320"
+   "__main__.py:351"
   ]
  },
  "Some of this program's files are missing.": {
@@ -3116,12 +3121,12 @@
  },
  "The Console runs one program, with no shell: “{word}” is not supported.": {
   "where": [
-   "commands.py:183"
+   "commands.py:188"
   ]
  },
  "The Console runs only {app}'s own programs.": {
   "where": [
-   "commands.py:174"
+   "commands.py:179"
   ]
  },
  "The Console's program list could not be loaded. Open the Console again.": {
@@ -3156,7 +3161,7 @@
  },
  "The cookies of sites no longer supported could not be removed ({why}). {app} tries again at the next start.": {
   "where": [
-   "__main__.py:337"
+   "__main__.py:368"
   ]
  },
  "the copied text could not be read just now": {
@@ -3181,7 +3186,7 @@
  },
  "The download folder cannot be used: {why}.": {
   "where": [
-   "commands.py:187"
+   "commands.py:192"
   ]
  },
  "The download was cut off at {done} MB of {total} MB. Nothing was kept: try again.": {
@@ -3242,7 +3247,7 @@
  },
  "The folder data/cookie-runs could not be read, so copies of your log-ins may be left in it. {app} tries again at the next start.": {
   "where": [
-   "__main__.py:298"
+   "__main__.py:329"
   ]
  },
  "The folder of download copies (data/cookie-runs) could not be read: copies of your log-ins may be left in it. {app} tries again at the next start.": {
@@ -3430,8 +3435,8 @@
  },
  "The recording could not be turned into an MP4, so it was kept as .ts. It plays in VLC.": {
   "where": [
-   "runners.py:1763",
-   "runners.py:1856"
+   "runners.py:1769",
+   "runners.py:1862"
   ]
  },
  "The recording is still in the folder as {name}: Windows did not let {app} rename it. It plays in VLC.": {
@@ -3526,7 +3531,7 @@
  },
  "The unfinished downloads of last time could not be cleaned up ({why}). {app} tries again at the next start.": {
   "where": [
-   "__main__.py:327"
+   "__main__.py:358"
   ]
  },
  "The update did not change {tool}: {version} is kept.": {
@@ -3670,6 +3675,8 @@
  },
  "This program needs Python: see Programs.": {
   "where": [
+   "commands.py:144",
+   "runners.py:1570",
    "index.html:5380"
   ]
  },
@@ -4348,7 +4355,7 @@
  },
  "Your log-ins from the last run could not be forgotten ({why}). They are still saved: forget them on the Sites page.": {
   "where": [
-   "__main__.py:289"
+   "__main__.py:320"
   ]
  },
  "Your log-ins were forgotten after this download was added. Press Retry to download without them.": {
@@ -4489,7 +4496,7 @@
  },
  "yutto said it had no Bilibili log-in, so this video is {size}p at most.": {
   "where": [
-   "runners.py:1844"
+   "runners.py:1850"
   ]
  },
  "Zhihu": {
@@ -4740,12 +4747,12 @@
  },
  "{app}: the rest of {tool}'s words could not be read ({why}).": {
   "where": [
-   "commands.py:228"
+   "commands.py:233"
   ]
  },
  "{app}: Windows refused to tie this command to {app}. Stop it before closing: if {app} crashes, it goes on.": {
   "where": [
-   "commands.py:211"
+   "commands.py:216"
   ]
  },
  "{app}: Windows refused to tie {tool}'s server to {app}. It is stopped as usual when its job ends; if {app} crashes, it may stay open until the PC restarts.": {
@@ -5067,7 +5074,7 @@
  },
  "{n} file was already in this folder and not downloaded again (\"{name}\").": {
   "where": [
-   "runners.py:1849"
+   "runners.py:1855"
   ],
   "other": "{n} files were already in this folder and not downloaded again (\"{name}\", …)."
  },
@@ -5380,7 +5387,7 @@
  },
  "{tool} could not start: {why}.": {
   "where": [
-   "commands.py:204"
+   "commands.py:209"
   ]
  },
  "{tool} did not answer: {why}": {
@@ -5396,7 +5403,7 @@
  },
  "{tool} ended with code {code}.": {
   "where": [
-   "commands.py:240"
+   "commands.py:245"
   ]
  },
  "{tool} failed on this site in our last check ({date}), but it may be a short problem.": {
@@ -5406,7 +5413,7 @@
  },
  "{tool} finished without downloading anything, and said nothing about why.": {
   "where": [
-   "runners.py:1803"
+   "runners.py:1809"
   ]
  },
  "{tool} gives {size}p at most without your log-in to this site. Choose {size}p or less, or log in on the Sites page.": {
@@ -5562,7 +5569,7 @@
  },
  "{tool} stopped with code {code}": {
   "where": [
-   "runners.py:1775"
+   "runners.py:1781"
   ]
  },
  "{tool} updated: {before} → {after}.": {
@@ -5587,12 +5594,12 @@
  },
  "{tool}: done.": {
   "where": [
-   "commands.py:238"
+   "commands.py:243"
   ]
  },
  "{tool}: stopped.": {
   "where": [
-   "commands.py:236"
+   "commands.py:241"
   ]
  },
  "“Same for all” takes the whole playlist.": {

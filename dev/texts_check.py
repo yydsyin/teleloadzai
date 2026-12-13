@@ -68,6 +68,10 @@ ON_PURPOSE = {
         "{…} download(s) stopped.": PRINTED,
         "open a browser tab instead of the app window": "a developer's command-line help",
         "only run the server, open nothing": "a developer's command-line help",
+        "for the installer: install the programs of these sites, then exit":
+            "command-line help of the installer's mode; the user never types it",
+        "with --install-tools: where the installer reads the progress":
+            "command-line help of the installer's mode; the user never types it",
         "The window engine (pywebview) is missing -- using the browser.": PRINTED,
         "The Console's command was stopped.": PRINTED,
         "{…}'s server stopped.": PRINTED,
