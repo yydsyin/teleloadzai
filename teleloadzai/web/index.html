@@ -2798,7 +2798,7 @@ async function read() {
 async function readLink(url, mine) {
   const found = await api("/api/detect", { url });
   if (mine !== readNumber) return;
-  if (found.error) { setStatus("Error: " + found.error); return; }
+  if (found.error) { setStatus(tr("Error: {error}", { error: found.error })); return; }
 
   if (!found.supported) {
     // Not "cannot be downloaded from a link": for Netflix that hinted another
@@ -3932,9 +3932,11 @@ function groupLabel(group, everyJob) {
   const done = members.filter((j) => j.state === "done").length;
   const failed = members.filter((j) => j.state === "error").length;
   // A split post holds pictures as often as videos: "files" there.
-  const noun = members.some((j) => j.post_head || j.post_part) ? "file" : "video";
-  const text = `${members[0].group_title || "Playlist"} · ${members.length} ${noun}${members.length === 1 ? "" : "s"}`
-    + ` · ${done} done` + (failed ? ` · ${failed} failed` : "");
+  const files = members.some((j) => j.post_head || j.post_part);
+  const text = [members[0].group_title || tr("Playlist"),
+    files ? tr_n(members.length, "{n} file", "{n} files") : tr_n(members.length, "{n} video", "{n} videos"),
+    tr_n(done, "{n} done", "{n} done"),
+    failed ? tr_n(failed, "{n} failed", "{n} failed") : ""].filter(Boolean).join(" · ");
   if (label.textContent !== text) label.textContent = text;
   label._used = true;
   return label;
@@ -4559,7 +4561,7 @@ async function loadTools(refresh) {
   let data;
   try {
     data = refresh ? await api("/api/tools/refresh", {}) : await api("/api/tools");
-    if (!data || !Array.isArray(data.tools)) throw new Error((data && data.error) || "no list in the answer");
+    if (!data || !Array.isArray(data.tools)) throw new Error((data && data.error) || tr("no list in the answer"));
   } catch (problem) {
     toolsLoadFailed = true;
     if (!(toolsData.tools || []).length) {
@@ -5913,7 +5915,7 @@ function eachRow(item) {
     // it too, as if the site had none, and the video came without them
     // (round 14 of the hunt). Not read = nothing chosen, said as such.
     if (how && item.fmt === "mp4" && item.info !== undefined) {
-      none.textContent = item.info ? "no subtitles" : "not read: no subtitles chosen";
+      none.textContent = item.info ? tr("no subtitles") : tr("not read: no subtitles chosen");
     }
     box.appendChild(none);
   }
@@ -5973,7 +5975,8 @@ async function readEach() {
       item.titleFailed = Boolean(info.error);
       if (!item.title && info.title) {
         item.title = info.items && info.items.length > 1
-          ? `${info.title} · ${info.items.length} videos` : info.title;
+          ? tr_n(info.items.length, "{title} · {n} video", "{title} · {n} videos", { title: info.title })
+          : info.title;
       }
       renderBatch();
     }
@@ -6238,11 +6241,11 @@ function renderBatch() {
     prog.className = "prog";
     const length = (item.info && item.info.duration) || item.duration;
     prog.textContent = !item.tool ? "…"
-      : [item.title ? "" : item.titleFailed ? "title not read"
-          : item.info === undefined && item.found.read_by && (!list0 || list0.untitled) ? "reading…" : "",
+      : [item.title ? "" : item.titleFailed ? tr("title not read")
+          : item.info === undefined && item.found.read_by && (!list0 || list0.untitled) ? tr("reading…") : "",
          // As the one-link card says it (round 2 of the hunt, 2026-11-22):
          // a dead short link here became an "unknown site" row with no word.
-         item.found.was_shortened && item.found.redirect_error ? "short link could not be opened" : "",
+         item.found.was_shortened && item.found.redirect_error ? tr("short link could not be opened") : "",
          length ? formatTime(length) : "",
          oneProgram ? "" : item.tool.name].filter(Boolean).join(" · ");
     li.append(item.tool ? pickWrap(item, link, li) : link, prog);
