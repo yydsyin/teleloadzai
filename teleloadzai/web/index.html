@@ -726,7 +726,7 @@
     font: 12.5px/1.65 "Cascadia Mono", Consolas, monospace;
   }
   .con-box.wrap-lines { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .con-box:empty::before { content: "Nothing yet. Title reads, downloads, updates and your commands write here."; color: #868c96; }
+  .con-box:empty::before { content: attr(data-empty); color: #868c96; }
   /* 4.87:1 on the box; #7d838e was 4.33 (critique of 2026-10-31). */
   .con-box .t { color: #868c96; margin-right: 12px; }
   /* "hd", not "head": .head is the page's row that spreads to both ends. */
@@ -1603,7 +1603,7 @@
     </div>
     <div class="con-body" id="con-body">
       <div class="con-main">
-        <div class="con-box" id="con-box" role="log" aria-label="What the programs say" data-t-attr="aria-label" tabindex="0"></div>
+        <div class="con-box" id="con-box" role="log" aria-label="What the programs say" data-empty="Nothing yet. Title reads, downloads, updates and your commands write here." data-t-attr="aria-label data-empty" tabindex="0"></div>
         <form class="con-bar" id="con-bar" autocomplete="off">
           <label class="sr-only" for="con-tool" data-t>Program</label>
           <select id="con-tool"></select>
@@ -2148,13 +2148,26 @@ function startSubLangOf(tracks, ownLang) {
   return found ? found.code : "";
 }
 
+/** A subtitle's language in the app's language, from the browser's own list
+ *  of names ("anglais"); in English the site's own name, as before. A code
+ *  the list does not know keeps the site's name. */
+const LANGUAGE_NAMES = (() => {
+  if (LANG === "en" || LANG === "pseudo") return null;
+  try { return new Intl.DisplayNames([LANG], { type: "language", fallback: "none" }); } catch { return null; }
+})();
+function subName(track) {
+  if (LANG === "pseudo") return pseudo(track.name);
+  if (!LANGUAGE_NAMES) return track.name;
+  try { return LANGUAGE_NAMES.of(String(track.code).replace(/-orig$/, "")) || track.name; } catch { return track.name; }
+}
+
 function fillSubLangs() {
   const list = $("sub-lang");
   list.textContent = "";
   for (const s of videoSubs) {
     const option = document.createElement("option");
     option.value = s.code;
-    option.textContent = s.auto ? `${s.name} (automatic)` : s.name;
+    option.textContent = s.auto ? tr("{name} (automatic)", { name: subName(s) }) : subName(s);
     list.appendChild(option);
   }
   const start = startSubLang();
@@ -5771,7 +5784,7 @@ function pickWrap(item, nameNode, li) {
   box.type = "checkbox";
   box.className = "pick";
   box.checked = isPicked(item);
-  box.setAttribute("aria-label", "Download: " + (item.title || item.placeholder || shortLink(item.url)));
+  box.setAttribute("aria-label", tr("Download: {title}", { title: item.title || item.placeholder || shortLink(item.url) }));
   li.classList.toggle("unpicked", !box.checked);
   box.addEventListener("change", () => {
     item.picked = box.checked;
@@ -5891,7 +5904,7 @@ function eachRow(item) {
       // The card said "In the video" and the row "No subtitles": the row's
       // own way out says whose choice it is (round 2 of the critique).
       s.add(new Option(makes ? tr("Not this video") : tr("None with {tool}", { tool: rowTool(item).name }), ""));
-      for (const t of tracks) s.add(new Option(t.auto ? tr("{name} (automatic)", { name: t.name }) : t.name, t.code));
+      for (const t of tracks) s.add(new Option(t.auto ? tr("{name} (automatic)", { name: subName(t) }) : subName(t), t.code));
       s.value = makes ? item.subLang || "" : "";
       s.addEventListener("change", () => {
         item.subLang = s.value;

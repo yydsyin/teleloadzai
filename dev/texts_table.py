@@ -81,8 +81,12 @@ def js_string(text: str) -> str:
 
 for m in CALL.finditer(script):
     line_start = script.rfind("\n", 0, m.start()) + 1
-    if re.search(r"(^|\s)(//|\*)", script[line_start:m.start()]):
-        continue                     # a comment naming tr(), not a call
+    # A comment naming tr(), not a call: the line starts as a comment, or a
+    # "//" stands before it. Not any "*" before it: "1024 * 1024) return
+    # tr(...)" was taken for a comment, and "{size} KB" never reached the
+    # table (texts_check.py, 2026-12-13).
+    if re.search(r"^\s*(//|/?\*)|(^|\s)//", script[line_start:m.start()]):
+        continue
     name, rest = m.group(1), script[m.end():]
     if name == "tr_n":
         comma = re.match(r"[^,()]*(?:\([^()]*\)[^,()]*)*,\s*", rest)
