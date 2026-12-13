@@ -79,7 +79,9 @@ class Platform:
         return bool(self.tools)
 
 
-# Marked here, translated where they are shown (server.py: tr(platform.note),
+# Marked here, translated where they are shown (the names too, 2026-12-13: a
+# Chinese user knows 小红书, not Xiaohongshu -- the translator decides,
+# English unchanged; server.py: tr(platform.note),
 # tr(option.why), and the two names that are words, not a brand).
 _DRM = N("This site protects its videos and music against copying (DRM). "
          "{app} does not download protected content.")
@@ -90,10 +92,10 @@ def _only_ytdlp(why: str = "") -> tuple[ToolOption, ...]:
 
 
 PLATFORMS: tuple[Platform, ...] = (
-    Platform("youtube", "YouTube",
+    Platform("youtube", N("YouTube"),
              ("youtube.com", "youtu.be", "youtube-nocookie.com"),
              _only_ytdlp()),
-    Platform("bilibili", "Bilibili",
+    Platform("bilibili", N("Bilibili"),
              ("bilibili.com", "bilibili.tv", "b23.tv"),
              # Seen 2026-11-09 on one video, with and without the user's
              # log-in: yt-dlp up to 1080p without one; yutto 480p without,
@@ -102,11 +104,11 @@ PLATFORMS: tuple[Platform, ...] = (
              # (runners.READS_ONLY).
              (ToolOption("yt-dlp", N("1080p, no log-in needed")),
               ToolOption("yutto", N("1080p with your log-in, 480p without")))),
-    Platform("instagram", "Instagram",
+    Platform("instagram", N("Instagram"),
              ("instagram.com", "instagr.am"),
              (ToolOption("gallery-dl", N("Photos, videos and stories")),
               ToolOption("yt-dlp", N("Videos only")))),
-    Platform("tiktok", "TikTok",
+    Platform("tiktok", N("TikTok"),
              ("tiktok.com",),
              # Measured 2026-09-25 on the same video: TikTokDownloader
              # 1280x720 (27.0 MB), yt-dlp 1024x576 (18.3 MB) -- and NEITHER
@@ -114,17 +116,17 @@ PLATFORMS: tuple[Platform, ...] = (
              # the watermark" until then, never checked (decision 38).
              (ToolOption("tiktokdownloader", N("Better quality")),
               ToolOption("yt-dlp", N("Smaller file")))),
-    Platform("douyin", "Douyin",
+    Platform("douyin", N("Douyin"),
              ("douyin.com", "iesdouyin.com"),
              (ToolOption("tiktokdownloader", ""),)),
     # One tool, and the only one that works (decision 39). Tested 2026-09-23
     # on the same video: KS-Downloader downloaded it; yt-dlp ("Unsupported
     # URL"), lux and you-get failed. f2, listed here until 2026-09-22, has no
     # Kuaishou at all ("the ks app was not found").
-    Platform("kuaishou", "Kuaishou",
+    Platform("kuaishou", N("Kuaishou"),
              ("kuaishou.com", "gifshow.com"),
              (ToolOption("ks-downloader", ""),)),
-    Platform("xiaohongshu", "Xiaohongshu",
+    Platform("xiaohongshu", N("Xiaohongshu"),
              ("xiaohongshu.com", "xhslink.com"),
              (ToolOption("xhs-downloader", ""),)),
     # f2 was listed first here until 2026-09-26, and never ran once: with
@@ -132,52 +134,52 @@ PLATFORMS: tuple[Platform, ...] = (
     # the post's text (329 B, 77 B) on two posts where gallery-dl and yt-dlp
     # both gave the same video (118,485,736 B at 1920x1080; 1,810,094 B).
     # Removed from Teleloadzai (decision 39).
-    Platform("weibo", "Weibo",
+    Platform("weibo", N("Weibo"),
              ("weibo.com", "weibo.cn"),
              (ToolOption("gallery-dl", N("Videos and photos, as posted")),
               ToolOption("yt-dlp", N("Videos, or MP3")))),
-    Platform("twitter", "X (Twitter)",
+    Platform("twitter", N("X (Twitter)"),
              ("twitter.com", "x.com"),
              (ToolOption("yt-dlp", N("Videos")),
               ToolOption("gallery-dl", N("Images and threads")))),
-    Platform("facebook", "Facebook",
+    Platform("facebook", N("Facebook"),
              ("facebook.com", "fb.watch", "fb.com"),
              _only_ytdlp(N("Private videos need your log-in"))),
-    Platform("reddit", "Reddit",
+    Platform("reddit", N("Reddit"),
              ("reddit.com", "redd.it"),
              (ToolOption("yt-dlp", N("Videos")),
               ToolOption("gallery-dl", N("Images and galleries")))),
-    Platform("twitch", "Twitch",
+    Platform("twitch", N("Twitch"),
              ("twitch.tv",),
              (ToolOption("streamlink", N("Live streams")),
               ToolOption("yt-dlp", N("Past videos and clips")))),
-    Platform("pinterest", "Pinterest",
+    Platform("pinterest", N("Pinterest"),
              ("pinterest.com", "pin.it"),
              (ToolOption("gallery-dl", N("Boards and pins")),
               ToolOption("yt-dlp", N("Video pins")))),
-    Platform("vimeo", "Vimeo", ("vimeo.com",), _only_ytdlp()),
-    Platform("dailymotion", "Dailymotion", ("dailymotion.com", "dai.ly"), _only_ytdlp()),
-    Platform("rumble", "Rumble", ("rumble.com",), _only_ytdlp()),
-    Platform("odysee", "Odysee", ("odysee.com",), _only_ytdlp()),
-    Platform("soundcloud", "SoundCloud", ("soundcloud.com",), _only_ytdlp()),
-    Platform("bandcamp", "Bandcamp", ("bandcamp.com",), _only_ytdlp()),
-    Platform("mixcloud", "Mixcloud", ("mixcloud.com",), _only_ytdlp()),
-    Platform("niconico", "Niconico", ("nicovideo.jp",), _only_ytdlp()),
-    Platform("archive", "Archive.org", ("archive.org",), _only_ytdlp()),
-    Platform("ted", "TED", ("ted.com",), _only_ytdlp()),
+    Platform("vimeo", N("Vimeo"), ("vimeo.com",), _only_ytdlp()),
+    Platform("dailymotion", N("Dailymotion"), ("dailymotion.com", "dai.ly"), _only_ytdlp()),
+    Platform("rumble", N("Rumble"), ("rumble.com",), _only_ytdlp()),
+    Platform("odysee", N("Odysee"), ("odysee.com",), _only_ytdlp()),
+    Platform("soundcloud", N("SoundCloud"), ("soundcloud.com",), _only_ytdlp()),
+    Platform("bandcamp", N("Bandcamp"), ("bandcamp.com",), _only_ytdlp()),
+    Platform("mixcloud", N("Mixcloud"), ("mixcloud.com",), _only_ytdlp()),
+    Platform("niconico", N("Niconico"), ("nicovideo.jp",), _only_ytdlp()),
+    Platform("archive", N("Archive.org"), ("archive.org",), _only_ytdlp()),
+    Platform("ted", N("TED"), ("ted.com",), _only_ytdlp()),
     # Added 2026-11-27 at the user's request, each seen once with yt-dlp, no
     # log-in (a real file, ffprobe: picture + sound): Bluesky 1.8 MB / 29.8 s,
     # LinkedIn 1.7 MB / 13.2 s, Huya 0.8 MB / 14.3 s, Zhihu 6.9 MB / 146 s.
     # Not added: Kick (this PC could not resolve kick.com), Snapchat (yt-dlp's
     # reader broken: "Unable to extract next.js data"), Douyu (needs PhantomJS).
-    Platform("bluesky", "Bluesky", ("bsky.app",), _only_ytdlp()),
-    Platform("linkedin", "LinkedIn", ("linkedin.com",), _only_ytdlp()),
-    Platform("huya", "Huya", ("huya.com",), _only_ytdlp()),
-    Platform("zhihu", "Zhihu", ("zhihu.com",), _only_ytdlp()),
+    Platform("bluesky", N("Bluesky"), ("bsky.app",), _only_ytdlp()),
+    Platform("linkedin", N("LinkedIn"), ("linkedin.com",), _only_ytdlp()),
+    Platform("huya", N("Huya"), ("huya.com",), _only_ytdlp()),
+    Platform("zhihu", N("Zhihu"), ("zhihu.com",), _only_ytdlp()),
     # Snapchat, added the same day WITH a warning (signs.json): yt-dlp's reader
     # is broken (issue 18052); the daily check says when it works again.
-    Platform("snapchat", "Snapchat", ("snapchat.com",), _only_ytdlp()),
-    Platform("wechat_channels", "WeChat Channels",
+    Platform("snapchat", N("Snapchat"), ("snapchat.com",), _only_ytdlp()),
+    Platform("wechat_channels", N("WeChat Channels"),
              ("channels.weixin.qq.com", "finder.video.qq.com"),
              (),  # a tool exists, but it does not fit the "paste a link" model
              # Said to the user, so in the user's words and with a next step
@@ -192,10 +194,10 @@ PLATFORMS: tuple[Platform, ...] = (
     # link fell through to "Unknown site" and was offered for download with
     # a bright button; Spotify's got yt-dlp's own "[DRM]" error AND the button.
     # No tools, so `is_supported` is False and no log-in is offered.
-    Platform("netflix", "Netflix", ("netflix.com",), (), note=_DRM),
-    Platform("disneyplus", "Disney+", ("disneyplus.com",), (), note=_DRM),
-    Platform("primevideo", "Prime Video", ("primevideo.com",), (), note=_DRM),
-    Platform("spotify", "Spotify", ("spotify.com",), (), note=_DRM),
+    Platform("netflix", N("Netflix"), ("netflix.com",), (), note=_DRM),
+    Platform("disneyplus", N("Disney+"), ("disneyplus.com",), (), note=_DRM),
+    Platform("primevideo", N("Prime Video"), ("primevideo.com",), (), note=_DRM),
+    Platform("spotify", N("Spotify"), ("spotify.com",), (), note=_DRM),
 )
 
 # A link that points straight at a stream manifest, whatever the site is.

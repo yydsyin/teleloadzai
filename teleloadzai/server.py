@@ -290,7 +290,7 @@ def tool_choices() -> list[dict]:
         usable_default = next(o.tool_id for o in platform.tools
                               if runners.unavailable_reason(o.tool_id) is None)
         rows.append({
-            "id": platform.id, "name": platform.name,
+            "id": platform.id, "name": tr(platform.name),
             "chosen": offered[0].tool_id,
             "default": usable_default,
             "tools": [{"id": o.tool_id, "name": tool_name(o.tool_id), "why": tr(o.why) if o.why else "",
@@ -905,7 +905,7 @@ def _lock_note(platform, tool_id: str, cookies_on: bool, site_logged_in: bool) -
         return tr("Above {size}p, {tool} needs your log-in: "
                   "turn on “Use my log-ins” on the Sites page.", size=top, tool=tool_name(tool_id))
     return tr("Above {size}p, {tool} needs your {site} log-in. Log in on the Sites page.",
-              size=top, tool=tool_name(tool_id), site=platform.name)
+              size=top, tool=tool_name(tool_id), site=tr(platform.name))
 
 
 def detection_json(result: Detection) -> dict:
@@ -928,7 +928,7 @@ def detection_json(result: Detection) -> dict:
 
     return {
         # A brand's name is never translated; these two are words.
-        "platform": tr(platform.name) if platform.id in ("stream", "unknown") else platform.name,
+        "platform": tr(platform.name),
         "platform_id": platform.id,
         "supported": bool(offered),
         "note": note,
@@ -1101,7 +1101,7 @@ class Handler(BaseHTTPRequestHandler):
                 # The empty main screen said nothing about which sites work
                 # (review of 2026-09-27). Counted from the table, never
                 # written by hand.
-                self._json({"sites": [p.name for p in PLATFORMS
+                self._json({"sites": [tr(p.name) for p in PLATFORMS
                                       if p.is_supported and p.domains]})
                 return
 
