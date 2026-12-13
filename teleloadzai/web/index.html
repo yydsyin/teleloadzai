@@ -6208,12 +6208,18 @@ function renderBatch() {
       : tr_n(list0.count, "{n} video", "{n} videos")}`
     : allTitled ? tr_n(ready.length, "{n} video", "{n} videos") : tr_n(ready.length, "{n} link", "{n} links");
   const sites = new Map();
-  for (const item of ready) sites.set(item.found.platform, (sites.get(item.found.platform) || 0) + 1);
+  // Counted by id: two sites may share a translated name (TikTok and Douyin, 抖音).
+  for (const item of ready) {
+    const id = item.found.platform_id || item.found.platform;
+    const seen = sites.get(id) || { name: item.found.platform, n: 0 };
+    seen.n += 1;
+    sites.set(id, seen);
+  }
   // Reading takes about 5 s a video on YouTube (156 s for 29, four at a
   // time: yt-dlp's own work, not the wait), so Download is not held: what
   // a row not read yet will get is said instead.
-  $("batch-sites").textContent = (sites.size === 1 ? [...sites.keys()][0]
-      : [...sites].map(([name, n]) => `${name} ${n}`).join(" · "))
+  $("batch-sites").textContent = (sites.size === 1 ? [...sites.values()][0].name
+      : [...sites.values()].map(({ name, n }) => `${name} ${n}`).join(" · "))
     + (titlesPending ? " · " + (list0 && list0.untitled
       ? tr("reading the part names… {done} of {total}", { done: ready.length - titlesPending, total: ready.length })
       : tr("reading the titles… {done} of {total}", { done: ready.length - titlesPending, total: ready.length })) : "")
@@ -6958,7 +6964,8 @@ function renderSites() {
     row.setAttribute("role", "row");
     const name = cell("span", "label site-name");
     // A site with no free logo (LinkedIn, Huya) gets its letter: the rows stay aligned.
-    const logo = brandLogo(SITE_LOGO[site.id] || site.id) || toolLogo("", site.name);
+    // The letter from the id: the shown name is translated ("[Hûýå]", 虎牙) (tier A, 2026-12-13).
+    const logo = brandLogo(SITE_LOGO[site.id] || site.id) || toolLogo("", site.id);
     name.classList.add("has-logo");
     name.insertAdjacentHTML("afterbegin", logo);
     name.append(cell("span", "", site.name));

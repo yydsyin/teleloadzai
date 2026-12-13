@@ -376,7 +376,7 @@ def changes() -> dict:
             out.append((key, "need", key in now["need"],
                         _NEED_SAID.get(now["need"].get(key), "No longer asks for a log-in.")))
     from .platforms import PLATFORMS, tool_name
-    names = {p.id: p.name for p in PLATFORMS}
+    names = {p.id: tr(p.name) for p in PLATFORMS}
     listed = []
     # Shown on its row when Sites opens, then marked seen by mark_seen (the
     # user, 2026-12-08: no box, no "new" tag).

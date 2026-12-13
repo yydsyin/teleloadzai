@@ -116,7 +116,10 @@ def fails_note(site: str, program: str) -> str:
     from .platforms import tool_name
     who = entry.get("who") or tool_name(program)
     return " ".join(filter(None, [
-        tr("{tool} failed on this site in our last check ({date}).", tool=who, date=entry["seen"]),
+        # The warning can be wrong: one failure, re-checked minutes later, makes it
+        # (the user, 2026-12-13) -- said to the user, in the same sentence (decision 44).
+        tr("{tool} failed on this site in our last check ({date}), but it may be a short problem.",
+           tool=who, date=entry["seen"]),
         tr(entry["next"]) if entry.get("next") else ""]))
 
 

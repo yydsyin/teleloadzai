@@ -351,7 +351,7 @@ def choices() -> list[dict]:
             continue
         seen = history.get(platform.id, {})
         state, latest = _sign(platform, dates, seen, now)
-        offered.append({"id": platform.id, "name": platform.name, "url": url,
+        offered.append({"id": platform.id, "name": tr(platform.name), "url": url,
                         "state": state, "since": seen.get("at", 0),
                         "ends": latest, "badge": platform.id in _BADGES,
                         # a log-in tried in the window, not proven (round 21)
@@ -639,7 +639,7 @@ def open_for(platform_id: str) -> dict:
             raise LoginError(tr("a log-in window is already open. Finish that one first"))
         if _shutting:
             raise LoginError(tr("{app} is closing"))
-        name = next((p.name for p in PLATFORMS if p.id == platform_id), platform_id)
+        name = next((tr(p.name) for p in PLATFORMS if p.id == platform_id), platform_id)
         _last_read.clear()              # never an earlier window's cookies
         _opening = True
     # A non-main thread after start(): pywebview then creates the window
