@@ -5,614 +5,613 @@
 > It is made by reading the code, so a line may still be a word nobody sees: check before translating.
 > `{…}` or `${…}` marks a value put in by the program (a name, a number).
 
-## `index.html` (604)
+## `index.html` (603)
 
 | Line | Text |
 |---|---|
-| 1084 | Close this message |
-| 1090 | Program updates |
-| 1094 | Update all |
-| 1104 | Paste a link |
-| 1108 | <input type="text" id="url" placeholder="https://… One link, or several" data-t-attr="placeholder" |
-| 1109 | autocomplete="off" spellcheck="false" aria-describedby="url-error"> |
-| 1120 | Close this card |
-| 1129 | This short link could not be opened. If the download fails, paste the full link. |
-| 1138 | Show the program's message |
-| 1168 | Locked sizes |
-| 1169 | About the quality |
-| 1185 | In the video |
-| 1186 | Separate file |
-| 1188 | Subtitle language |
-| 1199 | Program for this download |
-| 1199 | <span class="switch seg-track hidden" id="tool-pick" role="group" aria-label="Program for this download" data-t-attr="aria-label" |
-| 1220 | Install and continue |
-| 1238 | Choices for these videos |
-| 1239 | Same for all |
-| 1240 | Choose for each |
-| 1249 | Subtitles for these videos |
-| 1266 | Format for all these links |
-| 1277 | Best for each video |
-| 1284 | Change the folder for these downloads |
-| 1284 | Change… |
-| 1307 | Stop all |
-| 1308 | Retry failed |
-| 1309 | Clear finished |
-| 1310 | <button class="more-btn" type="button" aria-haspopup="menu" |
-| 1311 | More: the whole list |
-| 1311 | aria-expanded="false" aria-label="More: the whole list" data-t-attr="aria-label">⋯ |
-| 1311 | <span class="more-menu hidden" |
-| 1312 | Remove all |
-| 1322 | Continue them |
-| 1332 | <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" |
-| 1333 | stroke-linejoin="round" aria-hidden="true"> |
-| 1337 | Your downloads will appear here. |
-| 1354 | Paste a link above to start. A missing program is offered when needed. |
-| 1357 | Got it |
-| 1358 | Manage programs |
-| 1379 | Download folder |
-| 1383 | Browse… |
-| 1388 | Ask where to save each file |
-| 1396 | Read a link as soon as it is pasted |
-| 1397 | Off: the link waits until you press Continue. |
-| 1406 | Use a link I copied |
-| 1407 | When you come back to {app}. Only links are taken. |
-| 1416 | Tell me when a download ends |
-| 1417 | Only while you are in another window. |
-| 1423 | Downloads at the same time |
-| 1433 | Stop a live recording after |
-| 1436 | 15 minutes |
-| 1437 | 30 minutes |
-| 1438 | 1 hour |
-| 1439 | 2 hours |
-| 1440 | 4 hours |
-| 1441 | No limit |
-| 1458 | Use my log-ins for downloads |
-| 1460 | For videos that need a log-in. Kept on this PC only. |
-| 1463 | Off: your log-ins are not used. |
-| 1487 | Your log-ins and cookie file |
-| 1495 | What is a cookie? |
-| 1498 | keeps only the site you log in to, and gives it only to the download program. |
-| 1511 | Two ways to add a log-in |
-| 1514 | Log in on the site |
-| 1516 | Choose a site below |
-| 1519 | Import a cookie file |
-| 1520 | A cookies.txt from your browser |
-| 1521 | Choose my cookies.txt… |
-| 1528 | How to get a cookies.txt file |
-| 1530 | Install a "cookies.txt" add-on in your browser and export your cookies |
-| 1531 | (choose Netscape if it asks). Your file is never changed. |
-| 1533 | {app} keeps only the sites it downloads from. The rest is thrown away. |
-| 1542 | Forget them |
-| 1547 | Downloading a lot can get your account suspended. Use a second account. |
-| 1556 | Your sites |
-| 1556 | Loading… |
-| 1561 | Waiting for you |
-| 1564 | I have logged in |
-| 1575 | Stay logged in |
-| 1576 | Forget everything |
-| 1594 | No download running |
-| 1597 | Copy all |
-| 1598 | Save as file |
-| 1600 | Wrap lines |
-| 1606 | What the programs say |
-| 1610 | Its arguments |
-| 1611 | -F https://… |
-| 1614 | Runs in your download folder. |
-| 1616 | Basic commands |
-| 1619 | ← Back to the log |
-| 1633 | Installed programs |
-| 1636 | Check versions |
-| 1652 | Ask me first (recommended) |
-| 1661 | yt-dlp version |
-| 1664 | Preview gets fixes for broken sites sooner. |
-| 1668 | Stable (recommended) |
-| 1675 | Python is needed |
-| 1678 | Install Python |
-| 1679 | Download it myself |
-| 1680 | Check again |
-| 1694 | One window for the best video and audio download programs. |
-| 1695 | Free and open source (MIT licence). |
-| 1697 | Open on GitHub |
-| 1698 | Report a problem |
-| 1699 | Copy version |
-| 1704 | The programs {app} runs |
-| 1706 | Each belongs to its own authors. {app} only starts them. |
-| 1733 | [${out}${"·".repeat(Math.max(1, Math.round(letters * 0.4)))}] |
-| 1763 | [data-t], [data-t-attr] |
-| 1807 | {app} stopped answering. Close it and open it again. |
-| 1812 | {app} restarted. Reload this page (F5) to continue. |
-| 1816 | {app} gave an answer this page cannot read ({code}). Reload the page (F5). |
-| 1860 | {done} of {total} added, then {app} stopped answering. |
-| 1861 | Reload the page (F5) and paste the others again. |
-| 1969 | Try anyway |
-| 1969 | Download… |
-| 1989 | {reader} could not read the title. {tool} reads it when it downloads. |
-| 2006 | {site} refused this video, even with your {site} log-in. |
-| 2007 | No title found |
-| 2017 | {tool} is up to date. Try again in a few days. |
-| 2039 | You'll choose a folder: {tool} names the file. |
-| 2042 | The "Save as" window will suggest the name "{name}". |
-| 2044 | The file will be named "{name}". |
-| 2046 | {tool} names the file from the post's text, or "{name}" if it has none. |
-| 2049 | If {tool} can download it, it names the file itself. |
-| 2095 | More than the site's own sound only makes a bigger file. |
-| 2107 | Best · {tool} has no size choice |
-| 2170 | {name} (automatic) |
-| 2250 | Best · no smaller size to choose |
-| 2253 | Best · the sizes are not known before the download |
-| 2283 | You are logged in now: press “Read again” to read the link with your log-in. |
-| 2285 | If you can watch it on {site}, log in again here. |
-| 2290 | {site}'s cookies from the log-in window are saved, but {app} cannot check a log-in yet. Download uses them. |
-| 2302 | Or choose {tool} above: it works without a log-in. |
-| 2309 | Your visit to {site} is saved, but log-ins are switched off. |
-| 2310 | Your {site} log-in is saved, but log-ins are switched off. |
-| 2311 | Turn them on in the Sites page. |
-| 2317 | Tip: if {tool} is refused, open {site} once. No log-in needed. |
-| 2318 | Tip: if {tool} is refused, open {site} once with the button below. No log-in needed. |
-| 2330 | Logging in may let you download it. |
-| 2332 | {site} asks for an account. Logging in may help. |
-| 2334 | {tool} needs you to be logged in to {site}. |
-| 2345 | Videos work without a log-in. Photos and stories need gallery-dl and your Instagram log-in. |
-| 2359 | Using {chosen}: {usual}, the usual program for {site}, needs you to be logged in to {site}, and log-ins are switched off in the Sites page. |
-| 2360 | Using {chosen}: {usual}, the usual program for {site}, needs you to be logged in to {site}. |
-| 2409 | Chosen for the MP3: {tool} makes none. |
-| 2410 | Chosen for the subtitles: {tool} makes none. |
-| 2411 | {tool} makes no MP3. |
-| 2424 | To try {tool}, choose it above. |
-| 2440 | Opening {site} works only in the {app} window, not in a browser tab. |
-| 2441 | Logging in works only in the {app} window, not in a browser tab. |
-| 2457 | Log in again |
-| 2458 | Open {site} once |
-| 2470 | {tool} ({size}) |
-| 2471 | {size} MB |
-| 2472 | It also needs Python. |
-| 2475 | {site} needs {tool}, not installed yet. |
-| 2476 | {tool} comes with it. |
-| 2477 | {tool} is not installed yet. Every download needs it. |
-| 2480 | Install {first} and {second} and continue |
-| 2481 | Install {first} and continue |
-| 2575 | tip-icon icon-warn |
-| 2595 | {n} kbps |
-| 2637 | <option value="${v}" disabled>\u{1F512}︎ ${qualityLabel(v)}</option> |
-| 2638 | <option value="${v}">${qualityLabel(v)}</option> |
-| 2712 | ${text} ${Math.round((Date.now() - started) / 1000)} s |
-| 2777 | That is not a link. Paste a video address (https://…). |
-| 2800 | Reading… |
-| 2820 | {app} does not download {site}. |
-| 2941 | Ready to download |
-| 2943 | No preview for {site} links: {tool} reads it when it downloads. |
-| 2952 | Reading the title |
-| 2959 | {tool} is reading the post. This takes about 20 seconds… |
-| 2960 | Reading the site… |
-| 2960 | Reading {site}… |
-| 3001 | Your saved {site} log-in has passed its date: logging in again may help. |
-| 3003 | {app} got no answer while reading the title. |
-| 3004 | {tool} could not read this link. |
-| 3101 | {tool} is already the newest version. |
-| 3106 | {app} could not check for a newer {tool}. |
-| 3117 | Or try {tool}. |
-| 3127 | <b>${escapeHtml(tr("{app} does not know this error."))}</b> |
-| 3131 | {tool} is up to date. Its test version may help. |
-| 3133 | Try updating {tool} first. |
-| 3134 | If this link needs an account, logging in may help. |
-| 3218 | <button class="ghost tiny" data-reread="${job.id}">${tr("Read the link again")}</button> |
-| 3219 | <button class="ghost tiny" ${first[1]}</button> |
-| 3221 | <button type="button" role="menuitem" ${inner}</button> |
-| 3250 | [the rest hidden] |
-| 3259 | ${job.quality} kbps |
-| 3264 | ${job.error_from_tool ? tool : APP_NAME} said: |
-| 3329 | {n} file |
-| 3329 | {n} files |
-| 3334 | Already in your folder |
-| 3342 | Stopped. {step}… |
-| 3348 | Waiting: its program updates first |
-| 3359 | Recording live, no time limit |
-| 3363 | {time} of {minutes} min |
-| 3364 | Recording live |
-| 3387 | Starting the download… |
-| 3387 | Working… |
-| 3394 | {time} left |
-| 3398 | Downloading the picture |
-| 3398 | Downloading the sound |
-| 3408 | {size} KB |
-| 3410 | {size} GB |
-| 3430 | {size} so far |
-| 3440 | {m} min {s} s |
-| 3456 | ${Math.min(percent, 100)}% |
-| 3472 | Gone: moved or deleted. |
-| 3473 | Done, in your folder. |
-| 3484 | In your folder |
-| 3485 | Not downloaded |
-| 3506 | <span class="imark" aria-hidden="true"></span><span class="iname"></span><span class="istate"></span> |
-| 3526 | {done} of {total} done |
-| 3527 | {n} failed |
-| 3528 | {n} file so far |
-| 3528 | {n} files so far |
-| 3545 | Download the whole post again |
-| 3545 | Download again |
-| 3560 | job state- |
-| 3585 | <span class="mark bad" aria-hidden="true">✕</span> |
-| 3586 | <span class="mark ok" aria-hidden="true">✓</span> |
-| 3587 | <span class="mark run" aria-hidden="true"></span> |
-| 3588 | <span class="mark wait" aria-hidden="true"></span> |
-| 3589 | <span class="mark gone" aria-hidden="true">–</span> |
-| 3595 | <button type="button" role="menuitem" data-reread="${job.id}">${tr("Read the link again")}</button> |
-| 3596 | <button type="button" role="menuitem" data-dismiss="${job.id}">${tr("Remove from list")}</button> |
-| 3600 | <button type="button" role="menuitem" data-reveal="${job.id}">${tr("Show in folder")}</button> |
-| 3603 | <button type="button" role="menuitem" data-again="${job.id}">${againWords(job)}</button> |
-| 3612 | <button type="button" role="menuitem" data-open="${job.id}">${tr("Open")}</button> |
-| 3614 | <button type="button" role="menuitem" data-retry="${job.id}">${tr("Record again")}</button> |
-| 3617 | <span class="more-gap"></span> |
-| 3621 | sr-only job-state |
-| 3623 | <span class="done-at gone" aria-hidden="true">${tr("Gone · moved or deleted")}</span> |
-| 3627 | <button class="ghost tiny" data-open="${job.id}">${tr("Open")}</button> |
-| 3628 | <button class="ghost tiny" data-force="${job.id}">${againWords(job)}</button> |
-| 3630 | <button class="ghost tiny" data-retry="${job.id}">${job.interrupted ? tr("Continue") : tr("Download again")}</button> |
-| 3631 | <button class="ghost tiny cancel">${tr("Stop")}</button> |
-| 3639 | <div class="err"></div> |
-| 3640 | hint warn-text |
-| 3641 | Running without your log-in: {why}. |
-| 3643 | <div class="hint job-note" style="margin-top:6px"></div> |
-| 3644 | <div class="hint skip-why" style="margin-top:4px"></div> |
-| 3649 | {app} was closed during this download. |
-| 3650 | Continue starts a new recording. |
-| 3654 | ghost tiny |
-| 3654 | Show in folder |
-| 3656 | <div class="hint group-from hidden"></div> |
-| 3659 | hint fail-note |
-| 3660 | {n} unfinished piece of this download is still in your folder. |
-| 3661 | {n} unfinished pieces of this download are still in your folder. |
-| 3665 | report-copy report-issue hidden |
-| 3685 | {name} and {n} more |
-| 3696 | original files |
-| 3697 | original file |
-| 3746 | Report copied. |
-| 3747 | Could not copy the report. Select its text instead. |
-| 3764 | Opens {tool}'s issues on GitHub (the form is in {language}). |
-| 3765 | Opens {tool}'s issues on GitHub. |
-| 3768 | If it fails there too, report it in your own words; if not, use Report a problem on About. |
-| 3769 | The problem may also be ours: Report a problem is on About. |
-| 3770 | Report to {tool} on GitHub |
-| 3786 | Saved before it stopped: {name}. |
-| 3787 | Saved before it stopped: {n} files, {name} first. |
-| 3789 | Saved before it failed: {name}. |
-| 3790 | Saved before it failed: {n} files, {name} first. |
-| 3849 | Replace the post's files? Click again |
-| 3849 | Replace the file? Click again |
-| 3950 | {n} video |
-| 3950 | {n} videos |
-| 3951 | {n} done |
-| 4029 | more-menu hidden |
-| 4070 | {name}: nothing was downloaded. |
-| 4070 | {name}: download finished. |
-| 4071 | {name}: download failed. |
-| 4134 | Downloads ({n}) |
-| 4139 | Stop all ({n}) |
-| 4248 | {n} download did not finish when {app} closed. |
-| 4249 | {n} downloads did not finish when {app} closed. |
-| 4250 | Continue it |
-| 4262 | Removed from the list. {n} unfinished piece of it stays in {folder}: you can delete it there. |
-| 4263 | Removed from the list. {n} unfinished pieces stay in {folder}: you can delete them there. |
-| 4264 | Removed from the list. {n} unfinished piece of it stays in your folders: you can delete it there. |
-| 4265 | Removed from the list. {n} unfinished pieces stay in your folders: you can delete them there. |
-| 4303 | {done} of {total} started again, then {app} stopped answering. |
-| 4304 | Reload the page (F5) and press the button again. |
-| 4316 | {n} download continues. |
-| 4316 | {n} downloads continue. |
-| 4319 | {done} of {total} downloads continue. |
-| 4329 | None of these downloads can be retried now: each failed row says why. |
-| 4338 | {n} download started again. |
-| 4338 | {n} downloads started again. |
-| 4341 | {done} of {total} downloads started again. |
-| 4365 | version not known |
-| 4375 | <span class="badge">${escapeHtml(tr("always needed"))}</span> |
-| 4376 | <span class="badge alert">${escapeHtml(tr("installed elsewhere"))}</span> |
-| 4377 | <span class="badge new">${escapeHtml(tr("update"))}</span> |
-| 4387 | <span class="badge ${missing ? "alert" : ""}">${escapeHtml(tr("needs {program}", { program: need + least }))}</span> |
-| 4394 | <span class="small">${escapeHtml(tr("working…"))}</span> |
-| 4395 | <button class="tiny" data-install="${tool.id}">${escapeHtml(tr("Install"))}</button> |
-| 4401 | ${escapeHtml(tool.channel_change ? tr( |
-| 4403 | Switch to Preview |
-| 4403 | Switch to Stable |
-| 4405 | <button class="ghost tiny" data-remove="${tool.id}" aria-label="${escapeHtml(tr("Remove {tool}", { tool: tool.name }))}">${escapeHtml(tr("Remove"))}</button> |
-| 4411 | not installed |
-| 4421 | width:${progress.percent \|\| 0}% |
-| 4431 | Python is needed for this program. See below. |
-| 4453 | Remove {tool}? Click again |
-| 4460 | {tool} is running in the Console, so it was not removed. Remove it when the command ends. |
-| 4462 | {tool} is being installed or updated, so it was not removed. Remove it when that ends. |
-| 4463 | {tool} is downloading now, so it was not removed. Remove it when its downloads end. |
-| 4465 | {tool} could not be removed completely. Close any download that uses it, then try again. |
-| 4479 | {names} is a Python program. |
-| 4479 | {names} are Python programs. |
-| 4484 | Python is not on this PC. Windows can install it for you. |
-| 4485 | Python is not on this PC. Install it from python.org. |
-| 4507 | No program is installed yet. Programs lists them all. |
-| 4508 | The programs list could not be loaded. Open this page again to try. |
-| 4524 | noopener noreferrer |
-| 4525 | ${text} ↗ |
-| 4539 | {tool} licence: {licence}, opens in your browser |
-| 4545 | {tool}'s own page, opens in your browser |
-| 4566 | Version copied. |
-| 4566 | Version copied, without the programs' versions: their list is still loading. |
-| 4567 | Could not copy the version. |
-| 4577 | no list in the answer |
-| 4588 | The programs list could not be refreshed: the last one is shown. |
-| 4650 | {app} restarted. Reload this page (F5) |
-| 4654 | {app} did not answer |
-| 4658 | it did not start |
-| 4696 | {tool} → Preview version |
-| 4697 | {tool} → Stable version |
-| 4725 | Update all ({n}) |
-| 4728 | {n} update ready |
-| 4728 | {n} updates ready |
-| 4738 | Updating {list}… |
-| 4738 | ${toolName(id)} (${p.stage \|\| tr("starting")}) |
-| 4739 | Updates ready: {list}. |
-| 4755 | {tool} needs Python, which is not on this PC. See the Programs page. |
-| 4758 | unknown error |
-| 4759 | The update of {tool} did not finish: {why}. |
-| 4760 | The install of {tool} did not finish: {why}. |
-| 4761 | The update did not change {tool}: {version} is kept. |
-| 4762 | {tool} installed: {version}. |
-| 4763 | {tool} installed. |
-| 4765 | {tool} now uses its Preview version ({version}). |
-| 4766 | {tool} now uses its Stable version ({version}). |
-| 4767 | {tool} updated: {before} → {after}. |
-| 4820 | Not updated: {list}. |
-| 4847 | Update failed. Try again |
-| 4848 | The update of {tool} could not be followed. Look at Programs. |
-| 4857 | The update of {tool} gave no answer after 30 minutes. |
-| 4864 | Retrying… |
-| 4908 | Try a newer test version |
-| 4917 | Switching yt-dlp to its Preview version… To go back later, open Programs. |
-| 4924 | <div class="hint fail-note">${escapeHtml(tr("TikTokDownloader's author no longer maintains the part that signs Douyin's requests (its own README, 2026). If Douyin changed it, an update will not fix this."))}</div> |
-| 4929 | A newer version is offered; nothing changes without you. |
-| 4930 | Programs update when {app} starts; a failed download updates its program and tries once more. |
-| 4931 | {app} only shows which programs have a newer version. |
-| 4942 | Saved: updates · {choice}. |
-| 4951 | Saved: yt-dlp will use its Preview version. Press “Switch to Preview” to change it now. |
-| 4952 | Saved: yt-dlp will use its Stable version. |
-| 4973 | Asking GitHub… |
-| 4978 | New versions could not be checked: {why}. The versions shown are from the last check. Try again later. |
-| 4991 | Windows is still installing Python. Check again once its window has closed. |
-| 4994 | Checking… |
-| 4997 | {app} did not answer: Python was not checked. Try again. |
-| 5002 | Python found. |
-| 5003 | Windows installed Python: close and open {app} so it can use it. |
-| 5004 | Still not found. |
-| 5014 | Windows is installing Python. Answer its window if it asks. This can take minutes… |
-| 5019 | Python installed. |
-| 5021 | Not installed: {why}. You may need to restart {app}. |
-| 5023 | {app} did not answer, so it is not known whether Python was installed. Press “Check again”. |
-| 5093 | ── ${line.text} ── |
-| 5140 | Your {tool} command is running |
-| 5140 | Your command is running |
-| 5142 | 1 download: {title} ({tool}) |
-| 5159 | The Console's program list could not be loaded. Open the Console again. |
-| 5167 | No program installed |
-| 5181 | No examples yet. --help lists its options. |
-| 5182 | Install a program on Programs first. |
-| 5198 | Put in box |
-| 5199 | Put {command} in the box |
-| 5225 | {app} did not answer. Restart {app}. |
-| 5254 | (max-width: 1100px) |
-| 5258 | Clear all? Click again |
-| 5263 | {app} did not answer, so the Console was not cleared. Restart {app}. |
-| 5272 | Nothing to copy yet. |
-| 5273 | Could not copy the console. |
-| 5274 | Console copied. |
-| 5279 | {app} did not answer, so nothing was saved. Restart {app}. |
-| 5364 | Updating… |
-| 5372 | The update did not finish: {why}. |
-| 5373 | The update did not finish: no answer after 30 minutes. |
-| 5382 | Installing… this can take a moment. |
-| 5386 | The install could not be started. Try again. |
-| 5393 | This program needs Python: see Programs. |
-| 5418 | Read again |
-| 5464 | No link in what you copied. |
-| 5473 | Your copied link is in the box. Press Continue. |
-| 5474 | Your {n} copied links are in the box. Press Continue. |
-| 5481 | Using the link you copied. |
-| 5481 | Using the {n} links you copied. |
-| 5498 | Click to close |
-| 5589 | Waiting for the title… |
-| 5599 | Download not started: a new link was pasted. Press Download again for it. |
-| 5626 | Choose a folder: {tool} names the file… |
-| 5632 | Choose where to save it… |
-| 5661 | Added to Downloads. |
-| 5692 | Videos not read yet come at their best size, without subtitles. |
-| 5693 | Videos not read yet come at their best size. |
-| 5694 | Videos not read yet come without subtitles. |
-| 5772 | All · {done} of {total} ticked |
-| 5824 | title not read |
-| 5906 | Not this video |
-| 5931 | no subtitles |
-| 5931 | not read: no subtitles chosen |
-| 5982 | {app} stopped answering |
-| 5991 | {title} · {n} video |
-| 5991 | {title} · {n} videos |
-| 6054 | {tool} is not installed. Paste this link alone to install it. |
-| 6055 | its program is not installed. Paste this link alone to install it. |
-| 6072 | no program here makes an MP3 of it. |
-| 6107 | {link}: the same video as link {n}. |
-| 6132 | not read: {app} stopped answering |
-| 6179 | {n} links left out: {max} at most at once. Paste the rest after. |
-| 6181 | {n} link was given twice: added once. |
-| 6181 | {n} links were given twice: added once. |
-| 6186 | {n} videos left out: {max} at most when choosing for each video. |
-| 6187 | “Same for all” takes the whole playlist. |
-| 6192 | {n} videos, one row each: the list may be slow. |
-| 6207 | {n} part |
-| 6207 | {n} parts |
-| 6209 | {n} link |
-| 6209 | {n} links |
-| 6232 | Using {used}: {usual} needs a log-in |
-| 6233 | Using {used}: {usual} is not installed |
-| 6234 | Chosen for the MP3: {tools} makes none |
-| 6234 | Chosen for the MP3: {tools} make none |
-| 6267 | short link could not be opened |
-| 6276 | …and {n} more videos |
-| 6277 | …and {n} more videos (not ticked) |
-| 6298 | “{text}”: not a link. |
-| 6299 | FFmpeg is missing. Paste one link alone to install it. |
-| 6304 | Not added: |
-| 6324 | <option value="${v}">${v === "best" ? tr("Best") : escapeHtml(tr("{n} kbps", { n: v }))}</option> |
-| 6336 | Each video asks where to save it |
-| 6382 | Choose the folder for these downloads… |
-| 6428 | Adding {done} of {total}… |
-| 6454 | {n} link was left out: paste it again. |
-| 6454 | {n} links were left out: paste them again. |
-| 6458 | {n} part of the video added, one row each. |
-| 6458 | {n} parts of the video added, one row each. |
-| 6459 | {n} video of the playlist added, one row each. |
-| 6459 | {n} videos of the playlist added, one row each. |
-| 6460 | {n} download added. |
-| 6460 | {n} downloads added. |
-| 6479 | {n} link left out is back in the box: press Read to add it. |
-| 6480 | {n} links left out are back in the box: press Read to add them. |
-| 6504 | Choosing {done} of {total}… |
-| 6508 | Choose the folder for “{name}”: {tool} names the file… |
-| 6509 | Choose where to save “{name}”… |
-| 6561 | Stop {n} download? Click again |
-| 6561 | Stop {n} downloads? Click again |
-| 6564 | {n} download stopped. |
-| 6564 | {n} downloads stopped. |
-| 6574 | Remove {n}? Click again |
-| 6595 | Folder saved. |
-| 6596 | It does not exist yet: it will be made at the first download. |
-| 6598 | But a file has that name: downloads will fail until you choose another folder. |
-| 6599 | But its drive is not connected: downloads will fail until it is. |
-| 6600 | But Windows does not let {app} write in it: downloads will fail until you choose another folder. |
-| 6601 | The {n} download already in the list keeps the old folder. |
-| 6601 | The {n} downloads already in the list keep the old folder. |
-| 6607 | Choose a folder… |
-| 6623 | Saving the folder… |
-| 6629 | {app} did not answer: the folder may not be saved. Restart {app}. |
-| 6635 | A download folder is needed: the folder before was kept. |
-| 6645 | Saved: {n} download at the same time. |
-| 6645 | Saved: {n} downloads at the same time. |
-| 6650 | Saved: live recordings have no limit. |
-| 6651 | Saved: live recordings stop after {time}. |
-| 6657 | Saved: a message when a download ends. |
-| 6658 | Saved: no message. |
-| 6664 | Saved: a pasted link is read at once. |
-| 6665 | Saved: a pasted link waits for Continue. |
-| 6670 | Saved: copied links are used when you come back. |
-| 6671 | Saved: copied links are left alone. |
-| 6681 | Saved: Windows will ask where to save each file. |
-| 6682 | Saved: files go to your Download folder without asking. |
-| 6701 | Import a cookie file… |
-| 6721 | None saved |
-| 6722 | Not usable: import a new file |
-| 6723 | {n} cookie |
-| 6723 | {n} cookies |
-| 6724 | {n} site |
-| 6724 | {n} sites |
-| 6726 | off · none saved |
-| 6735 | not usable |
-| 6737 | <span class="warn-text">⚠️ ${escapeHtml(state.broken)}</span> |
-| 6741 | off · paused |
-| 6748 | {n} of them has already expired. |
-| 6748 | {n} of them have already expired. |
-| 6751 | {cookies}, for {n} site. |
-| 6751 | {cookies}, for {n} sites. |
-| 6753 | <b>${escapeHtml(tr_n(state.total, "{n} cookie", "{n} cookies"))}</b> |
-| 6772 | Cannot log in here: {why}. |
-| 6800 | The sign list could not be renewed ({why}). The last one is used, from {date}. |
-| 6801 | The sign list could not be renewed ({why}). The last one is used. |
-| 6870 | {n} sign changed |
-| 6870 | {n} signs changed |
-| 6881 | M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z |
-| 6881 | M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z |
-| 6881 | M18.315 12.264c2.33 0 4.218 1.88 4.218 4.2V19.8c0 2.32-1.888 4.2-4.218 4.2h-6.202a4.218 4.218 0 0 1-4.023-2.938l-3.676 1.833a2.04 2.04 0 0 1-2.731-.903 2.015 2.015 0 0 1-.216-.907v-5.94a2.03 2.03 0 0 1 2.035-2.024 2.044 2.044 0 0 1 .919.218l3.673 1.85a4.218 4.218 0 0 1 4.02-2.925zm-.062 2.162h-6.078c-1.153 0-2.09.921-2.108 2.065v3.247c0 1.148.925 2.081 2.073 2.1h6.113c1.153 0 2.09-.922 2.109-2.065v-3.247a2.104 2.104 0 0 0-2.074-2.1zM4.18 15.72a.554.554 0 0 0-.555.542v3.734a.556.556 0 0 0 .798.496l.01-.004 3.463-1.756V17.51l-3.467-1.73a.557.557 0 0 0-.249-.06zM9.28 0a5.667 5.667 0 0 1 4.98 2.965 4.921 4.921 0 0 1 3.36-1.317c2.714 0 4.913 2.177 4.913 4.863 0 2.686-2.2 4.863-4.912 4.863a4.921 4.921 0 0 1-3.996-2.034 5.651 5.651 0 0 1-4.345 2.034c-3.131 0-5.67-2.546-5.67-5.687C3.61 2.546 6.149 0 9.28 0Zm8.34 3.926c-1.441 0-2.61 1.157-2.61 2.585s1.169 2.585 2.61 2.585c1.443 0 2.612-1.157 2.612-2.585s-1.169-2.585-2.611-2.585zM9.28 2.287a3.395 3.395 0 0 0-3.39 3.4c0 1.877 1.518 3.4 3.39 3.4a3.395 3.395 0 0 0 3.39-3.4c0-1.878-1.518-3.4-3.39-3.4z |
-| 6881 | M22.405 9.879c.002.016.01.02.07.019h.725a.797.797 0 0 0 .78-.972.794.794 0 0 0-.884-.618.795.795 0 0 0-.692.794c0 .101-.002.666.001.777zm-11.509 4.808c-.203.001-1.353.004-1.685.003a2.528 2.528 0 0 1-.766-.126.025.025 0 0 0-.03.014L7.7 16.127a.025.025 0 0 0 .01.032c.111.06.336.124.495.124.66.01 1.32.002 1.981 0 .01 0 .02-.006.023-.015l.712-1.545a.025.025 0 0 0-.024-.036zM.477 9.91c-.071 0-.076.002-.076.01a.834.834 0 0 0-.01.08c-.027.397-.038.495-.234 3.06-.012.24-.034.389-.135.607-.026.057-.033.042.003.112.046.092.681 1.523.787 1.74.008.015.011.02.017.02.008 0 .033-.026.047-.044.147-.187.268-.391.371-.606.306-.635.44-1.325.486-1.706.014-.11.021-.22.03-.33l.204-2.616.022-.293c.003-.029 0-.033-.03-.034zm7.203 3.757a1.427 1.427 0 0 1-.135-.607c-.004-.084-.031-.39-.235-3.06a.443.443 0 0 0-.01-.082c-.004-.011-.052-.008-.076-.008h-1.48c-.03.001-.034.005-.03.034l.021.293c.076.982.153 1.964.233 2.946.05.4.186 1.085.487 1.706.103.215.223.419.37.606.015.018.037.051.048.049.02-.003.742-1.642.804-1.765.036-.07.03-.055.003-.112zm3.861-.913h-.872a.126.126 0 0 1-.116-.178l1.178-2.625a.025.025 0 0 0-.023-.035l-1.318-.003a.148.148 0 0 1-.135-.21l.876-1.954a.025.025 0 0 0-.023-.035h-1.56c-.01 0-.02.006-.024.015l-.926 2.068c-.085.169-.314.634-.399.938a.534.534 0 0 0-.02.191.46.46 0 0 0 .23.378.981.981 0 0 0 .46.119h.59c.041 0-.688 1.482-.834 1.972a.53.53 0 0 0-.023.172.465.465 0 0 0 .23.398c.15.092.342.12.475.12l1.66-.001c.01 0 .02-.006.023-.015l.575-1.28a.025.025 0 0 0-.024-.035zm-6.93-4.937H3.1a.032.032 0 0 0-.034.033c0 1.048-.01 2.795-.01 6.829 0 .288-.269.262-.28.262h-.74c-.04.001-.044.004-.04.047.001.037.465 1.064.555 1.263.01.02.03.033.051.033.157.003.767.009.938-.014.153-.02.3-.06.438-.132.3-.156.49-.419.595-.765.052-.172.075-.353.075-.533.002-2.33 0-4.66-.007-6.991a.032.032 0 0 0-.032-.032zm11.784 6.896c0-.014-.01-.021-.024-.022h-1.465c-.048-.001-.049-.002-.05-.049v-4.66c0-.072-.005-.07.07-.07h.863c.08 0 .075.004.075-.074V8.393c0-.082.006-.076-.08-.076h-3.5c-.064 0-.075-.006-.075.073v1.445c0 .083-.006.077.08.077h.854c.075 0 .07-.004.07.07v4.624c0 .095.008.084-.085.084-.37 0-1.11-.002-1.304 0-.048.001-.06.03-.06.03l-.697 1.519s-.014.025-.008.036c.006.01.013.008.058.008 1.748.003 3.495.002 5.243.002.03-.001.034-.006.035-.033v-1.539zm4.177-3.43c0 .013-.007.023-.02.024-.346.006-.692.004-1.037.004-.014-.002-.022-.01-.022-.024-.005-.434-.007-.869-.01-1.303 0-.072-.006-.071.07-.07l.733-.003c.041 0 .081.002.12.015.093.025.16.107.165.204.006.431.002 1.153.001 1.153zm2.67.244a1.953 1.953 0 0 0-.883-.222h-.18c-.04-.001-.04-.003-.042-.04V10.21c0-.132-.007-.263-.025-.394a1.823 1.823 0 0 0-.153-.53 1.533 1.533 0 0 0-.677-.71 2.167 2.167 0 0 0-1-.258c-.153-.003-.567 0-.72 0-.07 0-.068.004-.068-.065V7.76c0-.031-.01-.041-.046-.039H17.93s-.016 0-.023.007c-.006.006-.008.012-.008.023v.546c-.008.036-.057.015-.082.022h-.95c-.022.002-.028.008-.03.032v1.481c0 .09-.004.082.082.082h.913c.082 0 .072.128.072.128V11.19s.003.117-.06.117h-1.482c-.068 0-.06.082-.06.082v1.445s-.01.068.064.068h1.457c.082 0 .076-.006.076.079v3.225c0 .088-.007.081.082.081h1.43c.09 0 .082.007.082-.08v-3.27c0-.029.006-.035.033-.035l2.323-.003c.098 0 .191.02.28.061a.46.46 0 0 1 .274.407c.008.395.003.79.003 1.185 0 .259-.107.367-.33.367h-1.218c-.023.002-.029.008-.028.033.184.437.374.871.57 1.303a.045.045 0 0 0 .04.026c.17.005.34.002.51.003.15-.002.517.004.666-.01a2.03 2.03 0 0 0 .408-.075c.59-.18.975-.698.976-1.313v-1.981c0-.128-.01-.254-.034-.38 0 .078-.029-.641-.724-.998z |
-| 6881 | M10.098 20.323c-3.977.391-7.414-1.406-7.672-4.02-.259-2.609 2.759-5.047 6.74-5.441 3.979-.394 7.413 1.404 7.671 4.018.259 2.6-2.759 5.049-6.737 5.439l-.002.004zM9.05 17.219c-.384.616-1.208.884-1.829.602-.612-.279-.793-.991-.406-1.593.379-.595 1.176-.861 1.793-.601.622.263.82.972.442 1.592zm1.27-1.627c-.141.237-.449.353-.689.253-.236-.09-.313-.361-.177-.586.138-.227.436-.346.672-.24.239.09.315.36.18.601l.014-.028zm.176-2.719c-1.893-.493-4.033.45-4.857 2.118-.836 1.704-.026 3.591 1.886 4.21 1.983.64 4.318-.341 5.132-2.179.8-1.793-.201-3.642-2.161-4.149zm7.563-1.224c-.346-.105-.57-.18-.405-.615.375-.977.42-1.804 0-2.404-.781-1.112-2.915-1.053-5.364-.03 0 0-.766.331-.571-.271.376-1.217.315-2.224-.27-2.809-1.338-1.337-4.869.045-7.888 3.08C1.309 10.87 0 13.273 0 15.348c0 3.981 5.099 6.395 10.086 6.395 6.536 0 10.888-3.801 10.888-6.82 0-1.822-1.547-2.854-2.915-3.284v.01zm1.908-5.092c-.766-.856-1.908-1.187-2.96-.962-.436.09-.706.511-.616.932.09.42.511.691.932.602.511-.105 1.067.044 1.442.465.376.421.466.977.316 1.473-.136.406.089.856.51.992.405.119.857-.105.992-.512.33-1.021.12-2.178-.646-3.035l.03.045zm2.418-2.195c-1.576-1.757-3.905-2.419-6.054-1.968-.496.104-.812.587-.706 1.081.104.496.586.813 1.082.707 1.532-.331 3.185.15 4.296 1.383 1.112 1.246 1.429 2.943.947 4.416-.165.48.106 1.007.586 1.157.479.165.991-.104 1.157-.586.675-2.088.241-4.478-1.338-6.235l.03.045z |
-| 6881 | M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z |
-| 6881 | M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z |
-| 6881 | M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z |
-| 6881 | M21.823 7.327a11.928 11.928 0 0 0-2.606-3.814 12.126 12.126 0 0 0-3.866-2.57A12.246 12.246 0 0 0 10.617 0H1.831a.602.602 0 0 0-.609.603v3.764c0 .162.064.312.179.426l4.164 4.123a.612.612 0 0 0 .439.177h4.56c.806 0 1.56.313 2.125.88.557.559.856 1.296.843 2.075-.029 1.571-1.343 2.849-2.931 2.849h-6.74a.613.613 0 0 0-.432.176.619.619 0 0 0-.178.427v3.764c0 .162.063.312.178.427l4.139 4.099a.647.647 0 0 0 .476.21h2.572a12.276 12.276 0 0 0 4.733-.945 12.145 12.145 0 0 0 3.866-2.571 11.959 11.959 0 0 0 2.607-3.813c.633-1.479.956-3.051.956-4.67 0-1.619-.321-3.19-.956-4.669l.001-.005ZM2.441 4.118V1.982l2.945 2.755.001 2.297-2.946-2.916Zm4.975 17.813-2.945-2.917v-2.137l2.945 2.755v2.299Zm-2.004-5.832h5.19c2.248 0 4.107-1.807 4.147-4.03a4.027 4.027 0 0 0-1.192-2.937 4.203 4.203 0 0 0-2.996-1.239H6.606V5.216h3.996c1.831 0 3.553.706 4.849 1.986a6.724 6.724 0 0 1-.152 9.736 6.875 6.875 0 0 1-4.697 1.84H8.275L5.412 16.1v-.001Zm15.289.1a10.753 10.753 0 0 1-2.345 3.431 10.91 10.91 0 0 1-3.48 2.314 11.018 11.018 0 0 1-4.26.847H8.633v-2.814h1.916c2.145 0 4.161-.802 5.675-2.254a7.88 7.88 0 0 0 2.451-5.728c0-2.177-.87-4.21-2.451-5.728-1.514-1.454-3.528-2.254-5.675-2.254h-4.16L3.383 1.202h7.234c1.479 0 2.911.285 4.259.847a10.957 10.957 0 0 1 3.48 2.313 10.769 10.769 0 0 1 2.345 3.432c.571 1.33.86 2.743.86 4.202 0 1.46-.289 2.873-.86 4.203Z |
-| 6881 | M14.4528 13.5458c.8064-.6542.9297-1.8381.2756-2.6445a1.8802 1.8802 0 0 0-.2756-.2756 21.2127 21.2127 0 0 0-4.3121-2.776c-1.066-.51-2.256.2-2.4261 1.414a23.5226 23.5226 0 0 0-.14 5.5021c.116 1.23 1.292 1.964 2.372 1.492a19.6285 19.6285 0 0 0 4.5062-2.704v-.008zm6.9322-5.4002c2.0335 2.228 2.0396 5.637.014 7.8723A26.1487 26.1487 0 0 1 8.2946 23.846c-2.6848.6713-5.4168-.914-6.1662-3.5781-1.524-5.2002-1.3-11.0803.17-16.3045.772-2.744 3.3521-4.4661 6.0102-3.832 4.9242 1.174 9.5443 4.196 13.0764 8.0121v.002z |
-| 6881 | M11.965 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12 12 12 0 0 0-3.209-8.167 7.272 7.272 0 0 1-.799 3.218c-.548.957-2.281 2.77-3.264 3.699a.723.723 0 0 0 .056 1.104c.996.74 2.658 2.151 2.788 3.422.176 1.835 1.6 4.02 1.675 4.159a.67.67 0 0 1-.105.327 12.067 12.067 0 0 1-2.03 1.898 2.435 2.435 0 0 1-.807.126c-1.944-.04-1.526-1.866-1.712-2.905s-.78-3.085-2.716-2.788c0 0 .484 4.243-1.489 5.546s-5.843 2.27-6.55-.408 2.46-2.384 2.684-2.384c.223 0 2.233-.632 1.267-2.53-.967-1.898-2.01-3.5-2.01-3.5a11.37 11.37 0 0 0-2.735 1.285 5.42 5.42 0 0 0-1.061.82c-1.065 1.104-2.19 1.713-2.954 1.358a1.368 1.368 0 0 1-.32-.221A11.926 11.926 0 0 1 .1 13.503c.43-.641 2.082-2.038 3.696-2.906 1.304-.702 2.737-.988 3.118-1.355-.671-2.235-1.882-5.703.832-7.33C9.881.634 12.69-.142 13.77 2.958c1.08 3.1.802 3.796 1.267 3.796.465 0 1.608.223 2.09-1.75.356-1.445.574-2.685 1.379-3.087A12 12 0 0 0 12 0a12 12 0 0 0-.035 0zm-.498 2.125c-.353-.019-.78.05-1.303.224 0 0-1.895.52-1.749 2.53.13 1.777 1.08 2.753 3.053 2.01 1.972-.737 2.31-1.264 1.824-2.753-.364-1.117-.765-1.956-1.825-2.011zm.48.726a.249.249 0 0 1 .183.07 1.58 1.58 0 0 1 .232.346.253.253 0 0 1-.197.37.253.253 0 0 1-.233-.131 1.559 1.559 0 0 0-.148-.232.256.256 0 0 1 0-.353.249.249 0 0 1 .163-.07zm3.529.152a.22.22 0 0 1 .192.103.22.22 0 0 1-.07.305.22.22 0 1 1-.122-.408zM12.609 4.27a.253.253 0 0 1 .227.133 1.5 1.5 0 0 1 .102.982.253.253 0 0 1-.246.205h-.049a.253.253 0 0 1-.2-.295 1.013 1.013 0 0 0-.071-.697.253.253 0 0 1 .237-.328zm-8.035.552a.12.12 0 0 1 .029.003.12.12 0 1 1-.147.091.12.12 0 0 1 .118-.094zm15.77 3.419.273.539.593.12-.539.275-.123.592-.272-.539-.592-.123.538-.272zm-17.767.535a.22.22 0 0 1 .193.104.22.22 0 0 1-.07.304.22.22 0 1 1-.123-.408zm16.004 2.79a.258.258 0 0 1 .062.007.258.258 0 1 1-.31.195.258.258 0 0 1 .248-.202zM4.914 16.115a.17.17 0 0 1 .165.14.17.17 0 0 1-.137.197.17.17 0 1 1-.028-.337zm9.769 4.094a.2.2 0 0 1 .036.004.2.2 0 1 1-.233.15.2.2 0 0 1 .197-.154z |
-| 6881 | M23.999 14.165c-.052 1.796-1.612 3.169-3.4 3.169h-8.18a.68.68 0 0 1-.675-.683V7.862a.747.747 0 0 1 .452-.724s.75-.513 2.333-.513a5.364 5.364 0 0 1 2.763.755 5.433 5.433 0 0 1 2.57 3.54c.282-.08.574-.121.868-.12.884 0 1.73.358 2.347.992s.948 1.49.922 2.373ZM10.721 8.421c.247 2.98.427 5.697 0 8.672a.264.264 0 0 1-.53 0c-.395-2.946-.22-5.718 0-8.672a.264.264 0 0 1 .53 0ZM9.072 9.448c.285 2.659.37 4.986-.006 7.655a.277.277 0 0 1-.55 0c-.331-2.63-.256-5.02 0-7.655a.277.277 0 0 1 .556 0Zm-1.663-.257c.27 2.726.39 5.171 0 7.904a.266.266 0 0 1-.532 0c-.38-2.69-.257-5.21 0-7.904a.266.266 0 0 1 .532 0Zm-1.647.77a26.108 26.108 0 0 1-.008 7.147.272.272 0 0 1-.542 0 27.955 27.955 0 0 1 0-7.147.275.275 0 0 1 .55 0Zm-1.67 1.769c.421 1.865.228 3.5-.029 5.388a.257.257 0 0 1-.514 0c-.21-1.858-.398-3.549 0-5.389a.272.272 0 0 1 .543 0Zm-1.655-.273c.388 1.897.26 3.508-.01 5.412-.026.28-.514.283-.54 0-.244-1.878-.347-3.54-.01-5.412a.283.283 0 0 1 .56 0Zm-1.668.911c.4 1.268.257 2.292-.026 3.572a.257.257 0 0 1-.514 0c-.241-1.262-.354-2.312-.023-3.572a.283.283 0 0 1 .563 0Z |
-| 6881 | M2.462 8.596l1.372 6.49h.319l1.372-6.49h2.462v6.808H6.742v-5.68l.232-.81h-.402l-1.43 6.49H2.854l-1.44-6.49h-.391l.222.81v5.68H0V8.596zM24 8.63v1.429L21.257 12 24 13.941v1.43l-3.235-2.329h-.348l-3.226 2.329v-1.43l2.734-1.94-2.733-1.942V8.63l3.225 2.338h.348zm-7.869 2.75v1.24H9.304v-1.24z |
-| 6881 | M22.667 22.884V24H1.333v-1.116zm-.842-1.675v1.396H2.175v-1.396zM4.233 6.14l.234.118.118 1.882.117 3.058v2.941l-.117 3.666-.02 2.47-.332.098H3.062l-.352-.098-.136-2.47-.118-3.646v-2.941l.118-3.078.107-1.892.244-.107zm16.842 0l.235.118.117 1.882.117 3.058v2.941l-.117 3.666-.02 2.47-.332.098h-1.171l-.352-.098-.137-2.47-.117-3.646v-2.941l.117-3.078.108-1.892.244-.107zm-11.79 0l.235.118.117 1.882.117 3.058v2.941l-.117 3.666-.02 2.47-.331.098H8.114l-.352-.098-.136-2.47-.117-3.646v-2.941l.117-3.078.107-1.892.244-.107zm6.457 0l.234.118.117 1.882.118 3.058v2.941l-.118 3.666-.019 2.47-.332.098H14.57l-.351-.098-.137-2.47-.117-3.646v-2.941l.117-3.078.108-1.892.244-.107zm6.083-2.511V5.58H2.175V3.628zM11.798 0l10.307 2.347-.413.723H1.951l-.618-.587Z |
-| 6881 | M0 7.664v2.223h2.43v6.449H5.1v-6.45h2.43V7.665zm7.945 0v8.672h7.31v-2.223h-4.638v-1.08h4.637v-2.066h-4.637v-1.08h4.637V7.664zm7.759 0v8.672h3.863c3.024 0 4.433-1.688 4.433-4.349 0-2.185-1.021-4.323-3.912-4.323zm2.672 2.223h.85c1.931 0 2.102 1.518 2.102 2.063 0 .815-.243 2.163-1.907 2.163h-1.045z |
-| 6881 | M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z |
-| 6881 | M5.721 0C2.251 0 0 2.25 0 5.719V18.28C0 21.751 2.252 24 5.721 24h12.56C21.751 24 24 21.75 24 18.281V5.72C24 2.249 21.75 0 18.281 0zm1.964 4.078c-.271.73-.5 1.434-.68 2.11h4.587c.545-.006.445 1.168.445 1.171H9.384a58.104 58.104 0 01-.112 3.797h2.712c.388.023.393 1.251.393 1.266H9.183a9.223 9.223 0 01-.408 2.102l.757-.604c.452.456 1.512 1.712 1.906 2.177.473.681.063 2.081.063 2.081l-2.794-3.382c-.653 2.518-1.845 3.607-1.845 3.607-.523.468-1.58.82-2.64.516 2.218-1.73 3.44-3.917 3.667-6.497H4.491c0-.015.197-1.243.806-1.266h2.71c.024-.32.086-3.254.086-3.797H6.598c-.136.406-.158.447-.268.753-.594 1.095-1.603 1.122-1.907 1.155.906-1.821 1.416-3.6 1.591-4.064.425-1.124 1.671-1.125 1.671-1.125zM13.078 6h6.377v11.33h-2.573l-2.184 1.373-.401-1.373h-1.219zm1.313 1.219v8.86h.623l.263.937 1.455-.938h1.456v-8.86z |
-| 6890 | <defs><radialGradient id="logo-ig" cx="30%" cy="107%" r="150%"> |
-| 6891 | <stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/> |
-| 6892 | <stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/> |
-| 6893 | <stop offset=".9" stop-color="#285aeb"/></radialGradient></defs> |
-| 6896 | <path fill="#25f4ee" transform="translate(-.7 -.7)" d="${l.d}"/> |
-| 6897 | <path fill="#fe2c55" transform="translate(.7 .7)" d="${l.d}"/> |
-| 6898 | <path fill="#fff" d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z"/> |
-| 6901 | <svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"> |
-| 6902 | <rect width="24" height="24" rx="5.5" fill="${l.hex}"/> |
-| 6903 | <path transform="translate(4.2 4.2) scale(.65)" fill="#fff" stroke="#000" stroke-width="1.3" d="${l.d}"/></svg> |
-| 6905 | ${defs}${under}<path fill="${paint}" d="${l.d}"/></svg> |
-| 6916 | <img class="brand-logo" src="/logos/${TOOL_LOGO_FILES[id]}" alt="" aria-hidden="true"> |
-| 6918 | <span class="brand-logo letter" aria-hidden="true">${letter}</span> |
-| 6946 | Logged in {ago}, until {date}. |
-| 6947 | Logged in {ago}. |
-| 6948 | Logged in, until {date}. |
-| 6948 | Logged in. |
-| 6950 | Log-in expired on {date}. |
-| 6951 | Visited, no account. |
-| 6952 | Not logged in. |
-| 6954 | Log in |
-| 6965 | label site-name |
-| 6975 | ${-(Date.now() - flashStarted)}ms |
-| 7036 | Not saved: {tool} is no longer offered for {site}. The list is shown again. |
-| 7039 | Saved: {site} uses {tool}. |
-| 7067 | login-sign login- |
-| 7068 | Logged in |
-| 7073 | ghost tiny login-site |
-| 7104 | Fewer sites |
-| 7105 | {n} more site with nothing to set |
-| 7105 | {n} more sites with nothing to set |
-| 7124 | just now |
-| 7124 | {n} min ago |
-| 7126 | {n} h ago |
-| 7127 | {n} days ago |
-| 7143 | A window has opened on {site}. Log in there as usual. It closes by itself once you are in. |
-| 7148 | A window has opened on {site}. Log in there. It closes by itself once you are in. |
-| 7154 | Log in with an e-mail or a phone number: a Facebook or Google log-in would open in your browser, where {app} cannot see it. |
-| 7172 | {app} stopped answering while the log-in window was open. Reload the page (F5) to see whether the log-in worked. |
-| 7221 | The log-in window closed when {site} left its log-in page: {n} cookie saved. {app} cannot check the log-in yet: if a download failed for a log-in, press Retry on it. |
-| 7222 | The log-in window closed when {site} left its log-in page: {n} cookies saved. {app} cannot check the log-in yet: if a download failed for a log-in, press Retry on it. |
-| 7227 | Window closed: {n} cookie saved, but no log-in was seen: Sites shows {site} as Visited. If a download needs an account, open the window again and log in. |
-| 7228 | Window closed: {n} cookies saved, but no log-in was seen: Sites shows {site} as Visited. If a download needs an account, open the window again and log in. |
-| 7231 | Logged in to {site}: {n} cookie saved. If a download failed, press Retry on it. |
-| 7232 | Logged in to {site}: {n} cookies saved. If a download failed, press Retry on it. |
-| 7233 | Window closed: {n} cookie saved. If a download failed, press Retry on it. |
-| 7234 | Window closed: {n} cookies saved. If a download failed, press Retry on it. |
-| 7239 | The log-in window closed by itself when the site left its log-in page, but no {site} cookies were found. Nothing was saved. Try again. |
-| 7245 | You closed the window before {app} could take anything from {site}. Nothing was saved. Try again, and close it only once you are logged in. |
-| 7250 | Taking the cookies… |
-| 7259 | No cookies came back: the log-in may not have finished. Try again. |
-| 7263 | {n} cookie saved from the log-in. |
-| 7263 | {n} cookies saved from the log-in. |
-| 7315 | Saved: when {app} closes, every log-in is forgotten. |
-| 7316 | Saved: when {app} closes, you stay logged in. |
-| 7321 | A visit is enough |
-| 7321 | Works without a log-in |
-| 7321 | Needs your account |
-| 7335 | Choose your cookies.txt in the window that opens… |
-| 7344 | {n} cookie kept, {others} from other sites left out. |
-| 7345 | {n} cookies kept, {others} from other sites left out. |
-| 7346 | {n} cookie kept. |
-| 7346 | {n} cookies kept. |
-| 7347 | {n} damaged line was skipped: export the file again if a log-in is missing. |
-| 7348 | {n} damaged lines were skipped: export the file again if a log-in is missing. |
-| 7351 | {n} cookie in the file had expired: your saved ones, still valid, were kept. |
-| 7352 | {n} cookies in the file had expired: your saved ones, still valid, were kept. |
-| 7360 | Forget every log-in? Click again |
-| 7384 | Cookies forgotten. |
-| 7385 | The folder of download copies (data/cookie-runs) could not be read: copies of your log-ins may be left in it. {app} tries again at the next start. |
-| 7387 | A download still running holds a copy: it is deleted when that download ends, or at the next start. |
-| 7423 | Works with {sites} and {n} other site. |
-| 7423 | Works with {sites} and {n} other sites. |
+| 1083 | Close this message |
+| 1089 | Program updates |
+| 1093 | Update all |
+| 1103 | Paste a link |
+| 1107 | <input type="text" id="url" placeholder="https://… One link, or several" data-t-attr="placeholder" |
+| 1108 | autocomplete="off" spellcheck="false" aria-describedby="url-error"> |
+| 1119 | Close this card |
+| 1128 | This short link could not be opened. If the download fails, paste the full link. |
+| 1137 | Show the program's message |
+| 1167 | Locked sizes |
+| 1168 | About the quality |
+| 1184 | In the video |
+| 1185 | Separate file |
+| 1187 | Subtitle language |
+| 1198 | Program for this download |
+| 1198 | <span class="switch seg-track hidden" id="tool-pick" role="group" aria-label="Program for this download" data-t-attr="aria-label" |
+| 1219 | Install and continue |
+| 1237 | Choices for these videos |
+| 1238 | Same for all |
+| 1239 | Choose for each |
+| 1248 | Subtitles for these videos |
+| 1265 | Format for all these links |
+| 1276 | Best for each video |
+| 1283 | Change the folder for these downloads |
+| 1283 | Change… |
+| 1306 | Stop all |
+| 1307 | Retry failed |
+| 1308 | Clear finished |
+| 1309 | <button class="more-btn" type="button" aria-haspopup="menu" |
+| 1310 | More: the whole list |
+| 1310 | aria-expanded="false" aria-label="More: the whole list" data-t-attr="aria-label">⋯ |
+| 1310 | <span class="more-menu hidden" |
+| 1311 | Remove all |
+| 1321 | Continue them |
+| 1331 | <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" |
+| 1332 | stroke-linejoin="round" aria-hidden="true"> |
+| 1336 | Your downloads will appear here. |
+| 1353 | Paste a link above to start. A missing program is offered when needed. |
+| 1356 | Got it |
+| 1357 | Manage programs |
+| 1378 | Download folder |
+| 1382 | Browse… |
+| 1387 | Ask where to save each file |
+| 1395 | Read a link as soon as it is pasted |
+| 1396 | Off: the link waits until you press Continue. |
+| 1405 | Use a link I copied |
+| 1406 | When you come back to {app}. Only links are taken. |
+| 1415 | Tell me when a download ends |
+| 1416 | Only while you are in another window. |
+| 1422 | Downloads at the same time |
+| 1432 | Stop a live recording after |
+| 1435 | 15 minutes |
+| 1436 | 30 minutes |
+| 1437 | 1 hour |
+| 1438 | 2 hours |
+| 1439 | 4 hours |
+| 1440 | No limit |
+| 1457 | Use my log-ins for downloads |
+| 1459 | For videos that need a log-in. Kept on this PC only. |
+| 1462 | Off: your log-ins are not used. |
+| 1486 | Your log-ins and cookie file |
+| 1494 | What is a cookie? |
+| 1497 | keeps only the site you log in to, and gives it only to the download program. |
+| 1510 | Two ways to add a log-in |
+| 1513 | Log in on the site |
+| 1515 | Choose a site below |
+| 1518 | Import a cookie file |
+| 1519 | A cookies.txt from your browser |
+| 1520 | Choose my cookies.txt… |
+| 1527 | How to get a cookies.txt file |
+| 1529 | Install a "cookies.txt" add-on in your browser and export your cookies |
+| 1530 | (choose Netscape if it asks). Your file is never changed. |
+| 1532 | {app} keeps only the sites it downloads from. The rest is thrown away. |
+| 1541 | Forget them |
+| 1546 | Downloading a lot can get your account suspended. Use a second account. |
+| 1555 | Your sites |
+| 1555 | Loading… |
+| 1560 | Waiting for you |
+| 1563 | I have logged in |
+| 1574 | Stay logged in |
+| 1575 | Forget everything |
+| 1593 | No download running |
+| 1596 | Copy all |
+| 1597 | Save as file |
+| 1599 | Wrap lines |
+| 1605 | What the programs say |
+| 1609 | Its arguments |
+| 1610 | -F https://… |
+| 1613 | Runs in your download folder. |
+| 1615 | Basic commands |
+| 1618 | ← Back to the log |
+| 1632 | Installed programs |
+| 1635 | Check versions |
+| 1651 | Ask me first (recommended) |
+| 1660 | yt-dlp version |
+| 1663 | Preview gets fixes for broken sites sooner. |
+| 1667 | Stable (recommended) |
+| 1674 | Python is needed |
+| 1677 | Install Python |
+| 1678 | Download it myself |
+| 1679 | Check again |
+| 1693 | One window for the best video and audio download programs. |
+| 1694 | Free and open source (MIT licence). |
+| 1696 | Open on GitHub |
+| 1697 | Report a problem |
+| 1698 | Copy version |
+| 1703 | The programs {app} runs |
+| 1705 | Each belongs to its own authors. {app} only starts them. |
+| 1732 | [${out}${"·".repeat(Math.max(1, Math.round(letters * 0.4)))}] |
+| 1762 | [data-t], [data-t-attr] |
+| 1806 | {app} stopped answering. Close it and open it again. |
+| 1811 | {app} restarted. Reload this page (F5) to continue. |
+| 1815 | {app} gave an answer this page cannot read ({code}). Reload the page (F5). |
+| 1859 | {done} of {total} added, then {app} stopped answering. |
+| 1860 | Reload the page (F5) and paste the others again. |
+| 1967 | Try anyway |
+| 1967 | Download… |
+| 1987 | {reader} could not read the title. {tool} reads it when it downloads. |
+| 2004 | {site} refused this video, even with your {site} log-in. |
+| 2005 | No title found |
+| 2015 | {tool} is up to date. Try again in a few days. |
+| 2037 | You'll choose a folder: {tool} names the file. |
+| 2040 | The "Save as" window will suggest the name "{name}". |
+| 2042 | The file will be named "{name}". |
+| 2044 | {tool} names the file from the post's text, or "{name}" if it has none. |
+| 2047 | If {tool} can download it, it names the file itself. |
+| 2093 | More than the site's own sound only makes a bigger file. |
+| 2105 | Best · {tool} has no size choice |
+| 2168 | {name} (automatic) |
+| 2248 | Best · no smaller size to choose |
+| 2251 | Best · the sizes are not known before the download |
+| 2281 | You are logged in now: press “Read again” to read the link with your log-in. |
+| 2283 | If you can watch it on {site}, log in again here. |
+| 2288 | {site}'s cookies from the log-in window are saved, but {app} cannot check a log-in yet. Download uses them. |
+| 2300 | Or choose {tool} above: it works without a log-in. |
+| 2307 | Your visit to {site} is saved, but log-ins are switched off. |
+| 2308 | Your {site} log-in is saved, but log-ins are switched off. |
+| 2309 | Turn them on in the Sites page. |
+| 2315 | Tip: if {tool} is refused, open {site} once. No log-in needed. |
+| 2316 | Tip: if {tool} is refused, open {site} once with the button below. No log-in needed. |
+| 2328 | Logging in may let you download it. |
+| 2330 | {site} asks for an account. Logging in may help. |
+| 2332 | {tool} needs you to be logged in to {site}. |
+| 2343 | Videos work without a log-in. Photos and stories need gallery-dl and your Instagram log-in. |
+| 2357 | Using {chosen}: {usual}, the usual program for {site}, needs you to be logged in to {site}, and log-ins are switched off in the Sites page. |
+| 2358 | Using {chosen}: {usual}, the usual program for {site}, needs you to be logged in to {site}. |
+| 2407 | Chosen for the MP3: {tool} makes none. |
+| 2408 | Chosen for the subtitles: {tool} makes none. |
+| 2409 | {tool} makes no MP3. |
+| 2422 | To try {tool}, choose it above. |
+| 2438 | Opening {site} works only in the {app} window, not in a browser tab. |
+| 2439 | Logging in works only in the {app} window, not in a browser tab. |
+| 2455 | Log in again |
+| 2456 | Open {site} once |
+| 2468 | {tool} ({size}) |
+| 2469 | {size} MB |
+| 2470 | It also needs Python. |
+| 2473 | {site} needs {tool}, not installed yet. |
+| 2474 | {tool} comes with it. |
+| 2475 | {tool} is not installed yet. Every download needs it. |
+| 2478 | Install {first} and {second} and continue |
+| 2479 | Install {first} and continue |
+| 2573 | tip-icon icon-warn |
+| 2593 | {n} kbps |
+| 2635 | <option value="${v}" disabled>\u{1F512}︎ ${qualityLabel(v)}</option> |
+| 2636 | <option value="${v}">${qualityLabel(v)}</option> |
+| 2710 | ${text} ${Math.round((Date.now() - started) / 1000)} s |
+| 2775 | That is not a link. Paste a video address (https://…). |
+| 2798 | Reading… |
+| 2818 | {app} does not download {site}. |
+| 2939 | Ready to download |
+| 2941 | No preview for {site} links: {tool} reads it when it downloads. |
+| 2950 | Reading the title |
+| 2957 | {tool} is reading the post. This takes about 20 seconds… |
+| 2958 | Reading the site… |
+| 2958 | Reading {site}… |
+| 2999 | Your saved {site} log-in has passed its date: logging in again may help. |
+| 3001 | {app} got no answer while reading the title. |
+| 3002 | {tool} could not read this link. |
+| 3099 | {tool} is already the newest version. |
+| 3104 | {app} could not check for a newer {tool}. |
+| 3115 | Or try {tool}. |
+| 3125 | <b>${escapeHtml(tr("{app} does not know this error."))}</b> |
+| 3129 | {tool} is up to date. Its test version may help. |
+| 3131 | Try updating {tool} first. |
+| 3132 | If this link needs an account, logging in may help. |
+| 3216 | <button class="ghost tiny" data-reread="${job.id}">${tr("Read the link again")}</button> |
+| 3217 | <button class="ghost tiny" ${first[1]}</button> |
+| 3219 | <button type="button" role="menuitem" ${inner}</button> |
+| 3248 | [the rest hidden] |
+| 3257 | ${job.quality} kbps |
+| 3262 | ${job.error_from_tool ? tool : APP_NAME} said: |
+| 3327 | {n} file |
+| 3327 | {n} files |
+| 3332 | Already in your folder |
+| 3340 | Stopped. {step}… |
+| 3346 | Waiting: its program updates first |
+| 3357 | Recording live, no time limit |
+| 3361 | {time} of {minutes} min |
+| 3362 | Recording live |
+| 3385 | Starting the download… |
+| 3385 | Working… |
+| 3392 | {time} left |
+| 3396 | Downloading the picture |
+| 3396 | Downloading the sound |
+| 3406 | {size} KB |
+| 3408 | {size} GB |
+| 3428 | {size} so far |
+| 3438 | {m} min {s} s |
+| 3454 | ${Math.min(percent, 100)}% |
+| 3470 | Gone: moved or deleted. |
+| 3471 | Done, in your folder. |
+| 3482 | In your folder |
+| 3483 | Not downloaded |
+| 3504 | <span class="imark" aria-hidden="true"></span><span class="iname"></span><span class="istate"></span> |
+| 3524 | {done} of {total} done |
+| 3525 | {n} failed |
+| 3526 | {n} file so far |
+| 3526 | {n} files so far |
+| 3543 | Download the whole post again |
+| 3543 | Download again |
+| 3558 | job state- |
+| 3583 | <span class="mark bad" aria-hidden="true">✕</span> |
+| 3584 | <span class="mark ok" aria-hidden="true">✓</span> |
+| 3585 | <span class="mark run" aria-hidden="true"></span> |
+| 3586 | <span class="mark wait" aria-hidden="true"></span> |
+| 3587 | <span class="mark gone" aria-hidden="true">–</span> |
+| 3593 | <button type="button" role="menuitem" data-reread="${job.id}">${tr("Read the link again")}</button> |
+| 3594 | <button type="button" role="menuitem" data-dismiss="${job.id}">${tr("Remove from list")}</button> |
+| 3598 | <button type="button" role="menuitem" data-reveal="${job.id}">${tr("Show in folder")}</button> |
+| 3601 | <button type="button" role="menuitem" data-again="${job.id}">${againWords(job)}</button> |
+| 3610 | <button type="button" role="menuitem" data-open="${job.id}">${tr("Open")}</button> |
+| 3612 | <button type="button" role="menuitem" data-retry="${job.id}">${tr("Record again")}</button> |
+| 3615 | <span class="more-gap"></span> |
+| 3619 | sr-only job-state |
+| 3621 | <span class="done-at gone" aria-hidden="true">${tr("Gone · moved or deleted")}</span> |
+| 3625 | <button class="ghost tiny" data-open="${job.id}">${tr("Open")}</button> |
+| 3626 | <button class="ghost tiny" data-force="${job.id}">${againWords(job)}</button> |
+| 3628 | <button class="ghost tiny" data-retry="${job.id}">${job.interrupted ? tr("Continue") : tr("Download again")}</button> |
+| 3629 | <button class="ghost tiny cancel">${tr("Stop")}</button> |
+| 3637 | <div class="err"></div> |
+| 3638 | hint warn-text |
+| 3639 | Running without your log-in: {why}. |
+| 3641 | <div class="hint job-note" style="margin-top:6px"></div> |
+| 3642 | <div class="hint skip-why" style="margin-top:4px"></div> |
+| 3647 | {app} was closed during this download. |
+| 3648 | Continue starts a new recording. |
+| 3652 | ghost tiny |
+| 3652 | Show in folder |
+| 3656 | hint fail-note |
+| 3657 | {n} unfinished piece of this download is still in your folder. |
+| 3658 | {n} unfinished pieces of this download are still in your folder. |
+| 3662 | report-copy report-issue hidden |
+| 3682 | {name} and {n} more |
+| 3693 | original files |
+| 3694 | original file |
+| 3743 | Report copied. |
+| 3744 | Could not copy the report. Select its text instead. |
+| 3761 | Opens {tool}'s issues on GitHub (the form is in {language}). |
+| 3762 | Opens {tool}'s issues on GitHub. |
+| 3765 | If it fails there too, report it in your own words; if not, use Report a problem on About. |
+| 3766 | The problem may also be ours: Report a problem is on About. |
+| 3767 | Report to {tool} on GitHub |
+| 3781 | Saved before it stopped: {name}. |
+| 3782 | Saved before it stopped: {n} files, {name} first. |
+| 3784 | Saved before it failed: {name}. |
+| 3785 | Saved before it failed: {n} files, {name} first. |
+| 3844 | Replace the post's files? Click again |
+| 3844 | Replace the file? Click again |
+| 3944 | {n} video |
+| 3944 | {n} videos |
+| 3945 | {n} done |
+| 4023 | more-menu hidden |
+| 4064 | {name}: nothing was downloaded. |
+| 4064 | {name}: download finished. |
+| 4065 | {name}: download failed. |
+| 4122 | Downloads ({n}) |
+| 4127 | Stop all ({n}) |
+| 4235 | {n} download did not finish when {app} closed. |
+| 4236 | {n} downloads did not finish when {app} closed. |
+| 4237 | Continue it |
+| 4249 | Removed from the list. {n} unfinished piece of it stays in {folder}: you can delete it there. |
+| 4250 | Removed from the list. {n} unfinished pieces stay in {folder}: you can delete them there. |
+| 4251 | Removed from the list. {n} unfinished piece of it stays in your folders: you can delete it there. |
+| 4252 | Removed from the list. {n} unfinished pieces stay in your folders: you can delete them there. |
+| 4290 | {done} of {total} started again, then {app} stopped answering. |
+| 4291 | Reload the page (F5) and press the button again. |
+| 4303 | {n} download continues. |
+| 4303 | {n} downloads continue. |
+| 4306 | {done} of {total} downloads continue. |
+| 4316 | None of these downloads can be retried now: each failed row says why. |
+| 4325 | {n} download started again. |
+| 4325 | {n} downloads started again. |
+| 4328 | {done} of {total} downloads started again. |
+| 4352 | version not known |
+| 4362 | <span class="badge">${escapeHtml(tr("always needed"))}</span> |
+| 4363 | <span class="badge alert">${escapeHtml(tr("installed elsewhere"))}</span> |
+| 4364 | <span class="badge new">${escapeHtml(tr("update"))}</span> |
+| 4374 | <span class="badge ${missing ? "alert" : ""}">${escapeHtml(tr("needs {program}", { program: need + least }))}</span> |
+| 4381 | <span class="small">${escapeHtml(tr("working…"))}</span> |
+| 4382 | <button class="tiny" data-install="${tool.id}">${escapeHtml(tr("Install"))}</button> |
+| 4388 | ${escapeHtml(tool.channel_change ? tr( |
+| 4390 | Switch to Preview |
+| 4390 | Switch to Stable |
+| 4392 | <button class="ghost tiny" data-remove="${tool.id}" aria-label="${escapeHtml(tr("Remove {tool}", { tool: tool.name }))}">${escapeHtml(tr("Remove"))}</button> |
+| 4398 | not installed |
+| 4408 | width:${progress.percent \|\| 0}% |
+| 4418 | Python is needed for this program. See below. |
+| 4440 | Remove {tool}? Click again |
+| 4447 | {tool} is running in the Console, so it was not removed. Remove it when the command ends. |
+| 4449 | {tool} is being installed or updated, so it was not removed. Remove it when that ends. |
+| 4450 | {tool} is downloading now, so it was not removed. Remove it when its downloads end. |
+| 4452 | {tool} could not be removed completely. Close any download that uses it, then try again. |
+| 4466 | {names} is a Python program. |
+| 4466 | {names} are Python programs. |
+| 4471 | Python is not on this PC. Windows can install it for you. |
+| 4472 | Python is not on this PC. Install it from python.org. |
+| 4494 | No program is installed yet. Programs lists them all. |
+| 4495 | The programs list could not be loaded. Open this page again to try. |
+| 4511 | noopener noreferrer |
+| 4512 | ${text} ↗ |
+| 4526 | {tool} licence: {licence}, opens in your browser |
+| 4532 | {tool}'s own page, opens in your browser |
+| 4553 | Version copied. |
+| 4553 | Version copied, without the programs' versions: their list is still loading. |
+| 4554 | Could not copy the version. |
+| 4564 | no list in the answer |
+| 4575 | The programs list could not be refreshed: the last one is shown. |
+| 4637 | {app} restarted. Reload this page (F5) |
+| 4641 | {app} did not answer |
+| 4645 | it did not start |
+| 4683 | {tool} → Preview version |
+| 4684 | {tool} → Stable version |
+| 4712 | Update all ({n}) |
+| 4715 | {n} update ready |
+| 4715 | {n} updates ready |
+| 4725 | Updating {list}… |
+| 4725 | ${toolName(id)} (${p.stage \|\| tr("starting")}) |
+| 4726 | Updates ready: {list}. |
+| 4742 | {tool} needs Python, which is not on this PC. See the Programs page. |
+| 4745 | unknown error |
+| 4746 | The update of {tool} did not finish: {why}. |
+| 4747 | The install of {tool} did not finish: {why}. |
+| 4748 | The update did not change {tool}: {version} is kept. |
+| 4749 | {tool} installed: {version}. |
+| 4750 | {tool} installed. |
+| 4752 | {tool} now uses its Preview version ({version}). |
+| 4753 | {tool} now uses its Stable version ({version}). |
+| 4754 | {tool} updated: {before} → {after}. |
+| 4807 | Not updated: {list}. |
+| 4834 | Update failed. Try again |
+| 4835 | The update of {tool} could not be followed. Look at Programs. |
+| 4844 | The update of {tool} gave no answer after 30 minutes. |
+| 4851 | Retrying… |
+| 4895 | Try a newer test version |
+| 4904 | Switching yt-dlp to its Preview version… To go back later, open Programs. |
+| 4911 | <div class="hint fail-note">${escapeHtml(tr("TikTokDownloader's author no longer maintains the part that signs Douyin's requests (its own README, 2026). If Douyin changed it, an update will not fix this."))}</div> |
+| 4916 | A newer version is offered; nothing changes without you. |
+| 4917 | Programs update when {app} starts; a failed download updates its program and tries once more. |
+| 4918 | {app} only shows which programs have a newer version. |
+| 4929 | Saved: updates · {choice}. |
+| 4938 | Saved: yt-dlp will use its Preview version. Press “Switch to Preview” to change it now. |
+| 4939 | Saved: yt-dlp will use its Stable version. |
+| 4960 | Asking GitHub… |
+| 4965 | New versions could not be checked: {why}. The versions shown are from the last check. Try again later. |
+| 4978 | Windows is still installing Python. Check again once its window has closed. |
+| 4981 | Checking… |
+| 4984 | {app} did not answer: Python was not checked. Try again. |
+| 4989 | Python found. |
+| 4990 | Windows installed Python: close and open {app} so it can use it. |
+| 4991 | Still not found. |
+| 5001 | Windows is installing Python. Answer its window if it asks. This can take minutes… |
+| 5006 | Python installed. |
+| 5008 | Not installed: {why}. You may need to restart {app}. |
+| 5010 | {app} did not answer, so it is not known whether Python was installed. Press “Check again”. |
+| 5080 | ── ${line.text} ── |
+| 5127 | Your {tool} command is running |
+| 5127 | Your command is running |
+| 5129 | 1 download: {title} ({tool}) |
+| 5146 | The Console's program list could not be loaded. Open the Console again. |
+| 5154 | No program installed |
+| 5168 | No examples yet. --help lists its options. |
+| 5169 | Install a program on Programs first. |
+| 5185 | Put in box |
+| 5186 | Put {command} in the box |
+| 5212 | {app} did not answer. Restart {app}. |
+| 5241 | (max-width: 1100px) |
+| 5245 | Clear all? Click again |
+| 5250 | {app} did not answer, so the Console was not cleared. Restart {app}. |
+| 5259 | Nothing to copy yet. |
+| 5260 | Could not copy the console. |
+| 5261 | Console copied. |
+| 5266 | {app} did not answer, so nothing was saved. Restart {app}. |
+| 5351 | Updating… |
+| 5359 | The update did not finish: {why}. |
+| 5360 | The update did not finish: no answer after 30 minutes. |
+| 5369 | Installing… this can take a moment. |
+| 5373 | The install could not be started. Try again. |
+| 5380 | This program needs Python: see Programs. |
+| 5405 | Read again |
+| 5451 | No link in what you copied. |
+| 5460 | Your copied link is in the box. Press Continue. |
+| 5461 | Your {n} copied links are in the box. Press Continue. |
+| 5468 | Using the link you copied. |
+| 5468 | Using the {n} links you copied. |
+| 5485 | Click to close |
+| 5576 | Waiting for the title… |
+| 5586 | Download not started: a new link was pasted. Press Download again for it. |
+| 5613 | Choose a folder: {tool} names the file… |
+| 5619 | Choose where to save it… |
+| 5648 | Added to Downloads. |
+| 5679 | Videos not read yet come at their best size, without subtitles. |
+| 5680 | Videos not read yet come at their best size. |
+| 5681 | Videos not read yet come without subtitles. |
+| 5759 | All · {done} of {total} ticked |
+| 5811 | title not read |
+| 5893 | Not this video |
+| 5918 | no subtitles |
+| 5918 | not read: no subtitles chosen |
+| 5969 | {app} stopped answering |
+| 5978 | {title} · {n} video |
+| 5978 | {title} · {n} videos |
+| 6041 | {tool} is not installed. Paste this link alone to install it. |
+| 6042 | its program is not installed. Paste this link alone to install it. |
+| 6059 | no program here makes an MP3 of it. |
+| 6094 | {link}: the same video as link {n}. |
+| 6119 | not read: {app} stopped answering |
+| 6166 | {n} links left out: {max} at most at once. Paste the rest after. |
+| 6168 | {n} link was given twice: added once. |
+| 6168 | {n} links were given twice: added once. |
+| 6173 | {n} videos left out: {max} at most when choosing for each video. |
+| 6174 | “Same for all” takes the whole playlist. |
+| 6179 | {n} videos, one row each: the list may be slow. |
+| 6194 | {n} part |
+| 6194 | {n} parts |
+| 6196 | {n} link |
+| 6196 | {n} links |
+| 6219 | Using {used}: {usual} needs a log-in |
+| 6220 | Using {used}: {usual} is not installed |
+| 6221 | Chosen for the MP3: {tools} makes none |
+| 6221 | Chosen for the MP3: {tools} make none |
+| 6254 | short link could not be opened |
+| 6263 | …and {n} more videos |
+| 6264 | …and {n} more videos (not ticked) |
+| 6285 | “{text}”: not a link. |
+| 6286 | FFmpeg is missing. Paste one link alone to install it. |
+| 6291 | Not added: |
+| 6311 | <option value="${v}">${v === "best" ? tr("Best") : escapeHtml(tr("{n} kbps", { n: v }))}</option> |
+| 6323 | Each video asks where to save it |
+| 6369 | Choose the folder for these downloads… |
+| 6415 | Adding {done} of {total}… |
+| 6441 | {n} link was left out: paste it again. |
+| 6441 | {n} links were left out: paste them again. |
+| 6445 | {n} part of the video added, one row each. |
+| 6445 | {n} parts of the video added, one row each. |
+| 6446 | {n} video of the playlist added, one row each. |
+| 6446 | {n} videos of the playlist added, one row each. |
+| 6447 | {n} download added. |
+| 6447 | {n} downloads added. |
+| 6466 | {n} link left out is back in the box: press Read to add it. |
+| 6467 | {n} links left out are back in the box: press Read to add them. |
+| 6491 | Choosing {done} of {total}… |
+| 6495 | Choose the folder for “{name}”: {tool} names the file… |
+| 6496 | Choose where to save “{name}”… |
+| 6548 | Stop {n} download? Click again |
+| 6548 | Stop {n} downloads? Click again |
+| 6551 | {n} download stopped. |
+| 6551 | {n} downloads stopped. |
+| 6561 | Remove {n}? Click again |
+| 6582 | Folder saved. |
+| 6583 | It does not exist yet: it will be made at the first download. |
+| 6585 | But a file has that name: downloads will fail until you choose another folder. |
+| 6586 | But its drive is not connected: downloads will fail until it is. |
+| 6587 | But Windows does not let {app} write in it: downloads will fail until you choose another folder. |
+| 6588 | The {n} download already in the list keeps the old folder. |
+| 6588 | The {n} downloads already in the list keep the old folder. |
+| 6594 | Choose a folder… |
+| 6610 | Saving the folder… |
+| 6616 | {app} did not answer: the folder may not be saved. Restart {app}. |
+| 6622 | A download folder is needed: the folder before was kept. |
+| 6632 | Saved: {n} download at the same time. |
+| 6632 | Saved: {n} downloads at the same time. |
+| 6637 | Saved: live recordings have no limit. |
+| 6638 | Saved: live recordings stop after {time}. |
+| 6644 | Saved: a message when a download ends. |
+| 6645 | Saved: no message. |
+| 6651 | Saved: a pasted link is read at once. |
+| 6652 | Saved: a pasted link waits for Continue. |
+| 6657 | Saved: copied links are used when you come back. |
+| 6658 | Saved: copied links are left alone. |
+| 6668 | Saved: Windows will ask where to save each file. |
+| 6669 | Saved: files go to your Download folder without asking. |
+| 6688 | Import a cookie file… |
+| 6708 | None saved |
+| 6709 | Not usable: import a new file |
+| 6710 | {n} cookie |
+| 6710 | {n} cookies |
+| 6711 | {n} site |
+| 6711 | {n} sites |
+| 6713 | off · none saved |
+| 6722 | not usable |
+| 6724 | <span class="warn-text">⚠️ ${escapeHtml(state.broken)}</span> |
+| 6728 | off · paused |
+| 6735 | {n} of them has already expired. |
+| 6735 | {n} of them have already expired. |
+| 6738 | {cookies}, for {n} site. |
+| 6738 | {cookies}, for {n} sites. |
+| 6740 | <b>${escapeHtml(tr_n(state.total, "{n} cookie", "{n} cookies"))}</b> |
+| 6759 | Cannot log in here: {why}. |
+| 6787 | The sign list could not be renewed ({why}). The last one is used, from {date}. |
+| 6788 | The sign list could not be renewed ({why}). The last one is used. |
+| 6857 | {n} sign changed |
+| 6857 | {n} signs changed |
+| 6868 | M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z |
+| 6868 | M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z |
+| 6868 | M18.315 12.264c2.33 0 4.218 1.88 4.218 4.2V19.8c0 2.32-1.888 4.2-4.218 4.2h-6.202a4.218 4.218 0 0 1-4.023-2.938l-3.676 1.833a2.04 2.04 0 0 1-2.731-.903 2.015 2.015 0 0 1-.216-.907v-5.94a2.03 2.03 0 0 1 2.035-2.024 2.044 2.044 0 0 1 .919.218l3.673 1.85a4.218 4.218 0 0 1 4.02-2.925zm-.062 2.162h-6.078c-1.153 0-2.09.921-2.108 2.065v3.247c0 1.148.925 2.081 2.073 2.1h6.113c1.153 0 2.09-.922 2.109-2.065v-3.247a2.104 2.104 0 0 0-2.074-2.1zM4.18 15.72a.554.554 0 0 0-.555.542v3.734a.556.556 0 0 0 .798.496l.01-.004 3.463-1.756V17.51l-3.467-1.73a.557.557 0 0 0-.249-.06zM9.28 0a5.667 5.667 0 0 1 4.98 2.965 4.921 4.921 0 0 1 3.36-1.317c2.714 0 4.913 2.177 4.913 4.863 0 2.686-2.2 4.863-4.912 4.863a4.921 4.921 0 0 1-3.996-2.034 5.651 5.651 0 0 1-4.345 2.034c-3.131 0-5.67-2.546-5.67-5.687C3.61 2.546 6.149 0 9.28 0Zm8.34 3.926c-1.441 0-2.61 1.157-2.61 2.585s1.169 2.585 2.61 2.585c1.443 0 2.612-1.157 2.612-2.585s-1.169-2.585-2.611-2.585zM9.28 2.287a3.395 3.395 0 0 0-3.39 3.4c0 1.877 1.518 3.4 3.39 3.4a3.395 3.395 0 0 0 3.39-3.4c0-1.878-1.518-3.4-3.39-3.4z |
+| 6868 | M22.405 9.879c.002.016.01.02.07.019h.725a.797.797 0 0 0 .78-.972.794.794 0 0 0-.884-.618.795.795 0 0 0-.692.794c0 .101-.002.666.001.777zm-11.509 4.808c-.203.001-1.353.004-1.685.003a2.528 2.528 0 0 1-.766-.126.025.025 0 0 0-.03.014L7.7 16.127a.025.025 0 0 0 .01.032c.111.06.336.124.495.124.66.01 1.32.002 1.981 0 .01 0 .02-.006.023-.015l.712-1.545a.025.025 0 0 0-.024-.036zM.477 9.91c-.071 0-.076.002-.076.01a.834.834 0 0 0-.01.08c-.027.397-.038.495-.234 3.06-.012.24-.034.389-.135.607-.026.057-.033.042.003.112.046.092.681 1.523.787 1.74.008.015.011.02.017.02.008 0 .033-.026.047-.044.147-.187.268-.391.371-.606.306-.635.44-1.325.486-1.706.014-.11.021-.22.03-.33l.204-2.616.022-.293c.003-.029 0-.033-.03-.034zm7.203 3.757a1.427 1.427 0 0 1-.135-.607c-.004-.084-.031-.39-.235-3.06a.443.443 0 0 0-.01-.082c-.004-.011-.052-.008-.076-.008h-1.48c-.03.001-.034.005-.03.034l.021.293c.076.982.153 1.964.233 2.946.05.4.186 1.085.487 1.706.103.215.223.419.37.606.015.018.037.051.048.049.02-.003.742-1.642.804-1.765.036-.07.03-.055.003-.112zm3.861-.913h-.872a.126.126 0 0 1-.116-.178l1.178-2.625a.025.025 0 0 0-.023-.035l-1.318-.003a.148.148 0 0 1-.135-.21l.876-1.954a.025.025 0 0 0-.023-.035h-1.56c-.01 0-.02.006-.024.015l-.926 2.068c-.085.169-.314.634-.399.938a.534.534 0 0 0-.02.191.46.46 0 0 0 .23.378.981.981 0 0 0 .46.119h.59c.041 0-.688 1.482-.834 1.972a.53.53 0 0 0-.023.172.465.465 0 0 0 .23.398c.15.092.342.12.475.12l1.66-.001c.01 0 .02-.006.023-.015l.575-1.28a.025.025 0 0 0-.024-.035zm-6.93-4.937H3.1a.032.032 0 0 0-.034.033c0 1.048-.01 2.795-.01 6.829 0 .288-.269.262-.28.262h-.74c-.04.001-.044.004-.04.047.001.037.465 1.064.555 1.263.01.02.03.033.051.033.157.003.767.009.938-.014.153-.02.3-.06.438-.132.3-.156.49-.419.595-.765.052-.172.075-.353.075-.533.002-2.33 0-4.66-.007-6.991a.032.032 0 0 0-.032-.032zm11.784 6.896c0-.014-.01-.021-.024-.022h-1.465c-.048-.001-.049-.002-.05-.049v-4.66c0-.072-.005-.07.07-.07h.863c.08 0 .075.004.075-.074V8.393c0-.082.006-.076-.08-.076h-3.5c-.064 0-.075-.006-.075.073v1.445c0 .083-.006.077.08.077h.854c.075 0 .07-.004.07.07v4.624c0 .095.008.084-.085.084-.37 0-1.11-.002-1.304 0-.048.001-.06.03-.06.03l-.697 1.519s-.014.025-.008.036c.006.01.013.008.058.008 1.748.003 3.495.002 5.243.002.03-.001.034-.006.035-.033v-1.539zm4.177-3.43c0 .013-.007.023-.02.024-.346.006-.692.004-1.037.004-.014-.002-.022-.01-.022-.024-.005-.434-.007-.869-.01-1.303 0-.072-.006-.071.07-.07l.733-.003c.041 0 .081.002.12.015.093.025.16.107.165.204.006.431.002 1.153.001 1.153zm2.67.244a1.953 1.953 0 0 0-.883-.222h-.18c-.04-.001-.04-.003-.042-.04V10.21c0-.132-.007-.263-.025-.394a1.823 1.823 0 0 0-.153-.53 1.533 1.533 0 0 0-.677-.71 2.167 2.167 0 0 0-1-.258c-.153-.003-.567 0-.72 0-.07 0-.068.004-.068-.065V7.76c0-.031-.01-.041-.046-.039H17.93s-.016 0-.023.007c-.006.006-.008.012-.008.023v.546c-.008.036-.057.015-.082.022h-.95c-.022.002-.028.008-.03.032v1.481c0 .09-.004.082.082.082h.913c.082 0 .072.128.072.128V11.19s.003.117-.06.117h-1.482c-.068 0-.06.082-.06.082v1.445s-.01.068.064.068h1.457c.082 0 .076-.006.076.079v3.225c0 .088-.007.081.082.081h1.43c.09 0 .082.007.082-.08v-3.27c0-.029.006-.035.033-.035l2.323-.003c.098 0 .191.02.28.061a.46.46 0 0 1 .274.407c.008.395.003.79.003 1.185 0 .259-.107.367-.33.367h-1.218c-.023.002-.029.008-.028.033.184.437.374.871.57 1.303a.045.045 0 0 0 .04.026c.17.005.34.002.51.003.15-.002.517.004.666-.01a2.03 2.03 0 0 0 .408-.075c.59-.18.975-.698.976-1.313v-1.981c0-.128-.01-.254-.034-.38 0 .078-.029-.641-.724-.998z |
+| 6868 | M10.098 20.323c-3.977.391-7.414-1.406-7.672-4.02-.259-2.609 2.759-5.047 6.74-5.441 3.979-.394 7.413 1.404 7.671 4.018.259 2.6-2.759 5.049-6.737 5.439l-.002.004zM9.05 17.219c-.384.616-1.208.884-1.829.602-.612-.279-.793-.991-.406-1.593.379-.595 1.176-.861 1.793-.601.622.263.82.972.442 1.592zm1.27-1.627c-.141.237-.449.353-.689.253-.236-.09-.313-.361-.177-.586.138-.227.436-.346.672-.24.239.09.315.36.18.601l.014-.028zm.176-2.719c-1.893-.493-4.033.45-4.857 2.118-.836 1.704-.026 3.591 1.886 4.21 1.983.64 4.318-.341 5.132-2.179.8-1.793-.201-3.642-2.161-4.149zm7.563-1.224c-.346-.105-.57-.18-.405-.615.375-.977.42-1.804 0-2.404-.781-1.112-2.915-1.053-5.364-.03 0 0-.766.331-.571-.271.376-1.217.315-2.224-.27-2.809-1.338-1.337-4.869.045-7.888 3.08C1.309 10.87 0 13.273 0 15.348c0 3.981 5.099 6.395 10.086 6.395 6.536 0 10.888-3.801 10.888-6.82 0-1.822-1.547-2.854-2.915-3.284v.01zm1.908-5.092c-.766-.856-1.908-1.187-2.96-.962-.436.09-.706.511-.616.932.09.42.511.691.932.602.511-.105 1.067.044 1.442.465.376.421.466.977.316 1.473-.136.406.089.856.51.992.405.119.857-.105.992-.512.33-1.021.12-2.178-.646-3.035l.03.045zm2.418-2.195c-1.576-1.757-3.905-2.419-6.054-1.968-.496.104-.812.587-.706 1.081.104.496.586.813 1.082.707 1.532-.331 3.185.15 4.296 1.383 1.112 1.246 1.429 2.943.947 4.416-.165.48.106 1.007.586 1.157.479.165.991-.104 1.157-.586.675-2.088.241-4.478-1.338-6.235l.03.045z |
+| 6868 | M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z |
+| 6868 | M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z |
+| 6868 | M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z |
+| 6868 | M21.823 7.327a11.928 11.928 0 0 0-2.606-3.814 12.126 12.126 0 0 0-3.866-2.57A12.246 12.246 0 0 0 10.617 0H1.831a.602.602 0 0 0-.609.603v3.764c0 .162.064.312.179.426l4.164 4.123a.612.612 0 0 0 .439.177h4.56c.806 0 1.56.313 2.125.88.557.559.856 1.296.843 2.075-.029 1.571-1.343 2.849-2.931 2.849h-6.74a.613.613 0 0 0-.432.176.619.619 0 0 0-.178.427v3.764c0 .162.063.312.178.427l4.139 4.099a.647.647 0 0 0 .476.21h2.572a12.276 12.276 0 0 0 4.733-.945 12.145 12.145 0 0 0 3.866-2.571 11.959 11.959 0 0 0 2.607-3.813c.633-1.479.956-3.051.956-4.67 0-1.619-.321-3.19-.956-4.669l.001-.005ZM2.441 4.118V1.982l2.945 2.755.001 2.297-2.946-2.916Zm4.975 17.813-2.945-2.917v-2.137l2.945 2.755v2.299Zm-2.004-5.832h5.19c2.248 0 4.107-1.807 4.147-4.03a4.027 4.027 0 0 0-1.192-2.937 4.203 4.203 0 0 0-2.996-1.239H6.606V5.216h3.996c1.831 0 3.553.706 4.849 1.986a6.724 6.724 0 0 1-.152 9.736 6.875 6.875 0 0 1-4.697 1.84H8.275L5.412 16.1v-.001Zm15.289.1a10.753 10.753 0 0 1-2.345 3.431 10.91 10.91 0 0 1-3.48 2.314 11.018 11.018 0 0 1-4.26.847H8.633v-2.814h1.916c2.145 0 4.161-.802 5.675-2.254a7.88 7.88 0 0 0 2.451-5.728c0-2.177-.87-4.21-2.451-5.728-1.514-1.454-3.528-2.254-5.675-2.254h-4.16L3.383 1.202h7.234c1.479 0 2.911.285 4.259.847a10.957 10.957 0 0 1 3.48 2.313 10.769 10.769 0 0 1 2.345 3.432c.571 1.33.86 2.743.86 4.202 0 1.46-.289 2.873-.86 4.203Z |
+| 6868 | M14.4528 13.5458c.8064-.6542.9297-1.8381.2756-2.6445a1.8802 1.8802 0 0 0-.2756-.2756 21.2127 21.2127 0 0 0-4.3121-2.776c-1.066-.51-2.256.2-2.4261 1.414a23.5226 23.5226 0 0 0-.14 5.5021c.116 1.23 1.292 1.964 2.372 1.492a19.6285 19.6285 0 0 0 4.5062-2.704v-.008zm6.9322-5.4002c2.0335 2.228 2.0396 5.637.014 7.8723A26.1487 26.1487 0 0 1 8.2946 23.846c-2.6848.6713-5.4168-.914-6.1662-3.5781-1.524-5.2002-1.3-11.0803.17-16.3045.772-2.744 3.3521-4.4661 6.0102-3.832 4.9242 1.174 9.5443 4.196 13.0764 8.0121v.002z |
+| 6868 | M11.965 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12 12 12 0 0 0-3.209-8.167 7.272 7.272 0 0 1-.799 3.218c-.548.957-2.281 2.77-3.264 3.699a.723.723 0 0 0 .056 1.104c.996.74 2.658 2.151 2.788 3.422.176 1.835 1.6 4.02 1.675 4.159a.67.67 0 0 1-.105.327 12.067 12.067 0 0 1-2.03 1.898 2.435 2.435 0 0 1-.807.126c-1.944-.04-1.526-1.866-1.712-2.905s-.78-3.085-2.716-2.788c0 0 .484 4.243-1.489 5.546s-5.843 2.27-6.55-.408 2.46-2.384 2.684-2.384c.223 0 2.233-.632 1.267-2.53-.967-1.898-2.01-3.5-2.01-3.5a11.37 11.37 0 0 0-2.735 1.285 5.42 5.42 0 0 0-1.061.82c-1.065 1.104-2.19 1.713-2.954 1.358a1.368 1.368 0 0 1-.32-.221A11.926 11.926 0 0 1 .1 13.503c.43-.641 2.082-2.038 3.696-2.906 1.304-.702 2.737-.988 3.118-1.355-.671-2.235-1.882-5.703.832-7.33C9.881.634 12.69-.142 13.77 2.958c1.08 3.1.802 3.796 1.267 3.796.465 0 1.608.223 2.09-1.75.356-1.445.574-2.685 1.379-3.087A12 12 0 0 0 12 0a12 12 0 0 0-.035 0zm-.498 2.125c-.353-.019-.78.05-1.303.224 0 0-1.895.52-1.749 2.53.13 1.777 1.08 2.753 3.053 2.01 1.972-.737 2.31-1.264 1.824-2.753-.364-1.117-.765-1.956-1.825-2.011zm.48.726a.249.249 0 0 1 .183.07 1.58 1.58 0 0 1 .232.346.253.253 0 0 1-.197.37.253.253 0 0 1-.233-.131 1.559 1.559 0 0 0-.148-.232.256.256 0 0 1 0-.353.249.249 0 0 1 .163-.07zm3.529.152a.22.22 0 0 1 .192.103.22.22 0 0 1-.07.305.22.22 0 1 1-.122-.408zM12.609 4.27a.253.253 0 0 1 .227.133 1.5 1.5 0 0 1 .102.982.253.253 0 0 1-.246.205h-.049a.253.253 0 0 1-.2-.295 1.013 1.013 0 0 0-.071-.697.253.253 0 0 1 .237-.328zm-8.035.552a.12.12 0 0 1 .029.003.12.12 0 1 1-.147.091.12.12 0 0 1 .118-.094zm15.77 3.419.273.539.593.12-.539.275-.123.592-.272-.539-.592-.123.538-.272zm-17.767.535a.22.22 0 0 1 .193.104.22.22 0 0 1-.07.304.22.22 0 1 1-.123-.408zm16.004 2.79a.258.258 0 0 1 .062.007.258.258 0 1 1-.31.195.258.258 0 0 1 .248-.202zM4.914 16.115a.17.17 0 0 1 .165.14.17.17 0 0 1-.137.197.17.17 0 1 1-.028-.337zm9.769 4.094a.2.2 0 0 1 .036.004.2.2 0 1 1-.233.15.2.2 0 0 1 .197-.154z |
+| 6868 | M23.999 14.165c-.052 1.796-1.612 3.169-3.4 3.169h-8.18a.68.68 0 0 1-.675-.683V7.862a.747.747 0 0 1 .452-.724s.75-.513 2.333-.513a5.364 5.364 0 0 1 2.763.755 5.433 5.433 0 0 1 2.57 3.54c.282-.08.574-.121.868-.12.884 0 1.73.358 2.347.992s.948 1.49.922 2.373ZM10.721 8.421c.247 2.98.427 5.697 0 8.672a.264.264 0 0 1-.53 0c-.395-2.946-.22-5.718 0-8.672a.264.264 0 0 1 .53 0ZM9.072 9.448c.285 2.659.37 4.986-.006 7.655a.277.277 0 0 1-.55 0c-.331-2.63-.256-5.02 0-7.655a.277.277 0 0 1 .556 0Zm-1.663-.257c.27 2.726.39 5.171 0 7.904a.266.266 0 0 1-.532 0c-.38-2.69-.257-5.21 0-7.904a.266.266 0 0 1 .532 0Zm-1.647.77a26.108 26.108 0 0 1-.008 7.147.272.272 0 0 1-.542 0 27.955 27.955 0 0 1 0-7.147.275.275 0 0 1 .55 0Zm-1.67 1.769c.421 1.865.228 3.5-.029 5.388a.257.257 0 0 1-.514 0c-.21-1.858-.398-3.549 0-5.389a.272.272 0 0 1 .543 0Zm-1.655-.273c.388 1.897.26 3.508-.01 5.412-.026.28-.514.283-.54 0-.244-1.878-.347-3.54-.01-5.412a.283.283 0 0 1 .56 0Zm-1.668.911c.4 1.268.257 2.292-.026 3.572a.257.257 0 0 1-.514 0c-.241-1.262-.354-2.312-.023-3.572a.283.283 0 0 1 .563 0Z |
+| 6868 | M2.462 8.596l1.372 6.49h.319l1.372-6.49h2.462v6.808H6.742v-5.68l.232-.81h-.402l-1.43 6.49H2.854l-1.44-6.49h-.391l.222.81v5.68H0V8.596zM24 8.63v1.429L21.257 12 24 13.941v1.43l-3.235-2.329h-.348l-3.226 2.329v-1.43l2.734-1.94-2.733-1.942V8.63l3.225 2.338h.348zm-7.869 2.75v1.24H9.304v-1.24z |
+| 6868 | M22.667 22.884V24H1.333v-1.116zm-.842-1.675v1.396H2.175v-1.396zM4.233 6.14l.234.118.118 1.882.117 3.058v2.941l-.117 3.666-.02 2.47-.332.098H3.062l-.352-.098-.136-2.47-.118-3.646v-2.941l.118-3.078.107-1.892.244-.107zm16.842 0l.235.118.117 1.882.117 3.058v2.941l-.117 3.666-.02 2.47-.332.098h-1.171l-.352-.098-.137-2.47-.117-3.646v-2.941l.117-3.078.108-1.892.244-.107zm-11.79 0l.235.118.117 1.882.117 3.058v2.941l-.117 3.666-.02 2.47-.331.098H8.114l-.352-.098-.136-2.47-.117-3.646v-2.941l.117-3.078.107-1.892.244-.107zm6.457 0l.234.118.117 1.882.118 3.058v2.941l-.118 3.666-.019 2.47-.332.098H14.57l-.351-.098-.137-2.47-.117-3.646v-2.941l.117-3.078.108-1.892.244-.107zm6.083-2.511V5.58H2.175V3.628zM11.798 0l10.307 2.347-.413.723H1.951l-.618-.587Z |
+| 6868 | M0 7.664v2.223h2.43v6.449H5.1v-6.45h2.43V7.665zm7.945 0v8.672h7.31v-2.223h-4.638v-1.08h4.637v-2.066h-4.637v-1.08h4.637V7.664zm7.759 0v8.672h3.863c3.024 0 4.433-1.688 4.433-4.349 0-2.185-1.021-4.323-3.912-4.323zm2.672 2.223h.85c1.931 0 2.102 1.518 2.102 2.063 0 .815-.243 2.163-1.907 2.163h-1.045z |
+| 6868 | M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z |
+| 6868 | M5.721 0C2.251 0 0 2.25 0 5.719V18.28C0 21.751 2.252 24 5.721 24h12.56C21.751 24 24 21.75 24 18.281V5.72C24 2.249 21.75 0 18.281 0zm1.964 4.078c-.271.73-.5 1.434-.68 2.11h4.587c.545-.006.445 1.168.445 1.171H9.384a58.104 58.104 0 01-.112 3.797h2.712c.388.023.393 1.251.393 1.266H9.183a9.223 9.223 0 01-.408 2.102l.757-.604c.452.456 1.512 1.712 1.906 2.177.473.681.063 2.081.063 2.081l-2.794-3.382c-.653 2.518-1.845 3.607-1.845 3.607-.523.468-1.58.82-2.64.516 2.218-1.73 3.44-3.917 3.667-6.497H4.491c0-.015.197-1.243.806-1.266h2.71c.024-.32.086-3.254.086-3.797H6.598c-.136.406-.158.447-.268.753-.594 1.095-1.603 1.122-1.907 1.155.906-1.821 1.416-3.6 1.591-4.064.425-1.124 1.671-1.125 1.671-1.125zM13.078 6h6.377v11.33h-2.573l-2.184 1.373-.401-1.373h-1.219zm1.313 1.219v8.86h.623l.263.937 1.455-.938h1.456v-8.86z |
+| 6877 | <defs><radialGradient id="logo-ig" cx="30%" cy="107%" r="150%"> |
+| 6878 | <stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/> |
+| 6879 | <stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/> |
+| 6880 | <stop offset=".9" stop-color="#285aeb"/></radialGradient></defs> |
+| 6883 | <path fill="#25f4ee" transform="translate(-.7 -.7)" d="${l.d}"/> |
+| 6884 | <path fill="#fe2c55" transform="translate(.7 .7)" d="${l.d}"/> |
+| 6885 | <path fill="#fff" d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z"/> |
+| 6888 | <svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"> |
+| 6889 | <rect width="24" height="24" rx="5.5" fill="${l.hex}"/> |
+| 6890 | <path transform="translate(4.2 4.2) scale(.65)" fill="#fff" stroke="#000" stroke-width="1.3" d="${l.d}"/></svg> |
+| 6892 | ${defs}${under}<path fill="${paint}" d="${l.d}"/></svg> |
+| 6903 | <img class="brand-logo" src="/logos/${TOOL_LOGO_FILES[id]}" alt="" aria-hidden="true"> |
+| 6905 | <span class="brand-logo letter" aria-hidden="true">${letter}</span> |
+| 6933 | Logged in {ago}, until {date}. |
+| 6934 | Logged in {ago}. |
+| 6935 | Logged in, until {date}. |
+| 6935 | Logged in. |
+| 6937 | Log-in expired on {date}. |
+| 6938 | Visited, no account. |
+| 6939 | Not logged in. |
+| 6941 | Log in |
+| 6952 | label site-name |
+| 6962 | ${-(Date.now() - flashStarted)}ms |
+| 7023 | Not saved: {tool} is no longer offered for {site}. The list is shown again. |
+| 7026 | Saved: {site} uses {tool}. |
+| 7054 | login-sign login- |
+| 7055 | Logged in |
+| 7060 | ghost tiny login-site |
+| 7091 | Fewer sites |
+| 7092 | {n} more site with nothing to set |
+| 7092 | {n} more sites with nothing to set |
+| 7111 | just now |
+| 7111 | {n} min ago |
+| 7113 | {n} h ago |
+| 7114 | {n} days ago |
+| 7130 | A window has opened on {site}. Log in there as usual. It closes by itself once you are in. |
+| 7135 | A window has opened on {site}. Log in there. It closes by itself once you are in. |
+| 7141 | Log in with an e-mail or a phone number: a Facebook or Google log-in would open in your browser, where {app} cannot see it. |
+| 7159 | {app} stopped answering while the log-in window was open. Reload the page (F5) to see whether the log-in worked. |
+| 7208 | The log-in window closed when {site} left its log-in page: {n} cookie saved. {app} cannot check the log-in yet: if a download failed for a log-in, press Retry on it. |
+| 7209 | The log-in window closed when {site} left its log-in page: {n} cookies saved. {app} cannot check the log-in yet: if a download failed for a log-in, press Retry on it. |
+| 7214 | Window closed: {n} cookie saved, but no log-in was seen: Sites shows {site} as Visited. If a download needs an account, open the window again and log in. |
+| 7215 | Window closed: {n} cookies saved, but no log-in was seen: Sites shows {site} as Visited. If a download needs an account, open the window again and log in. |
+| 7218 | Logged in to {site}: {n} cookie saved. If a download failed, press Retry on it. |
+| 7219 | Logged in to {site}: {n} cookies saved. If a download failed, press Retry on it. |
+| 7220 | Window closed: {n} cookie saved. If a download failed, press Retry on it. |
+| 7221 | Window closed: {n} cookies saved. If a download failed, press Retry on it. |
+| 7226 | The log-in window closed by itself when the site left its log-in page, but no {site} cookies were found. Nothing was saved. Try again. |
+| 7232 | You closed the window before {app} could take anything from {site}. Nothing was saved. Try again, and close it only once you are logged in. |
+| 7237 | Taking the cookies… |
+| 7246 | No cookies came back: the log-in may not have finished. Try again. |
+| 7250 | {n} cookie saved from the log-in. |
+| 7250 | {n} cookies saved from the log-in. |
+| 7302 | Saved: when {app} closes, every log-in is forgotten. |
+| 7303 | Saved: when {app} closes, you stay logged in. |
+| 7308 | A visit is enough |
+| 7308 | Works without a log-in |
+| 7308 | Needs your account |
+| 7322 | Choose your cookies.txt in the window that opens… |
+| 7331 | {n} cookie kept, {others} from other sites left out. |
+| 7332 | {n} cookies kept, {others} from other sites left out. |
+| 7333 | {n} cookie kept. |
+| 7333 | {n} cookies kept. |
+| 7334 | {n} damaged line was skipped: export the file again if a log-in is missing. |
+| 7335 | {n} damaged lines were skipped: export the file again if a log-in is missing. |
+| 7338 | {n} cookie in the file had expired: your saved ones, still valid, were kept. |
+| 7339 | {n} cookies in the file had expired: your saved ones, still valid, were kept. |
+| 7347 | Forget every log-in? Click again |
+| 7371 | Cookies forgotten. |
+| 7372 | The folder of download copies (data/cookie-runs) could not be read: copies of your log-ins may be left in it. {app} tries again at the next start. |
+| 7374 | A download still running holds a copy: it is deleted when that download ends, or at the next start. |
+| 7410 | Works with {sites} and {n} other site. |
+| 7410 | Works with {sites} and {n} other sites. |
 
 ## `__main__.py` (31)
 
