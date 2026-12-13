@@ -891,7 +891,6 @@
      with each button's width (review of 2026-11-05). Only a longer button,
      "Update yt-dlp and retry", still pushes its own word. */
   .job-act { display: inline-flex; justify-content: flex-end; min-width: 121px; }
-  .group-from { margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .more-gap { width: 30px; flex: none; }      /* the ⋯ place, kept when a row has none */
   .job.compact .small { color: var(--soft); white-space: pre; }
   /* No title read yet: the link, grey -- in black it read as a real title. */
@@ -1870,7 +1869,6 @@ let qualityLists = { mp3: ["best"], mp4: ["best"] };
 let polling = false;
 let settledRows = null;   // rows from before the downloads under way (the green bar)
 let shownOrder = null;    // the rows' order on screen, kept while something moves
-let plainFailed = new Set();   // failed rows standing together, away from their playlist's label
 let askWhere = true;
 let currentTools = [];
 let currentPlatform = "";
@@ -3653,7 +3651,6 @@ function jobRow(job) {
         <span class="saved-before"></span>
         <button class="ghost tiny" data-reveal="${job.id}">${tr("Show in folder")}</button>
       </div>` : ""}
-    ${failed && job.group_title ? '<div class="hint group-from hidden"></div>' : ""}
     ${failed ? `<div class="fail-why">${errorExplanation(job)}</div>
       ${douyinNote(job)}
       ${pieces ? `<div class="hint fail-note">${escapeHtml(tr_n(pieces,
@@ -3777,8 +3774,6 @@ function jobRow(job) {
   // the server's sentence, set as text (Phase 2 item 5).
   const note = row.querySelector(".job-note");
   if (note) note.textContent = job.note;
-  const from = row.querySelector(".group-from");
-  if (from) from.textContent = tr("From: {title}", { title: job.group_title });
   // A tool that failed half-way (3 pictures of 8) is a failure, and what it
   // did save is said -- never shown as "done" (silent-failure hunt, 2026-10-18).
   const savedBefore = row.querySelector(".saved-before");
@@ -3922,8 +3917,7 @@ function withLabels(jobs, everyJob) {
   const labelled = new Set();     // one label, one place: the same one drawn twice would move at each refresh
   let last = "";
   for (const job of jobs) {
-    // With the other failed rows, a failed video has left its label.
-    const group = job.state === "error" && plainFailed.has(job.id) ? "" : job.group;
+    const group = job.group;
     if (group && group !== last && !labelled.has(group)) {
       labelled.add(group);
       elements.push(groupLabel(group, everyJob));
@@ -4078,28 +4072,26 @@ async function refresh() {
       if (justFailed) checkForFix(job);
     }
   });
-  // Newest first, as the server sends them -- with model D's order: what is
-  // on its way first (what moves before what waits, 2026-11-01: the waiting
-  // rows sat above the running ones), then the failed ones together, then
-  // the rest.
-  const rowOf = (job) => jobRows.get(job.id);
-  const failedJobs = jobs.filter((j) => j.state === "error");
+  // Newest first, as the server sends them: what is on its way first (what
+  // moves before what waits, 2026-11-01: the waiting rows sat above the
+  // running ones), then the rest, failed rows in their own place. They stood
+  // together on top until 2026-12-13 (model D): a Retry that worked came
+  // under the old failure, and the user read the failure first.
   // A playlist still under way keeps its finished videos with it, under
   // its label, as in the mock the user chose (2026-11-01).
   const active = (j) => j.state === "waiting" || j.state === "running";
   const busyGroups = new Set(jobs.filter((j) => j.group && active(j)).map((j) => j.group));
-  const upTop = (j) => active(j) || (j.state !== "error" && busyGroups.has(j.group));
+  const upTop = (j) => active(j) || busyGroups.has(j.group);
   const runningFirst = (list) => [...list.filter((j) => j.state === "running"),
                                   ...list.filter((j) => j.state !== "running")];
   const onItsWay = grouped(runningFirst(jobs.filter(upTop)));
-  const others = grouped(jobs.filter((j) => j.state !== "error" && !upTop(j)));
+  const others = grouped(jobs.filter((j) => !upTop(j)));
   // That order is for a list at rest. While something moves, a row that ends
   // stays where it is: it jumped from place 1 to 18 of 30, and every row
   // under it moved, under the mouse (review of 2026-11-05). New rows come on
   // top. Only what starts may still pass what waits (2026-11-01).
   const moving = jobs.some(active);
-  if (!moving || !shownOrder) plainFailed = new Set(failedJobs.map((j) => j.id));
-  let order = [...onItsWay, ...failedJobs, ...others];
+  let order = [...onItsWay, ...others];
   if (moving && shownOrder) {
     const known = new Set(shownOrder);
     const byId = new Map(jobs.map((j) => [j.id, j]));
@@ -4112,10 +4104,6 @@ async function refresh() {
   shownOrder = order.map((j) => j.id);
   for (const label of groupLabels.values()) label._used = false;
   placeInOrder(list, withLabels(order, jobs));
-  // "From:" only for a failed video away from its playlist's label.
-  for (const job of failedJobs) {
-    rowOf(job).querySelector(".group-from")?.classList.toggle("hidden", !plainFailed.has(job.id));
-  }
   for (const [group, label] of groupLabels) {
     if (!label._used) { label.remove(); groupLabels.delete(group); }
   }
@@ -4209,10 +4197,9 @@ function paintListTools(jobs) {
     if (row) row.classList.toggle("filtered-out", listFilter !== "all" && job.state !== listFilter);
   }
   // A playlist's label goes with its rows: under "Failed" it stood alone,
-  // its own rows all hidden (2026-11-01). Its failed rows stand with the
-  // other failed ones, without the label.
+  // its own rows all hidden (2026-11-01).
   for (const [group, label] of groupLabels) {
-    const shown = jobs.some((j) => j.group === group && !(j.state === "error" && plainFailed.has(j.id))
+    const shown = jobs.some((j) => j.group === group
       && (listFilter === "all" || j.state === listFilter));
     label.classList.toggle("filtered-out", !shown);
   }
