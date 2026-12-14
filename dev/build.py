@@ -5,9 +5,8 @@
   1. a build Python of its own (build/venv) with the pinned pywebview and
      PyInstaller -- the user's Python and the app's own packages are not touched;
   2. PyInstaller, folder mode: dist/app/Teleloadzai/ (Teleloadzai.exe + _internal/);
-  3. the installer's sites list, made from platforms.py (build/sites.iss);
-  4. Inno Setup 7 (dev/installer.iss) -> dist/release/Teleloadzai-setup.exe;
-  5. the same folder zipped -> dist/release/Teleloadzai.zip (portable).
+  3. Inno Setup 7 (dev/installer.iss) -> dist/release/Teleloadzai-setup.exe;
+  4. the same folder zipped -> dist/release/Teleloadzai.zip (portable).
 
 build/ and dist/ are ours alone (in .gitignore). PyInstaller empties its own
 output folder; this script writes every other file to a .tmp first and renames
@@ -33,7 +32,6 @@ PINNED = ["pywebview==6.2.1", "pyinstaller==6.22.3"]
 
 sys.path.insert(0, str(ROOT))
 from teleloadzai.config import APP_NAME, APP_REPO, APP_VERSION   # noqa: E402
-from teleloadzai.setup_tools import installer_sites                # noqa: E402
 
 PACKAGE = ROOT / "teleloadzai"
 ICON = PACKAGE / "icon" / "teleloadzai.ico"
@@ -96,24 +94,12 @@ def package_app(python: Path) -> Path:
     return folder
 
 
-def sites_include() -> Path:
-    """The sites page's list, from the same rule the app uses (setup_tools)."""
-    lines = ["procedure AddSites(Page: TInputOptionWizardPage; Ids: TStringList);", "begin"]
-    for site_id, name in installer_sites():
-        quoted = name.replace("'", "''")
-        lines.append(f"  Page.Add('{quoted}'); Ids.Add('{site_id}');")
-    lines.append("end;")
-    target = BUILD / "sites.iss"
-    write_new(target, lambda p: p.write_text("\n".join(lines) + "\n", encoding="utf-8-sig"))
-    return target
-
-
-def make_setup(folder: Path, sites: Path) -> Path:
+def make_setup(folder: Path) -> Path:
     say("Inno Setup: the setup file")
     RELEASE.mkdir(parents=True, exist_ok=True)
     defines = {"AppName": APP_NAME, "AppVersion": APP_VERSION, "AppRepo": APP_REPO,
                "SrcDir": str(folder), "OutDir": str(RELEASE), "IconFile": str(ICON),
-               "SmallImage": str(SMALL_IMAGE), "SitesFile": str(sites)}
+               "SmallImage": str(SMALL_IMAGE)}
     run([str(inno_compiler()), "/Q", *[f"/D{k}={v}" for k, v in defines.items()],
          str(ROOT / "dev" / "installer.iss")])
     return RELEASE / f"{APP_NAME}-setup.exe"
@@ -143,7 +129,7 @@ def main() -> None:
     BUILD.mkdir(exist_ok=True)
     python = build_python()
     folder = package_app(python)
-    setup = make_setup(folder, sites_include())
+    setup = make_setup(folder)
     archive = make_zip(folder)
     say(f"{APP_NAME} {APP_VERSION} ready in {RELEASE}")
     for path in (setup, archive):

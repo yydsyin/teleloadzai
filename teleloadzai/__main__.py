@@ -118,12 +118,17 @@ def ask_before_closing() -> bool:
     return answer == 6          # IDYES
 
 
-def open_window(port: int, httpd=None) -> int:
+def open_window(port: int, httpd=None, setup_only: bool = False) -> int:
     """Open the native window. Falls back to the browser if it cannot.
     Returns the exit code: 1 when closing could not forget the log-ins."""
     try:
         import webview
     except ImportError:
+        if setup_only:
+            # The installer waits for this window: none can open, so it ends
+            # now and the app asks the sites at its first start (tier A, 2026-12-14).
+            print("The window engine (pywebview) is missing: no setup window.")
+            return 1
         print("The window engine (pywebview) is missing -- using the browser.")
         return serve_and_close(port, True, httpd)
 
@@ -135,14 +140,23 @@ def open_window(port: int, httpd=None) -> int:
     print(f"{APP_NAME} {APP_VERSION}  -  close the window to stop.")
     try:
         width, height, x, y = opening_place()
+        if setup_only:
+            # The installer's setup window: "Which sites do you use?" only,
+            # not maximized; it closes itself on Done or Skip (server.py).
+            from . import server
+            server.SETUP_ONLY = True
+            url = url.rstrip("/") + "/?setup=only"
         window = webview.create_window(
             APP_NAME, url,
             width=width, height=height, x=x, y=y,
             min_size=WINDOW_MINIMUM,
             # Opens maximized (the user, 2026-10-25, with the left menu of
             # model S1); the place above is where "Restore down" goes.
-            maximized=True,
+            maximized=not setup_only,
         )
+        if setup_only:
+            from . import server
+            server.on_setup_finished = window.destroy
         window.events.closing += ask_before_closing
         # The log-in window goes with it: pywebview ends only when its LAST
         # window is gone (winforms on_close, 6.2.1), and closing the main one
@@ -282,6 +296,8 @@ def main() -> int:
                         help="for the installer: install the programs of these sites, then exit")
     parser.add_argument("--progress-file", metavar="FILE",
                         help="with --install-tools: where the installer reads the progress")
+    parser.add_argument("--setup", action="store_true",
+                        help="for the installer: the window asking which sites, then exit")
     args = parser.parse_args()
 
     # The installer's sites page (step 6): no window, no server, no port.
@@ -386,7 +402,7 @@ def main() -> int:
     if args.no_browser or args.browser:
         # --no-browser wins: "only run the server, open nothing" (round 30).
         return serve_and_close(args.port, args.browser and not args.no_browser, httpd)
-    return open_window(args.port, httpd)
+    return open_window(args.port, httpd, setup_only=args.setup)
 
 
 if __name__ == "__main__":

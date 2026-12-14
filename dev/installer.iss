@@ -1,10 +1,11 @@
 ; Teleloadzai's installer (roadmap step 6). Built by dev/build.py, never by hand:
-; it passes AppName, AppVersion, AppRepo, SrcDir, OutDir, IconFile, SitesFile.
+; it passes AppName, AppVersion, AppRepo, SrcDir, OutDir, IconFile, SmallImage.
 ; Inno Setup 7 (jrsoftware.org). English only for now; French and Chinese
 ; come at the string freeze, with the app (Phase 2, step 4).
 ;
-; Decisions it follows (CLAUDE.md): 5 + 17 the sites page installs only the
-; programs those sites need, never blocks on one, Retry; 16 the setup and the
+; Decisions it follows (CLAUDE.md): 5 + 17 the app's setup window (--setup,
+; 2026-12-14) asks the sites and installs only the programs they need, never
+; blocked by one, Retry; 16 the setup and the
 ; zip hold the same app; 35 the uninstaller explains before deleting log-ins.
 
 #ifndef AppName
@@ -48,9 +49,6 @@ MinVersion=10.0
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
-english.SitesTitle=Which sites do you use?
-english.SitesTop={#AppName} installs only the programs your sites need.
-english.SitesHelp=Tick your sites. You can skip this: {#AppName} offers the right program when you paste a link from another site.
 english.ToolsTitle=Installing the programs for your sites
 english.ToolsTop=This needs the internet. It can take a few minutes.
 english.ToolsStarting=Starting…
@@ -64,62 +62,35 @@ english.WebViewFailed={#AppName} needs Microsoft WebView2 to show its window, an
 english.KeepData=Also delete your settings, your log-ins and your list of downloads?%n%nYes: they are deleted, and a new install starts empty.%nNo: they stay in %1, and a new install finds them.%n%nYour downloaded videos and music are not touched.
 english.OpenApp=Open {#AppName}
 
-[Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
 Source: "{#SrcDir}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppName}.exe"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppName}.exe"; Tasks: desktopicon
+; Always on the desktop too: the tick box page showed cut at 175 % scaling
+; (the user's screenshot, 2026-12-14), and one less page is clearer.
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppName}.exe"
 
 [Run]
 Filename: "{app}\{#AppName}.exe"; Description: "{cm:OpenApp}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 var
-  SitesPage: TInputOptionWizardPage;
-  SiteIds: TStringList;
+  IsUpdate: Boolean;
 
-#include SitesFile
+{ ---- the sites: the app's own setup window (2026-12-14, the user's model) ----
+  After the copy, Teleloadzai.exe --setup shows "Which sites do you use?" in
+  the app's look and installs their programs; the installer waits for that
+  window to close. A silent install (/VERYSILENT /SITES=youtube,tiktok) keeps
+  the hidden --install-tools road. An update asks nothing: the programs are
+  there, and more come from the app. }
 
-{ ---- the sites page ---- }
-
-procedure InitializeWizard;
-var
-  Given: String;
-  I: Integer;
+function InitializeSetup: Boolean;
 begin
-  SiteIds := TStringList.Create;
-  SitesPage := CreateInputOptionPage(wpSelectTasks, CustomMessage('SitesTitle'),
-    CustomMessage('SitesTop'), CustomMessage('SitesHelp'), False, True);
-  AddSites(SitesPage, SiteIds);
-  { /SITES=youtube,tiktok ticks them (a silent install, or a test) }
-  Given := ',' + Lowercase(ExpandConstant('{param:SITES|}')) + ',';
-  for I := 0 to SiteIds.Count - 1 do
-    if Pos(',' + SiteIds[I] + ',', Given) > 0 then
-      SitesPage.Values[I] := True;
-end;
-
-{ An update of an installed Teleloadzai: its programs are already there,
-  and more are added from the app (Programs, or a pasted link). }
-function ShouldSkipPage(PageID: Integer): Boolean;
-begin
-  Result := (PageID = SitesPage.ID) and RegKeyExists(HKCU,
+  IsUpdate := RegKeyExists(HKCU,
     'Software\Microsoft\Windows\CurrentVersion\Uninstall\{6E0C3A39-B7CC-4B90-AB38-FC4910AA6063}_is1');
-end;
-
-function ChosenSites: String;
-var
-  I: Integer;
-begin
-  Result := '';
-  for I := 0 to SiteIds.Count - 1 do
-    if SitesPage.Values[I] then begin
-      if Result <> '' then Result := Result + ',';
-      Result := Result + SiteIds[I];
-    end;
+  Result := True;
 end;
 
 { ---- WebView2: Microsoft's own check (two registry keys) and installer ---- }
@@ -257,12 +228,23 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   Sites, Failed: String;
+  Code: Integer;
 begin
   if CurStep <> ssPostInstall then exit;
   if not HasWebView or (ExpandConstant('{param:FORCEWEBVIEW|0}') = '1') then
     InstallWebView;
-  Sites := ChosenSites;
-  Log('Sites chosen: "' + Sites + '"');
+  if IsUpdate then exit;
+  if not WizardSilent then begin
+    Log('Opening the setup window');
+    if not Exec(ExpandConstant('{app}\{#AppName}.exe'), '--setup', ExpandConstant('{app}'),
+                SW_SHOWNORMAL, ewWaitUntilTerminated, Code) then
+      Log('The setup window could not start: ' + SysErrorMessage(Code))
+    else
+      Log('The setup window closed, code ' + IntToStr(Code));
+    exit;
+  end;
+  Sites := Lowercase(ExpandConstant('{param:SITES|}'));
+  Log('Sites given: "' + Sites + '"');
   if Sites = '' then exit;
   repeat
     Failed := InstallTools(Sites);

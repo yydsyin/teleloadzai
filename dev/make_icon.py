@@ -31,6 +31,16 @@ STROKES = [
     ([(24, 30), (32, 38), (40, 30)], 5),       # its head
     ([(22, 45), (42, 45)], 5),                 # the line it lands on
 ]
+# Up to 48 px (the taskbar: 42 px at 175 %, lists, the Start menu) the circle
+# fills the square: with the margin it looked smaller than every other app in
+# the taskbar (the user's screenshot, 2026-12-14). 64 px and more keep it.
+FULL_UP_TO = 48
+FULL_CIRCLE = (32, 32, 31.5)
+FULL_STROKES = [
+    ([(32, 15), (32, 38)], 5.6),
+    ([(23, 30), (32, 39), (41, 30)], 5.6),
+    ([(20, 47), (44, 47)], 5.6),
+]
 
 SVG = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <circle cx="32" cy="32" r="28" fill="{CIRCLE_COLOUR}"/>
@@ -43,13 +53,13 @@ SVG = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 """
 
 
-def draw(size: int = 1024) -> Image.Image:
+def draw(size: int = 1024, circle=CIRCLE, strokes=STROKES) -> Image.Image:
     scale = size / 64
     image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     pen = ImageDraw.Draw(image)
-    cx, cy, r = (v * scale for v in CIRCLE)
+    cx, cy, r = (v * scale for v in circle)
     pen.ellipse((cx - r, cy - r, cx + r, cy + r), fill=CIRCLE_COLOUR)
-    for points, width in STROKES:
+    for points, width in strokes:
         pts = [(x * scale, y * scale) for x, y in points]
         w = width * scale
         pen.line(pts, fill=ARROW_COLOUR, width=round(w))
@@ -66,8 +76,8 @@ def save(path: Path, write) -> None:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    big = draw()
-    images = [big.resize((s, s), Image.LANCZOS) for s in SIZES]
+    big, full = draw(), draw(circle=FULL_CIRCLE, strokes=FULL_STROKES)
+    images = [(full if s <= FULL_UP_TO else big).resize((s, s), Image.LANCZOS) for s in SIZES]
     largest = images[-1]
     save(OUT / "teleloadzai.ico",
          lambda p: largest.save(p, format="ICO", sizes=[(s, s) for s in SIZES],
