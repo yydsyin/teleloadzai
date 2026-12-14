@@ -602,7 +602,7 @@ def _github_problem(exc: Exception) -> str:
 
 
 def latest_release(tool_id: str, force: bool = False,
-                   max_age_hours: float | None = None) -> dict:
+                   max_age_hours: float | None = None, memory_only: bool = False) -> dict:
     """Latest version + the file to download, from the tool's chosen channel.
     Asks GitHub at most every CACHE_HOURS -- or every ``max_age_hours``: after
     a failed download the page asks with 1, so a fix released this morning is
@@ -636,6 +636,24 @@ def latest_release(tool_id: str, force: bool = False,
         return kept
     if not force and _failed_lately(entry):
         return {"error": tr("cannot reach GitHub (tried less than an hour ago)")}
+    if memory_only:
+        # Tried by the background look a moment ago and still not renewed (a
+        # release with no Windows file yet, a tools.json that would not save):
+        # not "due" again for 10 minutes -- the page asked every 1.5 s and
+        # each ask sent GitHub 7 requests (tier A, 2026-12-14, probed).
+        tried, said = _background_tried.get(tool_id, (None, ""))
+        if tried is not None and time.monotonic() - tried < 600:
+            # What GitHub answered then is still said on the row ("no Windows
+            # file in the release"), as the old direct ask did.
+            return ({k: entry.get(k, "") for k in ("version", "url", "size")} if remembered else
+                    {"version": "", "url": "", "size": 0}) | {"error": said}
+        # The Programs list, at once (decision 8: never blocking): what is
+        # remembered, even past its 6 hours, and "due" -- the GitHub look runs
+        # in the background (refresh_in_background), then the page asks again.
+        # It waited for 9 GitHub answers in a row (the user, 2026-12-14).
+        old = {k: entry.get(k, "") for k in ("version", "url", "size")} if remembered else \
+            {"version": "", "url": "", "size": 0}
+        return old | {"error": "", "due": True}
 
     try:
         request = urllib.request.Request(
@@ -1564,14 +1582,15 @@ def _is_newer(latest: str, here: str) -> bool:
     return new + (0,) * (size - len(new)) > old + (0,) * (size - len(old))
 
 
-def status(tool_id: str, check_online: bool = True) -> dict:
+def status(tool_id: str, check_online: bool | str = True) -> dict:
     tool = spec(tool_id)
     if tool is None:
         return {"error": "unknown tool"}
 
     path = installed_path(tool_id)
     here = installed_version(tool_id) if path else ""
-    release = latest_release(tool_id) if check_online else {"version": "", "error": ""}
+    release = (latest_release(tool_id, memory_only=True) if check_online == "memory" else
+               latest_release(tool_id) if check_online else {"version": "", "error": ""})
     latest = release.get("version", "")
     installed_from = _load_cache().get(tool_id, {}).get("installed_from", {}) if path else {}
 
@@ -1619,8 +1638,45 @@ def status(tool_id: str, check_online: bool = True) -> dict:
         "size": release.get("size", 0),
         "error": release.get("error", ""),
         "stale": release.get("stale", ""),     # GitHub did not answer: an old answer
+        "due": bool(release.get("due")),        # GitHub is being asked now, in the background
     }
 
 
-def status_all(check_online: bool = True) -> list[dict]:
+_refresh_lock = threading.Lock()
+_refreshing = threading.Event()
+_background_tried: dict[str, tuple[float, str]] = {}   # tool id -> (when the background look asked, its error)
+
+
+def refreshing() -> bool:
+    return _refreshing.is_set()
+
+
+def refresh_in_background() -> None:
+    """Ask GitHub, in a thread, for every program whose 6 hours have passed
+    (latest_release's own rules: its cache, its hour after a failure). One
+    look at a time: a second call while one runs does nothing."""
+    if not _refresh_lock.acquire(blocking=False):
+        return
+    _refreshing.set()
+
+    def work() -> None:
+        try:
+            for tool in SPECS:
+                _background_tried[tool.id] = (time.monotonic(), "")
+                try:
+                    said = latest_release(tool.id).get("error", "")
+                except Exception as problem:
+                    said = str(problem)[:200]
+                _background_tried[tool.id] = (_background_tried[tool.id][0], said)
+        finally:
+            _refreshing.clear()
+            _refresh_lock.release()
+    try:
+        threading.Thread(target=work, daemon=True).start()
+    except RuntimeError:            # no thread could start: the next look tries again
+        _refreshing.clear()
+        _refresh_lock.release()
+
+
+def status_all(check_online: bool | str = True) -> list[dict]:
     return [status(s.id, check_online) for s in SPECS]
