@@ -197,7 +197,7 @@ Each line is the decision and its reason. **The stories, evidence and dates behi
 | 2 | **Windows only for v1.** macOS / Linux come later. |
 | 3 | Base engine: **yt-dlp + ffmpeg**, both managed by us — never assume they exist on the machine. |
 | 4 | Specialist tools **only** where yt-dlp is weak. Never a tool "just in case". |
-| 5 | **The installer asks which sites you use**, and installs only the tools they need (step 6). *(Changed 2026-09-26; was a first-launch picker — see 17.)* |
+| 5 | **The installer asks which sites you use** — after the copy, in the app's own setup window (`--setup`, 2026-12-14) — and installs only the tools they need (step 6). *(Changed 2026-09-26; was a first-launch picker — see 17.)* |
 | 6 | Safety net = **install on demand**. Never answer "not supported" if a tool exists: offer to install it and continue. |
 | 7 | A **Programs page** (left menu): installed / not installed / update available. The user can add or remove any tool, any time. |
 | 8 | **Update check on start**, in the background, never blocking. **"Update all"** in the bar and on Programs. Update is offered only when a newer version exists; "updated" is said only when the version read from the tool really changed. A failed download suggests updating first — **as advice, not as a cause** (38); its row offers "Update <tool> and retry". |
@@ -209,7 +209,7 @@ Each line is the decision and its reason. **The stories, evidence and dates behi
 | 14 | **Link → platform** by a domain table. **Short links are resolved first.** Unknown domain → yt-dlp. |
 | 15 | **A failed download always offers a way out**: update the tool, another tool, cookies. Never a dead end. |
 | 16 | **Two downloads published**: `Teleloadzai-setup.exe` (Start menu + uninstaller) and `Teleloadzai.zip` (portable). Same app inside both. |
-| 17 | 🔄 **Tools are chosen in the installer** ("Which sites do you use?", progress, Retry, never blocks on one). Every other way in is install on demand (6). gallery-dl and yutto stay on demand (Python, 26). **FFmpeg comes with the first tool installed.** First launch = one line + **Manage programs**. ⚠️ Cost accepted: the installer needs the internet. |
+| 17 | 🔄 **Tools are chosen during installation, in the app's setup window** (the user's model, 2026-12-14: Inno's own list looked cut and scrolled oddly): "Which sites do you use?" — the sites with their logos, one row per program, Retry, Skip, never blocked by one. **The zip shows the same window at its first start.** Every other way in is install on demand (6). gallery-dl and yutto stay on demand (Python, 26). **FFmpeg comes with the first tool installed.** First launch = one line + **Manage programs**. ⚠️ Cost accepted: the installer needs the internet. |
 | 18 | **Update check cached**: every **6 hours** (`tools.CACHE_HOURS`), plus right after a failed download, at most once an hour per tool — about 30 GitHub requests a day (limit 60 per hour). |
 | 19 | **Update modes** (a setting): **Ask me first** (default: the bar, "Update and retry") · **Automatic** (updates at start; a failed download is updated and retried **once**) · **Manual** (badges only). **A tool is never updated while it is downloading** — it waits; FFmpeg waits for all downloads. **yt-dlp channel**: Stable by default; Preview offered on a failed yt-dlp row when stable is already the newest. |
 | 20 | **Standard library only, with ONE exception: `pywebview`** (25). Every new dependency must be asked for. |

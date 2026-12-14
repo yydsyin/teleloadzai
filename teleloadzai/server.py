@@ -78,6 +78,11 @@ def _set_aside_settings() -> dict:
     # too, the Console showed it twice (seen).
     return {}
 TOKEN = secrets.token_urlsafe(24)
+# The installer's setup window (`Teleloadzai.exe --setup`, 2026-12-14): only
+# "Which sites do you use?" is shown, and Done / Skip closes the window
+# (__main__ sets both).
+SETUP_ONLY = False
+on_setup_finished = None
 
 MAX_PARALLEL_DEFAULT = 2
 MAX_PARALLEL_LIMIT = 5
@@ -152,6 +157,10 @@ def load_settings() -> dict:
         "ask_where": bool(stored.get("ask_where", True)),
         # False until the first-launch screen has been answered once.
         "setup_done": bool(stored.get("setup_done", False)),
+        # The setup window ("Which sites do you use?") answered: Install or
+        # Skip (2026-12-14). A settings file from before it, already in use
+        # (setup_done), is never asked again.
+        "sites_asked": bool(stored.get("sites_asked", stored.get("setup_done", False))),
         # A live stream never ends by itself: stop recording after this long.
         "record_minutes": minutes,
         # Log-in cookies. OFF by default (decision 9) -- they are as sensitive
@@ -358,6 +367,8 @@ def _apply_settings(settings: dict, body: dict) -> None:
         settings["ask_where"] = bool(body["ask_where"])
     if "setup_done" in body:
         settings["setup_done"] = bool(body["setup_done"])
+    if "sites_asked" in body:
+        settings["sites_asked"] = bool(body["sites_asked"])
     if "record_minutes" in body and _number(body["record_minutes"], 0, 24 * 60) is not None:
         settings["record_minutes"] = _number(body["record_minutes"], 0, 24 * 60)
     if body.get("update_mode") in ("ask", "auto", "manual"):
@@ -1097,6 +1108,24 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"sites": tool_choices()})
                 return
 
+            if path == "/api/setup":
+                # The setup window (2026-12-14): every site the installer can
+                # serve, with the one program it gets (setup_tools' rule: the
+                # first that needs no Python), and whether it is here already.
+                from . import setup_tools
+                rows = []
+                for site_id, name in setup_tools.installer_sites():
+                    tool_id = setup_tools.tools_for([site_id])[0][0]
+                    spec = tools.spec(tool_id)
+                    rows.append({"id": site_id, "name": tr(name), "tool": tool_id,
+                                 "tool_name": spec.name if spec else tool_id,
+                                 "installed": tools.installed_path(tool_id) is not None})
+                ffmpeg = tools.spec("ffmpeg")
+                self._json({"sites": rows, "only": bool(SETUP_ONLY),
+                            "ffmpeg": {"name": ffmpeg.name if ffmpeg else "FFmpeg",
+                                       "installed": tools.installed_path("ffmpeg") is not None}})
+                return
+
             if path == "/api/sites":
                 # The empty main screen said nothing about which sites work
                 # (review of 2026-09-27). Counted from the table, never
@@ -1362,6 +1391,18 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"error": str(problem)}, 500)
                 return
             self._json({"cancelled": True} if chosen is None else {"path": str(chosen)})
+            return
+
+        if path == "/api/setup/finish":
+            # Install done or Skip: never asked again. In the installer's
+            # window (`--setup`), the window then closes and the installer
+            # goes on to its last page.
+            settings = load_settings()
+            settings["sites_asked"] = True
+            saved = save_settings(settings)
+            self._json({"ok": True, "saved": saved, "closing": bool(SETUP_ONLY)})
+            if SETUP_ONLY and on_setup_finished:
+                threading.Timer(0.4, on_setup_finished).start()    # after this answer has left
             return
 
         if path == "/api/download":
