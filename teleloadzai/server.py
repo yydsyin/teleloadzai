@@ -1146,10 +1146,18 @@ class Handler(BaseHTTPRequestHandler):
                 # The sign list from GitHub, with the update check: in the
                 # background, at most every 6 hours (signs.py).
                 signs.refresh_soon()
+                # At once, from memory; GitHub is asked in the background when
+                # its 6 hours have passed, and the page asks again while
+                # "checking" (decision 8: never blocking -- the list waited for
+                # 9 GitHub answers in a row, the user, 2026-12-14).
+                rows = tools.status_all("memory")
+                if any(row.get("due") for row in rows):
+                    tools.refresh_in_background()
                 self._json({
-                    "tools": tools.status_all(),
+                    "tools": rows,
                     "python": tools.python_state(),
                     "progress": install_progress(),
+                    "checking": tools.refreshing(),
                 })
                 return
 

@@ -3062,7 +3062,7 @@ function upToDate(id) {
   // Not from an old answer GitHub could not renew (`stale`): "already the
   // newest version" was said from it (round 14 of the hunt).
   return Boolean(tool && tool.installed && (tool.version || tool.release_installed)
-    && tool.latest && !tool.update_available && !tool.stale);
+    && tool.latest && !tool.update_available && !tool.stale && !tool.due);   // `due`: an old memory, GitHub asked now
 }
 
 /** A newer version really exists: only then is an update offered (decision
@@ -4555,6 +4555,8 @@ $("about-copy").addEventListener("click", async () => {
 });
 
 let toolsLoadFailed = false;
+let toolsRecheck = 0;         // the next look while GitHub is asked (loadTools)
+let autoUpdateAtStart = false; // Automatic mode: update once GitHub has answered (decision 19)
 async function loadTools(refresh) {
   // A list that never came was "Loading…" for good on Programs and About,
   // with no word (round 24 of the hunt): said, and asked again next time.
@@ -4588,6 +4590,15 @@ async function loadTools(refresh) {
   updateGoLabel();          // the card's Update follows the versions (upToDate)
   const busy = Object.values(toolsData.progress || {}).some((p) => p.state === "running");
   if (busy && !toolsPolling) { toolsPolling = true; setTimeout(pollTools, 800); }
+  // The list came at once from memory; GitHub is asked in the background
+  // ("checking"): asked again until it is done, one timer at a time.
+  if (data.checking && !toolsRecheck) {
+    toolsRecheck = setTimeout(() => { toolsRecheck = 0; loadTools(); }, 1500);
+  }
+  if (!data.checking && autoUpdateAtStart) {
+    autoUpdateAtStart = false;
+    if (updateMode === "auto" && pendingUpdates().length) updateAll();
+  }
   return true;
 }
 
@@ -7428,9 +7439,11 @@ function showSettings(settings, start = true) {
   // one exists (upToDate). GitHub is asked at most every 6 hours (decision
   // 18). In Automatic mode, what is waiting is updated now (decision 19:
   // a tool with a download running waits for it).
-  loadTools().then(() => {
-    if (updateMode === "auto" && pendingUpdates().length) updateAll();
-  });
+  // Acted on in loadTools once GitHub's real answer is in ("checking" over):
+  // the first answer comes from memory, and an update out since was missed
+  // until the next start (tier A, 2026-12-14).
+  autoUpdateAtStart = true;
+  loadTools();
   // The sign list (model A): at start, then every 10 minutes -- asking also
   // fetches it from GitHub when 6 hours have passed, and a fetch started now
   // shows its "!" at the next ask, even in an app left open for days.

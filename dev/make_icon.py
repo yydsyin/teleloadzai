@@ -1,7 +1,8 @@
-"""Make Teleloadzai's icon files from its drawing (the user's choice C, 2026-12-13).
+"""Make Teleloadzai's icon files from its drawing (the user's choice C, 2026-12-13;
+colour 3 with a margin, 2026-12-14).
 
-The drawing: a dark circle, a yellow arrow pointing down onto a yellow line
-(the colours of DESIGN.md: ink #24221e, Download yellow #f5c400).
+The drawing: a dark ochre circle (DESIGN.md's ochre #7d5d00) with room around
+it, a light yellow arrow (#ffe27a) pointing down onto a light yellow line.
 It is drawn big (1024 px), then made smaller for each size Windows asks for,
 so the edges stay smooth. Writes into teleloadzai/icon/:
   teleloadzai.ico  every size Windows uses (16 -> 256 px), for the exe and the installer
@@ -18,25 +19,25 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-INK = "#24221e"
-YELLOW = "#f5c400"
+CIRCLE_COLOUR = "#7d5d00"     # DESIGN.md ochre
+ARROW_COLOUR = "#ffe27a"      # a light yellow, readable on the ochre
 OUT = Path(__file__).resolve().parent.parent / "teleloadzai" / "icon"
 SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
 
 # The drawing on a 64 x 64 grid: (points, stroke width). Round ends everywhere.
-CIRCLE = (32, 32, 30)
+CIRCLE = (32, 32, 28)        # 4 units of room on each side (the user: "not enough margin")
 STROKES = [
-    ([(32, 13), (32, 37)], 6),                 # the arrow's stem
-    ([(22, 28), (32, 38), (42, 28)], 6),       # its head
-    ([(18, 48), (46, 48)], 6),                 # the line it lands on
+    ([(32, 18), (32, 37)], 5),                 # the arrow's stem
+    ([(24, 30), (32, 38), (40, 30)], 5),       # its head
+    ([(22, 45), (42, 45)], 5),                 # the line it lands on
 ]
 
 SVG = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<circle cx="32" cy="32" r="30" fill="{INK}"/>
-<g fill="none" stroke="{YELLOW}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-<line x1="32" y1="13" x2="32" y2="37"/>
-<polyline points="22,28 32,38 42,28"/>
-<line x1="18" y1="48" x2="46" y2="48"/>
+<circle cx="32" cy="32" r="28" fill="{CIRCLE_COLOUR}"/>
+<g fill="none" stroke="{ARROW_COLOUR}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<line x1="32" y1="18" x2="32" y2="37"/>
+<polyline points="24,30 32,38 40,30"/>
+<line x1="22" y1="45" x2="42" y2="45"/>
 </g>
 </svg>
 """
@@ -47,13 +48,13 @@ def draw(size: int = 1024) -> Image.Image:
     image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     pen = ImageDraw.Draw(image)
     cx, cy, r = (v * scale for v in CIRCLE)
-    pen.ellipse((cx - r, cy - r, cx + r, cy + r), fill=INK)
+    pen.ellipse((cx - r, cy - r, cx + r, cy + r), fill=CIRCLE_COLOUR)
     for points, width in STROKES:
         pts = [(x * scale, y * scale) for x, y in points]
         w = width * scale
-        pen.line(pts, fill=YELLOW, width=round(w))
+        pen.line(pts, fill=ARROW_COLOUR, width=round(w))
         for x, y in pts:                      # round ends and joins
-            pen.ellipse((x - w / 2, y - w / 2, x + w / 2, y + w / 2), fill=YELLOW)
+            pen.ellipse((x - w / 2, y - w / 2, x + w / 2, y + w / 2), fill=ARROW_COLOUR)
     return image
 
 
