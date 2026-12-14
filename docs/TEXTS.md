@@ -713,11 +713,11 @@
 
 | Line | Text |
 |---|---|
-| 150 | default : {…} ({…}) |
-| 145 | tool : NONE |
-| 152 | or : {…} ({…}) |
-| 139 | short link: could NOT follow it ({…}) |
-| 141 | real link : |
+| 194 | default : {…} ({…}) |
+| 189 | tool : NONE |
+| 196 | or : {…} ({…}) |
+| 183 | short link: could NOT follow it ({…}) |
+| 185 | real link : |
 
 ## `dialogs.py` (9)
 
@@ -917,9 +917,9 @@
 | 478 | Live stream found |
 | 945 | The MP3 could not be made. The recording was kept as it was. |
 | 1468 | {app} does not know how to drive this program yet |
-| 1850 | yutto said it had no Bilibili log-in, so this video is {size}p at most. |
-| 1855 | {n} file was already in this folder and not downloaded again ("{name}"). |
-| 1856 | {n} files were already in this folder and not downloaded again ("{name}", …). |
+| 1858 | yutto said it had no Bilibili log-in, so this video is {size}p at most. |
+| 1863 | {n} file was already in this folder and not downloaded again ("{name}"). |
+| 1864 | {n} files were already in this folder and not downloaded again ("{name}", …). |
 | 572 | reading the post |
 | 590 | TikTokDownloader's answer had no video file for this post. |
 | 651 | KS-Downloader found the post (type: {kind}) but gave no single video file to download. |
@@ -931,8 +931,8 @@
 | 967 | The program downloaded no video or sound file, so there is no MP3 to make. |
 | 974 | The program downloaded a video with no sound, so there is no MP3 to make. |
 | 1560 | no recipe for |
-| 1809 | {tool} finished without downloading anything, and said nothing about why. |
-| 1897 | Traceback (most recent call last) |
+| 1817 | {tool} finished without downloading anything, and said nothing about why. |
+| 1905 | Traceback (most recent call last) |
 | 868 | The video was downloaded ({name}), but FFmpeg could not be started ({why}), so it could not be turned into an MP3. The video is kept. |
 | 1034 | Could not note the work folder {…} in {…}. |
 | 1057 | {app} could not write in {folder}. Choose another folder. (Windows says: {why}) |
@@ -942,9 +942,9 @@
 | 1365 | The video could not be downloaded: the server answered HTTP {code} ({why}). |
 | 1376 | The connection was lost during the download ({why}). Nothing was kept: try again. |
 | 1393 | The video could not be saved in the folder ({why}). Check that the folder can be written to and the disk has room. |
-| 1570 | This program needs Python: see Programs. |
-| 1763 | making the MP4 |
-| 1769 | The recording could not be turned into an MP4, so it was kept as .ts. It plays in VLC. |
+| 1578 | This program needs Python: see Programs. |
+| 1771 | making the MP4 |
+| 1777 | The recording could not be turned into an MP4, so it was kept as .ts. It plays in VLC. |
 | 1181 | "{name}" was downloaded, but could not be put in the folder: {why}. It is moved there at the next start. |
 
 ## `server.py` (53)
@@ -1020,53 +1020,54 @@
 | 30 | Reddit blocked it in our last check. It may work on another network, or after an update. |
 | 31 | An update may fix it: see the Programs page. |
 
-## `signs.py` (43)
+## `signs.py` (44)
 
 | Line | Text |
 |---|---|
-| 115 | neither a warning nor a codec from the list |
-| 310 | Now needs your log-in. |
-| 310 | Now needs one visit of the site, no log-in. |
-| 311 | Now asks for an account. |
-| 64 | fetched from GitHub |
-| 64 | shipped with the app |
-| 83 | not a set of fields |
-| 86 | its evidence is not a short text |
-| 109 | a bad 'codec_why' |
-| 114 | a bad height |
-| 88 | an unknown need |
-| 94 | no short text |
-| 98 | a bad '{…}' |
-| 397 | the sign list is not loaded |
-| 433 | the answer is too big to be a sign list |
-| 442 | GitHub gave an older list than the one kept |
-| 140 | the part '{…}' is missing |
-| 144 | {…}: not a list |
-| 176 | the sign list {where} is too big to be one ({size} bytes): not used. |
-| 180 | the sign list {where} is not used — {why}. |
-| 183 | a line of the sign list {where} was left out — {why}. |
-| 250 | it is too big |
-| 336 | not a snapshot |
-| 431 | GitHub could not be reached ({why}) |
-| 454 | the list could not be saved ({why}) |
-| 485 | the sign list was not updated: {why}. The last one stays. |
-| 122 | not a list of signs |
-| 127 | no date of update |
-| 151 | an unknown site |
-| 173 | the sign list {where} could not be read ({why}). |
-| 249 | it could not be read ({…}) |
-| 346 | {file} could not be read ({why}): what changed in the sign list is shown when it can be read again. |
-| 353 | {file} could not be read ({why}): the signs in use are taken as seen. |
-| 425 | the answer came from another address |
-| 478 | an error in {app} ({why}) |
-| 125 | an unknown format |
-| 152 | an unknown program |
-| 170 | the sign list {where} is missing: no sign about sites or programs is shown. |
-| 195 | it is damaged |
-| 340 | what changed in the sign list cannot be followed: {file} could not be written ({why}). |
-| 373 | Works again: its warning is removed. |
-| 377 | No longer asks for a log-in. |
-| 371 | Now warned: it failed in our last check ({…}). |
+| 124 | neither a warning nor a codec from the list |
+| 323 | Now needs your log-in. |
+| 323 | Now needs one visit of the site, no log-in. |
+| 324 | Now asks for an account. |
+| 71 | fetched from GitHub |
+| 71 | shipped with the app |
+| 90 | not a set of fields |
+| 93 | its evidence is not a short text |
+| 118 | a bad 'codec_why' |
+| 123 | a bad height |
+| 95 | an unknown need |
+| 101 | no short text |
+| 103 | an unknown link fix |
+| 107 | a bad '{…}' |
+| 410 | the sign list is not loaded |
+| 446 | the answer is too big to be a sign list |
+| 455 | GitHub gave an older list than the one kept |
+| 149 | the part '{…}' is missing |
+| 157 | {…}: not a list |
+| 189 | the sign list {where} is too big to be one ({size} bytes): not used. |
+| 193 | the sign list {where} is not used — {why}. |
+| 196 | a line of the sign list {where} was left out — {why}. |
+| 263 | it is too big |
+| 349 | not a snapshot |
+| 444 | GitHub could not be reached ({why}) |
+| 467 | the list could not be saved ({why}) |
+| 498 | the sign list was not updated: {why}. The last one stays. |
+| 131 | not a list of signs |
+| 136 | no date of update |
+| 164 | an unknown site |
+| 186 | the sign list {where} could not be read ({why}). |
+| 262 | it could not be read ({…}) |
+| 359 | {file} could not be read ({why}): what changed in the sign list is shown when it can be read again. |
+| 366 | {file} could not be read ({why}): the signs in use are taken as seen. |
+| 438 | the answer came from another address |
+| 491 | an error in {app} ({why}) |
+| 134 | an unknown format |
+| 165 | an unknown program |
+| 183 | the sign list {where} is missing: no sign about sites or programs is shown. |
+| 208 | it is damaged |
+| 353 | what changed in the sign list cannot be followed: {file} could not be written ({why}). |
+| 386 | Works again: its warning is removed. |
+| 390 | No longer asks for a log-in. |
+| 384 | Now warned: it failed in our last check ({…}). |
 
 ## `texts.py` (2)
 
@@ -1175,11 +1176,11 @@
 
 | Line | Text |
 |---|---|
-| 837 | [info] Writing video subtitles to: |
+| 839 | [info] Writing video subtitles to: |
 | 508 | HTTP Error (403\|404\|410) |
 | 379 | {n} of {total} MP3s was saved without a cover picture. |
 | 380 | {n} of {total} MP3s were saved without a cover picture. |
-| 1238 | "{name}" is open in another program (a video or music player?) or is read-only, so it could not be replaced. Close it, or allow changes to it, then try again. |
+| 1247 | "{name}" is open in another program (a video or music player?) or is read-only, so it could not be replaced. Close it, or allow changes to it, then try again. |
 | 74 | joining picture and sound |
 | 75 | making the MP3 |
 | 78 | adding the subtitles |
@@ -1194,11 +1195,11 @@
 | 405 | {n} of {total} videos were saved without subtitles. |
 | 438 | Saved at {real} kbps, not {asked}: the site's own MP3, kept as it is. |
 | 476 | yt-dlp did not answer within {seconds} seconds. |
-| 1114 | yt-dlp finished without downloading anything. |
-| 1205 | The MP3 was already in this folder and was not replaced, but the new copy could not be removed (another program holds it): it is in the folder as {names}. |
-| 1267 | yt-dlp stopped without saying why. |
-| 1084 | {app}: the card's reading had expired; reading the link again. |
-| 932 | {app}: the card's reading could not be used ({why}); reading the link again. |
-| 1191 | "{old}" was made, but could not be given its name: {why}. It is in the folder as "{new}". |
-| 1182 | The new MP3 is held by another program, so it could not replace "{old}". It is in the folder as "{new}". Try again in a moment. |
-| 1188 | The new one is in the folder as "{new}". |
+| 1123 | yt-dlp finished without downloading anything. |
+| 1214 | The MP3 was already in this folder and was not replaced, but the new copy could not be removed (another program holds it): it is in the folder as {names}. |
+| 1276 | yt-dlp stopped without saying why. |
+| 1093 | {app}: the card's reading had expired; reading the link again. |
+| 941 | {app}: the card's reading could not be used ({why}); reading the link again. |
+| 1200 | "{old}" was made, but could not be given its name: {why}. It is in the folder as "{new}". |
+| 1191 | The new MP3 is held by another program, so it could not replace "{old}". It is in the folder as "{new}". Try again in a moment. |
+| 1197 | The new one is in the folder as "{new}". |
