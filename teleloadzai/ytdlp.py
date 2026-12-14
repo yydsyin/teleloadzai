@@ -533,6 +533,8 @@ def probe(url: str, timeout: float = 60.0, cookie_file: Path | None = None,
     read, and the user would see "(no title)" with no idea why. With
     ``keep_key`` a one-video answer is kept for its download (_keep_read).
     """
+    from .detect import for_program
+    url = for_program(url, "yt-dlp")        # a Bilibili language part (decision 41)
     tool = require_ytdlp()
     command = [
         str(tool),
@@ -903,6 +905,13 @@ def download(
     did not happen.
     """
     asked = dict(locals())                  # to start again from the link (_EXPIRED)
+    from .detect import for_program
+    fixed = for_program(url, "yt-dlp")      # a Bilibili language part (decision 41)
+    if fixed != url:
+        if on_line:
+            on_line(tr("{app}: link given to yt-dlp without its language part, "
+                       "which yt-dlp cannot read yet: {url}", url=fixed))
+        url = fixed
     tool = require_ytdlp()
     # Written in, not only made: yt-dlp writes straight into it, and a refused
     # folder came back as its own words (round 37 of the hunt).

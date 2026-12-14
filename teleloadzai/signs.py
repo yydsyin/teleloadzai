@@ -54,6 +54,13 @@ CODECS = ("h264", "h265", "vp9", "av01")
 NEEDS_BEFORE = ("login", "visit", "asked")
 NEEDS_SITES = ("visit", "none", "account")
 SECTIONS = ("before_download", "sites_page", "quality", "download_fails")
+# Parts added later: a list without one is not broken (the GitHub file of an
+# older app, or before the part was published) -- the shipped part is used.
+OPTIONAL_SECTIONS = ("link_fix",)
+# A link a program cannot read, given in a form it reads (decision 41's one
+# exception, 2026-12-13). A code word: the rewrite itself is in our code
+# (detect.for_program), never in the file.
+LINK_FIXES = ("language_part",)
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _STAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
 
@@ -92,6 +99,8 @@ def _line(section: str, entry) -> str:
         return "" if entry.get("need") in NEEDS_SITES else "an unknown need"
     if section == "quality":
         return "" if _text(entry.get("text")) else "no short text"
+    if section == "link_fix":
+        return "" if entry.get("fix") in LINK_FIXES else "an unknown link fix"
     # download_fails: a warning, or a codec to avoid at one height
     for field, limit in (("next", MAX_TEXT), ("who", 60), ("version", 80)):
         if field in entry and not _text(entry[field], limit):
@@ -138,7 +147,11 @@ def clean(data) -> tuple[dict | None, list[str]]:
     missing = [s for s in SECTIONS if s not in data]
     if missing:
         return None, [f"the part '{missing[0]}' is missing"]
-    for section in SECTIONS:
+    for section in SECTIONS + OPTIONAL_SECTIONS:
+        if section not in data:             # an optional part not there
+            left_out[section] = None
+            out[section] = {}
+            continue
         lines = data[section]
         if not isinstance(lines, dict):
             problems.append(f"{section}: not a list")

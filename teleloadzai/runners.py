@@ -1558,6 +1558,14 @@ def run(
     recipe = RECIPES.get(tool_id)
     if recipe is None:
         raise RunnerError(f"no recipe for {tool_id}")
+    # A Bilibili language part yutto cannot read (decision 41's exception).
+    from .detect import for_program
+    fixed = for_program(request.url, tool_id)
+    if fixed != request.url:
+        if on_line:
+            on_line(tr("{app}: link given to {tool} without its language part, "
+                       "which {tool} cannot read yet: {url}", tool=tools.spec(tool_id).name, url=fixed))
+        request = dataclasses.replace(request, url=fixed)
 
     if recipe.module:
         if tools.installed_path(tool_id) is None:

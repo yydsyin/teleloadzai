@@ -7,12 +7,12 @@
  "\"{name}\" is already in this folder.": {
   "where": [
    "runners.py:774",
-   "runners.py:1848"
+   "runners.py:1856"
   ]
  },
  "\"{name}\" is open in another program (a video or music player?) or is read-only, so it could not be replaced. Close it, or allow changes to it, then try again.": {
   "where": [
-   "ytdlp.py:1238"
+   "ytdlp.py:1247"
   ]
  },
  "\"{name}\" was downloaded, but could not be put in the folder: {why}. It is moved there at the next start.": {
@@ -22,13 +22,13 @@
  },
  "\"{old}\" was made, but could not be given its name: {why}. It is in the folder as \"{new}\".": {
   "where": [
-   "ytdlp.py:1190"
+   "ytdlp.py:1199"
   ]
  },
  "(no title)": {
   "where": [
-   "ytdlp.py:608",
-   "ytdlp.py:584"
+   "ytdlp.py:610",
+   "ytdlp.py:586"
   ]
  },
  "1 copy of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start.": {
@@ -105,8 +105,8 @@
  },
  "a line of the sign list {where} was left out — {why}.": {
   "where": [
-   "signs.py:183",
-   "signs.py:456"
+   "signs.py:196",
+   "signs.py:469"
   ]
  },
  "a log-in window is already open. Finish that one first": {
@@ -220,7 +220,7 @@
  },
  "an error in {app} ({why})": {
   "where": [
-   "signs.py:478"
+   "signs.py:491"
   ]
  },
  "an older copy, {folder}, could not be deleted. The installed {tool} was kept: close {app}, delete that folder, and try again.": {
@@ -235,7 +235,7 @@
  },
  "an unknown format": {
   "where": [
-   "signs.py:125"
+   "signs.py:134"
   ]
  },
  "An update may fix it: see the Programs page.": {
@@ -977,7 +977,7 @@
  },
  "fetched from GitHub": {
   "where": [
-   "signs.py:64"
+   "signs.py:71"
   ]
  },
  "Fewer sites": {
@@ -1103,17 +1103,17 @@
  },
  "GitHub answered {code}": {
   "where": [
-   "signs.py:429"
+   "signs.py:442"
   ]
  },
  "GitHub could not be reached ({why})": {
   "where": [
-   "signs.py:431"
+   "signs.py:444"
   ]
  },
  "GitHub gave an older list than the one kept": {
   "where": [
-   "signs.py:442"
+   "signs.py:455"
   ]
  },
  "GitHub's answer could not be read": {
@@ -1353,7 +1353,7 @@
  },
  "it is damaged": {
   "where": [
-   "signs.py:195"
+   "signs.py:208"
   ]
  },
  "It may be deleted or private. If it is private, logging in to YouTube may help.": {
@@ -1369,7 +1369,7 @@
  },
  "it needs a newer {app}": {
   "where": [
-   "signs.py:125"
+   "signs.py:134"
   ]
  },
  "It ran without your log-in, so {tool} gives {size}p at most.": {
@@ -1389,7 +1389,7 @@
  },
  "Its last line: {line}": {
   "where": [
-   "ytdlp.py:1116"
+   "ytdlp.py:1125"
   ]
  },
  "Its last words: {words}": {
@@ -1621,8 +1621,8 @@
  },
  "making the MP4": {
   "where": [
-   "runners.py:1763",
-   "runners.py:1838"
+   "runners.py:1771",
+   "runners.py:1846"
   ]
  },
  "Manage programs": {
@@ -1722,7 +1722,7 @@
  },
  "no date of update": {
   "where": [
-   "signs.py:127"
+   "signs.py:136"
   ]
  },
  "No download running": {
@@ -1830,7 +1830,7 @@
  },
  "not a list of signs": {
   "where": [
-   "signs.py:122"
+   "signs.py:131"
   ]
  },
  "Not added (Cancel pressed): {list}": {
@@ -2771,7 +2771,7 @@
  },
  "shipped with the app": {
   "where": [
-   "signs.py:64"
+   "signs.py:71"
   ]
  },
  "short link could not be opened": {
@@ -3075,12 +3075,12 @@
  },
  "the answer came from another address": {
   "where": [
-   "signs.py:425"
+   "signs.py:438"
   ]
  },
  "the answer is too big to be a sign list": {
   "where": [
-   "signs.py:433"
+   "signs.py:446"
   ]
  },
  "The best video up to 720p, with its sound": {
@@ -3282,7 +3282,7 @@
  },
  "the list could not be saved ({why})": {
   "where": [
-   "signs.py:454"
+   "signs.py:467"
   ]
  },
  "The list of your downloads could not be saved ({why}). Downloads go on, but after a restart the list may be older.": {
@@ -3302,7 +3302,7 @@
  },
  "the list was not used — {why}": {
   "where": [
-   "signs.py:436"
+   "signs.py:449"
   ]
  },
  "The live recording reached its time limit, but its file could not be renamed. Look for a .part file in the folder.": {
@@ -3348,7 +3348,7 @@
  },
  "The MP3 was already in this folder and was not replaced, but the new copy could not be removed (another program holds it): it is in the folder as {names}.": {
   "where": [
-   "ytdlp.py:1204"
+   "ytdlp.py:1213"
   ]
  },
  "The name chosen in \"Save as\" is too long for Windows.": {
@@ -3363,12 +3363,12 @@
  },
  "The new MP3 is held by another program, so it could not replace \"{old}\". It is in the folder as \"{new}\". Try again in a moment.": {
   "where": [
-   "ytdlp.py:1181"
+   "ytdlp.py:1190"
   ]
  },
  "The new one is in the folder as \"{new}\".": {
   "where": [
-   "ytdlp.py:1187"
+   "ytdlp.py:1196"
   ]
  },
  "the new {file} disappeared from the disk before it could be put in place": {
@@ -3435,8 +3435,8 @@
  },
  "The recording could not be turned into an MP4, so it was kept as .ts. It plays in VLC.": {
   "where": [
-   "runners.py:1769",
-   "runners.py:1862"
+   "runners.py:1777",
+   "runners.py:1870"
   ]
  },
  "The recording is still in the folder as {name}: Windows did not let {app} rename it. It plays in VLC.": {
@@ -3471,32 +3471,32 @@
  },
  "the sign list is not loaded": {
   "where": [
-   "signs.py:397"
+   "signs.py:410"
   ]
  },
  "the sign list was not updated: {why}. The last one stays.": {
   "where": [
-   "signs.py:485"
+   "signs.py:498"
   ]
  },
  "the sign list {where} could not be read ({why}).": {
   "where": [
-   "signs.py:173"
+   "signs.py:186"
   ]
  },
  "the sign list {where} is missing: no sign about sites or programs is shown.": {
   "where": [
-   "signs.py:170"
+   "signs.py:183"
   ]
  },
  "the sign list {where} is not used — {why}.": {
   "where": [
-   "signs.py:180"
+   "signs.py:193"
   ]
  },
  "the sign list {where} is too big to be one ({size} bytes): not used.": {
   "where": [
-   "signs.py:176"
+   "signs.py:189"
   ]
  },
  "The site refused the download.": {
@@ -3676,7 +3676,7 @@
  "This program needs Python: see Programs.": {
   "where": [
    "commands.py:144",
-   "runners.py:1570",
+   "runners.py:1578",
    "index.html:5380"
   ]
  },
@@ -3692,7 +3692,7 @@
  },
  "This video has several parts, but their list could not be read: {why}": {
   "where": [
-   "ytdlp.py:578"
+   "ytdlp.py:580"
   ]
  },
  "This video is already downloading to this folder. Wait for it to end, or choose another folder.": {
@@ -3820,7 +3820,7 @@
  },
  "unknown error": {
   "where": [
-   "ytdlp.py:1297",
+   "ytdlp.py:1306",
    "index.html:4745"
   ]
  },
@@ -4127,7 +4127,7 @@
  },
  "what changed in the sign list cannot be followed: {file} could not be written ({why}).": {
   "where": [
-   "signs.py:340"
+   "signs.py:353"
   ]
  },
  "What is a cookie?": {
@@ -4466,7 +4466,7 @@
  },
  "yt-dlp finished without downloading anything.": {
   "where": [
-   "ytdlp.py:1114"
+   "ytdlp.py:1123"
   ]
  },
  "yt-dlp found no video in this post.": {
@@ -4476,7 +4476,7 @@
  },
  "yt-dlp stopped without saying why.": {
   "where": [
-   "ytdlp.py:1267"
+   "ytdlp.py:1276"
   ]
  },
  "yt-dlp version": {
@@ -4496,7 +4496,7 @@
  },
  "yutto said it had no Bilibili log-in, so this video is {size}p at most.": {
   "where": [
-   "runners.py:1850"
+   "runners.py:1858"
   ]
  },
  "Zhihu": {
@@ -4704,14 +4704,24 @@
    "index.html:3647"
   ]
  },
+ "{app}: link given to yt-dlp without its language part, which yt-dlp cannot read yet: {url}": {
+  "where": [
+   "ytdlp.py:912"
+  ]
+ },
+ "{app}: link given to {tool} without its language part, which {tool} cannot read yet: {url}": {
+  "where": [
+   "runners.py:1566"
+  ]
+ },
  "{app}: the card's reading could not be used ({why}); reading the link again.": {
   "where": [
-   "ytdlp.py:932"
+   "ytdlp.py:941"
   ]
  },
  "{app}: the card's reading had expired; reading the link again.": {
   "where": [
-   "ytdlp.py:1084"
+   "ytdlp.py:1093"
   ]
  },
  "{app}: the copy of your Bilibili log-in given to yutto could not be deleted yet; it is deleted at the next start.": {
@@ -4819,7 +4829,7 @@
  },
  "{file} could not be read ({why}): the signs in use are taken as seen.": {
   "where": [
-   "signs.py:353"
+   "signs.py:366"
   ]
  },
  "{file} could not be read ({why}): the Sites page shows only what {app} knew before.": {
@@ -4834,7 +4844,7 @@
  },
  "{file} could not be read ({why}): what changed in the sign list is shown when it can be read again.": {
   "where": [
-   "signs.py:346"
+   "signs.py:359"
   ]
  },
  "{file} could not be written ({why}): this download's result is not kept on the Sites page.": {
@@ -5074,7 +5084,7 @@
  },
  "{n} file was already in this folder and not downloaded again (\"{name}\").": {
   "where": [
-   "runners.py:1855"
+   "runners.py:1863"
   ],
   "other": "{n} files were already in this folder and not downloaded again (\"{name}\", …)."
  },
@@ -5413,7 +5423,7 @@
  },
  "{tool} finished without downloading anything, and said nothing about why.": {
   "where": [
-   "runners.py:1809"
+   "runners.py:1817"
   ]
  },
  "{tool} gives {size}p at most without your log-in to this site. Choose {size}p or less, or log in on the Sites page.": {
@@ -5569,7 +5579,7 @@
  },
  "{tool} stopped with code {code}": {
   "where": [
-   "runners.py:1781"
+   "runners.py:1789"
   ]
  },
  "{tool} updated: {before} → {after}.": {

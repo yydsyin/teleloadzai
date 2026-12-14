@@ -18,6 +18,8 @@ Test it by hand::
 
 from __future__ import annotations
 
+import contextlib
+import re
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -41,6 +43,48 @@ _USER_AGENT = (
     "(KHTML, like Gecko) Chrome/125.0 Safari/537.36"
 )
 _REDIRECT_TIMEOUT = 8.0
+
+
+# A Bilibili video page with a language part: bilibili.com/zh-Hans/video/BV…,
+# /en/video/… -- the same video as /video/BV…, only the page's language
+# differs. yt-dlp 2026.12.12 reads it with its generic reader and finds no
+# file; yutto 2.3.1 stops with "url 不正确" (both seen 2026-12-13, yt-dlp's
+# fix #17898 not merged).
+_LANGUAGE_PART = re.compile(
+    r"^(https?://(?:www\.|m\.)?bilibili\.com)/[a-z]{2}(?:-[a-z]{2,4})?/(video/)", re.IGNORECASE)
+
+
+_fixes_off = False
+
+
+@contextlib.contextmanager
+def link_fixes_off():
+    """For the daily check only (dev/quality_check.py, its own process): a
+    language link given to the program as it is, to see whether the program
+    reads it by itself now."""
+    global _fixes_off
+    _fixes_off = True
+    try:
+        yield
+    finally:
+        _fixes_off = False
+
+
+def for_program(url: str, tool_id: str) -> str:
+    """The link as `tool_id` can read it (decision 41's one exception, the
+    user's choice of 2026-12-13): a Bilibili language part taken out, only
+    while the sign list says this program still needs it (`link_fix`) -- the
+    daily check proposes the switch off once the program reads such links
+    itself, and every user's app stops rewriting without a new release.
+    Any other link comes back unchanged."""
+    match = _LANGUAGE_PART.match(url)
+    if not match or _fixes_off:
+        return url
+    from . import signs
+    entry = signs.get("link_fix", "bilibili", tool_id)
+    if not entry or entry.get("fix") != "language_part":
+        return url
+    return f"{match.group(1)}/{match.group(2)}{url[match.end():]}"
 
 
 @dataclass(frozen=True)

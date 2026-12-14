@@ -94,7 +94,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from teleloadzai import children, cookies, login, needs, runners, signs, tools, ytdlp  # noqa: E402
+from teleloadzai import children, cookies, detect, login, needs, runners, signs, tools, ytdlp  # noqa: E402
 from teleloadzai.paths import DATA_DIR  # noqa: E402
 from teleloadzai.platforms import PLATFORMS, tool_name  # noqa: E402
 
@@ -850,6 +850,77 @@ def run_program(tool: str, url: str, cookie_file: Path | None, header: bool) -> 
     finally:
         timer.cancel()
         _remove_test_folder(folder)
+
+
+# ---- Bilibili language links (decision 41's exception, 2026-12-13): the app
+# takes the language part out (detect.for_program) while the sign list's
+# `link_fix` says the program needs it. Each program is given a language link
+# AS IT IS here; the day it reads it by itself, a "link" sign proposes the
+# switch off (and on again if it stops reading them).
+LANGUAGE_PART = "zh-Hans"
+
+
+def _with_language(url: str) -> str:
+    """bilibili.com/video/BV… -> bilibili.com/zh-Hans/video/BV…; "" when the
+    test link is not a plain video link."""
+    made = re.sub(r"^(https?://(?:www\.)?bilibili\.com)/video/", rf"\1/{LANGUAGE_PART}/video/", url, count=1)
+    return made if made != url else ""
+
+
+def language_link_ytdlp(url: str) -> dict:
+    """yt-dlp's read of the language link: "reads" when its Bilibili reader
+    took it and found files (2026-12-13: its generic reader, 0 files)."""
+    link = _with_language(url)
+    if not link:
+        return {"check_broken": True, "error": f"the test link is not a /video/ link: {url}"}
+    command = ["", "--dump-single-json", "--no-playlist", "--encoding", "utf-8", "--no-warnings", link]
+    try:
+        command[0] = str(ytdlp.require_ytdlp())
+        finished = ytdlp._run(command, TIMEOUT)
+    except Exception as problem:            # no answer: nothing is known today
+        return {"link": link, "check_broken": True,
+                "error": cookies.redact(f"{type(problem).__name__}: {problem}")[:240]}
+    if finished.returncode != 0:
+        error = _error_of(finished.stderr or finished.stdout or "")
+        # Only "this link is not mine" says yt-dlp still cannot read it: any
+        # other refusal (Bilibili refusing everybody for an hour) is no result
+        # -- one bad morning proposed the switch back on (tier A, 2026-12-14).
+        if "Unsupported URL" in (finished.stderr or "") + (finished.stdout or ""):
+            return {"link": link, "reads": False, "error": error[:240]}
+        why = _our_side(error, (finished.stderr or "") + (finished.stdout or ""))
+        return {"link": link, **_broken_here(error, why)} if why else \
+            {"link": link, "check_broken": True, "error": f"{error[:200]} (not a sign either way)"}
+    try:
+        data = json.loads((finished.stdout or "").strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        data = None
+    if not isinstance(data, dict):
+        return {"link": link, "check_broken": True, "error": "yt-dlp's answer was not a reading"}
+    reader = str(data.get("extractor_key") or data.get("extractor") or "?")
+    files = len(data.get("formats") or [])
+    if reader.lower() == "bilibili" and files > 0:
+        return {"link": link, "reads": True, "reader": reader, "files": files}
+    if reader.lower() == "generic":         # what it did on 2026-12-13: a web page, no video
+        return {"link": link, "reads": False, "reader": reader, "files": files}
+    return {"link": link, "check_broken": True, "reader": reader, "files": files,
+            "error": f"read by its {reader} reader, {files} files (not a sign either way)"}
+
+
+def language_link_yutto(url: str) -> dict:
+    """yutto's download of the language link, through the app's runner with
+    the rewrite off: "url 不正确" (yutto's own words, 2026-12-13) = it still
+    cannot read it; a whole file = it can; anything else says nothing."""
+    link = _with_language(url)
+    if not link:
+        return {"check_broken": True, "error": f"the test link is not a /video/ link: {url}"}
+    with detect.link_fixes_off():
+        run = run_program("yutto", link, None, False)
+    if run.get("ok"):
+        return {"link": link, "reads": True}
+    error = str(run.get("error") or "")
+    if "url 不正确" in error and not run.get("check_broken"):
+        return {"link": link, "reads": False, "error": error[:240]}
+    return {"link": link, "check_broken": True, "error": error[:240] or "no result"}
 
 
 def check_program(site: str, tool: str, links: list[str], cookies_on: bool | None) -> dict:
@@ -2068,7 +2139,8 @@ def _keep_tested_download(now: dict, before: dict | None) -> dict:
 PROPOSALS_FILE = OUT_DIR / "proposals.json"
 REVIEW_FILE = OUT_DIR / "to-review.md"
 SIGN_KINDS = {"fails": "Program fails (warning sign)", "codec": "File to avoid (yt-dlp)",
-              "needs": "Needs before Download", "quality": "A log-in does not unlock"}
+              "needs": "Needs before Download", "quality": "A log-in does not unlock",
+              "link": "Link fix (language part)"}
 _SIGN_CODEC = {"avc1": "h264", "av01": "av01", "hvc1": "h265", "vp09": "vp9"}
 
 
@@ -2254,6 +2326,15 @@ def _observe(new: dict, new_programs: dict, listed: dict | None = None) -> dict[
             else:
                 seen[f"codec|{key}"] = (f"\"Best\" {d['height']}p fails, {good.get('height')}p works",
                                         _download_said(d))
+    # Bilibili's language links, each program given one as it is (today's
+    # tests only: language_link_ytdlp / language_link_yutto; no result = no sign).
+    for key, state in (("bilibili|yt-dlp", (new.get("bilibili") or {}).get("language_link")),
+                       ("bilibili|yutto", (new_programs.get("bilibili|yutto") or {}).get("language_link"))):
+        if isinstance(state, dict) and "reads" in state and not state.get("check_broken"):
+            how = (f"{state.get('link')}: read by its {state.get('reader')} reader, {state.get('files')} files"
+                   if "reader" in state else
+                   f"{state.get('link')}: {'downloaded whole' if state['reads'] else state.get('error', 'failed')}")
+            seen[f"link|{key}"] = ("none" if state["reads"] else "needed", how)
     return seen
 
 
@@ -2269,6 +2350,8 @@ def _sign_now(kind: str, site: str, program: str, listed: dict) -> str:
         return _codec_value(entry) if entry.get("prefer") else "none"
     if kind == "needs":
         return (line("before_download", program) or {}).get("need", "none")
+    if kind == "link":
+        return "needed" if (line("link_fix", program) or {}).get("fix") == "language_part" else "none"
     return "set" if line("quality", program) else "none"
 
 
@@ -2711,7 +2794,7 @@ FAILS_NEXT = "An update may fix it: see the Programs page."
 # Which parts of the list each kind of sign may change: anything else
 # changed is refused (the doubt review: one pair's other lines were free).
 _TOUCHES = {"fails": ("download_fails",), "codec": ("download_fails",),
-            "needs": ("before_download", "sites_page"), "quality": ("quality",)}
+            "needs": ("before_download", "sites_page"), "quality": ("quality",), "link": ("link_fix",)}
 
 
 def _newer(version: str, than: str) -> bool:
@@ -2819,6 +2902,20 @@ def sign_change(key: str, line: dict, data: dict, by: str) -> str:
             del parts["quality"][pair]
             return ""
         return "the sentence users read needs a person"
+    elif kind == "link":
+        fixes = data.get("link_fix", {})
+        if not isinstance(fixes, dict):
+            return "the sign list has a damaged part"
+        if value == "none":
+            if pair not in fixes:
+                return "no link fix line to remove"
+            del fixes[pair]
+            return ""
+        if value == "needed":
+            if pair in fixes:
+                return "a link fix line is already there"
+            data["link_fix"] = {**fixes, pair: {"fix": "language_part", "seen": seen, "why": why}}
+            return ""
     return f"a {kind} sign of value '{value}' cannot be written by a script"
 
 
@@ -2854,7 +2951,7 @@ def _verify(old: dict, new: dict, items: list[tuple[str, dict]]) -> str:
             return f"the change for {key} did not give what was meant"
     touched = {(section, key.partition("|")[2])         # "kind|site|program" -> "site|program"
                for key, _ in items for section in _TOUCHES.get(key.partition("|")[0], ())}
-    for section in signs.SECTIONS:
+    for section in signs.SECTIONS + signs.OPTIONAL_SECTIONS:
         rest = lambda lines: {k: v for k, v in (lines or {}).items() if (section, k) not in touched}
         if rest(before.get(section)) != rest(cleaned.get(section)):
             return f"the change would have touched another line ({section})"
@@ -3535,6 +3632,8 @@ def main() -> int:
         new[site] = check_site(site, links[site], cookies_on, not args.no_download,
                                old.get(site), full_tests.get(site, ""))
         now = new[site]
+        if site == "bilibili" and now.get("link") and not now.get("broken"):
+            now["language_link"] = language_link_ytdlp(now["link"])
         print(f"{site:12} {time.monotonic() - started:5.1f}s  "
               f"{'BROKEN' if now.get('broken') else _said(now.get('no_cookies'))}"
               f"{'' if now.get('broken') else '  |  ' + _said(now.get('your_cookies'))}", flush=True)
@@ -4137,6 +4236,8 @@ def _run_one_program(key: str, links: dict, cookies_on: bool | None, new_program
     if cookies.RUN_DIR != RUN_COPIES:       # the same guard for the run copies (round 36)
         raise RuntimeError(f"cookies.RUN_DIR points at {cookies.RUN_DIR}, not at {RUN_COPIES}")
     new_programs[key] = now = check_program(site, tool, links[site], cookies_on)
+    if key == "bilibili|yutto" and (now.get("no_cookies") or {}).get("ok") and now.get("link"):
+        now["language_link"] = language_link_yutto(now["link"])
     said = ("not installed" if now.get("not_installed") else "BROKEN (port taken)" if now.get("port_taken")
             else "FAILED on every link" if now.get("fails")
             else f"{_program_said(now.get('no_cookies'))}  |  {_program_said(now.get('your_cookies'))}")

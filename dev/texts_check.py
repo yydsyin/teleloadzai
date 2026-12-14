@@ -116,7 +116,7 @@ ON_PURPOSE = {
     "signs.py": {
         "neither a warning nor a codec from the list": SIGN_RULE, "not a set of fields": SIGN_RULE,
         "its evidence is not a short text": SIGN_RULE, "a bad 'codec_why'": SIGN_RULE, "a bad height": SIGN_RULE,
-        "an unknown need": SIGN_RULE, "no short text": SIGN_RULE, "a bad '{…}'": SIGN_RULE,
+        "an unknown need": SIGN_RULE, "an unknown link fix": SIGN_RULE, "no short text": SIGN_RULE, "a bad '{…}'": SIGN_RULE,
         "the part '{…}' is missing": SIGN_RULE, "{…}: not a list": SIGN_RULE, "it is too big": SIGN_RULE,
         "not a snapshot": SIGN_RULE, "an unknown site": SIGN_RULE, "it could not be read ({…})": SIGN_RULE,
         "an unknown program": SIGN_RULE,

@@ -1,6 +1,6 @@
 {
  "format": 1,
- "updated": "2026-12-13T12:54",
+ "updated": "2026-12-13T22:30",
  "about": "What the app tells users about each site and program, from the quality check (dev/quality_check.py), each line reviewed. Every user's app reads this file from GitHub (teleloadzai/signs.py). 'why' is the evidence: never shown to users.",
  "before_download": {
   "instagram|gallery-dl": {"need": "login", "why": "\"HTTP redirect to login page\" on a public reel; yt-dlp got the same reel (audit 2026-09-26)."},
@@ -29,5 +29,9 @@
   "snapchat|yt-dlp": {"fails": true, "seen": "2026-11-27", "next": "yt-dlp cannot read Snapchat at the moment. Its authors know (yt-dlp issue 18052); Teleloadzai updates yt-dlp when a fix comes out.", "why": "Both of yt-dlp's own test links for Spotlight, no cookies, 2026-11-27: \"[SnapchatSpotlight] ...: Unable to extract next.js data\" (yt-dlp 2026.11.17.232707). Reported upstream as issue 18052 (open, updated 2026-11-14). No other tool passes decision 39 (snapchat-dl: stories by username only; cobalt: Node.js server). Added with this warning at the user's yes, 2026-11-27."},
   "reddit|gallery-dl": {"fails": true, "seen": "2026-11-21", "next": "Reddit blocked it in our last check. It may work on another network, or after an update.", "why": "Both test links, no cookies AND a visit's cookies (never tried with a Reddit log-in): \"[reddit][error] You've been blocked by network security.\" on 2026-11-19, 20 and 21 (gallery-dl 1.32.20). Reddit says this when it does not trust the network, so other networks may pass; yt-dlp on the same network got a different answer (asks for an account). Reviewed by the user 2026-11-21."},
   "xiaohongshu|xhs-downloader": {"fails": true, "seen": "2026-12-10", "next": "An update may fix it: see the Programs page.", "why": "Quality check, seen on 3 days (2026-12-07 → 2026-12-10): link 1: no cookies [hidden] 获取数据失败; cookies this program takes no cookies from Teleloadzai; link 2: no cookies [hidden] 获取数据失败; cookies this program takes no cookies from Teleloadzai Accepted by the developer, in a session (2026-12-09).", "version": "XHS-Downloader V2.9 Stable"}
+ },
+ "link_fix": {
+  "bilibili|yt-dlp": {"fix": "language_part", "seen": "2026-12-13", "why": "yt-dlp 2026.12.12: bilibili.com/zh-Hans/video/BV1Gsnj6XE9M and /en/video/ read by its generic reader, 0 files; /video/BV1Gsnj6XE9M read by its BiliBili reader, all files. Fix #17898 not merged. The user's choice, 2026-12-13 (decision 41's exception)."},
+  "bilibili|yutto": {"fix": "language_part", "seen": "2026-12-13", "why": "yutto 2.3.1: /zh-Hans/video/BV1Gsnj6XE9M stops with 'url 不正确' (exit 14), as /en/ did on 2026-11-09; /video/ downloads. The user's choice, 2026-12-13 (decision 41's exception)."}
  }
 }
