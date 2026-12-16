@@ -60,6 +60,7 @@ ON_PURPOSE = {
         "── ${line.text} ──": "a Console line already translated, framed",
         "label site-name": CODE,
         "(max-width: 1100px)": CODE,
+        "(prefers-reduced-motion: reduce)": CODE,
         "-F https://…": "the Console's example of a command, typed as is (decision 42)",
         "${-(Date.now() - flashStarted)}ms": CODE,
     },

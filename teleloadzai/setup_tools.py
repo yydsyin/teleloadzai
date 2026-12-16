@@ -5,10 +5,12 @@ The installer (Inno Setup, step 6) copies the app, then runs
     Teleloadzai.exe --install-tools youtube,tiktok --progress-file <file>
 
 This mode opens no window and starts no server. It turns the ticked sites into
-programs -- for each site, its first program that needs no Python (gallery-dl
-and yutto stay on demand, decision 17) -- and installs them with the app's own
-code (`tools.install`, FFmpeg coming with the first one). One failure never
-stops the others (decision 17: "never blocks on one").
+programs -- every program of each site (the user, 2026-12-14: "the installed
+programs should include the second choice"; until then the first that needs
+no Python) -- and installs them with the app's own code (`tools.install`:
+FFmpeg comes with the first one, Teleloadzai's own Python with gallery-dl or
+yutto). One failure never stops the others (decision 17: "never blocks on
+one").
 
 The installer cannot see our process, so it reads the progress file, which is
 replaced whole at each change (written to a .tmp, then renamed):
@@ -33,28 +35,30 @@ from . import cookies, platforms, tools
 from .texts import tr
 
 
+# The sites, then the direct stream links (.m3u8, .mpd): no site, so "All
+# sites" left N_m3u8DL-RE out (the user, 2026-12-16).
+_CHOICES = (*platforms.PLATFORMS, platforms.STREAM)
+
+
 def tools_for(site_ids: list[str]) -> tuple[list[str], list[str]]:
     """The programs these sites need, in order, and the site ids not known."""
     wanted: list[str] = []
     unknown: list[str] = []
     for site in site_ids:
-        platform = next((p for p in platforms.PLATFORMS if p.id == site), None)
+        platform = next((p for p in _CHOICES if p.id == site), None)
         if platform is None or not platform.tools:
             unknown.append(site)
             continue
         for option in platform.tools:
-            spec = tools.spec(option.tool_id)
-            if spec is not None and not spec.needs_python:
-                if option.tool_id not in wanted:
-                    wanted.append(option.tool_id)
-                break
+            if tools.spec(option.tool_id) is not None and option.tool_id not in wanted:
+                wanted.append(option.tool_id)
     return wanted, unknown
 
 
 def installer_sites() -> list[tuple[str, str]]:
-    """(id, name) of every site the installer page lists: those with a
-    program it can install. Read by dev/build.py, never written by hand."""
-    return [(p.id, p.name) for p in platforms.PLATFORMS if tools_for([p.id])[0]]
+    """(id, name) of every box the setup window lists: the sites with a
+    program it can install, and the direct stream links, last."""
+    return [(p.id, p.name) for p in _CHOICES if tools_for([p.id])[0]]
 
 
 class _Progress:
@@ -138,7 +142,7 @@ def run(site_text: str, progress_file: str) -> int:
                     continue
                 progress.step(index, tool_id, 0, name)
                 version = tools.install(
-                    tool_id, lambda words, percent, i=index, t=tool_id, n=name:
+                    tool_id, lambda words, percent, size=None, i=index, t=tool_id, n=name:
                     progress.step(i, t, percent, f"{n} · {words}"))
                 progress.done(f"OK {tool_id} {version or '-'}")
             except Exception as problem:            # said in the installer, never hidden

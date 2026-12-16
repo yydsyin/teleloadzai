@@ -1526,6 +1526,9 @@ def _child_environment(module: str, work: Path | None = None) -> dict:
         env["PYTHONPATH"] = os.pathsep.join(
             part for part in [libs, *env.get("PYTHONPATH", "").split(os.pathsep)] if part)
         env["PYTHONSAFEPATH"] = "1"
+        # Our Python read the user's own packages folder too (seen
+        # 2026-12-14): one there could stand in for one missing from pylibs.
+        env["PYTHONNOUSERSITE"] = "1"
     if module == "yutto" and work is not None:
         # yutto reads `yutto.toml` from where it runs, else from
         # XDG_CONFIG_HOME (or ~/.config) -- and its saved log-in from there
@@ -1570,9 +1573,10 @@ def run(
     if recipe.module:
         if tools.installed_path(tool_id) is None:
             raise RunnerError(_not_installed(tool_id))
-        # The user's Python, the one pip installed the package with -- never
-        # the Python running Teleloadzai: packaged (step 6), that is
-        # Teleloadzai.exe itself, and "-m gallery_dl" started a second app.
+        # Teleloadzai's own Python in bin\python (2026-12-14), the one pip
+        # installed the package with -- never the Python running Teleloadzai:
+        # packaged (step 6), that is Teleloadzai.exe itself, and "-m
+        # gallery_dl" started a second app.
         python = tools.find_python()
         if python is None:
             raise RunnerError(tr("This program needs Python: see Programs."))

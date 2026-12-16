@@ -78,6 +78,7 @@
      button"). Still there after "Later" and in Manual mode. The card's
      colour on the red: readable in both themes. */
   .side button { position: relative; }
+  .side-badge.good { background: var(--ok); }      /* only good news (2026-12-16) */
   .side-badge {
     /* Beside the 22 px icon, never on it: at 50% + 6px it covered the
        wrench's top corner (the user's screenshot, 2026-11-15). */
@@ -136,17 +137,17 @@
   #jobs-card:has(#jobs:empty) > .head { display: none; }
   /* The updates line: a tinted band under the bar, not a whole card -- its
      text floated on the page and its 28 px buttons sat beside 42 px ones. */
-  #update-bar {
+  #update-bar, #app-bar {
     display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: none;
     margin: 0 0 12px; padding: 6px 6px 6px 14px; font-size: 14px; border-radius: 10px;
     background: color-mix(in srgb, var(--go) 16%, var(--card));
     border: 1px solid color-mix(in srgb, var(--go) 45%, var(--line));
   }
-  #update-bar-text { flex: 1; min-width: 200px; }
-  #update-bar button { min-height: 32px; }
+  #update-bar-text, #app-bar-text { flex: 1; min-width: 200px; }
+  #update-bar button, #app-bar button { min-height: 32px; }
   /* Ink, not the soft grey: on the dark band's yellow tint the grey measured
      4.28:1 (review of 2026-10-25). */
-  #update-bar button.ghost { color: var(--ink); }
+  #update-bar button.ghost, #app-bar button.ghost { color: var(--ink); }
   #result, #batch { position: relative; }
   #batch-close {
     position: absolute; top: 8px; right: 8px; min-width: 28px; min-height: 28px;
@@ -408,7 +409,34 @@
      use?" before the app -- opened by the installer (`--setup`, alone) or at
      a first start. No menu while it shows: one task, one screen. */
   body.setup { padding-left: 16px; }
-  body.setup .side, body.setup #update-bar { display: none !important; }
+  body.setup .side, body.setup #update-bar, body.setup #app-bar { display: none !important; }
+  #welcome:not(.hidden) { display: flex; align-items: center; gap: 12px 14px; flex-wrap: wrap; flex: none; }
+  #welcome svg { flex: none; }
+  .welcome-words { flex: 1 1 260px; min-width: 0; }
+  .about-new { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .about-new.hidden { display: none; }
+  .welcome-actions { display: flex; gap: 8px; margin-left: auto; }      /* together, also in a narrow window */
+  #welcome-done { border-color: transparent; background: none; }
+  #welcome-tour, #tour-next, #tour-go { background: var(--go); color: var(--go-ink); border-color: var(--go); }
+  #welcome-tour:hover, #tour-next:hover { background: var(--go-hover); border-color: var(--go-hover); }
+
+  /* The guided tour (the user, 2026-12-16): the real pages, one part lit and
+     one bubble of words. Everything under it is inert while it runs. */
+  #tour { position: fixed; inset: 0; z-index: 60; overflow: hidden; }
+  #tour-light { position: absolute; border-radius: 12px; outline: 3px solid var(--go);
+    box-shadow: 0 0 0 300vmax rgb(20 17 10 / .58); transition: left .45s ease, top .45s ease, width .45s ease, height .45s ease; }
+  #tour-box { position: absolute; width: min(330px, calc(100vw - 24px)); padding: 16px 18px; background: var(--card);
+    color: var(--ink); border: 1px solid var(--line-strong); border-radius: 12px; transition: left .45s ease, top .45s ease; }
+  #tour-title { font-size: 17px; font-weight: 600; }
+  #tour-text { margin: 5px 0 14px; color: var(--soft); }
+  .tour-foot { display: flex; align-items: center; gap: 8px; }
+  .tour-foot .tour-count { margin-right: auto; color: var(--soft); font-size: 13px; white-space: nowrap; }
+  .tour-foot #tour-skip { border-color: transparent; background: none; }
+  @media (prefers-reduced-motion: reduce) { #tour-light, #tour-box { transition: none; } }
+  body.touring :is(#result, #batch, #unsupported, #welcome, #update-bar, #app-bar, #jobs, #jobs-empty, #resume-bar, #list-tools,
+    #list-bar, #jobs-card .head-tools) { display: none !important; }
+  /* The sign the last step explains, shown for that step only. */
+  body.touring[data-tour="programs"] #programs-badge { display: block !important; }
   .setup-head { display: flex; align-items: center; gap: 10px; }
   .setup-sub { color: var(--soft); margin: 4px 0 16px; }
   .setup-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -418,33 +446,75 @@
     display: flex; align-items: center; gap: 10px; padding: 8px 10px; cursor: pointer;
     background: var(--card); border: 1px solid var(--line); border-radius: 8px; min-width: 0;
   }
+  .setup-site.stream { grid-column: 1 / -1; }      /* no site: its own line, with what it is */
   .setup-site:hover { border-color: var(--line-strong); }
   .setup-site:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   .setup-site input { margin: 0 0 0 auto; width: 18px; height: 18px; flex: none; cursor: pointer; }
   .setup-site .setup-name { min-width: 0; line-height: 1.25; }
-  .setup-site .setup-name b { display: block; font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .setup-site .setup-name span { display: block; font-size: 12px; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Never cut with "…": a site's programs since 2026-12-14 are two names
+     ("TikTokDownloader, yt-dlp, already installed"), cut in the small window
+     -- the user saw a cut part twice that day. They wrap instead. */
+  .setup-site .setup-name b { display: block; font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+  .setup-site .setup-name span { display: block; font-size: 12px; color: var(--soft); overflow-wrap: anywhere; }
   .setup-foot { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
   .setup-foot .setup-say { color: var(--soft); font-size: 14px; flex: 1 1 260px; }
+  /* Model B (the user, 2026-12-14): "All sites" in the bottom row; ticked
+     ticks every site, unticked clears them all. */
+  .setup-all { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; flex: none; }
+  .setup-all input { width: 18px; height: 18px; margin: 0; cursor: pointer; }
   #setup-install:not(:disabled) { background: var(--go); color: var(--go-ink); padding: 8px 24px; }
   #setup-install:not(:disabled):hover { background: var(--go-hover); }
-  .setup-rows { display: grid; gap: 8px; }
-  .setup-row {
-    display: flex; align-items: center; gap: 12px; padding: 10px 14px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+  /* Installing (model A, the user, 2026-12-16; "don't let big free space
+     away of the card"): one card that fills the window -- how many are in,
+     what runs now with its real size, and every program inside it. */
+  .wrap:has(#setup-work:not(.hidden)) { max-width: 1240px; padding-top: 22px; padding-bottom: 22px; }
+  #setup-work:not(.hidden) { display: flex; flex-direction: column; min-height: calc(100vh - 44px); justify-content: center; }
+  #setup-work .page-title { margin-bottom: 12px; }
+  .setup-card { flex: 1; min-height: max-content; max-height: calc(var(--lines, 4) * 130px + 330px); display: flex; flex-direction: column; padding: 22px 24px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  .setup-top, .setup-now-line { display: flex; align-items: baseline; gap: 12px; }
+  .setup-count { font-size: 26px; font-weight: 600; letter-spacing: -.01em; }
+  .setup-time, .setup-pct { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .setup-time { color: var(--soft); }
+  .setup-segs { display: flex; gap: 5px; margin: 12px 0 22px; }
+  .setup-segs i { flex: 1; height: 10px; border-radius: 5px; background: var(--line); }
+  .setup-segs i.running { background: var(--go); }
+  .setup-segs i.done { background: var(--ok); }
+  .setup-segs i.failed { background: var(--bad); }
+  .setup-now { min-height: 76px; }
+  .setup-now b, .setup-pct { font-size: 17px; font-weight: 600; }
+  .setup-bar { height: 10px; margin: 8px 0; border-radius: 5px; background: var(--line); overflow: hidden; }
+  .setup-bar i { display: block; height: 100%; width: 0; border-radius: 5px; background: var(--ok); transition: width .3s linear; }
+  /* A step with no measure: a piece that slides, never a still bar at 0. */
+  .setup-bar.unknown i { width: 30%; transition: none; background: var(--accent); animation: slide 1.4s ease-in-out infinite; }
+  .setup-step { color: var(--soft); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: reduce) {
+    .setup-bar i { transition: none; }
+    .setup-bar.unknown i { animation: none; visibility: hidden; }     /* still, it would read as "30 %" */
   }
-  .setup-row.failed { border-color: color-mix(in srgb, var(--bad) 35%, var(--line)); background: color-mix(in srgb, var(--bad) 7%, var(--card)); }
-  .setup-row .setup-mark { width: 20px; height: 20px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  /* One program per line up to 4, then two: the lines share the window's
+     height, and no box is big and empty (4 in three columns were, 2026-12-16). */
+  .setup-list { flex: 1; display: grid; gap: 10px; margin-top: 18px; align-content: stretch;
+    grid-template-columns: minmax(0, 1fr);
+    /* auto, not 1fr: a long failure made every row as tall as its own, and
+       Done went under the window (seen 2026-12-16). The rest is shared. */
+    grid-auto-rows: minmax(58px, auto); }
+  .setup-list.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .setup-list.two .setup-item:last-child:nth-child(odd) { grid-column: span 2; }     /* no hole */
+  .setup-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-width: 0;
+    border: 1px solid var(--line); border-radius: 8px; }
+  .setup-item .brand-logo { width: 26px; height: 26px; }
+  .setup-item .setup-what { flex: 1; min-width: 0; line-height: 1.3; }
+  .setup-item .setup-what b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+  .setup-item .setup-state { font-size: 13px; color: var(--soft); overflow-wrap: anywhere; }
+  .setup-item.running { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .setup-item.failed { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 7%, var(--card)); }
+  .setup-item.failed b { color: var(--bad); }
+  .setup-mark { width: 20px; height: 20px; border-radius: 50%; flex: none; display: grid; place-items: center;
     font-size: 12px; font-weight: 700; color: var(--card); border: 2px solid var(--line-strong); box-sizing: border-box; }
-  .setup-row.done .setup-mark { background: var(--ok); border-color: var(--ok); }
-  .setup-row.failed .setup-mark { background: var(--bad); border-color: var(--bad); }
-  .setup-row.running .setup-mark { border-color: var(--accent); }
-  .setup-row .setup-what { flex: 1; min-width: 0; }
-  .setup-row .setup-what b { font-weight: 600; }
-  .setup-row .setup-state { display: block; font-size: 13px; color: var(--soft); overflow-wrap: anywhere; }
-  .setup-bar { height: 5px; margin-top: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-  .setup-bar i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .3s ease-out; }
-  @media (prefers-reduced-motion: reduce) { .setup-bar i { transition: none; } }
+  .setup-item.done .setup-mark { background: var(--ok); border-color: var(--ok); }
+  .setup-item.failed .setup-mark { background: var(--bad); border-color: var(--bad); }
+  .setup-item.running .setup-mark { border-color: var(--accent); }
   .brand-logo.letter { display: inline-grid; place-items: center; box-sizing: border-box; border-radius: 6px;
     border: 1px solid var(--line-strong); color: var(--soft); font-size: 12px; font-weight: 700; }
   #sites-table .site-name.has-logo { display: grid; grid-template-columns: 22px minmax(0, 1fr);
@@ -460,6 +530,10 @@
   @keyframes flash-green { 50% { background: color-mix(in srgb, var(--ok) 24%, transparent); } }
   @keyframes flash-red { 50% { transform: scale(1.6); color: var(--bad); } }
   @keyframes flash-red-row { 50% { background: color-mix(in srgb, var(--bad) 18%, transparent); } }
+  /* A removed warning said in words: a colour for 4 seconds did not say what
+     had changed (the user, 2026-12-16). Stays while Sites is open. */
+  .sign-gone { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.35; color: var(--soft); white-space: normal; }
+  .sign-gone b { color: var(--ok-text); font-weight: 600; }
   .flash-red-row { animation: flash-red-row 1.2s ease-in-out 3; }
   .flash-green { animation: flash-green 1.2s ease-in-out 3; }
   .icon-warn.flash-red { animation: flash-red 1.2s ease-in-out 3; color: var(--bad); }
@@ -1107,7 +1181,7 @@
   <button type="button" data-go="programs" id="nav-programs"><span class="nav-icon icon-tool" aria-hidden="true"></span><span data-t>Programs</span><span class="side-badge hidden" id="programs-badge" aria-hidden="true">!</span><span class="sr-only" id="programs-badge-words"></span></button>
   <button type="button" data-go="sites" id="nav-sites"><span class="nav-icon icon-globe" aria-hidden="true"></span><span data-t>Sites</span><span class="side-badge hidden" id="sites-badge" aria-hidden="true">!</span><span class="sr-only" id="sites-badge-words"></span></button>
   <button type="button" data-go="settings" class="side-bottom"><span class="nav-icon icon-gear" aria-hidden="true"></span><span data-t>Settings</span></button>
-  <button type="button" data-go="about"><span class="nav-icon icon-info" aria-hidden="true"></span><span data-t>About</span></button>
+  <button type="button" data-go="about"><span class="nav-icon icon-info" aria-hidden="true"></span><span data-t>About</span><span class="side-badge hidden" id="about-badge" aria-hidden="true">!</span><span class="sr-only" id="about-badge-words"></span></button>
 </nav>
 <div class="wrap" data-showing="main">
 
@@ -1125,6 +1199,15 @@
        went to something nobody could see. -->
   <div class="hidden" id="status" role="status" aria-live="polite"><span id="status-text"></span><button type="button" id="status-close" aria-label="Close this message" data-t-attr="aria-label">×</button></div>
   <div class="sr-only" id="announce" aria-live="polite"></div>
+
+  <!-- A new version of Teleloadzai itself (the user, 2026-12-16;
+       appupdate.py): its own line, above the programs' updates. -->
+  <div class="hidden" data-view="main" id="app-bar" role="region" aria-label="New version" data-t-attr="aria-label">
+    <span id="app-bar-text" aria-live="polite"></span>
+    <button type="button" class="ghost tiny" id="app-bar-go"></button>
+    <button type="button" class="ghost tiny" id="app-bar-news" data-t>What's new</button>
+    <button type="button" class="ghost tiny" id="app-bar-later"></button>
+  </div>
 
   <!-- Decisions 8 and 19, built 2026-10-21: the updates waiting, and one
        press for all of them. Shown in "Ask me first" mode only. -->
@@ -1336,6 +1419,42 @@
     <div class="hint" id="unsupported-note" style="margin-top:6px"></div>
   </div>
 
+  <!-- The first card (the user's model 1, 2026-12-16; until then a grey
+       sentence and two grey buttons, at the bottom of the window). Shown once,
+       at the first launch (decision 17). -->
+  <div class="card hidden" data-view="main" id="welcome">
+    <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="28" fill="#7d5d00"/><g fill="none" stroke="#ffe27a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><line x1="32" y1="18" x2="32" y2="37"/><polyline points="24,30 32,38 40,30"/><line x1="22" y1="45" x2="42" y2="45"/></g></svg>
+    <div class="welcome-words">
+      <div class="title" role="heading" aria-level="2" data-t>Welcome to {app}</div>
+      <div class="hint" data-t>Paste a link above to start, or take the one-minute tour.</div>
+    </div>
+    <div class="welcome-actions">
+      <button type="button" class="ghost" id="welcome-done" data-t>No thanks</button>
+      <button type="button" id="welcome-tour" data-t>Show me around</button>
+    </div>
+  </div>
+
+  <!-- The guided tour's example card (2026-12-16): the link card's own look,
+       nothing behind it. Shown only during the tour, when the real card and
+       the real list are put away. -->
+  <div class="card hidden" data-view="main" id="tour-card">
+    <div class="preview">
+      <svg class="thumb" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="var(--line)"/><path d="M66 27v36l30-18z" fill="var(--soft)"/></svg>
+      <div style="min-width:0"><div class="title" data-t>An example video</div><div class="meta">3:20</div></div>
+    </div>
+    <div class="controls">
+      <div id="tour-choices">
+        <div class="opt-row"><span class="opt-icon icon-film" aria-hidden="true"></span><span class="opt-name" data-t>Format</span>
+          <span class="opt-control seg-track"><button type="button" aria-pressed="false">MP3</button><button type="button" aria-pressed="true">MP4</button></span></div>
+        <div class="opt-row"><span class="opt-icon icon-sliders" aria-hidden="true"></span><span class="opt-name" data-t>Quality</span>
+          <span class="opt-control"><span class="tip-icon icon-lock" aria-hidden="true"></span><select tabindex="-1" aria-label="Quality" data-t-attr="aria-label" id="tour-quality"></select></span></div>
+      </div>
+      <div class="opt-row"><span class="opt-icon icon-tool" aria-hidden="true"></span><span class="opt-name" data-t>Program</span>
+        <span class="opt-control"><span class="switch seg-track" id="tour-tools"></span></span></div>
+      <div class="opt-foot"><button type="button" id="tour-go" style="margin-left:auto" data-t>Download</button></div>
+    </div>
+  </div>
+
   <!-- Always drawn on the main screen (layout A): it is the window's body. -->
   <div class="card" data-view="main" id="jobs-card">
     <div class="head">
@@ -1367,6 +1486,7 @@
       <span class="seg-track" id="list-filters" role="group" aria-label="Show" data-t-attr="aria-label"></span>
     </div>
     <div id="jobs"></div>
+    <div id="tour-jobs" class="hidden"></div>
     <!-- What goes here, while nothing does. Which sites work: the empty
          window said nothing about it (review of 2026-09-27). -->
     <div id="jobs-empty">
@@ -1385,21 +1505,6 @@
        program fetches them, which accounts they may use. Until 2026-09-25
        the section names were grey help text and the page had no structure
        (critique, 2026-09-25). There is one way out, "Back" at the top. -->
-  <!-- First launch (decisions 5 and 17, changed by the user 2026-09-26): one
-       line, not the tool list. Choosing tools moves to the installer (step 6);
-       every other way in -- the portable .zip, a tool the installer could not
-       fetch -- is the "Install and continue" a link offers (decision 6). The
-       list itself lives in Settings → Tools only. Before: nine program rows,
-       840 px, ABOVE the place to paste a link (critique of 2026-09-26). -->
-  <div class="card hidden" data-view="main" id="welcome">
-    <div class="hint" data-t>
-      Paste a link above to start. A missing program is offered when needed.
-    </div>
-    <div class="row" style="margin-top:10px">
-      <button class="ghost" id="welcome-done" data-t>Got it</button>
-      <button class="ghost" id="welcome-tools-open" data-t>Manage programs</button>
-    </div>
-  </div>
 
   <!-- Two pages of the left menu (2026-10-25): Settings (the download
        settings) and Sites (log-ins and each site's program), each with its
@@ -1714,12 +1819,10 @@
       </div>
     </div>
     <div class="card warn hidden" id="python-help">
-      <div class="title" id="python-help-title" data-t>Python is needed</div>
+      <div class="title" id="python-help-title" data-t>Python is missing</div>
       <div class="hint" style="margin:6px 0 10px" id="python-help-text"></div>
       <div class="row" style="flex-wrap:wrap">
         <button id="python-install" data-t>Install Python</button>
-        <button class="ghost" id="python-manual" data-t>Download it myself</button>
-        <button class="ghost" id="python-recheck" data-t>Check again</button>
       </div>
       <div class="hint" id="python-help-status" style="margin-top:8px"></div>
     </div>
@@ -1738,6 +1841,7 @@
       <p class="setup-sub" id="setup-sub"></p>
       <div class="setup-grid" id="setup-grid"></div>
       <div class="setup-foot">
+        <label class="setup-all"><input type="checkbox" id="setup-all"><span data-t>All sites</span></label>
         <span class="setup-say" id="setup-say" aria-live="polite"></span>
         <button type="button" class="ghost" id="setup-skip" data-t>Skip</button>
         <button type="button" id="setup-install"></button>
@@ -1745,10 +1849,19 @@
     </div>
     <div id="setup-work" class="hidden">
       <h2 class="pane-title page-title" id="setup-work-title" tabindex="-1" data-t>Installing the programs for your sites</h2>
-      <div class="setup-rows" id="setup-rows"></div>
-      <div class="setup-foot">
-        <span class="setup-say" id="setup-work-say" aria-live="polite"></span>
-        <button type="button" id="setup-done" disabled data-t>Done</button>
+      <div class="setup-card">
+        <div class="setup-top"><span class="setup-count" id="setup-count" aria-live="polite"></span><span class="setup-time" id="setup-time"></span></div>
+        <div class="setup-segs" id="setup-segs" aria-hidden="true"></div>
+        <div class="setup-now" id="setup-now">
+          <div class="setup-now-line"><b id="setup-now-name"></b><span class="setup-pct" id="setup-pct"></span></div>
+          <div class="setup-bar" id="setup-now-bar" aria-hidden="true"><i></i></div>
+          <div class="setup-step" id="setup-step"></div>
+        </div>
+        <div class="setup-list" id="setup-rows"></div>
+        <div class="setup-foot">
+          <span class="setup-say" id="setup-work-say" aria-live="polite"></span>
+          <button type="button" id="setup-done" disabled data-t>Done</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1761,9 +1874,12 @@
       <div class="about-actions">
         <button type="button" class="ghost" id="about-github"><span class="nav-icon icon-github" aria-hidden="true"></span><span data-t>Open on GitHub</span></button>
         <button type="button" class="ghost" id="about-report"><span class="nav-icon icon-bug" aria-hidden="true"></span><span data-t>Report a problem</span></button>
+        <button type="button" class="ghost" id="about-tour"><span class="nav-icon icon-play" aria-hidden="true"></span><span data-t>Take the tour</span></button>
         <button type="button" class="ghost" id="about-copy"><span class="copy-icon" aria-hidden="true"></span><span data-t>Copy version</span></button>
       </div>
       <p class="set-sub about-line">github.com/__APP_REPO__</p>
+      <p class="about-line about-new hidden" id="about-new"><span id="about-new-text"></span>
+        <button type="button" class="tiny" id="about-new-go"></button></p>
     </div>
     <div class="set-group about-card">
       <h3 class="set-name about-title" data-t>The programs {app} runs</h3>
@@ -1772,6 +1888,17 @@
     </div>
   </div>
 
+</div>
+
+<div id="tour" class="hidden">
+  <div id="tour-light"></div>
+  <div id="tour-box" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text">
+    <div aria-live="polite"><div id="tour-title"></div><div id="tour-text"></div></div>
+    <div class="tour-foot"><span class="tour-count" id="tour-count"></span>
+      <button type="button" class="ghost tiny" id="tour-skip" data-t>Skip</button>
+      <button type="button" class="ghost tiny" id="tour-back" data-t>Back</button>
+      <button type="button" class="tiny" id="tour-next"></button></div>
+  </div>
 </div>
 
 <script>
@@ -2533,7 +2660,8 @@ function showChosenTool() {
     // A program's name with its size: "yt-dlp (17 MB)".
     const sized = (name, bytes) => bytes ? tr("{tool} ({size})", { tool: name,
       size: tr("{size} MB", { size: numberText(Math.round(bytes / 1048576), 0) }) }) : name;
-    const python = missing.needs_python ? " " + tr("It also needs Python.") : "";
+    const python = missing.needs_python && !(toolsData.python || {}).found
+      ? " " + tr("Python comes with it ({size} MB).", { size: PYTHON_MB }) : "";
     const names = [!missing.installed && missing.name, ffmpeg && "FFmpeg"].filter(Boolean);
     $("need-tool-text").textContent = !missing.installed
       ? tr("{site} needs {tool}, not installed yet.", { site: currentPlatform, tool: sized(missing.name, missing.size) })
@@ -4409,6 +4537,8 @@ async function tick() {
 // ---- Tools page -----------------------------------------------------------
 
 let toolsData = { tools: [], python: {}, progress: {} };
+// Our Python's download, pip included (3.14.11: 12.1 + 1.9, 2026-12-15).
+const PYTHON_MB = 14;
 let toolsPolling = false;
 
 /** An installed program's version, the same words on Programs and About.
@@ -4477,13 +4607,12 @@ function toolRow(tool, progress) {
 
   row.querySelector(".tool-name").textContent = tool.name;
   // " · " as on the rows (DESIGN.md): eight dashes on one page (loop round 2).
-  row.querySelector(".hint").textContent = tool.what_for + (version ? " · " + version : "");
-  if (failed) {
-    row.querySelector(".err").textContent =
-      progress.error === "python_missing"
-        ? tr("Python is needed for this program. See below.")
-        : progress.error;
-  }
+  // Our own Python comes with the first Python program (2026-12-14), as
+  // FFmpeg comes with the first program: said before the install.
+  const python = tool.needs_python && !tool.installed && !(toolsData.python || {}).found
+    ? " · " + tr("Python comes with it ({size} MB)", { size: PYTHON_MB }) : "";
+  row.querySelector(".hint").textContent = tool.what_for + (version ? " · " + version : "") + python;
+  if (failed) row.querySelector(".err").textContent = progress.error;
   return row;
 }
 
@@ -4522,21 +4651,21 @@ function renderTools() {
     }
   }
 
-  const python = toolsData.python || {};
-  const needed = toolsData.tools.some((t) => t.blocked);
-  $("python-help").classList.toggle("hidden", !needed);
-  if (needed) {
-    // The programs that need it, by name: since 2026-11-09 not only
-    // gallery-dl (yutto too).
-    const names = toolsData.tools.filter((t) => t.blocked).map((t) => t.name);
-    const who = tr_n(names.length, "{names} is a Python program.", "{names} are Python programs.", {
+  // An installed Python program whose Python is gone (removed by hand, or
+  // installed before 2026-12-14 with the user's own Python): one button
+  // installs our Python and those programs again, built for it.
+  const blocked = toolsData.tools.filter((t) => t.blocked);
+  $("python-help").classList.toggle("hidden", !blocked.length);
+  if (blocked.length) {
+    const names = blocked.map((t) => t.name);
+    const who = tr_n(names.length, "{names} needs {app}'s own Python, which is missing.",
+      "{names} need {app}'s own Python, which is missing.", {
       names: names.length > 1
         ? tr("{names} and {last}", { names: names.slice(0, -1).join(", "), last: names[names.length - 1] })
         : names[0] });
-    $("python-help-text").textContent = who + " " + (python.winget
-      ? tr("Python is not on this PC. Windows can install it for you.")
-      : tr("Python is not on this PC. Install it from python.org."));
-    $("python-install").classList.toggle("hidden", !python.winget);
+    $("python-help-text").textContent = who + " " + tr_n(names.length,
+      "Install Python: {app} downloads it ({size} MB), then installs this program again.",
+      "Install Python: {app} downloads it ({size} MB), then installs these programs again.", { size: PYTHON_MB });
   }
   renderAbout();
 }
@@ -4598,6 +4727,20 @@ function renderAbout() {
                 tr("{tool}'s own page, opens in your browser", { tool: tool.name }))
       : document.createElement("span"));
   }
+  // Our own Python (2026-12-14): installed with gallery-dl or yutto.
+  const python = toolsData.python || {};
+  if (python.found) {
+    const name = document.createElement("span");
+    name.className = "about-prog";
+    name.innerHTML = toolLogo("python", "Python");
+    name.append("Python");
+    const version = document.createElement("span");
+    version.className = "soft";
+    version.textContent = python.version || tr("version not known");
+    list.append(name, version,
+      outLink(python.licence_url, python.licence, tr("{tool} licence: {licence}, opens in your browser", { tool: "Python", licence: python.licence })),
+      outLink("https://www.python.org", "python.org", tr("{tool}'s own page, opens in your browser", { tool: "Python" })));
+  }
 }
 
 /** What "Copy version" gives: the app and every installed program, one per
@@ -4606,7 +4749,8 @@ function renderAbout() {
 function versionsText() {
   return [`${APP_NAME} ${APP_VERSION}`,
     ...toolsData.tools.filter((t) => t.installed).map((t) =>
-      `${t.name} ${shortVersion(t.version || t.release_installed || "") || "version not known"}`)].join("\n");
+      `${t.name} ${shortVersion(t.version || t.release_installed || "") || "version not known"}`),
+    ...((toolsData.python || {}).found ? [`Python ${toolsData.python.version || "version not known"}`] : [])].join("\n");
 }
 
 $("about-github").addEventListener("click", () => window.open(APP_PAGE, "_blank", "noopener,noreferrer"));
@@ -4814,10 +4958,6 @@ function noDot(text) {
 /** What an update really did: "updated" only when the version changed. */
 function installSentence(id, p) {
   const name = toolName(id);
-  // The code word in words, as on the Programs row (round 6 of the hunt).
-  if (p.state === "error" && p.error === "python_missing") {
-    return tr("{tool} needs Python, which is not on this PC. See the Programs page.", { tool: name });
-  }
   // A first install is not an update (round 9 of the hunt, 2026-11-22).
   const why = p.error || tr("unknown error");
   if (p.state === "error") return p.updating ? tr("The update of {tool} did not finish: {why}.", { tool: name, why: noDot(why) })
@@ -5001,6 +5141,7 @@ function paintUpdateSub() {
 
 $("update-mode").addEventListener("change", async () => {
   updateMode = $("update-mode").value;
+  renderAppNews();              // "Manual": the bar goes, About keeps it
   paintUpdateSub();
   await api("/api/settings", { update_mode: updateMode });
   notify(tr("Saved: updates · {choice}.", { choice: $("update-mode").selectedOptions[0].text }));
@@ -5020,6 +5161,85 @@ $("update-bar-all").addEventListener("click", updateAll);
 $("tools-update-all").addEventListener("click", updateAll);
 $("update-bar-later").addEventListener("click", () => { updateBarLater = true; renderUpdateBar(); });
 
+// ---- a new version of Teleloadzai itself (2026-12-16, appupdate.py) --------
+// Said in a bar (not in "Manual" mode) and on About, always; installed only
+// on a press. Teleloadzai closes, the setup runs, Teleloadzai opens again.
+let appNews = null;
+let appLater = false;               // "Later": until the next start, as the programs' bar
+let appTimer = 0;
+
+async function loadAppNews() {
+  clearTimeout(appTimer);
+  let data = null;
+  try { data = await api("/api/app"); } catch { data = null; }
+  if (data && !data.error_code && "here" in data) appNews = data;
+  renderAppNews();
+  const busy = appNews && ["downloading", "waiting", "closing"].includes(appNews.state);
+  // Closing: the server goes too, and a lost answer then is no news.
+  appTimer = setTimeout(loadAppNews, busy ? 600 : 10 * 60 * 1000);
+}
+
+function appWords(news) {
+  const size = news.state === "downloading" ? sizeText(news) : "";
+  if (news.state === "closing") return tr("{app} closes now, then opens again with the new version.");
+  if (news.state === "waiting") return tr("The new {app} is here. It {wait}, then closes and opens again.", { wait: news.words });
+  if (news.state === "downloading") return [tr("Getting the new {app}"), size].filter(Boolean).join(" · ");
+  if (news.state === "error") return tr("{app} was not updated: {why}.", { why: noDot(news.error) });
+  if (news.result && news.result.ok === true) return tr("{app} was updated to {version}.", { version: news.result.version });
+  if (news.result && news.result.ok === false) return news.result.version
+    ? tr("The update to {version} was not finished. {here} is kept.", { version: news.result.version, here: news.here })
+    : tr("The update was not finished. {here} is kept.", { here: news.here });
+  return news.newer ? tr("{app} {version} is ready. You have {here}.", { version: news.latest, here: news.here }) : "";
+}
+
+function renderAppNews() {
+  const news = appNews || {};
+  const result = news.result && "ok" in news.result;
+  const words = appNews ? appWords(news) : "";
+  const running = ["downloading", "waiting"].includes(news.state);
+  const said = running || news.state === "closing" || news.state === "error" || result;
+  const go = news.newer && !running && news.state !== "closing" && !(result && news.result.ok);
+  const goWords = !news.can_install ? tr("Open its page") : news.state === "error" || result ? tr("Try again") : tr("Update");
+  $("app-bar").classList.toggle("hidden", !words || (!said && (appLater || updateMode === "manual")));
+  if ($("app-bar-text").textContent !== words) $("app-bar-text").textContent = words;
+  $("app-bar-go").classList.toggle("hidden", !go);
+  $("app-bar-go").textContent = goWords;
+  $("app-bar-go").dataset.tip = news.can_install ? tr("Your downloads finish first. Then {app} closes and opens again by itself.") : "";
+  $("app-bar-news").classList.toggle("hidden", !news.newer || running || news.state === "closing" || !news.can_install);
+  $("app-bar-later").classList.toggle("hidden", news.state === "closing");
+  $("app-bar-later").textContent = running ? tr("Cancel") : result || news.state === "error" ? tr("Close") : tr("Later");
+  // About: whatever the mode, and after "Later" too.
+  $("about-new").classList.toggle("hidden", !(words && (news.newer || said)));
+  $("about-new-text").textContent = words;
+  $("about-new-go").classList.toggle("hidden", !go);
+  $("about-new-go").textContent = goWords;
+  const badge = Boolean(news.newer);
+  $("about-badge").classList.toggle("hidden", !badge);
+  $("about-badge-words").textContent = badge ? `, ${tr("a new version is ready")}` : "";
+}
+
+async function updateApp() {
+  if (!appNews) return;
+  if (!appNews.can_install) { window.open(appNews.page, "_blank", "noopener,noreferrer"); return; }
+  appLater = false;
+  try { await api("/api/app/update", {}); } catch { /* said by api() */ }
+  loadAppNews();
+}
+$("app-bar-go").addEventListener("click", updateApp);
+$("about-new-go").addEventListener("click", updateApp);
+$("app-bar-news").addEventListener("click", () => window.open(appNews.page, "_blank", "noopener,noreferrer"));
+$("app-bar-later").addEventListener("click", async () => {
+  if (["downloading", "waiting"].includes(appNews.state)) {
+    try { await api("/api/app/cancel", {}); } catch { /* said by api() */ }
+  } else {
+    appLater = true;
+    if (appNews.state === "error" || (appNews.result && "ok" in appNews.result)) {
+      try { await api("/api/app/seen", {}); } catch { /* said by api() */ }
+    }
+  }
+  loadAppNews();
+});
+
 // ---- first launch ---------------------------------------------------------
 
 async function closeWelcome() {
@@ -5027,11 +5247,150 @@ async function closeWelcome() {
   $("welcome").classList.add("hidden");
   $("url").focus();
 }
-$("welcome-done").addEventListener("click", closeWelcome);
-$("welcome-tools-open").addEventListener("click", async () => {
-  await closeWelcome();
-  showView("programs");
-});
+$("welcome-done").addEventListener("click", async () => { await closeWelcome(); sayTourPlace(); });
+/** Where the tour is, said when it is refused or left early. */
+function sayTourPlace() { notify(tr("You can take the tour later, in About.")); }
+$("welcome-tour").addEventListener("click", async () => { await closeWelcome(); startTour(); });
+$("about-tour").addEventListener("click", startTour);
+
+// ---- the guided tour (the user, 2026-12-16) --------------------------------
+// The real pages, with an example link, card and download drawn by the app's
+// own code: nothing is read, downloaded or sent. The page under it is inert,
+// and what the user had there (a typed link, an open card) is put back.
+let tourAt = -1;                 // the step shown, -1 = no tour
+let tourTimers = [];
+let tourLink = "";               // the user's own words in the link box
+const TOUR_LINK = "https://www.youtube.com/watch?v=example";
+const TOUR = [
+  { view: "main", on: ".linkbox", title: () => tr("Paste a link"), text: () => tr("Copy the address of a video and paste it here. Then press Continue.") },
+  { view: "main", on: "#tour-choices", title: () => tr("Choose"),
+    text: () => tr("MP4 is the video, MP3 is only the sound. A lock means that the bigger sizes need a log-in.") },
+  { view: "main", on: "#tour-tools", title: () => tr("This sign is a warning"),
+    text: () => tr("The program failed on this site lately. You can still try it, or use the other one.") },
+  { view: "main", on: "#tour-go", title: () => tr("Download"), text: () => tr("Press it when you are ready. The file goes to the folder you choose.") },
+  { view: "main", on: "#tour-jobs", title: () => tr("Follow it here"), text: () => tr("The bar shows how far it is. When it ends, press Open.") },
+  { view: "sites", on: "#sites-table", title: () => tr("Sites and log-ins"),
+    text: () => tr("Some videos need your account. Press Log in beside the site, and its own page opens.") },
+  { view: "programs", on: "#nav-programs", title: () => tr("Programs"),
+    text: () => tr("The programs that download for you are here. A red ! means that an update is ready.") },
+];
+
+function tourJob(percent) {
+  const ended = percent >= 100;
+  $("tour-jobs").replaceChildren(jobRow({ id: "tour", url: TOUR_LINK, title: tr("An example video"), mode: "mp4", quality: "1080",
+    tool: "yt-dlp", tool_name: "yt-dlp", platform: "youtube", state: ended ? "done" : "running", on_disk: ended ? 1 : 0, disk_bytes: 48653900, error: "", note: "",
+    percent: `${percent}%`, part: "", done_bytes: Math.round(percent * 486539), total_bytes: 48653900, size: 48653900,
+    elapsed: 5, eta: null, files: ended ? [tr("An example video")] : [] }));
+}
+
+function startTour() {
+  if (tourAt >= 0) return;
+  tourLink = $("url").value;
+  if (!$("tour-tools").children.length) {
+    for (const [id, pressed] of [["yt-dlp", true], ["gallery-dl", false]]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(pressed));
+      button.textContent = id;
+      if (TOOL_LOGO_FILES[id]) button.insertAdjacentHTML("afterbegin", toolLogo(id, id));
+      if (!pressed) button.append(warnSign());
+      $("tour-tools").append(button);
+    }
+  }
+  $("tour-quality").replaceChildren(new Option(1080 + "p"));
+  document.body.classList.add("touring");
+  for (const part of document.body.children) if (part.id !== "tour") part.inert = true;
+  $("tour").classList.remove("hidden");
+  tourGo(0);
+}
+
+function tourGo(step) {
+  tourTimers.forEach(clearInterval);
+  tourTimers = [];
+  if (step >= TOUR.length) { endTour(); return; }
+  tourAt = Math.max(0, step);
+  const { view, title, text } = TOUR[tourAt];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (document.querySelector(".wrap").dataset.showing !== view) showView(view);
+  window.scrollTo({ top: 0, behavior: "instant" });
+  document.body.dataset.tour = view;
+  $("tour-card").classList.toggle("hidden", tourAt < 1);
+  $("tour-jobs").classList.toggle("hidden", tourAt < 4);
+  // The link writes itself, then stays; the bar fills on its own step.
+  $("url").value = TOUR_LINK;
+  if (tourAt === 0 && !calm) {
+    let n = 0;
+    $("url").value = "";
+    tourTimers.push(setInterval(() => {
+      if (n >= TOUR_LINK.length) return;
+      $("url").value = TOUR_LINK.slice(0, ++n);
+      setReadLabel();               // "Paste" becomes "Continue", as with a real link
+    }, 45));
+  }
+  setReadLabel();
+  tourJob(calm ? 60 : 0);
+  if (tourAt === 4 && !calm) {
+    let percent = 0;
+    tourTimers.push(setInterval(() => { if (percent < 100) tourJob(percent = Math.min(100, percent + 2)); }, 70));
+  }
+  $("tour-title").textContent = title();
+  $("tour-text").textContent = text();
+  $("tour-count").textContent = tr("{n} of {total}", { n: tourAt + 1, total: TOUR.length });
+  $("tour-back").classList.toggle("hidden", tourAt === 0);
+  $("tour-skip").classList.toggle("hidden", tourAt === TOUR.length - 1);
+  $("tour-next").textContent = tourAt === TOUR.length - 1 ? tr("Finish") : tr("Next");
+  placeTour();
+  // A page still filling (Sites, Programs) moves its parts: followed.
+  tourTimers.push(setInterval(placeTour, 150));
+  $("tour-next").focus({ preventScroll: true });
+}
+
+/** The light on this step's part, and the bubble beside it, both in view. */
+function placeTour() {
+  const part = document.querySelector(TOUR[tourAt].on);
+  let at = part.getBoundingClientRect();
+  const wide = innerWidth, high = innerHeight, most = high * 0.5;
+  const fixed = Boolean(part.closest(".side"));
+  if (!fixed && (at.top < 8 || Math.min(at.bottom, at.top + most) > high - 150)) {
+    window.scrollBy({ top: at.top - Math.max(60, (high - Math.min(at.height, most)) / 3), behavior: "instant" });
+    at = part.getBoundingClientRect();
+  }
+  const pad = 4;
+  const left = Math.max(4, at.left - pad), top = Math.max(4, at.top - pad);
+  const right = Math.min(wide - 4, at.right + pad), bottom = Math.min(high - 4, at.top + Math.min(at.height, most) + pad);
+  const put = (element, places) => { for (const side in places) element.style[side] = places[side] + "px"; };
+  put($("tour-light"), { left, top, width: right - left, height: Math.max(0, bottom - top) });
+  const box = $("tour-box"), w = box.offsetWidth, h = box.offsetHeight;
+  const x = fixed ? right + 16 : left, below = bottom + 14, above = top - h - 14;
+  const y = fixed ? top : below + h <= high - 8 ? below : above >= 8 ? above : high - h - 8;
+  put(box, { left: Math.max(12, Math.min(x, wide - w - 12)), top: Math.max(8, Math.min(y, high - h - 8)) });
+}
+
+function endTour() {
+  tourTimers.forEach(clearInterval);
+  tourTimers = [];
+  tourAt = -1;
+  $("tour").classList.add("hidden");
+  for (const id of ["tour-card", "tour-jobs"]) $(id).classList.add("hidden");
+  document.body.classList.remove("touring");
+  delete document.body.dataset.tour;
+  for (const part of document.body.children) part.inert = false;
+  $("url").value = tourLink;
+  setReadLabel();
+  showView("main");
+}
+$("tour-next").addEventListener("click", () => tourGo(tourAt + 1));
+$("tour-back").addEventListener("click", () => tourGo(tourAt - 1));
+$("tour-skip").addEventListener("click", () => { endTour(); sayTourPlace(); });
+// Before every other key of the page: Esc leaves the tour, and Ctrl+Enter
+// must not download a card hidden under it.
+window.addEventListener("keydown", (event) => {
+  if (tourAt < 0) return;
+  if (event.key === "Escape") { event.preventDefault(); event.stopImmediatePropagation(); endTour(); sayTourPlace(); return; }
+  // A key held down on Finish went on into the link box and read the link.
+  if (event.repeat && event.key !== "Tab") { event.preventDefault(); event.stopImmediatePropagation(); return; }
+  if (!["Tab", "Enter", " ", "Shift"].includes(event.key) || event.ctrlKey) { event.stopImmediatePropagation(); if (event.ctrlKey && event.key === "Enter") event.preventDefault(); }
+}, true);
 
 $("tools-refresh").addEventListener("click", async () => {
   document.getElementById("tools-list").textContent = tr("Asking GitHub…");
@@ -5044,51 +5403,21 @@ $("tools-refresh").addEventListener("click", async () => {
   }
 });
 
-$("python-manual").addEventListener("click", () => {
-  window.open(toolsData.python.download_page || "https://www.python.org/downloads/windows/", "_blank");
-});
-$("python-recheck").addEventListener("click", async () => {
-  // Not during Windows' install: "Still not found." hid "installing…" for
-  // up to 30 minutes (round 43 of the hunt).
-  if ($("python-install").disabled) {
-    $("python-help-status").textContent =
-      tr("Windows is still installing Python. Check again once its window has closed.");
-    return;
-  }
-  $("python-help-status").textContent = tr("Checking…");
-  // Not checked is not "Still not found." (round 25 of the hunt).
-  if (!(await loadTools())) {
-    $("python-help-status").textContent = tr("{app} did not answer: Python was not checked. Try again.");
-    return;
-  }
-  // After Windows installed it, only a restart lets the app see it: "Still not
-  // found." hid that advice (round 5 of the hunt, 2026-11-22).
-  $("python-help-status").textContent = (toolsData.python || {}).found ? tr("Python found.")
-    : pythonNeedsRestart ? tr("Windows installed Python: close and open {app} so it can use it.")
-    : tr("Still not found.");
-});
-let pythonNeedsRestart = false;     // winget said it installed Python
 $("python-install").addEventListener("click", async () => {
-  // One install at a time: a second press started a second winget beside the
-  // first, and a failed call left "installing…" for good (round 42 of the hunt).
+  // Each blocked program installed again: its install brings our Python
+  // first (tools.install_python, one at a time), and their rows show the
+  // progress and any failure. One press at a time.
   const button = $("python-install");
   if (button.disabled) return;
   button.disabled = true;
-  $("python-help-status").textContent =
-    tr("Windows is installing Python. Answer its window if it asks. This can take minutes…");
+  $("python-help-status").textContent = tr("Installing… Each program's row shows how far it is.");
   try {
-    const result = await api("/api/python/install", {});
-    if (result.installed) pythonNeedsRestart = true;
-    $("python-help-status").textContent = result.ok
-      ? tr("Python installed.")
-      : result.installed ? result.error      // installed; the app restarts to see it
-      : tr("Not installed: {why}. You may need to restart {app}.", { why: noDot(result.error || tr("unknown")) });
+    for (const tool of toolsData.tools.filter((t) => t.blocked)) await installTool(tool.id);
   } catch {
-    $("python-help-status").textContent = tr("{app} did not answer, so it is not known whether Python was installed. Press “Check again”.");
+    $("python-help-status").textContent = tr("The install could not be started. Try again.");
   } finally {
     button.disabled = false;
   }
-  loadTools();
 });
 
 // The ONE place that decides which screen is on. Nothing else may show or
@@ -5113,7 +5442,10 @@ function showView(name) {
   // 2026-12-08), then counted as seen. Left before the end: not seen, shown
   // again next time (tier A check, 2026-12-08).
   if (name === "sites") startSignFlash();
-  else if (leaving === "sites" && flashTimer) { clearTimeout(flashTimer); flashTimer = null; flashStarted = 0; }
+  else if (leaving === "sites") {
+    if (flashTimer) { clearTimeout(flashTimer); flashTimer = null; flashStarted = 0; }
+    signGone = [];
+  }
   // The left menu says which page is on (model S1, 2026-10-25).
   for (const item of document.querySelectorAll(".side [data-go]")) {
     if (item.dataset.go === name) item.setAttribute("aria-current", "page");
@@ -5457,9 +5789,7 @@ $("need-tool-install").addEventListener("click", async () => {
   const result = await waitForInstall(id);
   $("need-tool-install").disabled = false;
   if (result && result.state === "error") {
-    $("need-tool-text").textContent = result.error === "python_missing"
-      ? tr("This program needs Python: see Programs.")
-      : tr("Install failed: {why}", { why: result.error });
+    $("need-tool-text").textContent = tr("Install failed: {why}", { why: result.error });
     return;
   }
   read();        // read the link again, now that the tool is here
@@ -5506,6 +5836,7 @@ let autoRead = false;
  *  only then, only on the main screen, only with an empty box and no card,
  *  only links not offered before nor already in the list. */
 async function useClipboard(asked) {
+  if (tourAt >= 0) return;          // the box holds the tour's example
   if (document.querySelector(".wrap").dataset.showing !== "main") return;
   const busy = !$("result").classList.contains("hidden") || !$("batch").classList.contains("hidden");
   if (!asked && ($("url").value.trim() || busy)) return;
@@ -6852,6 +7183,7 @@ function renderLogin(platforms, blocked) {
 // fetched from the internet.
 let signNews = [];
 let signNewsDate = "";                      // the date of the list the box shows
+let signGone = [];                          // the good news shown on Sites, in words, until it is left
 let signProblem = "";                       // why the last fetch from GitHub failed
 let signProblemSaid = "";
 
@@ -6892,7 +7224,7 @@ function startSignFlash() {
   // Only with the rows drawn (the program list arrived): opened before it,
   // the change was counted seen and never shown (tier A check, 2026-12-08).
   // Called again when the list arrives (loadTools).
-  if (!signNews.length || flashTimer || siteTools === null) return;
+  if (!signNews.length || flashTimer || siteTools === null || tourAt >= 0) return;
   if (document.querySelector(".wrap").dataset.showing !== "sites") return;
   // Only to someone looking: a list arriving while the window was behind
   // another one flashed unseen and was counted seen (tier A check,
@@ -6902,6 +7234,7 @@ function startSignFlash() {
   // The list this flash shows: a newer one arriving meanwhile is not marked
   // seen with it -- it gets its own flash (tier A check, 2026-12-08).
   const date = signNewsDate;
+  signGone = signNews.filter((c) => !c.added);
   renderSites();
   // A changed row below the visible part of the list: brought into view.
   const first = document.querySelector("#sites-table .flash-green, #sites-table .flash-red-row, #sites-table .icon-warn.flash-red");
@@ -6937,6 +7270,7 @@ function renderSignNews(date) {
   const count = signNews.length;
   const words = count ? tr_n(count, "{n} sign changed", "{n} signs changed") : "";
   $("sites-badge").classList.toggle("hidden", !count);
+  $("sites-badge").classList.toggle("good", count > 0 && signNews.every((c) => !c.added));
   $("sites-badge-words").textContent = words ? `, ${words}` : "";
   $("nav-sites").dataset.tip = words;
 }
@@ -7070,6 +7404,14 @@ function renderSites() {
       needLine.classList.toggle("hidden", !seen);
     };
     sayNeed();
+    for (const gone of signGone.filter((c) => c.site === site.id)) {
+      const line = cell("span", "sign-gone");
+      const good = document.createElement("b");
+      good.textContent = gone.kind === "warning" ? tr("Works again.") : tr("Easier now.");
+      line.append(good, " ", gone.kind === "warning" ? tr("The warning on {tool} is gone.", { tool: gone.program_name })
+        : tr("{tool} asks for less than before.", { tool: gone.program_name }));
+      name.append(line);
+    }
     if (tools.length > 1) {
       // The card's switch, here too (model S2, 2026-10-23): program names,
       // every one visible (decision 13). What each gives, and its warning,
@@ -7491,19 +7833,22 @@ function showSettings(settings, start = true) {
 // ---- the setup window (2026-12-14, the user's model) ---------------------
 // "Which sites do you use?" before the app: opened alone by the installer
 // (`--setup`, ?setup=only) or at a first start (the zip). Each ticked site
-// brings its one program (setup_tools' rule); FFmpeg comes first when it is
-// missing. Installed one after another, each with its own row and bar, a
+// brings all its programs (setup_tools' rule, the user's "include the second
+// choice"); FFmpeg comes first when it is missing, and our own Python with
+// the first Python program (tools.install_python). Installed one after another, each with its own row and bar, a
 // failure never stopping the others (decision 17). Install or Skip: asked once.
 let setupData = null;
 let setupOnly = false;
 let setupWorking = false;
+let setupClosing = false;       // the last words were said: not drawn over
 
 function setupPrograms() {
   const ticked = [...document.querySelectorAll("#setup-grid input:checked")].map((box) => box.value);
   const wanted = [];
   for (const site of setupData.sites) {
-    if (ticked.includes(site.id) && !site.installed && !wanted.some((w) => w.id === site.tool)) {
-      wanted.push({ id: site.tool, name: site.tool_name });
+    if (!ticked.includes(site.id)) continue;
+    for (const tool of site.tools) {
+      if (!tool.installed && !wanted.some((w) => w.id === tool.id)) wanted.push(tool);
     }
   }
   if (wanted.length && !setupData.ffmpeg.installed) wanted.unshift({ id: "ffmpeg", name: setupData.ffmpeg.name });
@@ -7512,6 +7857,9 @@ function setupPrograms() {
 
 function setupSay() {
   const { ticked, wanted } = setupPrograms();
+  const all = $("setup-all");
+  all.checked = ticked.length > 0 && ticked.length === setupData.sites.length;
+  all.indeterminate = ticked.length > 0 && !all.checked;
   const button = $("setup-install");
   if (!ticked.length) {
     $("setup-say").textContent = tr("Tick the sites you use, or press Skip.");
@@ -7522,11 +7870,20 @@ function setupSay() {
     button.textContent = tr("Continue");
     button.disabled = false;
   } else {
-    $("setup-say").textContent = tr("To install: {names}.", { names: wanted.map((w) => w.name).join(", ") });
+    // Our Python is no row of its own: it comes inside the first Python
+    // program's install, and is said beside that program.
+    const python = setupData.python ? null : wanted.find((w) => w.needs_python);
+    $("setup-say").textContent = tr("To install: {names}.", { names: wanted.map((w) =>
+      w === python ? tr("{tool} (with Python)", { tool: w.name }) : w.name).join(", ") });
     button.textContent = tr_n(wanted.length, "Install 1 program", "Install {n} programs");
     button.disabled = false;
   }
 }
+
+// A chain link, drawn as the app's other line icons.
+const STREAM_ICON = `<svg class="brand-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>`;
 
 function renderSetup() {
   $("setup-sub").textContent = tr("{app} installs only the programs these sites need. You can add more later.");
@@ -7534,19 +7891,23 @@ function renderSetup() {
   grid.replaceChildren();
   for (const site of setupData.sites) {
     const label = document.createElement("label");
-    label.className = "setup-site";
-    const logo = brandLogo(SITE_LOGO[site.id] || site.id) || toolLogo("", site.id);
+    const stream = site.id === "stream";
+    label.className = stream ? "setup-site stream" : "setup-site";
+    const logo = stream ? STREAM_ICON : brandLogo(SITE_LOGO[site.id] || site.id) || toolLogo("", site.id);
     const name = document.createElement("span");
     name.className = "setup-name";
     const b = document.createElement("b");
     b.textContent = site.name;
     const small = document.createElement("span");
-    small.textContent = site.installed ? tr("{tool}, already installed", { tool: site.tool_name }) : site.tool_name;
+    const names = site.tools.map((t) => t.name).join(", ");
+    small.textContent = site.tools.every((t) => t.installed) ? tr("{tool}, already installed", { tool: names }) : names;
+    // Not a site: said what it is, or nobody knows to tick it (2026-12-16).
+    if (stream) small.textContent += " · " + tr("for a video address that ends in .m3u8 or .mpd");
     name.append(b, small);
     const box = document.createElement("input");
     box.type = "checkbox";
     box.value = site.id;
-    box.setAttribute("aria-label", tr("{site}: installs {tool}", { site: site.name, tool: site.tool_name }));
+    box.setAttribute("aria-label", tr("{site}: installs {tool}", { site: site.name, tool: names }));
     box.addEventListener("change", setupSay);
     label.innerHTML = logo;
     label.append(name, box);
@@ -7566,91 +7927,129 @@ async function enterSetup(only) {
     // Not read: the app opens as usual, and the programs come on demand.
     setStatus(tr("The list of sites could not be read. Each program is installed when a link needs it."));
     if (!only) return;
-    setupData = { sites: [], ffmpeg: { name: "FFmpeg", installed: true } };
+    setupData = { sites: [], python: true, ffmpeg: { name: "FFmpeg", installed: true } };
   }
   document.body.classList.add("setup");
   renderSetup();
   showView("setup");
 }
 
-function setupRow(item) {
-  const row = document.createElement("div");
-  row.className = "setup-row";
-  row.dataset.tool = item.id;
-  row.innerHTML = `<span class="setup-mark" aria-hidden="true"></span>
-    <span class="setup-what"><b></b><span class="setup-state"></span><span class="setup-bar hidden"><i></i></span></span>`;
-  row.querySelector("b").textContent = item.name;
-  row.querySelector(".setup-state").textContent = tr("Waiting");
-  return row;
+// Installing (model A, 2026-12-16): the programs, each "" (waits), "running",
+// "done" or "failed"; what runs now; one drawing for all of it.
+let setupItems = [];
+let setupNow = null;            // the running program's last progress
+let setupStarted = 0, setupTook = 0, setupTicking = 0;
+
+function drawSetup() {
+  const items = setupItems;
+  const count = (state) => items.filter((i) => i.state === state).length;
+  const failed = count("failed");
+  const running = items.some((i) => i.state === "running");
+  // Not finished = one still runs or waits: "All done." showed before the
+  // first program had started.
+  const busy = running || items.some((i) => !i.state);
+  const said = tr("{done} of {total} installed", { done: count("done"), total: items.length });
+  if ($("setup-count").textContent !== said) $("setup-count").textContent = said;
+  $("setup-time").textContent = formatElapsed(Math.floor((busy ? Date.now() - setupStarted : setupTook) / 1000));
+  $("setup-segs").replaceChildren(...items.map((item) => {
+    const piece = document.createElement("i");
+    piece.className = item.state;
+    return piece;
+  }));
+
+  $("setup-now").classList.toggle("hidden", !busy);
+  const now = setupNow || {};
+  const item = items.find((i) => i.state === "running");
+  if (item) {
+    // A percentage only for a download of a known size (decision 33): "asking
+    // python.org · 0 %" was shown, with no bar (the user, 2026-12-16).
+    const measured = now.total_bytes > 0;
+    $("setup-now-name").textContent = item.name;
+    $("setup-pct").textContent = measured ? tr("{percent} %", { percent: now.percent || 0 }) : "";
+    const bar = $("setup-now-bar");
+    bar.classList.toggle("unknown", !measured);
+    bar.firstElementChild.style.width = measured ? `${Math.max(0, Math.min(100, now.percent || 0))}%` : "";
+    const stage = now.stage || tr("Starting…");
+    const size = sizeText(now);
+    $("setup-step").textContent = stage.charAt(0).toUpperCase() + stage.slice(1) + (size ? ` · ${size}` : "");
+  }
+
+  for (const one of items) {
+    const row = one.row;
+    row.className = `setup-item ${one.state}`;
+    row.querySelector(".setup-mark").textContent = one.state === "done" ? "✓" : one.state === "failed" ? "✕" : "";
+    row.querySelector(".setup-state").textContent = one.state === "done" ? tr("Installed")
+      : one.state === "running" ? tr("Installing…")
+      : one.state === "failed" ? tr("Failed: {why}", { why: one.why }) : "";     // its empty circle says it waits
+    row.querySelector("button").classList.toggle("hidden", one.state !== "failed");
+  }
+
+  $("setup-done").disabled = busy;
+  if (!setupClosing) $("setup-work-say").textContent = busy
+    ? tr("You can also install a program later, on the Programs page.")
+    : failed ? tr_n(failed, "1 program was not installed. Press Retry, or install it later on the Programs page.",
+                    "{n} programs were not installed. Press Retry, or install them later on the Programs page.")
+    : tr("All done.");
 }
 
-function setupShow(row, state, words, percent) {
-  row.classList.remove("running", "done", "failed");
-  if (state) row.classList.add(state);
-  row.querySelector(".setup-mark").textContent = state === "done" ? "✓" : state === "failed" ? "✕" : "";
-  row.querySelector(".setup-state").textContent = words;
-  const bar = row.querySelector(".setup-bar");
-  bar.classList.toggle("hidden", state !== "running");
-  bar.querySelector("i").style.width = `${Math.max(0, Math.min(100, percent || 0))}%`;
+function setupItem(tool) {
+  const item = { id: tool.id, name: tool.name, state: "", why: "", row: document.createElement("div") };
+  item.row.innerHTML = `${toolLogo(tool.id, tool.name)}<span class="setup-what"><b></b><span class="setup-state"></span></span>
+    <button type="button" class="ghost tiny hidden"></button><span class="setup-mark" aria-hidden="true"></span>`;
+  item.row.querySelector("b").textContent = tool.name;
+  const retry = item.row.querySelector("button");
+  retry.textContent = tr("Retry");
+  retry.setAttribute("aria-label", tr("Retry {tool}", { tool: tool.name }));
+  // Waits for its turn when another one still installs.
+  retry.addEventListener("click", () => { item.state = ""; drawSetup(); setupRun(); });
+  return item;
 }
 
-async function setupInstallOne(row) {
-  const id = row.dataset.tool;
-  row.querySelector("button")?.remove();
-  setupShow(row, "running", tr("Starting…"), 0);
+async function setupInstallOne(item) {
+  item.state = "running";
+  setupNow = null;
+  drawSetup();
   let started = true;
   try {
-    await api("/api/tools/install", { id });
+    await api("/api/tools/install", { id: item.id });
   } catch {
     started = false;
   }
   // No answer about this program for 12 s: it never started (a lost request),
   // said as a failure with Retry -- the row waited on "Starting…" for good,
   // and Done with it (tier A, 2026-12-14).
-  let silent = started ? 0 : 20;
+  let silent = started ? 0 : 30;
   for (;;) {
     let progress = null;
-    if (silent < 20) {
-      await new Promise((done) => setTimeout(done, 600));
-      try { progress = ((await api("/api/tools/progress")).progress || {})[id]; } catch { progress = null; }
+    if (silent < 30) {
+      await new Promise((done) => setTimeout(done, 400));
+      try { progress = ((await api("/api/tools/progress")).progress || {})[item.id]; } catch { progress = null; }
     }
-    if (!progress && ++silent <= 20) continue;
+    if (!progress && ++silent <= 30) continue;
     if (!progress) progress = { state: "error", error: tr("the install did not start") };
-    if (progress.state === "running") {
-      setupShow(row, "running", `${progress.stage || tr("Working…")} · ${progress.percent || 0} %`, progress.percent);
-      continue;
-    }
-    if (progress.state === "done") {
-      setupShow(row, "done", tr("Installed."), 100);
-      return true;
-    }
-    setupShow(row, "failed", tr("Failed: {why}", { why: progress.error || tr("no reason given") }), 0);
-    const retry = document.createElement("button");
-    retry.type = "button";
-    retry.className = "ghost tiny";
-    retry.textContent = tr("Retry");
-    retry.addEventListener("click", async () => {
-      $("setup-done").disabled = true;
-      await setupInstallOne(row);
-      setupEnd();
-    });
-    row.append(retry);
-    return false;
+    if (progress.state === "running") { silent = 0; setupNow = progress; drawSetup(); continue; }
+    item.state = progress.state === "done" ? "done" : "failed";
+    item.why = progress.error || tr("no reason given");
+    drawSetup();
+    return;
   }
 }
 
-function setupEnd() {
-  const rows = [...document.querySelectorAll("#setup-rows .setup-row")];
-  // Not finished = neither done nor failed: a row still waiting counted as
-  // finished, and "All done." showed before the first program had started.
-  const running = rows.some((r) => !r.classList.contains("done") && !r.classList.contains("failed"));
-  const failed = rows.filter((r) => r.classList.contains("failed")).length;
-  $("setup-done").disabled = running;
-  $("setup-work-say").textContent = running ? tr("You can also install a program later, on the Programs page.")
-    : failed ? tr_n(failed, "1 program was not installed. Press Retry, or install it later on the Programs page.",
-                    "{n} programs were not installed. Press Retry, or install them later on the Programs page.")
-    : tr("All done.");
-  if (!running) $("setup-done").focus();
+/** One after another, until none waits: FFmpeg first, as every download needs
+ *  it; a Retry pressed meanwhile takes its turn. */
+async function setupRun() {
+  if (setupTicking) return;                 // already running: it will come to it
+  setupStarted = Date.now() - setupTook;    // a Retry goes on counting
+  setupTicking = setInterval(drawSetup, 1000);
+  try {
+    for (let item; (item = setupItems.find((i) => !i.state));) await setupInstallOne(item);
+  } finally {
+    clearInterval(setupTicking);
+    setupTicking = 0;
+    setupTook = Date.now() - setupStarted;
+    drawSetup();
+  }
+  $("setup-done").focus();
 }
 
 async function setupInstall() {
@@ -7659,14 +8058,15 @@ async function setupInstall() {
   setupWorking = true;
   $("setup-choose").classList.add("hidden");
   $("setup-work").classList.remove("hidden");
-  const rows = wanted.map(setupRow);
-  $("setup-rows").replaceChildren(...rows);
+  setupItems = wanted.map(setupItem);
+  setupTook = 0;
+  $("setup-rows").replaceChildren(...setupItems.map((item) => item.row));
+  const two = setupItems.length > 4;
+  $("setup-rows").classList.toggle("two", two);
+  $("setup-work").style.setProperty("--lines", Math.ceil(setupItems.length / (two ? 2 : 1)));
+  window.scrollTo(0, 0);
   $("setup-work-title").focus({ preventScroll: true });
-  setupEnd();
-  $("setup-done").disabled = true;
-  // One after another: FFmpeg first, as every download needs it.
-  for (const row of rows) await setupInstallOne(row);
-  setupEnd();
+  await setupRun();
 }
 
 async function setupFinish() {
@@ -7677,6 +8077,7 @@ async function setupFinish() {
     // on. Said only when the server said so (tier A, 2026-12-14).
     const words = answer && answer.closing ? tr("Done. This window closes now.")
       : tr("This window could not close by itself. Close it to finish the installation.");
+    setupClosing = true;
     $("setup-work-say").textContent = words;
     $("setup-say").textContent = words;
     return;
@@ -7689,6 +8090,10 @@ async function setupFinish() {
 }
 
 $("setup-install").addEventListener("click", setupInstall);
+$("setup-all").addEventListener("change", () => {
+  for (const box of document.querySelectorAll("#setup-grid input")) box.checked = $("setup-all").checked;
+  setupSay();
+});
 $("setup-skip").addEventListener("click", setupFinish);
 $("setup-done").addEventListener("click", setupFinish);
 
@@ -7728,6 +8133,10 @@ $("setup-done").addEventListener("click", setupFinish);
   // The sign list (model A): at start, then every 10 minutes -- asking also
   // fetches it from GitHub when 6 hours have passed, and a fetch started now
   // shows its "!" at the next ask, even in an app left open for days.
+  if (!setupAlone) {
+    loadAppNews();
+    setTimeout(loadAppNews, 20 * 1000);     // GitHub's answer to the look the first ask started
+  }
   loadSignNews();
   setTimeout(loadSignNews, 30 * 1000);      // a fetch started by the first ask
   setInterval(loadSignNews, 10 * 60 * 1000);

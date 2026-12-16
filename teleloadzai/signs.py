@@ -320,6 +320,7 @@ def _save_seen(signs: dict) -> str:
         return problem.strerror or str(problem)
 
 
+_NEED_WEIGHT = {"visit": 1, "asked": 2, "login": 2}      # what it asks of the user
 _NEED_SAID = {"login": "Now needs your log-in.", "visit": "Now needs one visit of the site, no log-in.",
               "asked": "Now asks for an account."}
 
@@ -386,7 +387,10 @@ def changes() -> dict:
             out.append((key, "warning", False, "Works again: its warning is removed."))
     for key in sorted(set(now["need"]) | set(seen["need"])):
         if now["need"].get(key) != seen["need"].get(key):
-            out.append((key, "need", key in now["need"],
+            # Easier (an account, now only a visit) is good news: its row
+            # flashed red (2026-12-16).
+            easier = _NEED_WEIGHT.get(now["need"].get(key), 0) < _NEED_WEIGHT.get(seen["need"].get(key), 0)
+            out.append((key, "need", key in now["need"] and not easier,
                         _NEED_SAID.get(now["need"].get(key), "No longer asks for a log-in.")))
     from .platforms import PLATFORMS, tool_name
     names = {p.id: tr(p.name) for p in PLATFORMS}

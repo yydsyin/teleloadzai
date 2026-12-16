@@ -11,15 +11,16 @@ Three kinds of tool:
 * ``exe`` -- one program file, taken straight from a GitHub release.
 * ``zip`` -- a release archive; either a few files we pull out, or a whole
   folder with its helper files kept together.
-* ``pip`` -- a Python package. It needs Python on the machine (decision 26)
-  and is installed inside our own folder, never in the user's Python
-  (decision 27).
+* ``pip`` -- a Python package, installed inside our own folder (decision 27)
+  by Teleloadzai's own Python, in bin\\python (decision 26, changed
+  2026-12-14: never the user's Python).
 """
 
 from __future__ import annotations
 
 import contextlib
 import errno
+import hashlib
 import json
 import os
 import re
@@ -60,7 +61,10 @@ PYTHON_LIBS = "pylibs"                # where pip packages land, inside bin/
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 _USER_AGENT = "Teleloadzai tool manager"
 
-ProgressFn = Callable[[str, int], None]      # (what is happening, 0-100)
+# (what is happening, 0-100), and during a download a third one: (bytes
+# here, bytes in all -- 0 when the site does not say). No third one = a step
+# with no measure: the setup page then shows no percentage (2026-12-16).
+ProgressFn = Callable[..., None]
 
 
 # --------------------------------------------------------------------------
@@ -192,7 +196,6 @@ SPECS: tuple[ToolSpec, ...] = (
     ToolSpec("gallery-dl", "gallery-dl", "mikf/gallery-dl", "pip",
              what_for=N("Instagram and Pinterest photos and videos."),
              pip_name="gallery-dl", module="gallery_dl", needs_python=True,
-             requires=("Python",),
              licence="GPL-2.0", licence_url="https://github.com/mikf/gallery-dl/blob/master/LICENSE",
              report_alone=True,
              report_ask=N("First try the link with gallery-dl -v in the Console.")),
@@ -204,7 +207,7 @@ SPECS: tuple[ToolSpec, ...] = (
     ToolSpec("yutto", "yutto", "yutto-dev/yutto", "pip",
              what_for=N("Bilibili: 1080p with your log-in, 480p without."),
              pip_name="yutto", module="yutto", needs_python=True,
-             python_min=(3, 11), requires=("Python",),
+             python_min=(3, 11),
              licence="GPL-3.0", licence_url="https://github.com/yutto-dev/yutto/blob/main/LICENSE",
              report_alone=True,
              report_ask=N("First check your internet, then try the link with yutto --debug in the Console."), report_form_lang=N("Chinese")),
@@ -246,92 +249,211 @@ def libs_dir() -> Path:
     return BIN_DIR / PYTHON_LIBS
 
 
+# --------------------------------------------------------------------------
+# Teleloadzai's own Python (the user, 2026-12-14)
+# --------------------------------------------------------------------------
+# gallery-dl and yutto are Python programs. Until 2026-12-14 they ran on the
+# user's own Python, and a PC without one got a "Python is needed" box and
+# winget (decisions 26, 29). Now the app installs its own: python.org's
+# "embeddable package", which lives only in bin\python -- not on the PATH,
+# not in Windows' list of programs, seen by no other program. Tested
+# 2026-12-14: gallery-dl and yutto installed by it into bin\pylibs, and each
+# downloaded a real file (ffprobe: picture and sound).
+# The NEWEST one at the moment it is installed (the user, 2026-12-15), from
+# python.org's own list, which its install manager reads: address and
+# fingerprint (sha256) of every Windows version. Never replaced afterwards.
+# One branch only: yutto's compiled parts are built per branch, and a new
+# branch is tested first. 3.14 has ready-made Windows files until October
+# 2027; 3.13's ended with 3.13.17, while its fixes went on (2026-12-15).
+PYTHON_BRANCH = "3.14"
+PYTHON_LIST = "https://www.python.org/ftp/python/index-windows.json"
+# The one we tested (docs/BELIEFS.md), taken when the list cannot be read.
+PYTHON_TESTED = ("3.14.11",
+                 "https://www.python.org/ftp/python/3.14.11/python-3.14.11-embeddable-amd64.zip",
+                 "516a66eb4ac3e0ae7d3ec16ae637f7857b4e7e50bfd7655a66a3c483cfbc8c47")
+# The package comes without pip. Its wheel is unpacked into it: pip refused
+# to install itself from its own wheel there (seen 2026-12-14).
+PIP_URL = ("https://files.pythonhosted.org/packages/81/58/"
+           "267b69da183283de67d6f1567dca30b7725f556a5a96451a096e426097e4/pip-26.3.1-py3-none-any.whl")
+PIP_SHA256 = "5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb"
+PIP_SIZE = 1951159
+# Its own settings file (python314._pth), after its first line (its library,
+# python314.zip). This Python reads no PYTHONPATH (proven 2026-12-14: a
+# folder given that way was not on its path), so bin\pylibs is named here.
+# `import site` makes it read Lib\site-packages, where pip lives.
+_PTH_LINES = (".", "Lib\\site-packages", "..\\pylibs", "", "import site")
+PYTHON_LICENCE = "PSF-2.0"
+PYTHON_LICENCE_URL = "https://docs.python.org/3/license.html"
+
+# One install of it at a time: gallery-dl and yutto installed together would
+# both unpack it into the same folder.
+_python_lock = threading.Lock()
+
+
+def python_dir() -> Path:
+    return BIN_DIR / "python"
+
+
 def find_python() -> str | None:
-    """The user's Python, needed only by the pip tools (decision 26).
-
-    A PC without Python still has a `python.exe` on its PATH: Windows' Store
-    alias (`WindowsApps\\python.exe`), which only prints "Python was not
-    found" and exits with 9009 (seen on this PC, 2026-10-18). Found by name,
-    it hid the "Python is missing" screen behind a raw pip error. A Python
-    from the Store lives in the same folder and DOES run, so that folder is
-    asked, not skipped.
-    """
-    for candidate in ("python", "py"):
-        found = shutil.which(candidate)
-        if found and ("windowsapps" not in found.lower() or _runs(found)):
-            return found
-    return None
-
-
-def _runs(python: str) -> bool:
-    try:
-        return subprocess.run([python, "-c", "import sys"], capture_output=True,
-                              stdin=subprocess.DEVNULL, timeout=15,
-                              creationflags=_NO_WINDOW).returncode == 0
-    except Exception:
-        return False
-
-
-WINGET_PYTHON_ID = "Python.Python.3.13"
-PYTHON_DOWNLOAD_PAGE = "https://www.python.org/downloads/windows/"
-
-
-def has_winget() -> bool:
-    """Windows' own installer command. Present on most Windows 10 and 11."""
-    return shutil.which("winget") is not None
+    """Teleloadzai's own Python, or None when it is not installed yet. The
+    user's Python is never used: the packages in bin\\pylibs are built for
+    this one (a package with compiled parts, like yutto's pydantic_core, runs
+    only on the Python version it was built for)."""
+    program = python_dir() / "python.exe"
+    return str(program) if program.is_file() else None
 
 
 def python_state() -> dict:
-    """Everything the "Python is missing" screen needs to decide what to show."""
-    path = find_python()
-    return {
-        "found": bool(path),
-        "path": path or "",
-        "winget": has_winget(),
-        "winget_id": WINGET_PYTHON_ID,
-        "download_page": PYTHON_DOWNLOAD_PAGE,
-    }
+    """For the page: is our Python here, which version, its licence (About)."""
+    here = bool(find_python())
+    version = ""
+    if here:
+        try:                # python.org's own note inside the package
+            note = json.loads((python_dir() / "__install__.json").read_text(encoding="utf-8"))
+            version = str(note.get("sort-version") or "")
+        except (OSError, ValueError, AttributeError):
+            pass            # the page says "version not known"
+    return {"found": here, "version": version,
+            "licence": PYTHON_LICENCE, "licence_url": PYTHON_LICENCE_URL}
 
 
-def install_python_with_winget(timeout: float = 1800) -> dict:
-    """Ask Windows to install Python. Shows its own window, needs the user's OK.
+def python_environment() -> dict:
+    """The environment every run of our Python gets. Without
+    PYTHONNOUSERSITE it also read the user's own packages folder
+    (%APPDATA%\\Python\\Python3xx\\site-packages, seen 2026-12-14): a package
+    there could stand in for one missing from bin\\pylibs. UTF-8, or pip's and
+    the programs' words came in the PC's code page (gbk here, seen)."""
+    env = dict(os.environ)
+    env.update(PYTHONNOUSERSITE="1", PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
+    return env
 
-    We never install silently: this is a real program going onto the machine,
-    so Windows asks, not us.
-    """
-    if not has_winget():
-        return {"ok": False, "error": tr("winget is not on this PC")}
+
+def _check_fingerprint(path: Path, expected: str, name: str) -> None:
+    digest = hashlib.sha256()
+    with path.open("rb") as data:
+        for chunk in iter(lambda: data.read(1 << 20), b""):
+            digest.update(chunk)
+    if digest.hexdigest() != expected:
+        raise InstallError(tr("the downloaded {file} is not the expected file (its fingerprint "
+                              "differs), so it was not used. Try again.", file=name))
+
+
+def _newest_python(on_progress: ProgressFn | None) -> tuple[str, str, str]:
+    """(version, address, sha256) of the newest PYTHON_BRANCH on python.org.
+
+    The list is data from outside: only an address on python.org of exactly
+    this shape and a real sha256 are used. Anything else, or no answer: the
+    version we tested, said on the row."""
+    if on_progress:
+        on_progress(tr("asking python.org for the newest Python"), 0)
     try:
-        finished = subprocess.run(
-            ["winget", "install", "--id", WINGET_PYTHON_ID, "--exact",
-             "--source", "winget", "--accept-package-agreements",
-             "--accept-source-agreements"],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
-            # No black window: started from pythonw (Teleloadzai.pyw), a
-            # console program opens its own (2026-12-08).
-            timeout=timeout, creationflags=_NO_WINDOW,
-        )
-    except subprocess.TimeoutExpired:
-        return {"ok": False, "error": tr("Windows took more than {minutes} minutes and was "
-                                         "stopped. Try again, or download Python yourself",
-                                         minutes=int(timeout // 60))}
-    except Exception as exc:
-        return {"ok": False, "error": tr("winget could not run ({why})", why=f"{type(exc).__name__}: {exc}")}
+        request = urllib.request.Request(PYTHON_LIST, headers={"User-Agent": _USER_AGENT})
+        with urllib.request.urlopen(request, timeout=20) as response:
+            versions = json.loads(response.read(5_000_000))["versions"]
+        # The highest one, wherever it stands in the list (2026-12-15: the
+        # list held one entry per branch; its order is not promised).
+        found = []
+        for entry in versions:
+            if entry.get("id") != f"pythonembed-{PYTHON_BRANCH}-64":
+                continue
+            url, sha = str(entry["url"]), str(entry["hash"]["sha256"]).lower()
+            shape = re.fullmatch(
+                r"https://www\.python\.org/ftp/python/(" + re.escape(PYTHON_BRANCH) + r"\.\d+)/"
+                r"python-\1-embeddable-amd64\.zip", url)
+            if shape and re.fullmatch(r"[0-9a-f]{64}", sha):
+                found.append((shape.group(1), url, sha))
+        newest = max(found, key=lambda one: _numbers(one[0]))
+        if _numbers(newest[0]) < _numbers(PYTHON_TESTED[0]):
+            raise ValueError        # older than the tested one
+        return newest
+    except Exception:       # no internet, another shape, an entry gone
+        if on_progress:
+            on_progress(tr("python.org gave no usable answer: taking Python {version}",
+                           version=PYTHON_TESTED[0]), 0)
+        return PYTHON_TESTED
 
-    if find_python():
-        return {"ok": True, "error": ""}
-    if finished.returncode == 0:
-        # winget succeeded, but a new PATH reaches only programs started
-        # afterwards: the page said "Not installed: Successfully installed"
-        # (silent-failure hunt, 2026-11-22).
-        return {"ok": False, "installed": True,
-                "error": tr("Windows installed Python. Close and open {app} so it can use it.")}
-    tail = (finished.stdout or finished.stderr or "").strip().splitlines()
-    return {
-        "ok": False,
-        # A new PATH only reaches programs started afterwards.
-        "error": tail[-1][:200] if tail else tr("Python still not found. Restart {app}."),
-    }
+
+def install_python(on_progress: ProgressFn | None = None) -> None:
+    """Our own Python into bin\\python, when it is not there. Made complete
+    beside it first (bin\\python.new), tested, then put in place: a half-made
+    Python is never used."""
+    if not _python_lock.acquire(blocking=False):
+        if on_progress:
+            on_progress(tr("waiting for Python's install to finish"), 5)
+        _python_lock.acquire()
+    try:
+        if not find_python():
+            _install_python_now(on_progress)
+    finally:
+        _python_lock.release()
+
+
+def _install_python_now(on_progress: ProgressFn | None) -> None:
+    BIN_DIR.mkdir(parents=True, exist_ok=True)
+    folder, fresh = python_dir(), BIN_DIR / "python.new"
+    archive, wheel = BIN_DIR / "python.zip.part", BIN_DIR / "pip.whl.part"
+    try:
+        shutil.rmtree(fresh, ignore_errors=True)
+        version, url, sha256 = _newest_python(on_progress)
+        _download(url, archive, on_progress, tr("downloading Python {version} for {app}", version=version))
+        _check_fingerprint(archive, sha256, "Python")
+        _download(PIP_URL, wheel, on_progress, tr("downloading pip for Python"), PIP_SIZE)
+        _check_fingerprint(wheel, PIP_SHA256, "pip")
+        if on_progress:
+            on_progress(tr("unpacking Python"), 50)
+        with zipfile.ZipFile(archive) as zipped:
+            zipped.extractall(fresh)
+        with zipfile.ZipFile(wheel) as zipped:
+            zipped.extractall(fresh / "Lib" / "site-packages")
+        settings = next(fresh.glob("python*._pth"), None)
+        if settings is None:
+            raise InstallError(tr("Python's settings file is not in the downloaded package. "
+                                  "Nothing was installed."))
+        settings.write_text("\n".join((f"{settings.stem}.zip", *_PTH_LINES)) + "\n", encoding="utf-8")
+        # Asked before it is put in place: it runs, and pip answers.
+        try:
+            test = subprocess.run([str(fresh / "python.exe"), "-m", "pip", "--version"],
+                                  capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                  stdin=subprocess.DEVNULL, timeout=120,
+                                  env=python_environment(), creationflags=_NO_WINDOW)
+            said = (test.stderr or test.stdout or "").strip().splitlines()
+            failed = test.returncode != 0
+        except (OSError, subprocess.SubprocessError) as problem:
+            said, failed = [f"{type(problem).__name__}: {problem}"], True
+        if failed:
+            raise InstallError(tr("Python was unpacked but does not run ({why}). Nothing was "
+                                  "installed.", why=(said or [tr("no reason given")])[-1][:200]))
+        # A folder with no python.exe in it (removed by hand, half deleted):
+        # not a Python, so replaced.
+        if folder.exists():
+            shutil.rmtree(folder, ignore_errors=True)
+        for attempt in range(10):
+            try:
+                fresh.rename(folder)
+                break
+            except OSError as problem:
+                # An antivirus still reading the new files holds them a moment.
+                if attempt == 9:
+                    raise InstallError(tr("the new Python could not be put in place ({why}). "
+                                          "Try again in a moment.",
+                                          why=getattr(problem, "strerror", None) or problem)) from problem
+                time.sleep(1)
+    except zipfile.BadZipFile as problem:
+        raise InstallError(tr("the downloaded Python file is damaged. Try again.")) from problem
+    except OSError as problem:
+        if problem.errno != errno.ENOSPC and getattr(problem, "winerror", None) not in (39, 112):
+            raise
+        raise InstallError(tr("there is not enough space on the disk to unpack Python. "
+                              "Free some space and try again.")) from problem
+    finally:
+        for leftover in (archive, wheel):
+            try:
+                leftover.unlink(missing_ok=True)
+            except OSError:
+                pass
+        shutil.rmtree(fresh, ignore_errors=True)
+    if on_progress:
+        on_progress(tr("Python is ready"), 100)
 
 
 def installed_path(tool_id: str) -> Path | None:
@@ -458,7 +580,7 @@ def _pip_version(tool: ToolSpec) -> str:
     python = find_python()
     if not python:
         return ""
-    environment = dict(os.environ, PYTHONPATH=str(libs_dir()))
+    environment = python_environment()
     try:
         finished = subprocess.run(
             [python, "-c",
@@ -763,8 +885,9 @@ def _download(url: str, target: Path, on_progress: ProgressFn | None, label: str
                             break
                         out.write(chunk)
                         done += len(chunk)
-                        if on_progress and total:
-                            on_progress(label, int(done * 100 / total))
+                        whole = total or expected
+                        if on_progress:
+                            on_progress(label, min(100, int(done * 100 / whole)) if whole else 0, (done, whole))
 
             if total and done < total:
                 raise InstallError(tr("received {done} bytes out of {total}", done=done, total=total))
@@ -776,7 +899,7 @@ def _download(url: str, target: Path, on_progress: ProgressFn | None, label: str
                                       done=done, total=expected))
 
             if on_progress:
-                on_progress(label, 100)
+                on_progress(label, 100, (done, done))
             return
 
         except Exception as exc:
@@ -1145,21 +1268,20 @@ def python_version(python: str) -> tuple[int, ...]:
 
 
 def _install_pip(tool: ToolSpec, on_progress: ProgressFn | None) -> None:
+    # Our own Python comes with the first Python program, as FFmpeg comes
+    # with the first program (2026-12-14).
+    install_python(on_progress)
     python = find_python()
     if not python:
-        raise InstallError("python_missing")      # the UI shows the help screen
+        raise InstallError(tr("Python for {app} is not there after its install. Try again."))
     # Too old: said in words before pip runs -- pip's own answer was "No
-    # matching distribution found" (yutto needs 3.11; decision 28).
+    # matching distribution found" (yutto needs 3.11; decision 28). Ours is
+    # newer: this guards a change of PYTHON_BRANCH.
     have = python_version(python)
     if tool.python_min and have and have < tool.python_min:
-        need = ".".join(map(str, tool.python_min))
-        # No button named: the "Install Python" block shows only when Python
-        # is missing. A newly installed Python is seen after a restart (the
-        # PATH Teleloadzai started with).
         raise InstallError(tr(
-            "{tool} needs Python {need} or newer, and this PC has Python {have}. "
-            "Install a newer one from {link}, then close and reopen {app}.",
-            tool=tool.name, need=need, have=".".join(map(str, have)), link=PYTHON_DOWNLOAD_PAGE))
+            "{tool} needs Python {need} or newer, and {app}'s Python is {have}.",
+            tool=tool.name, need=".".join(map(str, tool.python_min)), have=".".join(map(str, have))))
     if not _pip_lock.acquire(blocking=False):
         if on_progress:
             on_progress(tr("waiting for another program's pip install to finish"), 5)
@@ -1184,7 +1306,7 @@ def _install_pip_now(tool: ToolSpec, python: str, on_progress: ProgressFn | None
                 [python, "-m", "pip", "install", "--upgrade", "--no-input",
                  "--target", str(libs_dir()), tool.pip_name],
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
-                timeout=900, creationflags=_NO_WINDOW,
+                timeout=900, env=python_environment(), creationflags=_NO_WINDOW,
             )
         except subprocess.TimeoutExpired as problem:
             # Python's own words, with the whole command line, reached the
@@ -1625,7 +1747,10 @@ def status(tool_id: str, check_online: bool | str = True) -> dict:
         "python_min": ".".join(map(str, tool.python_min)),
         # What this tool cannot work without, shown BEFORE the user installs.
         "requires": list(tool.requires),
-        "blocked": tool.needs_python and not find_python(),
+        # Installed, but our Python is gone (removed by hand, or installed
+        # before 2026-12-14 with the user's Python): the Programs page offers
+        # to install it again. Not installed: Install brings it.
+        "blocked": tool.needs_python and bool(path) and not find_python(),
         "installed": bool(path),
         "path": str(path) if path else "",
         "outside": bool(path) and BIN_DIR not in path.parents,
