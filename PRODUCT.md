@@ -20,7 +20,7 @@ One window that groups the best download programs behind a single box. The user 
 
 - It **chooses the tool for each site by itself** (yt-dlp, gallery-dl, streamlink, N_m3u8DL-RE, TikTokDownloader, KS-Downloader, XHS-Downloader, yutto), where other apps drive one engine or make the user write rules.
 - It **logs in inside the app** (one site's cookies only), where free apps ask for an exported file or a password.
-- It **manages its own tools**: install, update, "Update and retry".
+- It **manages its own tools, and itself**: install, update, "Update and retry", and its own new version on a press.
 - It speaks in plain sentences: what happened, and what to do — and says "unknown" when it does not know (decisions 33, 34, 38).
 
 ## Operating Context
@@ -40,6 +40,8 @@ The main moment (confirmed 2026-10-21): **paste one link, get it.** The download
 - **Built 2026-10-24:** MP3 tags + cover art — title, artist and the video's picture inside every MP3 (Windows Explorer shows them); where no picture is known, the row says "Saved without a cover picture."
 - **Built 2026-10-24:** a Windows message when a download ends, only while the user is in another window ("Me at the zoo.mp3 is in your folder."; several at once in one message); a click on it brings Teleloadzai back; a switch in Settings, on by default.
 - **Built 2026-10-25 for one link:** subtitles — a Subtitles row on the card, only in MP4 and only when the video has them: Off, In the video, Separate file (.srt), and the video's own languages; the last choice is remembered. Several links: in "Choose for each", one subtitles list per video that has them.
+- **Built 2026-12-13 → 16:** an installer and a portable zip; a setup window asks which sites the user uses and installs all their programs, with Teleloadzai's own Python when one needs it (the user never installs Python).
+- **Built 2026-12-16:** a welcome card and a guided tour of 8 steps on the real pages (also in About); Teleloadzai's own new version, said in a bar and on About, installed on a press.
 - No DRM sites, ever. No browser extension (the stores refuse YouTube downloaders).
 
 ## Brand Commitments

@@ -5273,6 +5273,8 @@ const TOUR = [
     text: () => tr("Some videos need your account. Press Log in beside the site, and its own page opens.") },
   { view: "programs", on: "#nav-programs", title: () => tr("Programs"),
     text: () => tr("The programs that download for you are here. A red ! means that an update is ready.") },
+  { view: "settings", on: "#pane-downloads .set-row", to: "#pane-downloads .set-row:nth-child(2)", title: () => tr("Settings"),
+    text: () => tr("Choose the folder for your files here. {app} can ask you each time, or always use this folder.") },
 ];
 
 function tourJob(percent) {
@@ -5347,13 +5349,20 @@ function tourGo(step) {
 
 /** The light on this step's part, and the bubble beside it, both in view. */
 function placeTour() {
-  const part = document.querySelector(TOUR[tourAt].on);
-  let at = part.getBoundingClientRect();
+  // From its part to another one under it (`to`), when a step explains two.
+  const { on, to } = TOUR[tourAt];
+  const part = document.querySelector(on);
+  const place = () => {
+    const { left, right, top, bottom } = part.getBoundingClientRect();
+    const end = to ? document.querySelector(to).getBoundingClientRect().bottom : bottom;
+    return { left, right, top, bottom: end, height: end - top };
+  };
+  let at = place();
   const wide = innerWidth, high = innerHeight, most = high * 0.5;
   const fixed = Boolean(part.closest(".side"));
   if (!fixed && (at.top < 8 || Math.min(at.bottom, at.top + most) > high - 150)) {
     window.scrollBy({ top: at.top - Math.max(60, (high - Math.min(at.height, most)) / 3), behavior: "instant" });
-    at = part.getBoundingClientRect();
+    at = place();
   }
   const pad = 4;
   const left = Math.max(4, at.left - pad), top = Math.max(4, at.top - pad);
