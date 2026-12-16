@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from . import commands, console, cookies, login, notify, runners, toolservers
+from . import appupdate, commands, console, cookies, login, notify, runners, toolservers
 from .config import APP_NAME, APP_VERSION
 from .paths import ensure_dirs
 from .server import QUEUE, claim, forget_if_once, holder_is_us, serve, start_background
@@ -133,6 +133,8 @@ def open_window(port: int, httpd=None, setup_only: bool = False) -> int:
         return serve_and_close(port, True, httpd)
 
     httpd, url = start_background(port, httpd)
+    if not setup_only:
+        appupdate.after_start()         # what an update of the app itself did
     failed = False
     # Before any window exists: Windows names our messages after this id --
     # "Teleloadzai", where it said "Python" (seen by the user, 2026-10-24).
@@ -157,6 +159,7 @@ def open_window(port: int, httpd=None, setup_only: bool = False) -> int:
         if setup_only:
             from . import server
             server.on_setup_finished = window.destroy
+        appupdate.close_window = window.destroy
         window.events.closing += ask_before_closing
         # The log-in window goes with it: pywebview ends only when its LAST
         # window is gone (winforms on_close, 6.2.1), and closing the main one

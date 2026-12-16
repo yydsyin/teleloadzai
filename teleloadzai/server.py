@@ -25,7 +25,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from . import commands, console, cookies, dialogs, explain, login, needs, notify, runners, signs, texts, toolservers, tools, ytdlp
+from . import appupdate, commands, console, cookies, dialogs, explain, login, needs, notify, runners, signs, texts, toolservers, tools, ytdlp
 from .config import APP_NAME, APP_REPO, APP_VERSION
 from .detect import Detection, detect
 from .jobs import DONE, ERROR, Queue, SameNameBusy, SameVideoBusy, TargetInUse, target_clashes
@@ -731,13 +731,12 @@ _installs_lock = threading.Lock()
 
 def _set_install(tool_id: str, **fields) -> None:
     # Washed like its Console line: pip's last words can hold a proxy's
-    # "user:pass@" (final hunt, 2026-12-02; decision 37).
-    # Our own link is kept whole: washed, "Install a newer one from
-    # https:[hidden]" lost the one step the row gives (round 29).
+    # "user:pass@" (final hunt, 2026-12-02; decision 37). (Until 2026-12-14
+    # a python.org link was kept whole here; no install sentence names one
+    # since our own Python came: the link's removal broke every failed
+    # install's row, tier A of that day.)
     if isinstance(fields.get("error"), str):
-        mark = "\x00python-page\x00"
-        washed = cookies.redact(fields["error"].replace(tools.PYTHON_DOWNLOAD_PAGE, mark))
-        fields["error"] = washed.replace(mark, tools.PYTHON_DOWNLOAD_PAGE)
+        fields["error"] = cookies.redact(fields["error"])
     with _installs_lock:
         _installs.setdefault(tool_id, {}).update(fields)
 
@@ -764,8 +763,9 @@ def start_install(tool_id: str) -> dict:
     name = spec.name if spec else tool_id
     said = {"stage": ""}
 
-    def step(stage: str, pct) -> None:
-        _set_install(tool_id, stage=stage, percent=pct)
+    def step(stage: str, pct, size: tuple[int, int] = (0, 0)) -> None:
+        # The sizes are a download's; every other step clears them.
+        _set_install(tool_id, stage=stage, percent=pct, done_bytes=size[0], total_bytes=size[1])
         if stage and stage != said["stage"]:
             said["stage"] = stage
             console.add(line_id, stage[:1].upper() + stage[1:] + "…")
@@ -821,13 +821,8 @@ def start_install(tool_id: str) -> dict:
                         else tr("The update did not change {tool}: {version} is kept.",
                                 tool=name, version=new), "end")
         except tools.InstallError as exc:
-            # "python_missing" is not a failure, it is a question for the user.
             _set_install(tool_id, state="error", error=str(exc), updating=updating)
-            # The page reads the code word; the Console gets the sentence
-            # (round 5 of the hunt, 2026-11-22: "Failed: python_missing").
-            said = (tr("{tool} needs Python, which is not on this PC. See the Programs page.", tool=name)
-                    if str(exc) == "python_missing" else tr("Failed: {why}", why=exc))
-            console.add(line_id, said, "err")
+            console.add(line_id, tr("Failed: {why}", why=exc), "err")
         except Exception as exc:
             _set_install(tool_id, state="error", error=f"{type(exc).__name__}: {exc}", updating=updating)
             console.add(line_id, tr("Failed: {why}", why=f"{type(exc).__name__}: {exc}"), "err")
@@ -835,6 +830,19 @@ def start_install(tool_id: str) -> dict:
     threading.Thread(target=work, daemon=True).start()
     with _installs_lock:
         return dict(_installs[tool_id])
+
+
+def app_busy() -> str:
+    """What must end before Teleloadzai closes to update itself, or ""."""
+    downloads = QUEUE.unfinished()
+    if downloads:
+        return tr_n(downloads, "waits for {n} download to finish", "waits for {n} downloads to finish")
+    with _installs_lock:
+        if any(install.get("state") == "running" for install in _installs.values()):
+            return tr("waits for a program's install to finish")
+    if commands.state()["running"]:
+        return tr("waits for the Console's command to finish")
+    return ""
 
 
 def install_progress() -> dict:
@@ -1110,18 +1118,25 @@ class Handler(BaseHTTPRequestHandler):
 
             if path == "/api/setup":
                 # The setup window (2026-12-14): every site the installer can
-                # serve, with the one program it gets (setup_tools' rule: the
-                # first that needs no Python), and whether it is here already.
+                # serve, with ALL its programs (setup_tools' rule, the user's
+                # "include the second choice"), each saying whether it is here
+                # and whether it is a Python program (our Python comes with it).
                 from . import setup_tools
-                rows = []
-                for site_id, name in setup_tools.installer_sites():
-                    tool_id = setup_tools.tools_for([site_id])[0][0]
+                installed: dict[str, bool] = {}
+
+                def program(tool_id: str) -> dict:
                     spec = tools.spec(tool_id)
-                    rows.append({"id": site_id, "name": tr(name), "tool": tool_id,
-                                 "tool_name": spec.name if spec else tool_id,
-                                 "installed": tools.installed_path(tool_id) is not None})
+                    if tool_id not in installed:
+                        installed[tool_id] = tools.installed_path(tool_id) is not None
+                    return {"id": tool_id, "name": spec.name if spec else tool_id,
+                            "installed": installed[tool_id],
+                            "needs_python": bool(spec and spec.needs_python)}
+                rows = [{"id": site_id, "name": tr(name),
+                         "tools": [program(t) for t in setup_tools.tools_for([site_id])[0]]}
+                        for site_id, name in setup_tools.installer_sites()]
                 ffmpeg = tools.spec("ffmpeg")
                 self._json({"sites": rows, "only": bool(SETUP_ONLY),
+                            "python": bool(tools.find_python()),
                             "ffmpeg": {"name": ffmpeg.name if ffmpeg else "FFmpeg",
                                        "installed": tools.installed_path("ffmpeg") is not None}})
                 return
@@ -1139,6 +1154,13 @@ class Handler(BaseHTTPRequestHandler):
                     "mp3": list(ytdlp.AUDIO_QUALITIES),
                     "mp4": list(ytdlp.VIDEO_QUALITIES),
                 })
+                return
+
+            if path == "/api/app":
+                # Teleloadzai's own new version (appupdate.py): from memory,
+                # GitHub asked in the background when its 6 hours have passed.
+                appupdate.look_soon()
+                self._json(appupdate.status())
                 return
 
             if path == "/api/console":
@@ -1200,10 +1222,6 @@ class Handler(BaseHTTPRequestHandler):
 
             if path == "/api/tools/progress":
                 self._json({"progress": install_progress()})
-                return
-
-            if path == "/api/python":
-                self._json(tools.python_state())
                 return
 
         self._json({"error": "not found"}, 404)
@@ -1374,11 +1392,6 @@ class Handler(BaseHTTPRequestHandler):
                         "github_problem": refused})
             return
 
-        if path == "/api/python/install":
-            # winget shows its own window; this can take minutes.
-            self._json(tools.install_python_with_winget())
-            return
-
         if path == "/api/save-as":
             # The "Save as" window. It runs when the job is ADDED, never when
             # it starts, so a queue left alone never blocks on a dialog.
@@ -1391,6 +1404,19 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"error": str(problem)}, 500)
                 return
             self._json({"cancelled": True} if chosen is None else {"path": str(chosen)})
+            return
+
+        if path == "/api/app/update":
+            self._json(appupdate.start(app_busy))
+            return
+
+        if path == "/api/app/cancel":
+            self._json({"ok": appupdate.cancel()})
+            return
+
+        if path == "/api/app/seen":
+            appupdate.seen()
+            self._json({"ok": True})
             return
 
         if path == "/api/setup/finish":

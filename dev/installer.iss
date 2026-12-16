@@ -37,6 +37,9 @@ OutputBaseFilename={#AppName}-setup
 SetupIconFile={#IconFile}
 UninstallDisplayIcon={app}\{#AppName}.exe
 UninstallDisplayName={#AppName}
+; Tells Windows to redraw icons when the setup ends: without it, the desktop
+; shortcut kept an older icon from Windows' icon cache (the user, 2026-12-14).
+ChangesAssociations=yes
 WizardStyle=modern
 WizardSmallImageFile={#SmallImage}
 Compression=lzma2/max
@@ -68,9 +71,11 @@ Source: "{#SrcDir}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppName}.exe"
-; Always on the desktop too: the tick box page showed cut at 175 % scaling
-; (the user's screenshot, 2026-12-14), and one less page is clearer.
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppName}.exe"
+; The desktop shortcut is a tick box on the last page, beside "Open
+; Teleloadzai" (the user, 2026-12-14): made in [Code] when Finish is pressed.
+
+[UninstallDelete]
+Type: files; Name: "{autodesktop}\{#AppName}.lnk"
 
 [Run]
 Filename: "{app}\{#AppName}.exe"; Description: "{cm:OpenApp}"; Flags: nowait postinstall skipifsilent
@@ -78,6 +83,7 @@ Filename: "{app}\{#AppName}.exe"; Description: "{cm:OpenApp}"; Flags: nowait pos
 [Code]
 var
   IsUpdate: Boolean;
+  ShortcutBox: TNewCheckBox;     { on the last page; nil = not drawn }
 
 { ---- the sites: the app's own setup window (2026-12-14, the user's model) ----
   After the copy, Teleloadzai.exe --setup shows "Which sites do you use?" in
@@ -86,10 +92,98 @@ var
   the hidden --install-tools road. An update asks nothing: the programs are
   there, and more come from the app. }
 
+{ ---- the desktop shortcut: a tick box on the last page (the user, 2026-12-14) ----
+  Always ticked at first, on a new install and on an update (the user,
+  2026-12-14: an unticked box on an update looked like a missing part).
+  Made, or removed when unticked, when Finish is pressed. A silent install makes it when new, and
+  leaves it as it is on an update. Uninstall removes it ([UninstallDelete]). }
+
+function ShortcutPath: String;
+begin
+  Result := ExpandConstant('{autodesktop}\{#AppName}.lnk');
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+var
+  Caption: String;
+begin
+  if (CurPageID <> wpFinished) or (ShortcutBox <> nil) then exit;
+  Caption := CustomMessage('CreateDesktopIcon');
+  StringChangeEx(Caption, '&', '', True);
+  { A box of its own, under "Open Teleloadzai", never a line of RunList: Setup
+    runs a [Run] entry for EVERY ticked line of that list, and took ours for
+    the first one. The app was opened twice, in a silent install too, and the
+    second copy said "already open" (the user asked why, 2026-12-14 and 16). }
+  ShortcutBox := TNewCheckBox.Create(WizardForm);
+  ShortcutBox.Parent := WizardForm.FinishedPage;
+  ShortcutBox.Caption := Caption;
+  ShortcutBox.Checked := True;
+  ShortcutBox.Height := ScaleY(20);
+  ShortcutBox.Left := WizardForm.RunList.Left;
+  ShortcutBox.Width := WizardForm.RunList.Width;
+  WizardForm.RunList.Height := ScaleY(20);
+  ShortcutBox.Top := WizardForm.RunList.Top + WizardForm.RunList.Height + ScaleY(2);
+end;
+
+procedure MakeShortcut(Wanted: Boolean);
+begin
+  if Wanted then begin
+    try
+      CreateShellLink(ShortcutPath, '', ExpandConstant('{app}\{#AppName}.exe'), '',
+                      ExpandConstant('{app}'), '', 0, SW_SHOWNORMAL);
+      Log('Desktop shortcut made');
+    except
+      Log('Desktop shortcut not made: ' + GetExceptionMessage);
+    end;
+  end else if FileExists(ShortcutPath) then begin
+    if DeleteFile(ShortcutPath) then Log('Desktop shortcut removed')
+    else Log('Desktop shortcut could not be removed');
+  end;
+end;
+
+{ ---- started by Teleloadzai itself, to update it (2026-12-16) ----
+  teleloadzai/appupdate.py starts this setup with /RELAUNCH=<the app's .exe>,
+  then closes the app. We wait until it is really gone (its mutex), at most
+  2 minutes: the AppMutex check that comes next would end a silent setup at
+  once. When we end, the app is opened again -- after a failure too: the old
+  one then says that the update was not finished. }
+
+function RelaunchApp: String;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|}');
+end;
+
+procedure WaitForTheApp;
+var
+  Tries: Integer;
+begin
+  Tries := 0;
+  while CheckForMutexes('{#SetupSetting("AppMutex")}') and (Tries < 480) do begin
+    Sleep(250);
+    Tries := Tries + 1;
+  end;
+  Log('The app was waited for: ' + IntToStr(Tries * 250) + ' ms');
+end;
+
+procedure DeinitializeSetup;
+var
+  Code: Integer;
+begin
+  if RelaunchApp = '' then exit;
+  if CheckForMutexes('{#SetupSetting("AppMutex")}') then
+    Log('The app is still open: not opened again')
+  else if not Exec(RelaunchApp, '', ExtractFileDir(RelaunchApp), SW_SHOWNORMAL, ewNoWait, Code) then
+    Log('The app could not be opened again: ' + SysErrorMessage(Code))
+  else
+    Log('The app is opened again');
+end;
+
 function InitializeSetup: Boolean;
 begin
+  if RelaunchApp <> '' then WaitForTheApp;
   IsUpdate := RegKeyExists(HKCU,
     'Software\Microsoft\Windows\CurrentVersion\Uninstall\{6E0C3A39-B7CC-4B90-AB38-FC4910AA6063}_is1');
+  ShortcutBox := nil;
   Result := True;
 end;
 
@@ -230,6 +324,15 @@ var
   Sites, Failed: String;
   Code: Integer;
 begin
+  if CurStep = ssDone then begin
+    { Silent: the page passes unseen, and an update must not bring back a
+      shortcut the user deleted. }
+    if WizardSilent then begin
+      if not IsUpdate then MakeShortcut(True);
+    end else if ShortcutBox <> nil then
+      MakeShortcut(ShortcutBox.Checked);
+    exit;
+  end;
   if CurStep <> ssPostInstall then exit;
   if not HasWebView or (ExpandConstant('{param:FORCEWEBVIEW|0}') = '1') then
     InstallWebView;

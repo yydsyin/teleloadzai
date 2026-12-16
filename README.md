@@ -1,6 +1,6 @@
 # Teleloadzai
 
-> 🚧 **Still in development.** It runs and downloads, but there is no installer yet,
+> 🚧 **Still in development.** It runs and downloads, and its installer is built, but nothing is published yet,
 > and it has only been tested on one Windows 11 PC. Not ready for everyday use.
 
 One desktop window for many video and audio download tools.
@@ -15,7 +15,7 @@ Teleloadzai does that part for you.
 
 ## What it does
 
-- **Link → site → tool.** 23 sites are recognised (YouTube, Bilibili, TikTok, Douyin, Kuaishou, Xiaohongshu, Instagram, X, Twitch, SoundCloud and more). Unknown sites go to yt-dlp.
+- **Link → site → tool.** 28 sites are recognised (YouTube, Bilibili, TikTok, Douyin, Kuaishou, Xiaohongshu, Instagram, X, Twitch, SoundCloud and more). Unknown sites go to yt-dlp.
 - **Manages the tools itself.** It installs, updates and removes the 9 tools it drives (yt-dlp, FFmpeg, gallery-dl, Streamlink, TikTokDownloader, XHS-Downloader, KS-Downloader, N_m3u8DL-RE, yutto), only when a site needs them.
 - **A queue with real progress.** Percent, speed and time left when the tool gives them; otherwise the step being done. A task never looks frozen.
 - **Errors explained, never hidden.** A failed download says what happened and offers a way out: update the tool, try another tool, or log in.
