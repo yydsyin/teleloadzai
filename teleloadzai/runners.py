@@ -24,6 +24,7 @@ from __future__ import annotations
 import dataclasses
 import errno
 import http.client
+import json
 import os
 import re
 import shutil
@@ -31,6 +32,7 @@ import ssl
 import subprocess
 import sys
 import threading
+import time
 import uuid
 import urllib.error
 import urllib.parse
@@ -809,6 +811,156 @@ def _tags(title: object = "", artist: object = "") -> dict[str, str]:
     """The MP3's title and artist, on one line each ("" left out)."""
     found = {"title": title, "artist": artist}
     return {k: " ".join(str(v).split()) for k, v in found.items() if v and str(v).strip()}
+
+
+# --- The user's own cover and artist on an MP3 (2026-12-20) -----------------
+# The user: "it's not us to impose it". Done once, on the finished MP3, so it
+# is the same for every program: the card's choice never depends on which one
+# made the file. Probed the same day on our FFmpeg 9.0.2: the sound is copied,
+# byte for byte the same; the picture must be turned into a JPG FIRST, alone --
+# both in one command gave a 5 s MP3 of 0.04 s, with exit code 0.
+
+PICTURES = (".jpg", ".jpeg", ".png", ".webp", ".bmp")
+PICTURE_MAX = 50 * 1024 * 1024
+ARTIST_MAX = 300
+
+
+def clean_artist(artist: object) -> str | None:
+    """What the card sent: None = the program's own, "" = none, else one line."""
+    if artist is None:
+        return None
+    return " ".join("".join(c if c.isprintable() else " " for c in str(artist)).split())[:ARTIST_MAX]
+
+
+def _ffmpeg(arguments: list[str], data: bytes | None, timeout: int, failed: str = "",
+            on_start: Callable[[subprocess.Popen], None] | None = None) -> bytes:
+    """One short FFmpeg run; its answer, or RunnerError with ``failed`` (our
+    sentence) or else its last line."""
+    ffmpeg = tools.installed_path("ffmpeg")
+    if ffmpeg is None:
+        raise RunnerError(tr("FFmpeg is not installed."))
+    process = subprocess.Popen(
+        [str(ffmpeg), "-v", "error", "-y", *arguments],
+        stdin=subprocess.PIPE if data is not None else subprocess.DEVNULL,
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=_NO_WINDOW)
+    (on_start or children.bind)(process)
+    try:
+        out, err = process.communicate(data, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.communicate()
+        raise RunnerError(tr("FFmpeg took too long.")) from None
+    if process.returncode != 0:
+        if failed:
+            raise RunnerError(failed)
+        lines = [l.strip() for l in err.decode("utf-8", "replace").splitlines() if l.strip()]
+        raise RunnerError(lines[-1][:160] if lines else f"FFmpeg {process.returncode}")
+    return out
+
+
+def cover_jpeg(picture: Path, side: int = 1200) -> bytes:
+    """The user's picture as a JPG, at most ``side`` pixels: a 12 MB photo would
+    go into every MP3. Turned the way the phone held it, white where it was
+    see-through. Given to FFmpeg as bytes: in a path, "%03d" is a pattern."""
+    if picture.suffix.lower() not in PICTURES:
+        raise RunnerError(tr("This file is not a JPG, PNG, WebP or BMP picture."))
+    if picture.stat().st_size > PICTURE_MAX:
+        raise RunnerError(tr("This picture is over 50 MB. Choose a smaller one."))
+    shape = (f"[0:v:0]scale=w='min({side},iw)':h='min({side},ih)':force_original_aspect_ratio=decrease,"
+             "format=rgba,split[a][b];[a]drawbox=c=white:t=fill:replace=1[w];"
+             "[w][b]overlay=format=auto,format=yuvj420p[c]")
+    unread = tr("This file could not be read as a picture.")
+    made = _ffmpeg(["-i", "pipe:0", "-filter_complex", shape, "-map", "[c]", "-frames:v", "1",
+                    "-c:v", "mjpeg", "-q:v", "2", "-f", "mjpeg", "pipe:1"], picture.read_bytes(), 60, unread)
+    if not made:
+        raise RunnerError(unread)
+    return made
+
+
+def _mp3_facts(path: Path) -> tuple[str, str, float]:
+    """An MP3's artist, album artist and length, asked to the file."""
+    ffmpeg = tools.installed_path("ffmpeg")
+    if ffmpeg is None:
+        raise RunnerError(tr("FFmpeg is not installed."))
+    found = subprocess.run(
+        [str(ffmpeg.with_name("ffprobe.exe")), "-v", "error", "-show_entries",
+         "format=duration:format_tags=artist,album_artist", "-of", "json", str(path)],
+        capture_output=True, stdin=subprocess.DEVNULL, timeout=60, creationflags=_NO_WINDOW)
+    facts = json.loads(found.stdout.decode("utf-8", "replace") or "{}").get("format") or {}
+    tags = {k.lower(): v for k, v in (facts.get("tags") or {}).items()}
+    return tags.get("artist", ""), tags.get("album_artist", ""), float(facts.get("duration") or 0)
+
+
+def own_tags(files: list[Path], cover: str, cover_file: str, artist: str | None,
+             on_step: Callable[[str], None] | None = None,
+             on_start: Callable[[subprocess.Popen], None] | None = None) -> str:
+    """Put the user's cover ("" = the video's, "none", "mine") and artist
+    (None = the program's) into these finished MP3s. Returns the row's
+    sentence, "" when all went well. Never raises: the download is done, and
+    a cover that could not be written must not turn it into a failure."""
+    mp3s = [f for f in files if f.suffix.lower() == ".mp3" and f.is_file()]
+    if not mp3s or (not cover and artist is None):
+        return ""
+    notes: list[str] = []
+    picture: bytes | None = None
+    if cover == "mine":
+        try:
+            picture = cover_jpeg(Path(cover_file))
+        except FileNotFoundError:
+            notes.append(tr("Your picture was moved or deleted, so it is not on the MP3."))
+        except Exception as problem:
+            notes.append(tr("Your picture could not be used: {why}", why=cookies.redact(str(problem))))
+        if picture is None:
+            cover = ""                      # the video's own stays
+    failed: list[str] = []
+    for mp3 in mp3s:
+        partial = mp3.with_name(mp3.name + ".tmp")
+        try:
+            was, album_artist, length = _mp3_facts(mp3)
+            labels = []
+            if artist is not None and artist != was:
+                labels += ["-metadata", f"artist={artist}"]
+            # Players group by the album artist: the old name stayed there.
+            # Only with a changed artist: the card sends the name it shows,
+            # and an untouched song lost its own album artist (tier A check).
+            if labels and album_artist and artist != album_artist:
+                labels += ["-metadata", f"album_artist={artist}"]
+            if not cover and not labels:
+                continue                    # already what the card showed
+            if on_step:
+                on_step(tr("writing the cover and the artist"))
+            command = ["-i", str(mp3)]
+            if picture is not None:
+                command += ["-f", "mjpeg", "-i", "pipe:0", "-map", "0:a:0", "-map", "1:v:0",
+                            "-disposition:v", "attached_pic", "-metadata:s:v", "title=Album cover",
+                            "-metadata:s:v", "comment=Cover (front)"]
+            elif cover == "none":
+                command += ["-map", "0:a:0"]
+            else:
+                command += ["-map", "0:a:0", "-map", "0:v?"]
+            _ffmpeg([*command, "-c", "copy", *labels, "-id3v2_version", "3", "-f", "mp3", str(partial)],
+                    picture, 600, on_start=on_start)
+            # Exit code 0 is not proof: the new file must be as long as the old.
+            if abs(_mp3_facts(partial)[2] - length) > max(1.0, length * 0.02):
+                raise RunnerError(tr("the new file was not whole"))
+            for wait in (0.3, 1.0, 2.0, None):      # an antivirus reads a new file
+                try:
+                    partial.replace(mp3)
+                    break
+                except PermissionError:
+                    if wait is None:
+                        raise
+                    time.sleep(wait)
+        except Exception as problem:
+            _drop(partial)
+            why = getattr(problem, "strerror", "") or str(problem)
+            failed.append(cookies.redact(why))
+    if failed:
+        notes.append(tr_n(len(failed), "The cover and the artist you chose could not be written ({why}). "
+                          "The MP3 itself is whole.",
+                          "The cover and the artist you chose could not be written on {n} MP3s ({why}). "
+                          "The MP3s themselves are whole.", why=failed[0][:160]))
+    return " ".join(notes)
 
 
 def _to_mp3(video: Path, target: Path, quality: str = "best", remove: bool = True,

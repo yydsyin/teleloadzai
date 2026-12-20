@@ -74,7 +74,7 @@ def target_clashes(target: str, taken: set[str]) -> bool:
 _KEPT = ("id", "url", "mode", "quality", "title", "folder", "target", "tool",
          "platform", "skipped", "skip_reason", "state", "files", "error",
          "error_from_tool", "limit_minutes", "live", "interrupted", "note", "pieces",
-         "subs", "sub_lang", "items", "group", "group_title", "group_index", "post_part",
+         "subs", "sub_lang", "cover", "cover_file", "artist", "items", "group", "group_title", "group_index", "post_part",
          # Kept through a restart: a failed "Download again" on a split post
          # still owes the old rows their removal, else a later Retry listed
          # every file twice (hunt of 2026-11-08).
@@ -252,7 +252,27 @@ def _leftovers(destinations: list[Path], since: float,
     return found
 
 
-def _as_mp3(kept: list[Path], quality: str) -> tuple[list[Path], str]:
+# yt-dlp's cover for an MP3 run, under our own tag: "<title>.tlz12606b.jpg".
+_OUR_COVER = re.compile(r"\.tlz[0-9a-f]{6}\.(?:jpe?g|png|webp|avif|gif|image)$", re.IGNORECASE)
+
+
+def _drop_covers(writing: list[Path]) -> list[Path]:
+    """A live recording ended by Stop or its limit: yt-dlp had fetched the
+    cover before it and never wrote it in, so "<title>.tlz12606b.jpg" stayed
+    beside the MP3 (seen 2026-12-20). Only names yt-dlp announced for this
+    job that carry our tag -- never the recording. Returns those still held."""
+    left = []
+    for piece in writing:
+        if _OUR_COVER.search(piece.name):
+            try:
+                piece.unlink(missing_ok=True)
+            except OSError:
+                if piece not in left:
+                    left.append(piece)
+    return left
+
+
+def _as_mp3(kept: list[Path], job: "Job") -> tuple[list[Path], str]:
     """A kept live recording, when the user asked for an MP3: its sound at
     the kbps chosen. Until 2026-10-18 the row said "128 kbps" beside a .ts
     video (round 8). If FFmpeg fails, the recording stays as it is -- and
@@ -266,12 +286,13 @@ def _as_mp3(kept: list[Path], quality: str) -> tuple[list[Path], str]:
             # Inside the try: a folder Windows refuses to list raised here, the
             # worker died and its row stayed "making" for good (round 34).
             target = path.with_name(free_name(path.parent, path.stem, "mp3") + ".mp3")
-            final.append(runners._to_mp3(path, target, quality, on_start=children.bind))
+            final.append(runners._to_mp3(path, target, job.quality, on_start=children.bind))
         except Exception as exc:
             final.append(path)
             problem = tr("The MP3 could not be made ({why}): the recording was kept as it was ({ending}).",
                          why=cookies.redact(str(exc))[:160], ending=path.suffix)
-    return final, problem
+    own = runners.own_tags(final, job.cover, job.cover_file, job.artist)
+    return final, " ".join(filter(None, [problem, own]))
 
 
 def _keep_recording(destinations: list[Path]) -> list[Path]:
@@ -346,6 +367,12 @@ class Job:
     # .srt beside it; `sub_lang` the track's code ("en", "fr", "en-orig").
     subs: str = ""
     sub_lang: str = ""
+    # An MP3's cover and artist, the user's choice (2026-12-20): "" = the
+    # video's picture, "none", or "mine" = `cover_file`; artist None = the
+    # program's own, "" = none. Written once the MP3 exists (runners.own_tags).
+    cover: str = ""
+    cover_file: str = ""
+    artist: str | None = None
     state: str = WAITING
     percent: str = ""
     speed: float = 0.0          # bytes per second, 0 when unknown
@@ -735,6 +762,7 @@ class Queue:
             cookie_file: Path | None = None, cookie_note: str = "",
             platform: str = "", cookie_header: bool = False,
             replace: str = "", subs: str = "", sub_lang: str = "",
+            cover: str = "", cover_file: str = "", artist: str | None = None,
             items: list[str] | None = None,
             group: tuple[str, str, int] | None = None) -> Job | None:
         """Queue a download. With ``replace``, it takes the place of that
@@ -753,6 +781,7 @@ class Queue:
             cookie_file=str(cookie_file) if cookie_file else "",
             cookie_note=cookie_note, platform=platform,
             cookie_header=cookie_header, subs=subs, sub_lang=sub_lang,
+            cover=cover, cover_file=cover_file, artist=artist,
         )
         if group:
             job.group, job.group_title, job.group_index = group
@@ -843,7 +872,8 @@ class Queue:
                        title=Path(path).stem, folder=job.folder, tool=job.tool,
                        platform=job.platform, state=DONE, percent="100%", files=[path],
                        group=job.group, group_title=job.group_title, group_index=k,
-                       post_part=True, note=job.note)   # the run's note is every file's
+                       post_part=True, note=job.note,
+                       cover=job.cover, cover_file=job.cover_file, artist=job.artist)   # the run's note is every file's
             self._jobs[part.id] = part
             self._order.insert(at + k - 1, part.id)
 
@@ -1263,9 +1293,18 @@ class Queue:
                 # The kbps only for yt-dlp: the other programs' MP3 is made
                 # by our FFmpeg, always at the kbps asked (measured 2026-09-26
                 # and again 2026-10-24).
+                # The user's cover and artist first: what is asked to the file
+                # next is the file as it ends.
+                # Stop reaches its FFmpeg -- but not on a recording Stop has
+                # just ended: that one is kept, its choice still to be written.
+                with self._lock:
+                    ended_by_stop = job.state == CANCELLED
+                own = runners.own_tags(made, job.cover, job.cover_file, job.artist, on_step,
+                                       None if ended_by_stop else on_start)
                 note = " ".join(filter(None, [
-                    ytdlp.kbps_note(made, job.quality) if job.tool == "yt-dlp" else "",
-                    ytdlp.cover_note(made)]))
+                    ytdlp.kbps_note(made, job.quality) if job.tool == "yt-dlp" else "", own,
+                    # No cover because the user wanted none: nothing to say.
+                    ytdlp.cover_note(made) if job.cover != "none" else ""]))
             elif job.subs:
                 # Subtitles asked: are they in the file / beside it (item 7)?
                 made = [f for f in result.files if f not in getattr(result, "skipped", [])]
@@ -1384,7 +1423,7 @@ class Queue:
                 mp3_problem = ""
                 if job.mode == "mp3":
                     on_step(tr("making the MP3"))   # the row said "60 of 60 min" meanwhile (round 34)
-                    kept, mp3_problem = _as_mp3(kept, job.quality)
+                    kept, mp3_problem = _as_mp3(kept, job)
                 with self._lock:
                     job.files = [str(p) for p in kept]
                     if mp3_problem:     # added to a note already there, never over it
@@ -1458,11 +1497,16 @@ class Queue:
                     with self._lock:
                         job.files = [str(p) for p in kept]
                     on_step(tr("making the MP3"))   # minutes for a long one (round 33)
-                    kept, mp3_problem = _as_mp3(kept, job.quality)
+                    kept, mp3_problem = _as_mp3(kept, job)
                 with self._lock:
                     job.files = [str(p) for p in kept]
                     if mp3_problem:     # added to a note already there, never over it
                         job.note = f"{job.note} {mp3_problem}".strip()
+            if live:
+                for picture in _drop_covers(writing):
+                    console.add(job.id, tr("The cover picture {name} could not be deleted: "
+                                           "another program holds it. It is in {folder}.",
+                                           name=picture.name, folder=picture.parent))
             # Here the tool has ended (download() returned), so Windows no
             # longer holds its files open and they can go. Never after a live
             # recording: a `.part` that could not be renamed is still it.

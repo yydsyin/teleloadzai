@@ -9,6 +9,7 @@ Two safety rules, because a web page is easy to reach by accident:
 
 from __future__ import annotations
 
+import base64
 import itertools
 import json
 import os
@@ -565,6 +566,7 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
                    tool: str, platform: str, force: bool = False,
                    replace: str = "", folder: str = "",
                    subs: str = "", sub_lang: str = "",
+                   cover: str = "", cover_file: str = "", artist: str | None = None,
                    items: list[str] | None = None,
                    group: tuple[str, str, int] | None = None) -> tuple[dict, int]:
     """Check a download request and put it in the queue. Returns (json, status).
@@ -617,6 +619,15 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
     if subs not in ("embed", "file") or mode != "mp4" or not can.get("subs") \
             or not ytdlp.SUB_LANG.fullmatch(sub_lang or ""):
         subs, sub_lang = "", ""
+    # An MP3's cover and artist (2026-12-20). A picture moved since is not
+    # refused here: the run says it, and the MP3 still comes.
+    if mode != "mp3":
+        cover, cover_file, artist = "", "", None
+    elif cover not in ("", "none", "mine") or (
+            cover == "mine" and Path(cover_file).suffix.lower() not in runners.PICTURES):
+        return {"error": "bad cover"}, 400
+    cover_file = cover_file if cover == "mine" else ""
+    artist = runners.clean_artist(artist)
     # Several links go to ONE folder chosen in the Windows window (the user's
     # choice, 2026-10-24), and a Retry goes back to where its first try
     # went. Only a folder that exists: never one made up by a page.
@@ -645,6 +656,7 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
                         # One site's cookies: a request body, or yutto's file.
                         cookie_header=on and cookies.takes_site_cookies(tool),
                         replace=replace, subs=subs, sub_lang=sub_lang, items=items,
+                        cover=cover, cover_file=cover_file, artist=artist,
                         group=group)
     except TargetInUse as taken:
         return {"error": tr("Another download in the list is already saving to “{name}”. "
@@ -885,6 +897,31 @@ def _console_read(read_id: str, answer: dict) -> None:
                     else tr("No title in the answer."), "end")
 
 
+_pictures_folder: Path | None = None      # where the last cover was taken
+
+
+def _pick_picture() -> tuple[dict, int]:
+    global _pictures_folder
+    start = _pictures_folder or Path.home() / "Pictures"
+    try:
+        chosen = dialogs.open_file(tr("Choose the cover picture"),
+                                   start if start.is_dir() else download_folder(), "picture")
+    except dialogs.DialogError as problem:
+        return {"error": str(problem)}, 500
+    if chosen is None:
+        return {"cancelled": True}, 200
+    _pictures_folder = chosen.parent
+    try:
+        small = runners.cover_jpeg(chosen, side=160)
+    except runners.RunnerError as problem:
+        return {"error": tr("“{name}” cannot be a cover: {why}", name=chosen.name, why=problem)}, 400
+    except OSError as problem:
+        return {"error": tr("“{name}” cannot be a cover: {why}", name=chosen.name,
+                            why=problem.strerror or problem)}, 400
+    return {"path": str(chosen), "name": chosen.name,
+            "preview": "data:image/jpeg;base64," + base64.b64encode(small).decode("ascii")}, 200
+
+
 def tool_probe(platform_id: str, url: str) -> dict:
     """The card's title, picture and length, read by the site's own tool."""
     cookies_on = bool(load_settings()["cookies_enabled"])
@@ -914,7 +951,7 @@ def tool_probe(platform_id: str, url: str) -> dict:
     except ValueError:
         pass
     title, uploader, picture = (data.get(f) or "" for f in fields)
-    return {"title": title, "uploader": uploader, "duration": seconds,
+    return {"title": title, "uploader": uploader, "artist": uploader, "duration": seconds,
             "thumbnail": picture, "extractor": name, "is_playlist": False, "entries": 0}
 
 
@@ -1317,7 +1354,7 @@ class Handler(BaseHTTPRequestHandler):
             console.add(read_id, tr("Title: {title}", title=info.title) if info.title
                         else tr("No title in the answer."), "end")
             self._json({
-                "title": info.title, "uploader": info.uploader,
+                "title": info.title, "uploader": info.uploader, "artist": info.artist,
                 "duration": info.duration, "thumbnail": info.thumbnail,
                 "extractor": info.extractor, "is_playlist": info.is_playlist,
                 "entries": info.entries, "max_height": info.max_height,
@@ -1467,6 +1504,8 @@ class Handler(BaseHTTPRequestHandler):
                 folder=(body.get("folder") or "").strip(),
                 subs=str(body.get("subs") or ""),
                 sub_lang=str(body.get("sub_lang") or ""),
+                cover=str(body.get("cover") or ""), cover_file=str(body.get("cover_file") or ""),
+                artist=body.get("artist"),
                 # A playlist's titles as the card read them: each video is
                 # listed on its row from the start (2026-10-31). Text only.
                 items=[str(t) for t in body["items"]]
@@ -1577,6 +1616,13 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"cancelled": True} if chosen is None else {"folder": str(chosen)})
             return
 
+        if path == "/api/pick-picture":
+            # An MP3's own cover: the Windows window, then the picture as it
+            # will look, small. Read here, so a file that is no picture is
+            # said now, not after the download.
+            self._json(*_pick_picture())
+            return
+
         if path.startswith("/api/job/") and path.endswith("/switch"):
             # "Try with <another tool>" on a failed job (decision 15). It goes
             # through queue_download like a new download, because the cookie
@@ -1592,6 +1638,7 @@ class Handler(BaseHTTPRequestHandler):
                 target=_retry_target(old), tool=(body.get("tool") or "").strip(),
                 platform=old.platform, replace=old.id, folder=_retry_folder(old),
                 subs=old.subs, sub_lang=old.sub_lang,
+                cover=old.cover, cover_file=old.cover_file, artist=old.artist,
             )
             self._json(_folder_note(old, answer), status)
             return
@@ -1663,6 +1710,7 @@ class Handler(BaseHTTPRequestHandler):
                 tool=old.tool, platform=old.platform,
                 force=bool(body.get("force")), replace="" if recorded_before else old.id,
                 folder=_retry_folder(old), subs=old.subs, sub_lang=old.sub_lang,
+                cover=old.cover, cover_file=old.cover_file, artist=old.artist,
             )
             if recorded_before and not answer.get("error"):
                 QUEUE.keep_as_recorded(old.id)      # "Recorded", no more "Continue"

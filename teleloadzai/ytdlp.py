@@ -251,6 +251,9 @@ class MediaInfo:
     # nothing above it: "Me at the zoo" (240p at most) was offered 1080p
     # (the user's decision, 2026-09-26: a list from each video's real sizes).
     max_height: int | None = None
+    # The artist yt-dlp writes in an MP3 (FFmpegMetadataPP, read 2026-12-20):
+    # a song's artist before the channel. "" for a post of several items.
+    artist: str = ""
     # Every picture height the site really has, up to max_height. A smaller
     # choice is offered only if it exists: TikTok's "480p" gave 576p.
     heights: tuple[int, ...] = ()
@@ -342,6 +345,16 @@ def has_video(path: Path) -> bool | None:
     if found.returncode != 0:
         return None
     return any(line.strip().split(",")[-1] == "0" for line in found.stdout.splitlines() if line.strip())
+
+
+def _artist(data: dict) -> str:
+    """The artist yt-dlp will write, by its own rule: the first of these the
+    site gives, several names joined by a comma."""
+    for key in ("artist", "artists", "creator", "creators", "uploader", "uploader_id"):
+        value = data.get(key)
+        if value is not None:
+            return ", ".join(map(str, value)) if isinstance(value, (list, tuple)) else str(value)
+    return ""
 
 
 def has_cover(path: Path, kind: str = "v") -> bool | None:
@@ -609,6 +622,7 @@ def probe(url: str, timeout: float = 60.0, cookie_file: Path | None = None,
     return MediaInfo(
         title=data.get("title") or tr("(no title)"),
         uploader=data.get("uploader") or data.get("channel") or "",
+        artist="" if is_playlist else _artist(data),
         duration=data.get("duration"),
         thumbnail=data.get("thumbnail"),
         extractor=data.get("extractor_key") or data.get("extractor") or "",

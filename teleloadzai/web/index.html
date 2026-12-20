@@ -807,7 +807,8 @@
   }
   /* A row with nothing to choose is not drawn (decision 40): Tool on a site
      with one program, Quality where no list and no reason are shown. */
-  .opt-row:not(:has(.opt-control > :not(.hidden):not(.sr-only))) { display: none; }
+  .opt-row:not(:has(.opt-control > :not(.hidden):not(.sr-only))),
+  .opt-row:has(> .opt-control.hidden) { display: none; }
   #result.dead-end #row-format, #result.dead-end #row-quality { display: none; }
   .opt-name { flex: 1; font-weight: 600; }
   /* What the chosen program gives, under its switch: in the card's header
@@ -923,7 +924,15 @@
   }
   .icon-gear { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z'/%3E%3C/svg%3E"); }
   .icon-cc { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M10 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3'/%3E%3C/svg%3E"); }
-  #result.dead-end #row-subs { display: none; }
+  #result.dead-end #row-subs, #result.dead-end #row-cover, #result.dead-end #row-artist { display: none; }
+  /* The Artist box stands clear of the Cover switch above it (the user,
+     2026-12-20: "almost lay with cover"). */
+  #row-artist, #batch-row-artist { padding: 12px 0; }
+  input[type=text].artist { flex: none; width: 280px; max-width: 100%; height: 36px; padding: 0 10px; font-size: 14px; }
+  .cover-small { height: 36px; max-width: 64px; object-fit: contain; border-radius: 4px; flex: none; }
+  .cover-name { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .icon-picture { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpath d='M21 15l-5-5L5 21'/%3E%3C/svg%3E"); }
+  .icon-person { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E"); }
   .icon-download { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/%3E%3C/svg%3E"); }
   .icon-globe { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E"); }
   .icon-folder { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E"); }
@@ -1309,6 +1318,29 @@
           <span class="hint hidden" id="quality-why"></span>
         </span>
       </div>
+      <!-- An MP3's cover and artist (the user, 2026-12-20: "it's not us to
+           impose it"; model drawn and chosen the same day). Only for MP3:
+           our MP4 carries neither. -->
+      <div class="opt-row" id="row-cover">
+        <span class="opt-icon icon-picture" aria-hidden="true"></span>
+        <span class="opt-name" aria-hidden="true" data-t>Cover</span>
+        <span class="opt-control hidden" id="cover-control">
+          <span class="hint cover-name" id="cover-name"></span>
+          <img class="cover-small hidden" id="cover-small" alt="" referrerpolicy="no-referrer">
+          <span class="seg-track" id="cover-pick" role="group" aria-label="Cover" data-t-attr="aria-label">
+            <button type="button" data-cover="" aria-pressed="true" data-t>Video's picture</button>
+            <button type="button" data-cover="mine" aria-pressed="false" data-t>My picture…</button>
+            <button type="button" data-cover="none" aria-pressed="false" data-t>None</button>
+          </span>
+        </span>
+      </div>
+      <div class="opt-row" id="row-artist">
+        <span class="opt-icon icon-person" aria-hidden="true"></span>
+        <label class="opt-name" for="artist" data-t>Artist</label>
+        <span class="opt-control hidden" id="artist-control">
+          <input type="text" id="artist" class="artist" maxlength="300" spellcheck="false" autocomplete="off">
+        </span>
+      </div>
       <!-- Subtitles (Phase 2 item 7, drawn and chosen 2026-10-25): only in
            MP4, only when the video HAS subtitles -- otherwise not a word
            (the user: "if there isn't subtitle, it shouldn't be mentioned"). -->
@@ -1411,6 +1443,26 @@
           <label class="sr-only" for="batch-quality" data-t>Quality</label>
           <select id="batch-quality" class="hidden"></select>
           <span class="hint" id="batch-quality-why" data-t>Best for each video</span>
+        </span>
+      </div>
+      <div class="opt-row" id="batch-row-cover">
+        <span class="opt-icon icon-picture" aria-hidden="true"></span>
+        <span class="opt-name" aria-hidden="true" data-t>Cover</span>
+        <span class="opt-control hidden" id="batch-cover-control">
+          <span class="hint cover-name" id="batch-cover-name"></span>
+          <img class="cover-small hidden" id="batch-cover-small" alt="" referrerpolicy="no-referrer">
+          <span class="seg-track" id="batch-cover-pick" role="group" aria-label="Cover" data-t-attr="aria-label">
+            <button type="button" data-cover="" aria-pressed="true" data-t>Each video's picture</button>
+            <button type="button" data-cover="mine" aria-pressed="false" data-t>My picture…</button>
+            <button type="button" data-cover="none" aria-pressed="false" data-t>None</button>
+          </span>
+        </span>
+      </div>
+      <div class="opt-row" id="batch-row-artist">
+        <span class="opt-icon icon-person" aria-hidden="true"></span>
+        <label class="opt-name" for="batch-artist" data-t>Artist</label>
+        <span class="opt-control hidden" id="batch-artist-control">
+          <input type="text" id="batch-artist" class="artist" maxlength="300" spellcheck="false" autocomplete="off">
         </span>
       </div>
       <div class="opt-row">
@@ -2342,6 +2394,7 @@ function applyChoices(tool) {
   $("quality-info").dataset.tip = note;
   $("quality-info").classList.toggle("hidden", !note);
   paintSubs(tool);
+  oneTags.paint(mode === "mp3" && "mp3" in can);
 }
 
 // ---- Subtitles (Phase 2 item 7, drawn and chosen 2026-10-25) --------------
@@ -2420,6 +2473,67 @@ function paintSubs(tool) {
   }
   $("sub-lang").classList.toggle("hidden", !shown || !now);
 }
+
+/** The Cover and Artist rows of a card (2026-12-20), one machine for both:
+ *  `pre` is "" (one link) or "batch-" (several). Nothing is remembered from
+ *  one card to the next: an old artist would end on the wrong song. */
+function coverAndArtist(pre) {
+  const el = (id) => $(pre + id);
+  const several = pre !== "";
+  let pick = "", mine = null, typed = false, card = 0, video = "";
+  function paint(shown) {
+    if (shown !== undefined) {
+      el("cover-control").classList.toggle("hidden", !shown);
+      el("artist-control").classList.toggle("hidden", !shown);
+    }
+    for (const b of el("cover-pick").children) b.setAttribute("aria-pressed", String(b.dataset.cover === pick));
+    const small = pick === "mine" ? mine.preview : pick === "" ? video : "";
+    if (small) el("cover-small").src = small;
+    el("cover-small").classList.toggle("hidden", !small);
+    el("cover-name").textContent = pick === "mine" ? mine.name : "";
+    el("cover-name").title = pick === "mine" ? mine.path : "";
+    // Empty by the user's own hand: no artist. Never touched: the program's.
+    el("artist").placeholder = several ? tr("Each video's own")
+      : typed ? tr("No artist") : tr("The video's own");
+  }
+  for (const b of el("cover-pick").children) {
+    b.addEventListener("click", async () => {
+      if (b.dataset.cover !== "mine") { pick = b.dataset.cover; paint(); return; }
+      const asked = card;
+      b.disabled = true;
+      setStatus(tr("Choose the cover picture…"));
+      let chosen;
+      try { chosen = await api("/api/pick-picture", {}); }
+      finally { b.disabled = false; }
+      if (card !== asked) { setStatus(""); return; }      // another card now
+      if (chosen.error) { setStatus(chosen.error); return; }
+      setStatus("");
+      if (chosen.cancelled) return;         // the choice before stands
+      mine = chosen;
+      pick = "mine";
+      paint();
+    });
+  }
+  el("artist").addEventListener("input", () => { typed = true; paint(); });
+  return {
+    paint,
+    reset() { pick = ""; mine = null; typed = false; video = ""; card++; el("artist").value = ""; paint(); },
+    /** The read's answer; an artist typed meanwhile stays. */
+    read(artist, picture) {
+      video = picture || "";
+      if (!typed) el("artist").value = artist || "";
+      paint();
+    },
+    /** What Download sends for an MP3. null = leave the program's own. */
+    request() {
+      const artist = el("artist").value.trim();
+      return { cover: pick, cover_file: pick === "mine" ? mine.path : "",
+        artist: artist || (typed && !several ? "" : null) };
+    },
+  };
+}
+const oneTags = coverAndArtist("");
+const batchTags = coverAndArtist("batch-");
 
 /** What Download sends: nothing unless the row is shown and on. */
 function subsRequest() {
@@ -3143,6 +3257,7 @@ async function readLink(url, mine) {
   maxHeight = 0;              // not known for this link yet: no list
   videoHeights = [];
   videoSubs = [];             // no subtitles said before the read says so
+  oneTags.reset();
   videoLang = "";
   fillQualities();
   $("probe-words").classList.add("hidden");
@@ -3245,6 +3360,7 @@ async function readLink(url, mine) {
   } else {
     $("title").textContent = info.title;
     currentTitle = info.title || "";
+    oneTags.read(info.artist, info.thumbnail);
     maxHeight = info.max_height || 0;
     videoHeights = info.heights || [];
     videoSubs = info.subtitles || [];
@@ -6130,6 +6246,7 @@ async function goPressed(mine) {
     replace: rereadFor && rereadFor.url === currentUrl
       && lastJobs.some((j) => j.id === rereadFor.id && j.state === "error") ? rereadFor.id : "",
     ...subsRequest(),
+    ...(mode === "mp3" ? oneTags.request() : {}),
   });
   if (job.error) { setStatus(tr("Error: {error}", { error: job.error })); return; }
   rereadFor = null;
@@ -6502,6 +6619,7 @@ function openPlaylist(found, info, url) {
   // A Bilibili video's parts come without names (the quick list has none):
   // they are read as a link's title is, Download never held for them.
   batchPlaylist.untitled = batch.some((i) => !i.title);
+  batchTags.reset();
   batchMode = mode;
   $("batch").classList.remove("hidden");
   renderBatch();
@@ -6592,6 +6710,7 @@ async function readMany(links) {
   batch = links.slice(0, BATCH_MAX).map((url) => ({ url, found: null, tool: null }));
   batchStray = $("url").value === strayFor ? strayLines : [];
   eachSubs = null;
+  batchTags.reset();
   batchMode = mode;           // MP3 stays from one paste to the next, as on the card
   $("batch").classList.remove("hidden");
   $("read").disabled = true;
@@ -6807,6 +6926,8 @@ function renderBatch() {
   }
   select.classList.toggle("hidden", !mp3);
   $("batch-quality-why").classList.toggle("hidden", mp3);
+  // "Choose for each": shown as soon as one row is an MP3; it goes on those.
+  batchTags.paint(each ? batch.some((i) => i.tool && i.fmt === "mp3") : mp3);
   // The folder itself, and a way to change it: the row said "You choose it
   // when you press Download" (the user, 2026-11-05). Not drawn when each
   // video has its own window: no folder to show, so the row says that --
@@ -6889,6 +7010,7 @@ $("batch-go").addEventListener("click", async () => {
   const folder = batchFolder;
   const go = $("batch-go");
   go.disabled = true;
+  const tags = batchTags.request();      // as they are at the press, for every video
   const refused = [];
   let added = 0;
   // A playlist, "Same for all": one row per video, all of them (past 50
@@ -6911,6 +7033,7 @@ $("batch-go").addEventListener("click", async () => {
       quality: batchMode === "mp3" ? $("batch-quality").value : "best",
       tool: item.tool.id, platform: item.found.platform_id || "", folder,
       ...(item.group || {}),
+      ...(batchMode === "mp3" ? tags : {}),
     });
     if (!answer) { lost = true; break; }
     if (answer.error) refused.push(`${shortLink(item.url)}: ${answer.error}`);
@@ -6972,6 +7095,7 @@ async function downloadEach(ready) {
   go.disabled = true;
   const refused = [];
   const cancelled = [];
+  const tags = batchTags.request();      // as they are at the press, for every MP3 row
   let added = 0;
   let lost = false;
   const pl = playlistGroup();         // a playlist's rows stay together, in order
@@ -7004,6 +7128,7 @@ async function downloadEach(ready) {
       // Only a choice its row really showed (item 7, "Choose for each").
       ...(item.fmt === "mp4" && item.subs && makesSubs(tool)
         ? { subs: item.subs, sub_lang: item.subLang } : {}),
+      ...(item.fmt === "mp3" ? tags : {}),
     });
     if (!answer) { lost = true; break; }
     if (answer.error) refused.push(`${label}: ${answer.error}`);

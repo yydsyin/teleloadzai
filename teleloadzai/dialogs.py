@@ -133,6 +133,8 @@ _FILTERS = {
     "mp4": (N("MP4 video"), "*.mp4"),
     # A cookie export is almost always literally named cookies.txt.
     "cookies": (N("Cookie file"), "*.txt"),
+    # An MP3's cover (2026-12-20), as runners.PICTURES reads them.
+    "picture": (N("Picture"), "*.jpg;*.jpeg;*.png;*.webp;*.bmp"),
     # The Console page's "Save as file" (2026-10-25).
     "txt": (N("Text file"), "*.txt"),
 }
