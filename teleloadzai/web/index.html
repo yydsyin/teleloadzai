@@ -137,17 +137,17 @@
   #jobs-card:has(#jobs:empty) > .head { display: none; }
   /* The updates line: a tinted band under the bar, not a whole card -- its
      text floated on the page and its 28 px buttons sat beside 42 px ones. */
-  #update-bar, #app-bar {
+  #update-bar {
     display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: none;
     margin: 0 0 12px; padding: 6px 6px 6px 14px; font-size: 14px; border-radius: 10px;
     background: color-mix(in srgb, var(--go) 16%, var(--card));
     border: 1px solid color-mix(in srgb, var(--go) 45%, var(--line));
   }
-  #update-bar-text, #app-bar-text { flex: 1; min-width: 200px; }
-  #update-bar button, #app-bar button { min-height: 32px; }
+  #update-bar-text { flex: 1; min-width: 200px; }
+  #update-bar button { min-height: 32px; }
   /* Ink, not the soft grey: on the dark band's yellow tint the grey measured
      4.28:1 (review of 2026-10-25). */
-  #update-bar button.ghost, #app-bar button.ghost { color: var(--ink); }
+  #update-bar button.ghost { color: var(--ink); }
   #result, #batch { position: relative; }
   #batch-close {
     position: absolute; top: 8px; right: 8px; min-width: 28px; min-height: 28px;
@@ -409,7 +409,7 @@
      use?" before the app -- opened by the installer (`--setup`, alone) or at
      a first start. No menu while it shows: one task, one screen. */
   body.setup { padding-left: 16px; }
-  body.setup .side, body.setup #update-bar, body.setup #app-bar { display: none !important; }
+  body.setup .side, body.setup #update-bar, body.setup #app-card { display: none !important; }
   #welcome:not(.hidden) { display: flex; align-items: center; gap: 12px 14px; flex-wrap: wrap; flex: none; }
   #welcome svg { flex: none; }
   .welcome-words { flex: 1 1 260px; min-width: 0; }
@@ -419,6 +419,26 @@
   #welcome-done { border-color: transparent; background: none; }
   #welcome-tour, #tour-next, #tour-go { background: var(--go); color: var(--go-ink); border-color: var(--go); }
   #welcome-tour:hover, #tour-next:hover { background: var(--go-hover); border-color: var(--go-hover); }
+
+  /* Teleloadzai's own update (the user's model A, 2026-12-20): one card for the
+     four moments, in a small window of its own (`?card=update`), the same size
+     and look as the installer's. Only a browser tab draws it in the page. */
+  #app-card:not(.hidden) { flex: none; width: 100%; max-width: 420px; margin-left: auto; margin-right: auto;
+    display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: center; }
+  body.card-window { overflow: hidden; background: var(--card); visibility: hidden; }
+  body.card-window #app-card:not(.hidden) { visibility: visible; position: fixed; inset: 0; z-index: 70; max-width: none; margin: 0;
+    padding: 16px 28px; justify-content: safe center; overflow-y: auto; border: 0; border-radius: 0; box-shadow: none; }
+  #app-card svg { align-self: center; margin-bottom: 6px; }
+  #app-card .track { height: 6px; margin: 10px 0 6px; border-radius: 99px; overflow: hidden; background: var(--line); }
+  #app-card-fill { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s linear; }
+  #app-card-size { font-size: 14px; font-variant-numeric: tabular-nums; }
+  #app-card-news { align-self: center; min-height: 0; padding: 2px 6px; border: 0; background: none; color: var(--accent);
+    font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+  #app-card-go { margin-top: 8px; background: var(--go); color: var(--go-ink); border-color: var(--go); }
+  #app-card-go:hover { background: var(--go-hover); border-color: var(--go-hover); }
+  .app-card-row { display: flex; gap: 8px; margin-top: 8px; }
+  .app-card-row > button { flex: 1 1 0; }
+  .app-card-row:not(:has(> button:not(.hidden))) { display: none; }
 
   /* The guided tour (the user, 2026-12-16): the real pages, one part lit and
      one bubble of words. Everything under it is inert while it runs. */
@@ -433,7 +453,7 @@
   .tour-foot .tour-count { margin-right: auto; color: var(--soft); font-size: 13px; white-space: nowrap; }
   .tour-foot #tour-skip { border-color: transparent; background: none; }
   @media (prefers-reduced-motion: reduce) { #tour-light, #tour-box { transition: none; } }
-  body.touring :is(#result, #batch, #unsupported, #welcome, #update-bar, #app-bar, #jobs, #jobs-empty, #resume-bar, #list-tools,
+  body.touring :is(#result, #batch, #unsupported, #welcome, #update-bar, #app-card, #jobs, #jobs-empty, #resume-bar, #list-tools,
     #list-bar, #jobs-card .head-tools) { display: none !important; }
   /* The sign the last step explains, shown for that step only. */
   body.touring[data-tour="programs"] #programs-badge { display: block !important; }
@@ -1200,15 +1220,6 @@
   <div class="hidden" id="status" role="status" aria-live="polite"><span id="status-text"></span><button type="button" id="status-close" aria-label="Close this message" data-t-attr="aria-label">×</button></div>
   <div class="sr-only" id="announce" aria-live="polite"></div>
 
-  <!-- A new version of Teleloadzai itself (the user, 2026-12-16;
-       appupdate.py): its own line, above the programs' updates. -->
-  <div class="hidden" data-view="main" id="app-bar" role="region" aria-label="New version" data-t-attr="aria-label">
-    <span id="app-bar-text" aria-live="polite"></span>
-    <button type="button" class="ghost tiny" id="app-bar-go"></button>
-    <button type="button" class="ghost tiny" id="app-bar-news" data-t>What's new</button>
-    <button type="button" class="ghost tiny" id="app-bar-later"></button>
-  </div>
-
   <!-- Decisions 8 and 19, built 2026-10-21: the updates waiting, and one
        press for all of them. Shown in "Ask me first" mode only. -->
   <!-- A thin line now, not a whole box (layout A). -->
@@ -1431,6 +1442,30 @@
     <div class="welcome-actions">
       <button type="button" class="ghost" id="welcome-done" data-t>No thanks</button>
       <button type="button" id="welcome-tour" data-t>Show me around</button>
+    </div>
+  </div>
+
+  <!-- A new version of Teleloadzai itself (appupdate.py): the offer, the
+       download, "closes now" and the result, one card (the user's model A,
+       2026-12-20; a yellow line until then), in a window of its own. The install itself is shown by
+       the setup's small window (dev/installer.iss). -->
+  <div class="card hidden" data-view="main" id="app-card" role="region" aria-label="New version" data-t-attr="aria-label">
+    <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true" focusable="false" id="app-card-logo"><circle cx="32" cy="32" r="28" fill="#7d5d00"/><g fill="none" stroke="#ffe27a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><line x1="32" y1="18" x2="32" y2="37"/><polyline points="24,30 32,38 40,30"/><line x1="22" y1="45" x2="42" y2="45"/></g></svg>
+    <svg class="hidden" width="44" height="44" viewBox="0 0 64 64" aria-hidden="true" focusable="false" id="app-card-tick"><circle cx="32" cy="32" r="28" fill="var(--ok)"/><polyline points="20,33 29,42 45,24" fill="none" stroke="var(--card)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div aria-live="polite">
+      <div class="title" role="heading" aria-level="2" id="app-card-title"></div>
+      <div class="hint" id="app-card-words"></div>
+    </div>
+    <!-- Outside the live part: read aloud at each step, not at each megabyte. -->
+    <div class="hidden" id="app-card-progress">
+      <div class="track" aria-hidden="true"><i id="app-card-fill"></i></div>
+      <span id="app-card-size"></span>
+    </div>
+    <button type="button" id="app-card-news" data-t>What's new</button>
+    <button type="button" id="app-card-go"></button>
+    <div class="app-card-row">
+      <button type="button" class="ghost" id="app-card-later"></button>
+      <button type="button" class="ghost" id="app-card-skip" data-t>Skip this version</button>
     </div>
   </div>
 
@@ -4307,6 +4342,7 @@ async function refresh() {
   // walk, 2026-11-06).
   if (jobs.length && !$("welcome").classList.contains("hidden")) {
     $("welcome").classList.add("hidden");
+    loadAppNews();
     api("/api/settings", { setup_done: true });
   }
   const running = jobs.filter((j) => j.state === "running").length;
@@ -5141,7 +5177,7 @@ function paintUpdateSub() {
 
 $("update-mode").addEventListener("change", async () => {
   updateMode = $("update-mode").value;
-  renderAppNews();              // "Manual": the bar goes, About keeps it
+  renderAppNews();              // "Manual": the card goes, About keeps it
   paintUpdateSub();
   await api("/api/settings", { update_mode: updateMode });
   notify(tr("Saved: updates · {choice}.", { choice: $("update-mode").selectedOptions[0].text }));
@@ -5162,10 +5198,11 @@ $("tools-update-all").addEventListener("click", updateAll);
 $("update-bar-later").addEventListener("click", () => { updateBarLater = true; renderUpdateBar(); });
 
 // ---- a new version of Teleloadzai itself (2026-12-16, appupdate.py) --------
-// Said in a bar (not in "Manual" mode) and on About, always; installed only
+// Said in a card (not in "Manual" mode) and on About, always; installed only
 // on a press. Teleloadzai closes, the setup runs, Teleloadzai opens again.
 let appNews = null;
-let appLater = false;               // "Later": until the next start, as the programs' bar
+// This page is the card's own window (`?card=update`): nothing but the card.
+const CARD_WINDOW = new URLSearchParams(location.search).get("card") === "update";
 let appTimer = 0;
 
 async function loadAppNews() {
@@ -5173,71 +5210,105 @@ async function loadAppNews() {
   let data = null;
   try { data = await api("/api/app"); } catch { data = null; }
   if (data && !data.error_code && "here" in data) appNews = data;
-  renderAppNews();
+  const wanted = renderAppNews();
+  // Its own window: asked again until Teleloadzai is in front -- it never
+  // opens over another program. One asker, the app's window.
+  if (wanted && !appNews.card) api("/api/app/card", {}).catch(() => { /* said by api() */ });
   const busy = appNews && ["downloading", "waiting", "closing"].includes(appNews.state);
   // Closing: the server goes too, and a lost answer then is no news.
-  appTimer = setTimeout(loadAppNews, busy ? 600 : 10 * 60 * 1000);
+  clearTimeout(appTimer);
+  appTimer = setTimeout(loadAppNews, busy ? 600 : CARD_WINDOW || wanted ? 2000 : 10 * 60 * 1000);
 }
 
+/** What the card says: a title and one or two short sentences. */
 function appWords(news) {
-  const size = news.state === "downloading" ? sizeText(news) : "";
-  if (news.state === "closing") return tr("{app} closes now, then opens again with the new version.");
-  if (news.state === "waiting") return tr("The new {app} is here. It {wait}, then closes and opens again.", { wait: news.words });
-  if (news.state === "downloading") return [tr("Getting the new {app}"), size].filter(Boolean).join(" · ");
-  if (news.state === "error") return tr("{app} was not updated: {why}.", { why: noDot(news.error) });
-  if (news.result && news.result.ok === true) return tr("{app} was updated to {version}.", { version: news.result.version });
-  if (news.result && news.result.ok === false) return news.result.version
-    ? tr("The update to {version} was not finished. {here} is kept.", { version: news.result.version, here: news.here })
-    : tr("The update was not finished. {here} is kept.", { here: news.here });
-  return news.newer ? tr("{app} {version} is ready. You have {here}.", { version: news.latest, here: news.here }) : "";
+  const here = news.here;
+  if (news.state === "closing") return [tr("{app} closes now"), tr("A small window shows the install. Then {app} opens again.")];
+  if (news.state === "waiting") return [tr("The update is downloaded"), tr("It {wait}. Then {app} closes and opens again.", { wait: news.words })];
+  if (news.state === "downloading") return [tr("Downloading the update"), tr("Then {app} closes for a moment and opens again by itself.")];
+  if (news.state === "error") return [tr("{app} was not updated"), `${news.error.slice(0, 1).toUpperCase()}${noDot(news.error).slice(1)}.`];
+  if (news.result && news.result.ok === true) return [tr("Update finished"), tr("You now have {app} {version}.", { version: news.result.version })];
+  if (news.result && news.result.ok === false) return [tr("The update was not finished"), tr("You still have {app} {here}.", { here })];
+  return news.newer ? [tr("{app} {version} is here", { version: news.latest }), tr("You have {here}. The update closes {app} and opens it again.", { here })] : null;
 }
 
 function renderAppNews() {
   const news = appNews || {};
   const result = news.result && "ok" in news.result;
-  const words = appNews ? appWords(news) : "";
+  const words = appNews ? appWords(news) : null;
   const running = ["downloading", "waiting"].includes(news.state);
-  const said = running || news.state === "closing" || news.state === "error" || result;
-  const go = news.newer && !running && news.state !== "closing" && !(result && news.result.ok);
-  const goWords = !news.can_install ? tr("Open its page") : news.state === "error" || result ? tr("Try again") : tr("Update");
-  $("app-bar").classList.toggle("hidden", !words || (!said && (appLater || updateMode === "manual")));
-  if ($("app-bar-text").textContent !== words) $("app-bar-text").textContent = words;
-  $("app-bar-go").classList.toggle("hidden", !go);
-  $("app-bar-go").textContent = goWords;
-  $("app-bar-go").dataset.tip = news.can_install ? tr("Your downloads finish first. Then {app} closes and opens again by itself.") : "";
-  $("app-bar-news").classList.toggle("hidden", !news.newer || running || news.state === "closing" || !news.can_install);
-  $("app-bar-later").classList.toggle("hidden", news.state === "closing");
-  $("app-bar-later").textContent = running ? tr("Cancel") : result || news.state === "error" ? tr("Close") : tr("Later");
-  // About: whatever the mode, and after "Later" too.
-  $("about-new").classList.toggle("hidden", !(words && (news.newer || said)));
-  $("about-new-text").textContent = words;
-  $("about-new-go").classList.toggle("hidden", !go);
-  $("about-new-go").textContent = goWords;
-  const badge = Boolean(news.newer);
+  const closing = news.state === "closing";
+  const said = running || closing || news.state === "error" || result;
+  const offered = news.newer && !said;
+  const done = Boolean(result && news.result.ok);
+  const go = news.newer && !running && !closing && !done;
+  const goWords = !news.can_install ? tr("Open its page") : said ? tr("Try again") : tr("Update now");
+  // The measure (decision 33): the bytes really here, of the size GitHub gives.
+  const size = news.state === "downloading" ? sizeText(news) : "";
+  const share = size && news.total_bytes ? Math.min(100, Math.floor(100 * news.done_bytes / news.total_bytes)) : 0;
+  const measure = size && news.total_bytes ? `${share}% · ${size}` : size;
+  // An offer waits for the welcome card and the tour: one thing at a time.
+  const greeting = !$("welcome").classList.contains("hidden") || document.body.classList.contains("touring");
+  const wanted = Boolean(words && !news.later && (said || !(news.skipped || greeting || updateMode === "manual")));
+  $("app-card").classList.toggle("hidden", CARD_WINDOW ? !words : !wanted || news.window);
+  $("app-card-logo").classList.toggle("hidden", done);
+  $("app-card-tick").classList.toggle("hidden", !done);
+  const [title, line] = words || ["", ""];
+  if ($("app-card-title").textContent !== title) $("app-card-title").textContent = title;
+  if ($("app-card-words").textContent !== line) $("app-card-words").textContent = line;
+  $("app-card-progress").classList.toggle("hidden", news.state !== "downloading");
+  $("app-card-fill").style.width = `${share}%`;
+  $("app-card-size").textContent = measure || tr("Starting…");
+  $("app-card-go").classList.toggle("hidden", !go);
+  $("app-card-go").textContent = goWords;
+  // "Open its page" is the same page: one button for it.
+  $("app-card-news").classList.toggle("hidden", !(done || (offered && news.can_install)));
+  $("app-card-skip").classList.toggle("hidden", !offered);
+  $("app-card-later").classList.toggle("hidden", closing);
+  $("app-card-later").textContent = running ? tr("Cancel") : offered ? tr("Later") : tr("Close");
+  // About: whatever the mode, and after "Later" or "Skip this version" too.
+  $("about-new").classList.toggle("hidden", !words);
+  $("about-new-text").textContent = !words ? "" : [`${title}.`, measure || line, offered && news.skipped ? tr("You skipped this version.") : ""]
+    .filter(Boolean).join(" ");
+  // Cancel too: with the card closed, nothing else stops the update.
+  $("about-new-go").classList.toggle("hidden", !go && !running);
+  $("about-new-go").textContent = running ? tr("Cancel") : goWords;
+  const badge = Boolean(news.newer && !news.skipped);
   $("about-badge").classList.toggle("hidden", !badge);
   $("about-badge-words").textContent = badge ? `, ${tr("a new version is ready")}` : "";
+  return wanted && news.window && !CARD_WINDOW;
 }
 
 async function updateApp() {
   if (!appNews) return;
   if (!appNews.can_install) { window.open(appNews.page, "_blank", "noopener,noreferrer"); return; }
-  appLater = false;
   try { await api("/api/app/update", {}); } catch { /* said by api() */ }
-  loadAppNews();
+  await loadAppNews();
 }
-$("app-bar-go").addEventListener("click", updateApp);
-$("about-new-go").addEventListener("click", updateApp);
-$("app-bar-news").addEventListener("click", () => window.open(appNews.page, "_blank", "noopener,noreferrer"));
-$("app-bar-later").addEventListener("click", async () => {
-  if (["downloading", "waiting"].includes(appNews.state)) {
-    try { await api("/api/app/cancel", {}); } catch { /* said by api() */ }
-  } else {
-    appLater = true;
-    if (appNews.state === "error" || (appNews.result && "ok" in appNews.result)) {
-      try { await api("/api/app/seen", {}); } catch { /* said by api() */ }
-    }
-  }
-  loadAppNews();
+$("app-card-go").addEventListener("click", async () => {
+  await updateApp();
+  if ($("app-card-go").classList.contains("hidden")) $("app-card-later").focus();      // the pressed button is gone
+});
+$("about-new-go").addEventListener("click", () => (appUpdating() ? cancelAppUpdate() : updateApp()));
+$("app-card-news").addEventListener("click", () => window.open(appNews.page, "_blank", "noopener,noreferrer"));
+const appUpdating = () => ["downloading", "waiting"].includes(appNews.state);
+async function cancelAppUpdate() {
+  try { await api("/api/app/cancel", {}); } catch { /* said by api() */ }
+  await loadAppNews();
+}
+/** Later, Close, or after Skip: the card goes (its window too). */
+async function closeAppCard() {
+  try { await api("/api/app/later", {}); } catch { /* said by api() */ }
+  if (CARD_WINDOW) return;
+  await loadAppNews();
+  $("url").focus();             // the pressed button is gone
+}
+$("app-card-skip").addEventListener("click", async () => {
+  await api("/api/settings", { app_skip: appNews.latest });      // refused: said by api(), the card stays
+  await closeAppCard();
+});
+$("app-card-later").addEventListener("click", async () => {
+  await (appUpdating() ? cancelAppUpdate() : closeAppCard());
 });
 
 // ---- first launch ---------------------------------------------------------
@@ -5245,6 +5316,7 @@ $("app-bar-later").addEventListener("click", async () => {
 async function closeWelcome() {
   await api("/api/settings", { setup_done: true });
   $("welcome").classList.add("hidden");
+  loadAppNews();                // a new version waited behind it
   $("url").focus();
 }
 $("welcome-done").addEventListener("click", async () => { await closeWelcome(); sayTourPlace(); });
@@ -5845,7 +5917,7 @@ let autoRead = false;
  *  only then, only on the main screen, only with an empty box and no card,
  *  only links not offered before nor already in the list. */
 async function useClipboard(asked) {
-  if (tourAt >= 0) return;          // the box holds the tour's example
+  if (CARD_WINDOW || tourAt >= 0) return;          // the box holds the tour's example
   if (document.querySelector(".wrap").dataset.showing !== "main") return;
   const busy = !$("result").classList.contains("hidden") || !$("batch").classList.contains("hidden");
   if (!asked && ($("url").value.trim() || busy)) return;
@@ -8107,6 +8179,20 @@ $("setup-skip").addEventListener("click", setupFinish);
 $("setup-done").addEventListener("click", setupFinish);
 
 (async function start() {
+  // The update's card, alone: no list, no clipboard, no sites.
+  if (CARD_WINDOW) {
+    document.body.classList.add("card-window");
+    document.title = tr("{app} update");
+    // Esc closes it, as everywhere; the app's own keys have no meaning here.
+    window.addEventListener("keydown", (event) => {
+      event.stopPropagation();
+      const later = $("app-card-later");
+      if (event.key === "Escape" && !event.repeat && appNews && !["downloading", "waiting", "closing"].includes(appNews.state)) later.click();
+    }, true);
+    await loadAppNews();
+    (["app-card-go", "app-card-later"].map($).find((b) => !b.classList.contains("hidden")) || document.body).focus();
+    return;
+  }
   qualityLists = await api("/api/qualities");
   const sites = (await api("/api/sites")).sites || [];
   $("sites-hint").textContent = sites.length > 5

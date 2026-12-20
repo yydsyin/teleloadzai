@@ -4,14 +4,16 @@ The programs and the sign list updated; the app itself never looked, and a
 user of the first release would not have heard of the second.
 
 GitHub is asked for the newest release of APP_REPO with the programs' rhythm
-(every 6 hours, in the background). A newer one is said in a bar and on
-About; nothing is ever installed without the user's press on Update:
+(every 6 hours, in the background). A newer one is said in a small window of
+its own (the card, the user 2026-12-20) and on About; nothing is ever installed without the user's press on Update:
 
 1. the setup is downloaded and its sha256 compared with the one GitHub gives
    for that file -- no fingerprint, no install: the page is opened instead;
 2. downloads, installs and the Console's command end first;
-3. the setup starts, silent, with /RELAUNCH=<our program>; Teleloadzai closes;
-4. the setup waits until we are gone, installs, and opens Teleloadzai again --
+3. the setup starts, asking nothing, with /RELAUNCH=<our program>; Teleloadzai
+   closes;
+4. the setup waits until we are gone, shows its small window (the user,
+   2026-12-16: nothing was on the screen), installs, and opens Teleloadzai again --
    also when it failed, so nobody is left with a closed app and no word
    (dev/installer.iss, InitializeSetup and DeinitializeSetup);
 5. the next start compares its own version with the note left in step 3 and
@@ -36,7 +38,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-from . import console, cookies, tools
+from . import console, cookies, notify, tools
 from .config import APP_NAME, APP_REPO, APP_VERSION
 from .paths import DATA_DIR
 from .texts import tr
@@ -52,12 +54,18 @@ CLOSE_WAIT = 150                            # seconds: the setup stops waiting f
 
 # Set by __main__: closes the window as the user's X does.
 close_window: Callable[[], None] | None = None
+# Set by __main__: makes the card, a window of its own. None in a browser tab
+# (development): the page then draws the card itself.
+make_card: Callable[[], object] | None = None
 
 _lock = threading.Lock()
 _looking = threading.Lock()
 # state: "" (nothing runs) · downloading · waiting · closing · error
 _now: dict = {"state": "", "words": "", "error": "", "done_bytes": 0, "total_bytes": 0}
 _cancel = threading.Event()
+_card = None                                # the card's window, while it is open
+_card_opening = _shut = False
+_later = False                              # the card was closed: not shown again by itself
 _result: dict = {}                          # what the last update did, until the page has shown it
 
 
@@ -156,16 +164,19 @@ def look_soon() -> None:
         _looking.release()
 
 
-def status() -> dict:
-    """For the page, from memory: never waits for GitHub."""
+def status(skipped: str = "") -> dict:
+    """For the page, from memory: never waits for GitHub. `skipped`: the
+    version the user pressed "Skip this version" on -- a newer one is said."""
     known, how = _known(), kind()
     version = str(known.get("version") or "")
     newer = how != "source" and tools._is_newer(version, APP_VERSION)
     with _lock:
-        now, result = dict(_now), dict(_result)
+        now, result, card, later = dict(_now), dict(_result), _card is not None, _later
     return {"here": APP_VERSION, "latest": version, "newer": newer, "page": PAGE,
+            "skipped": bool(newer and skipped and not tools._is_newer(version, skipped)),
             # The zip, or a release with no setup or no fingerprint: the page.
             "can_install": bool(newer and how == "installed" and known.get("url") and known.get("sha256")),
+            "window": make_card is not None, "card": card, "later": later,
             **now, "result": result}
 
 
@@ -187,16 +198,83 @@ class _Cancelled(Exception):
     pass
 
 
+def show_card() -> bool:
+    """The card, in front; once. False: not now -- it never opens over
+    another program (the page asks again), nor while Teleloadzai closes."""
+    global _card, _card_opening
+    with _lock:
+        if _card is not None:
+            return True
+        if make_card is None or _card_opening or _shut:
+            return False
+        _card_opening = True
+    card = None
+    try:
+        if notify.window_in_front():
+            card = make_card()
+    finally:
+        with _lock:
+            _card_opening = False
+            closing = _shut
+            if card is not None and not closing:
+                _card = card
+    if card is not None and closing:
+        card.destroy()                  # the app closed meanwhile: never kept alive by it
+        return False
+    if card is not None:
+        # After it is stored: closed at once, its "closed" came first and a
+        # window already gone was kept as open (tier A, 2026-12-20).
+        card.events.closed += _card_closed
+        if card.events.closed.is_set():
+            _card_closed()
+    return card is not None
+
+
+def _card_closed() -> None:
+    """Later, Close or the window's X: what it said is seen. An update on its
+    way goes on -- Cancel is what stops it."""
+    global _card, _later
+    with _lock:
+        _card, _later = None, True
+        _result.clear()
+        if _now["state"] == "error":
+            _now.update(state="", error="")
+
+
+def put_off() -> None:
+    """Later / Close pressed."""
+    with _lock:
+        card = _card
+    if card is None:
+        _card_closed()                  # a browser tab: no window to close
+    else:
+        threading.Timer(0.2, card.destroy).start()      # after the page's answer has left
+
+
+def shut_card() -> None:
+    """The app's window is gone: pywebview ends only with its last one."""
+    global _shut
+    with _lock:
+        _shut, card = True, _card
+    if card is not None:
+        # Not here: this is the window engine's own thread, and destroy() waits
+        # up to 20 s for a card still loading, which needs that same thread.
+        threading.Thread(target=card.destroy, daemon=True).start()
+
+
 def start(busy: Callable[[], str]) -> dict:
     """Update pressed. `busy` says in words what must end first, or ""."""
+    global _later
     with _lock:
         if _now["state"] in ("downloading", "waiting", "closing"):
             return dict(_now)
         _now.update(state="downloading", words=tr("starting"), error="", done_bytes=0, total_bytes=0)
         _result.clear()
+        _later = False
     _cancel.clear()
 
     def work() -> None:
+        global _later
         try:
             _update(busy)
         except _Cancelled:
@@ -204,6 +282,8 @@ def start(busy: Callable[[], str]) -> dict:
         except Exception as problem:
             words = cookies.redact(str(problem) if isinstance(problem, tools.InstallError)
                                    else f"{type(problem).__name__}: {problem}")
+            with _lock:
+                _later = False          # said, also when the card was closed meanwhile
             _set(state="error", error=words, words="")
             console.add("app", f"{APP_NAME}: " + tr("the update was not installed: {why}", why=words), "err")
     threading.Thread(target=work, daemon=True).start()
@@ -231,6 +311,23 @@ def _wait_for_quiet(busy: Callable[[], str]) -> None:
         time.sleep(0.5)
 
 
+def _card_place() -> list[str]:
+    """Where the card is, for the setup's small window to take its place;
+    nothing when it is closed: the setup then opens in the middle."""
+    with _lock:
+        card = _card
+    try:
+        import ctypes
+        from ctypes import wintypes
+        place = wintypes.RECT()
+        if card is None or not ctypes.windll.user32.GetWindowRect(
+                ctypes.c_void_p(int(card.native.Handle.ToInt64())), ctypes.byref(place)):
+            return []
+        return [f"/CARD={place.left},{place.top},{place.right - place.left},{place.bottom - place.top}"]
+    except Exception:
+        return []                       # only a place: never a reason not to update
+
+
 def _stop_setup(started: subprocess.Popen) -> None:
     NOTE.unlink(missing_ok=True)
     # With its child: the setup's real part is a copy of itself in Temp.
@@ -253,8 +350,10 @@ def _start_setup(setup: Path, version: str) -> subprocess.Popen:
     try:
         # Never bound to us (children.bind): it must outlive us.
         started = subprocess.Popen(
-            [str(setup), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
-             f"/RELAUNCH={sys.executable}", f"/LOG={log}"],
+            # /SILENT, not /VERYSILENT: its small window is the only sign of
+            # life while Teleloadzai is closed (dev/installer.iss, InitializeWizard).
+            [str(setup), "/SILENT", "/NOCANCEL", "/SUPPRESSMSGBOXES", "/NORESTART",
+             f"/RELAUNCH={sys.executable}", f"/LOG={log}", *_card_place()],
             cwd=str(FOLDER), env=env, close_fds=True,
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             creationflags=0x00000008 | 0x00000200)       # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
@@ -384,10 +483,3 @@ def after_start() -> None:
                 time.sleep(3)
         threading.Thread(target=clean, daemon=True).start()
 
-
-def seen() -> None:
-    """The page has shown the result."""
-    with _lock:
-        _result.clear()
-        if _now["state"] == "error":
-            _now.update(state="", error="")

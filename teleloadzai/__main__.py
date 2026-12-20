@@ -28,6 +28,7 @@ START_UNKNOWN = N("an unknown error")
 
 WINDOW_SIZE = (860, 900)
 WINDOW_MINIMUM = (520, 560)
+CARD_SIZE = (400, 320)                  # Teleloadzai's own update (appupdate.py)
 
 
 def opening_place() -> tuple[int, int, int | None, int | None]:
@@ -159,6 +160,16 @@ def open_window(port: int, httpd=None, setup_only: bool = False) -> int:
         if setup_only:
             from . import server
             server.on_setup_finished = window.destroy
+        else:
+            # The update's card (the user, 2026-12-20): a small window of its
+            # own in the middle of the screen; the installer's takes its place
+            # (dev/installer.iss). Computed here: once the window engine runs,
+            # Windows gives the same area in another unit.
+            card_at = (None, None) if x is None else (x + (width - CARD_SIZE[0]) // 2, y + (height - CARD_SIZE[1]) // 2)
+            appupdate.make_card = lambda: webview.create_window(
+                tr("{app} update"), url.rstrip("/") + "/?card=update",
+                width=CARD_SIZE[0], height=CARD_SIZE[1], x=card_at[0], y=card_at[1], resizable=False)
+            window.events.closed += lambda: appupdate.shut_card()
         appupdate.close_window = window.destroy
         window.events.closing += ask_before_closing
         # The log-in window goes with it: pywebview ends only when its LAST

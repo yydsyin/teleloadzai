@@ -180,6 +180,8 @@ def load_settings() -> dict:
         # "manual" only shows the badges in Settings -> Tools.
         "update_mode": stored.get("update_mode") if stored.get("update_mode")
                        in ("ask", "auto", "manual") else "ask",
+        # "Skip this version": the version of Teleloadzai not to offer again.
+        "app_skip": _version(stored.get("app_skip")),
         # yt-dlp's release channel: "stable", or "preview" (nightly builds).
         "ytdlp_channel": "preview" if stored.get("ytdlp_channel") == "preview" else "stable",
         # Take a link the user copied when the window comes to the front
@@ -356,6 +358,11 @@ def _number(value, low: int, high: int) -> int | None:
         return None
 
 
+def _version(value) -> str:
+    """A version number, or ""."""
+    return value if isinstance(value, str) and re.fullmatch(r"\d+(\.\d+){0,5}", value, re.ASCII) else ""
+
+
 def _apply_settings(settings: dict, body: dict) -> None:
     """The settings page's changes, onto `settings` (POST /api/settings)."""
     folder = (body.get("download_folder") or "").strip()
@@ -373,6 +380,8 @@ def _apply_settings(settings: dict, body: dict) -> None:
         settings["record_minutes"] = _number(body["record_minutes"], 0, 24 * 60)
     if body.get("update_mode") in ("ask", "auto", "manual"):
         settings["update_mode"] = body["update_mode"]
+    if "app_skip" in body:
+        settings["app_skip"] = _version(body["app_skip"])
     if body.get("ytdlp_channel") in ("stable", "preview"):
         settings["ytdlp_channel"] = body["ytdlp_channel"]
         # tools.set_preview follows what is SAVED (the route, after the
@@ -1160,7 +1169,7 @@ class Handler(BaseHTTPRequestHandler):
                 # Teleloadzai's own new version (appupdate.py): from memory,
                 # GitHub asked in the background when its 6 hours have passed.
                 appupdate.look_soon()
-                self._json(appupdate.status())
+                self._json(appupdate.status(load_settings()["app_skip"]))
                 return
 
             if path == "/api/console":
@@ -1414,8 +1423,17 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"ok": appupdate.cancel()})
             return
 
-        if path == "/api/app/seen":
-            appupdate.seen()
+        if path == "/api/app/card":
+            try:
+                opened = appupdate.show_card()
+            except Exception as problem:        # no second window here: the page draws it
+                appupdate.make_card, opened = None, False
+                console.add("app", f"{APP_NAME}: {type(problem).__name__}: {cookies.redact(str(problem))}", "err")
+            self._json({"opened": opened})
+            return
+
+        if path == "/api/app/later":
+            appupdate.put_off()
             self._json({"ok": True})
             return
 

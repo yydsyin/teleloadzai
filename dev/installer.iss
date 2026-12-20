@@ -64,6 +64,10 @@ english.WebViewTop={#AppName} shows its window with WebView2, a part of Windows 
 english.WebViewFailed={#AppName} needs Microsoft WebView2 to show its window, and it could not be installed (%1).%n%nGet it from Microsoft: https://developer.microsoft.com/microsoft-edge/webview2/
 english.KeepData=Also delete your settings, your log-ins and your list of downloads?%n%nYes: they are deleted, and a new install starts empty.%nNo: they stay in %1, and a new install finds them.%n%nYour downloaded videos and music are not touched.
 english.OpenApp=Open {#AppName}
+english.UpdateTitle=Updating {#AppName} to {#AppVersion}
+english.UpdateNow=Installing the update
+english.UpdateStep={#AppName} opens again by itself.
+english.UpdateOpening=Opening {#AppName}…
 
 
 [Files]
@@ -84,6 +88,7 @@ Filename: "{app}\{#AppName}.exe"; Description: "{cm:OpenApp}"; Flags: nowait pos
 var
   IsUpdate: Boolean;
   ShortcutBox: TNewCheckBox;     { on the last page; nil = not drawn }
+  OpenedAgain: Boolean;          { the update opened the app itself }
 
 { ---- the sites: the app's own setup window (2026-12-14, the user's model) ----
   After the copy, Teleloadzai.exe --setup shows "Which sites do you use?" in
@@ -146,7 +151,10 @@ end;
   then closes the app. We wait until it is really gone (its mutex), at most
   2 minutes: the AppMutex check that comes next would end a silent setup at
   once. When we end, the app is opened again -- after a failure too: the old
-  one then says that the update was not finished. }
+  one then says that the update was not finished.
+  It is started /SILENT: the questions are skipped, the progress is shown, in
+  a small window (the user, 2026-12-16: the app went away and nothing was on
+  the screen for 9 seconds). A /VERYSILENT one shows nothing, as before. }
 
 function RelaunchApp: String;
 begin
@@ -165,11 +173,121 @@ begin
   Log('The app was waited for: ' + IntToStr(Tries * 250) + ' ms');
 end;
 
+var
+  UpdateLine: TNewStaticText;    { the sentence under the title }
+
+function CentredText(const Words: String; Top, Size: Integer): TNewStaticText;
+begin
+  Result := TNewStaticText.Create(WizardForm);
+  Result.Parent := WizardForm;
+  Result.Font.Color := WizardForm.Font.Color;
+  Result.Font.Size := Size;
+  Result.Caption := Words;
+  Result.Left := (WizardForm.ClientWidth - Result.Width) div 2;
+  Result.Top := Top;
+end;
+
+{ The next number of "12,34,56"; -1 when there is none. }
+function NextNumber(var S: String): Integer;
+var
+  P: Integer;
+begin
+  P := Pos(',', S + ',');
+  Result := StrToIntDef(Copy(S, 1, P - 1), -1);
+  S := Copy(S, P + 1, Length(S));
+end;
+
+{ The update's small window, drawn as the app's card and in its place
+  (/CARD=left,top,width,height from appupdate.py; the user's model A, 2026-12-20): the logo, a title, the wizard's own bar, one sentence. }
+procedure InitializeWizard;
+var
+  Title: TNewStaticText;
+  Place: String;
+  X, Y, W, H, Top: Integer;
+  Light: Cardinal;
+begin
+  if RelaunchApp = '' then exit;
+  { Never just the app's name: OpenAgain looks for a window called that. }
+  WizardForm.Caption := CustomMessage('UpdateTitle');
+  { The card's two colours (index.html, --card and --ink), light or dark as
+    Windows' apps are. }
+  if RegQueryDWordValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', 'AppsUseLightTheme', Light)
+     and (Light = 0) then begin
+    WizardForm.Color := $1F2325;
+    WizardForm.Font.Color := $DDE8ED;
+  end else begin
+    WizardForm.Color := $F9FDFF;
+    WizardForm.Font.Color := $1E2224;
+  end;
+  WizardForm.OuterNotebook.Visible := False;
+  WizardForm.Bevel.Visible := False;
+  WizardForm.BackButton.Visible := False;
+  WizardForm.NextButton.Visible := False;
+  { /NOCANCEL: it would do nothing. Setup shows it again on its next page,
+    so it goes out of the window. }
+  WizardForm.CancelButton.Anchors := [akLeft, akTop];
+  WizardForm.CancelButton.Top := ScaleY(2000);
+  Place := ExpandConstant('{param:CARD|}');
+  X := NextNumber(Place); Y := NextNumber(Place); W := NextNumber(Place); H := NextNumber(Place);
+  if (W > 200) and (W < 3000) and (H > 200) and (H < 3000) then begin
+    WizardForm.Position := poDesigned;
+    WizardForm.SetBounds(X, Y, W, H);
+  end else begin
+    WizardForm.ClientWidth := ScaleX(384);
+    WizardForm.ClientHeight := ScaleY(281);
+    WizardForm.Position := poScreenCenter;
+  end;
+  Top := (WizardForm.ClientHeight - ScaleY(132)) div 2;
+  WizardForm.WizardSmallBitmapImage.Parent := WizardForm;
+  WizardForm.WizardSmallBitmapImage.Align := alNone;
+  WizardForm.WizardSmallBitmapImage.SetBounds((WizardForm.ClientWidth - ScaleX(48)) div 2, Top, ScaleX(44), ScaleX(44));
+  WizardForm.WizardSmallBitmapImage.Stretch := True;
+  Title := CentredText(CustomMessage('UpdateNow'), Top + ScaleY(56), 12);
+  Title.Font.Style := [fsBold];
+  Title.Left := (WizardForm.ClientWidth - Title.Width) div 2;
+  WizardForm.ProgressGauge.Parent := WizardForm;
+  WizardForm.ProgressGauge.SetBounds(ScaleX(28), Top + ScaleY(92), WizardForm.ClientWidth - ScaleX(56), ScaleY(6));
+  UpdateLine := CentredText(CustomMessage('UpdateStep'), Top + ScaleY(110), 10);
+end;
+
+{ Opens the app and stays until its window is there, 30 seconds at most: the
+  first start of a new program can be slow (an antivirus reads it). }
+procedure OpenAgain;
+var
+  Pump: TOutputMarqueeProgressWizardPage;
+  Code, Tries: Integer;
+begin
+  UpdateLine.Caption := CustomMessage('UpdateOpening');
+  UpdateLine.Left := (WizardForm.ClientWidth - UpdateLine.Width) div 2;
+  { Full, at once: Windows slides a bar forward slowly, but not backward. It
+    stood at half during "Opening" (seen 2026-12-20). }
+  WizardForm.ProgressGauge.Position := WizardForm.ProgressGauge.Max;
+  WizardForm.ProgressGauge.Position := WizardForm.ProgressGauge.Max - 1;
+  WizardForm.ProgressGauge.Position := WizardForm.ProgressGauge.Max;
+  WizardForm.Refresh;
+  if not Exec(RelaunchApp, '', ExtractFileDir(RelaunchApp), SW_SHOWNORMAL, ewNoWait, Code) then begin
+    Log('The app could not be opened again: ' + SysErrorMessage(Code));
+    exit;
+  end;
+  OpenedAgain := True;
+  { Never shown: its Animate answers Windows, or the window would be called
+    "Not responding" during a slow start. }
+  Pump := CreateOutputMarqueeProgressPage('', '');
+  Tries := 0;
+  while (Tries < 600) and not (CheckForMutexes('{#SetupSetting("AppMutex")}')
+        and (FindWindowByWindowName('{#AppName}') <> 0)) do begin
+    Pump.Animate;
+    Sleep(50);
+    Tries := Tries + 1;
+  end;
+  Log('The app is opened again, its window waited for: ' + IntToStr(Tries * 50) + ' ms');
+end;
+
 procedure DeinitializeSetup;
 var
   Code: Integer;
 begin
-  if RelaunchApp = '' then exit;
+  if (RelaunchApp = '') or OpenedAgain then exit;
   if CheckForMutexes('{#SetupSetting("AppMutex")}') then
     Log('The app is still open: not opened again')
   else if not Exec(RelaunchApp, '', ExtractFileDir(RelaunchApp), SW_SHOWNORMAL, ewNoWait, Code) then
@@ -336,7 +454,10 @@ begin
   if CurStep <> ssPostInstall then exit;
   if not HasWebView or (ExpandConstant('{param:FORCEWEBVIEW|0}') = '1') then
     InstallWebView;
-  if IsUpdate then exit;
+  if IsUpdate then begin
+    if RelaunchApp <> '' then OpenAgain;
+    exit;
+  end;
   if not WizardSilent then begin
     Log('Opening the setup window');
     if not Exec(ExpandConstant('{app}\{#AppName}.exe'), '--setup', ExpandConstant('{app}'),
