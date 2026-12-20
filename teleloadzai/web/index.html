@@ -1676,6 +1676,16 @@
             </select>
           </span>
         </div>
+        <!-- The app's own update (the user, 2026-12-20): until then the
+             programs' "Manual" also kept its window away, said nowhere. -->
+        <label class="set-row" style="cursor:pointer">
+          <span class="opt-icon icon-refresh" aria-hidden="true"></span>
+          <span class="set-main">
+            <span class="set-name" data-t>Tell me when a new {app} is ready</span>
+            <span class="set-sub" data-t>When you open {app}. Off: only the About page tells you.</span>
+          </span>
+          <span class="set-control"><input type="checkbox" class="toggle" id="app-tell"></span>
+        </label>
       </div>
     </section>
 
@@ -1965,8 +1975,9 @@
         <button type="button" class="ghost" id="about-copy"><span class="copy-icon" aria-hidden="true"></span><span data-t>Copy version</span></button>
       </div>
       <p class="set-sub about-line">github.com/__APP_REPO__</p>
-      <p class="about-line about-new hidden" id="about-new"><span id="about-new-text"></span>
-        <button type="button" class="tiny" id="about-new-go"></button></p>
+      <p class="about-line about-new hidden" id="about-new"><span id="about-new-text" aria-live="polite"></span>
+        <button type="button" class="tiny" id="about-new-go"></button>
+        <button type="button" class="ghost tiny" id="about-check" data-t>Check now</button></p>
     </div>
     <div class="set-group about-card">
       <h3 class="set-name about-title" data-t>The programs {app} runs</h3>
@@ -5293,7 +5304,6 @@ function paintUpdateSub() {
 
 $("update-mode").addEventListener("change", async () => {
   updateMode = $("update-mode").value;
-  renderAppNews();              // "Manual": the card goes, About keeps it
   paintUpdateSub();
   await api("/api/settings", { update_mode: updateMode });
   notify(tr("Saved: updates · {choice}.", { choice: $("update-mode").selectedOptions[0].text }));
@@ -5314,9 +5324,12 @@ $("tools-update-all").addEventListener("click", updateAll);
 $("update-bar-later").addEventListener("click", () => { updateBarLater = true; renderUpdateBar(); });
 
 // ---- a new version of Teleloadzai itself (2026-12-16, appupdate.py) --------
-// Said in a card (not in "Manual" mode) and on About, always; installed only
-// on a press. Teleloadzai closes, the setup runs, Teleloadzai opens again.
+// Said in a card when Teleloadzai opens (a switch in Settings turns that
+// off) and on About, always; installed only on a press. Teleloadzai closes,
+// the setup runs, Teleloadzai opens again.
 let appNews = null;
+let appTell = true;              // Settings: "Tell me when a new … is ready", as it was at the opening
+let appChecking = false;         // "Check now" pressed, GitHub's answer awaited
 // This page is the card's own window (`?card=update`): nothing but the card.
 const CARD_WINDOW = new URLSearchParams(location.search).get("card") === "update";
 let appTimer = 0;
@@ -5333,7 +5346,8 @@ async function loadAppNews() {
   const busy = appNews && ["downloading", "waiting", "closing"].includes(appNews.state);
   // Closing: the server goes too, and a lost answer then is no news.
   clearTimeout(appTimer);
-  appTimer = setTimeout(loadAppNews, busy ? 600 : CARD_WINDOW || wanted ? 2000 : 10 * 60 * 1000);
+  // The look of the opening: its answer is waited for, so the card comes now.
+  appTimer = setTimeout(loadAppNews, busy ? 600 : appNews && appNews.looking ? 1000 : CARD_WINDOW || wanted ? 2000 : 10 * 60 * 1000);
 }
 
 /** What the card says: a title and one or two short sentences. */
@@ -5346,6 +5360,20 @@ function appWords(news) {
   if (news.result && news.result.ok === true) return [tr("Update finished"), tr("You now have {app} {version}.", { version: news.result.version })];
   if (news.result && news.result.ok === false) return [tr("The update was not finished"), tr("You still have {app} {here}.", { here })];
   return news.newer ? [tr("{app} {version} is here", { version: news.latest }), tr("You have {here}. The update closes {app} and opens it again.", { here })] : null;
+}
+
+/** About, with nothing new to say: the last check, or the one running. */
+function appCheckWords(news) {
+  if (appChecking) return tr("Asking GitHub…");
+  if (news.looking) return tr("Looking for a new version…");
+  if (news.failed) return news.why ? tr("The last check did not work: {why}.", { why: noDot(news.why) }) : tr("The last check did not work.");
+  const at = new Date(news.checked_at);
+  // Its answer could not be kept (tools.json held by another program): the
+  // newest version is not known, and "Invalid Date" was shown (tier A, 2026-12-20).
+  if (isNaN(at)) return tr("Not checked yet.");
+  return at.toDateString() === new Date().toDateString()
+    ? tr("You have the newest version. Checked today at {time}.", { time: at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) })
+    : tr("You have the newest version. Checked on {date}.", { date: dateText(at, { day: "numeric", month: "long" }) });
 }
 
 function renderAppNews() {
@@ -5365,7 +5393,7 @@ function renderAppNews() {
   const measure = size && news.total_bytes ? `${share}% · ${size}` : size;
   // An offer waits for the welcome card and the tour: one thing at a time.
   const greeting = !$("welcome").classList.contains("hidden") || document.body.classList.contains("touring");
-  const wanted = Boolean(words && !news.later && (said || !(news.skipped || greeting || updateMode === "manual")));
+  const wanted = Boolean(words && !news.later && (said || (news.offer && appTell && !news.skipped && !greeting)));
   $("app-card").classList.toggle("hidden", CARD_WINDOW ? !words : !wanted || news.window);
   $("app-card-logo").classList.toggle("hidden", done);
   $("app-card-tick").classList.toggle("hidden", !done);
@@ -5382,10 +5410,15 @@ function renderAppNews() {
   $("app-card-skip").classList.toggle("hidden", !offered);
   $("app-card-later").classList.toggle("hidden", closing);
   $("app-card-later").textContent = running ? tr("Cancel") : offered ? tr("Later") : tr("Close");
-  // About: whatever the mode, and after "Later" or "Skip this version" too.
-  $("about-new").classList.toggle("hidden", !words);
-  $("about-new-text").textContent = !words ? "" : [`${title}.`, measure || line, offered && news.skipped ? tr("You skipped this version.") : ""]
-    .filter(Boolean).join(" ");
+  // About: always, whatever the switch, and after "Later" or "Skip this version" too.
+  $("about-new").classList.toggle("hidden", !words && !news.looks);
+  const about = words ? [`${title}.`, measure || line, offered && news.skipped ? tr("You skipped this version.") : ""].filter(Boolean).join(" ")
+    : news.looks ? appCheckWords(news) : "";
+  // Read aloud when it changes, but not at every percent.
+  $("about-new-text").setAttribute("aria-live", running ? "off" : "polite");
+  if ($("about-new-text").textContent !== about) $("about-new-text").textContent = about;
+  $("about-check").classList.toggle("hidden", Boolean(words) || !news.looks || Boolean(news.looking));
+  $("about-check").setAttribute("aria-disabled", String(appChecking));
   // Cancel too: with the card closed, nothing else stops the update.
   $("about-new-go").classList.toggle("hidden", !go && !running);
   $("about-new-go").textContent = running ? tr("Cancel") : goWords;
@@ -5406,6 +5439,18 @@ $("app-card-go").addEventListener("click", async () => {
   if ($("app-card-go").classList.contains("hidden")) $("app-card-later").focus();      // the pressed button is gone
 });
 $("about-new-go").addEventListener("click", () => (appUpdating() ? cancelAppUpdate() : updateApp()));
+$("about-check").addEventListener("click", async () => {
+  if (appChecking) return;
+  appChecking = true;
+  renderAppNews();
+  try {
+    const data = await api("/api/app/check", {});
+    if (data && "here" in data) appNews = data;
+  } catch { /* said by api() */ }
+  appChecking = false;
+  renderAppNews();
+  if ($("about-check").classList.contains("hidden")) $("about-new-go").focus();      // the pressed button is gone
+});
 $("app-card-news").addEventListener("click", () => window.open(appNews.page, "_blank", "noopener,noreferrer"));
 const appUpdating = () => ["downloading", "waiting"].includes(appNews.state);
 async function cancelAppUpdate() {
@@ -5575,6 +5620,7 @@ function endTour() {
   $("url").value = tourLink;
   setReadLabel();
   showView("main");
+  loadAppNews();                // a new version waited behind the tour
 }
 $("tour-next").addEventListener("click", () => tourGo(tourAt + 1));
 $("tour-back").addEventListener("click", () => tourGo(tourAt - 1));
@@ -7256,6 +7302,14 @@ $("record-minutes").addEventListener("change", async () => {
     : tr("Saved: live recordings stop after {time}.", { time: $("record-minutes").selectedOptions[0].text }));
 });
 
+$("app-tell").addEventListener("change", async () => {
+  const on = $("app-tell").checked;
+  await api("/api/settings", { app_tell: on });
+  if (!on) appTell = false;     // on: from the next opening, as the row says
+  notify(on ? tr("Saved: {app} tells you about a new version when it opens.")
+            : tr("Saved: only the About page tells you about a new version."));
+});
+
 $("notify-done").addEventListener("change", async () => {
   const on = $("notify-done").checked;
   await api("/api/settings", { notify_done: on });
@@ -8027,6 +8081,8 @@ function showSettings(settings, start = true) {
   autoRead = settings.auto_read === true;
   $("auto-read").checked = autoRead;
   $("notify-done").checked = settings.notify_done !== false;
+  $("app-tell").checked = settings.app_tell !== false;
+  if (start) appTell = settings.app_tell !== false;
   // The cards' own choices only at start: put back later, an open card
   // drawn "Choose for each" would download "Same for all".
   if (start) {
@@ -8355,7 +8411,6 @@ $("setup-done").addEventListener("click", setupFinish);
   // shows its "!" at the next ask, even in an app left open for days.
   if (!setupAlone) {
     loadAppNews();
-    setTimeout(loadAppNews, 20 * 1000);     // GitHub's answer to the look the first ask started
   }
   loadSignNews();
   setTimeout(loadSignNews, 30 * 1000);      // a fetch started by the first ask

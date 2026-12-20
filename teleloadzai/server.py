@@ -183,6 +183,9 @@ def load_settings() -> dict:
                        in ("ask", "auto", "manual") else "ask",
         # "Skip this version": the version of Teleloadzai not to offer again.
         "app_skip": _version(stored.get("app_skip")),
+        # A new version of Teleloadzai said in its own window when the app
+        # opens; off, About alone says it (the user, 2026-12-20).
+        "app_tell": bool(stored.get("app_tell", True)),
         # yt-dlp's release channel: "stable", or "preview" (nightly builds).
         "ytdlp_channel": "preview" if stored.get("ytdlp_channel") == "preview" else "stable",
         # Take a link the user copied when the window comes to the front
@@ -383,6 +386,8 @@ def _apply_settings(settings: dict, body: dict) -> None:
         settings["update_mode"] = body["update_mode"]
     if "app_skip" in body:
         settings["app_skip"] = _version(body["app_skip"])
+    if "app_tell" in body:           # False is a real value, not "missing"
+        settings["app_tell"] = bool(body["app_tell"])
     if body.get("ytdlp_channel") in ("stable", "preview"):
         settings["ytdlp_channel"] = body["ytdlp_channel"]
         # tools.set_preview follows what is SAVED (the route, after the
@@ -1454,6 +1459,11 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/app/update":
             self._json(appupdate.start(app_busy))
+            return
+
+        if path == "/api/app/check":
+            appupdate.check()
+            self._json(appupdate.status(load_settings()["app_skip"]))
             return
 
         if path == "/api/app/cancel":

@@ -5,7 +5,9 @@ user of the first release would not have heard of the second.
 
 GitHub is asked for the newest release of APP_REPO with the programs' rhythm
 (every 6 hours, in the background). A newer one is said in a small window of
-its own (the card, the user 2026-12-20) and on About; nothing is ever installed without the user's press on Update:
+its own (the card, the user 2026-12-20) when Teleloadzai opens, unless the
+user switched that off in Settings, and always on About; nothing is ever
+installed without the user's press on Update:
 
 1. the setup is downloaded and its sha256 compared with the one GitHub gives
    for that file -- no fingerprint, no install: the page is opened instead;
@@ -67,6 +69,12 @@ _card = None                                # the card's window, while it is ope
 _card_opening = _shut = False
 _later = False                              # the card was closed: not shown again by itself
 _result: dict = {}                          # what the last update did, until the page has shown it
+# The newest version known once the look made at the opening has ended; None
+# until then. The card offers only that one (the user, 2026-12-20: it comes
+# "after opening the application"): a version found hours later waits on About
+# for the next opening, never over the user's work.
+_at_opening: str | None = None
+_why = ""                                   # why the last look failed, in words
 
 
 def kind() -> str:
@@ -139,6 +147,27 @@ def _age_hours(stamp) -> float:
         return 1e9
 
 
+def _opening_seen() -> None:
+    global _at_opening
+    if _at_opening is None:
+        _at_opening = str(_known().get("version") or "")
+
+
+def check() -> None:
+    """Check now, on About: GitHub asked at once. Why it failed is kept for
+    the page (status)."""
+    global _why
+    if not _looking.acquire(timeout=30):
+        return                                  # another look is still asking: its answer is the one
+    try:
+        _ask()
+    except tools.InstallError as problem:
+        _why = cookies.redact(str(problem))
+    finally:
+        _opening_seen()
+        _looking.release()
+
+
 def look_soon() -> None:
     """Asks GitHub in the background when 6 hours have passed (an hour after a
     failure), one look at a time. A failed look is said in the Console."""
@@ -146,21 +175,28 @@ def look_soon() -> None:
         return
     known = _known()
     if 0 <= _age_hours(known.get("checked_at")) < tools.CACHE_HOURS or 0 <= _age_hours(known.get("failed_at")) < 1:
+        if _looking.acquire(blocking=False):    # a look under way ends first
+            _opening_seen()
+            _looking.release()
         return
     if not _looking.acquire(blocking=False):
         return
 
     def work() -> None:
+        global _why
         try:
             _ask()
         except Exception as problem:
+            _why = cookies.redact(str(problem))
             console.add("app", f"{APP_NAME}: " + tr("its own new version could not be checked: {why}",
-                                                    why=cookies.redact(str(problem))), "err")
+                                                    why=_why), "err")
         finally:
+            _opening_seen()
             _looking.release()
     try:
         threading.Thread(target=work, daemon=True).start()
     except RuntimeError:
+        _opening_seen()
         _looking.release()
 
 
@@ -174,6 +210,12 @@ def status(skipped: str = "") -> dict:
         now, result, card, later = dict(_now), dict(_result), _card is not None, _later
     return {"here": APP_VERSION, "latest": version, "newer": newer, "page": PAGE,
             "skipped": bool(newer and skipped and not tools._is_newer(version, skipped)),
+            # Known when Teleloadzai opened: the card may say it.
+            "offer": bool(newer and version == _at_opening),
+            # For About: where the checks are. A copy run from the source never looks.
+            "looks": how != "source", "looking": how != "source" and _at_opening is None,
+            "checked_at": str(known.get("checked_at") or ""),
+            "failed": bool(known.get("failed_at")), "why": _why,
             # The zip, or a release with no setup or no fingerprint: the page.
             "can_install": bool(newer and how == "installed" and known.get("url") and known.get("sha256")),
             "window": make_card is not None, "card": card, "later": later,
