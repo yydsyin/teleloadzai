@@ -314,6 +314,7 @@
   .set-row-plain { min-height: 0; }
   .set-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   .set-name { font-weight: 600; }
+  .set-row[data-tip] .tip-icon { width: 16px; height: 16px; margin-left: 7px; vertical-align: -3px; }
   .set-sub { font-size: 13px; color: var(--soft); line-height: 1.5; }
   .set-control { display: flex; align-items: center; gap: 8px; flex: none; }
   /* One above the other in the Updates card: 233 and 195 px wide, their
@@ -937,6 +938,7 @@
   .icon-globe { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E"); }
   .icon-folder { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E"); }
   .icon-file { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M9 14l3 3 3-3M12 11v6'/%3E%3C/svg%3E"); }
+  .icon-list-x { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 12h8M4 18h8M16 13l5 5M21 13l-5 5'/%3E%3C/svg%3E"); }
   .icon-stack { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 3 8l9 5 9-5zM3 13l9 5 9-5'/%3E%3C/svg%3E"); }
   .icon-live { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Cpath d='M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5'/%3E%3C/svg%3E"); }
   .icon-refresh { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 0 0-14.9-3M4 5v3h3M4 13a8 8 0 0 0 14.9 3M20 19v-3h-3'/%3E%3C/svg%3E"); }
@@ -1606,6 +1608,10 @@
       <!-- A damaged settings file: said here too, where it matters -- the
            bottom message was replaced by the next one within seconds. -->
       <p class="hint warn-text hidden" id="settings-problem" style="margin:0 0 12px"></p>
+      <!-- A title says what the setting does, in one style (no "I", no "me");
+           what it cannot say floats beside it on hover or Tab, the ⓘ says
+           there is something (the user, 2026-12-22). A title that says it
+           all has no description. -->
       <div class="set-group">
         <div class="set-row set-row-wide">
           <span class="opt-icon icon-folder" aria-hidden="true"></span>
@@ -1624,32 +1630,26 @@
         </label>
         <!-- The user, 2026-10-26: a pasted link was read before it could be
              changed. Off by default: it waits in the box for Read or Enter. -->
-        <label class="set-row" style="cursor:pointer">
+        <label class="set-row" style="cursor:pointer" data-t-attr="data-tip"
+               data-tip="Shows the video and its choices as soon as you paste a link. Off: press Continue first.">
           <span class="opt-icon icon-play" aria-hidden="true"></span>
-          <span class="set-main">
-            <span class="set-name" data-t>Read a link as soon as it is pasted</span>
-            <span class="set-sub" data-t>Off: the link waits until you press Continue.</span>
-          </span>
+          <span class="set-main"><span><span class="set-name" data-t>Read pasted links automatically</span><span class="tip-icon icon-info" aria-hidden="true"></span></span></span>
           <span class="set-control"><input type="checkbox" class="toggle" id="auto-read"></span>
         </label>
         <!-- Phase 2 item 3 (2026-10-24): the clipboard can hold a password,
              so the line says what is taken and what is not (decision 35). -->
-        <label class="set-row" style="cursor:pointer">
+        <label class="set-row" style="cursor:pointer" data-t-attr="data-tip"
+               data-tip="On the Download page, the empty box takes the link you copied. Only links are taken.">
           <span class="opt-icon icon-clipboard" aria-hidden="true"></span>
-          <span class="set-main">
-            <span class="set-name" data-t>Use a link I copied</span>
-            <span class="set-sub" data-t>When you come back to {app}. Only links are taken.</span>
-          </span>
+          <span class="set-main"><span><span class="set-name" data-t>Paste copied links automatically</span><span class="tip-icon icon-info" aria-hidden="true"></span></span></span>
           <span class="set-control"><input type="checkbox" class="toggle" id="use-clipboard"></span>
         </label>
         <!-- Phase 2 item 6 (2026-10-24): a Windows message, only when the
              window is not in front. -->
-        <label class="set-row" style="cursor:pointer">
+        <label class="set-row" style="cursor:pointer" data-t-attr="data-tip"
+               data-tip="Only while you are in another window.">
           <span class="opt-icon icon-bell" aria-hidden="true"></span>
-          <span class="set-main">
-            <span class="set-name" data-t>Tell me when a download ends</span>
-            <span class="set-sub" data-t>Only while you are in another window.</span>
-          </span>
+          <span class="set-main"><span><span class="set-name" data-t>Show a message when a download ends</span><span class="tip-icon icon-info" aria-hidden="true"></span></span></span>
           <span class="set-control"><input type="checkbox" class="toggle" id="notify-done"></span>
         </label>
         <div class="set-row">
@@ -1662,9 +1662,9 @@
             </select>
           </span>
         </div>
-        <div class="set-row">
+        <div class="set-row" data-t-attr="data-tip" data-tip="What is already recorded is kept.">
           <span class="opt-icon icon-live" aria-hidden="true"></span>
-          <label class="set-main set-name" for="record-minutes" data-t>Stop a live recording after</label>
+          <span class="set-main"><span><label class="set-name" for="record-minutes" data-t>Stop live recordings after</label><span class="tip-icon icon-info" aria-hidden="true"></span></span></span>
           <span class="set-control">
             <select id="record-minutes">
               <option value="15" data-t>15 minutes</option>
@@ -1676,28 +1676,23 @@
             </select>
           </span>
         </div>
-        <div class="set-row">
-          <span class="opt-icon icon-stack" aria-hidden="true"></span>
-          <span class="set-main">
-            <label class="set-name" for="list-on-close" data-t>Downloads list, when I close {app}</label>
-            <span class="set-sub" data-t>Only the list changes. Your files are never deleted.</span>
-          </span>
+        <div class="set-row" data-t-attr="data-tip" data-tip="Only the list changes. Your files are never deleted.">
+          <span class="opt-icon icon-list-x" aria-hidden="true"></span>
+          <span class="set-main"><span><label class="set-name" for="list-on-close" data-t>Clear the downloads list on exit</label><span class="tip-icon icon-info" aria-hidden="true"></span></span></span>
           <span class="set-control">
             <select id="list-on-close">
-              <option value="keep" data-t>Keep it all</option>
-              <option value="finished" data-t>Remove the finished ones</option>
-              <option value="ended" data-t>Remove the finished and failed ones</option>
+              <option value="keep" data-t>Never</option>
+              <option value="finished" data-t>Finished</option>
+              <option value="ended" data-t>Finished and failed</option>
             </select>
           </span>
         </div>
         <!-- The app's own update (the user, 2026-12-20): until then the
              programs' "Manual" also kept its window away, said nowhere. -->
-        <label class="set-row" style="cursor:pointer">
+        <label class="set-row" style="cursor:pointer" data-t-attr="data-tip"
+               data-tip="When you open {app}. Off: only the About page tells you.">
           <span class="opt-icon icon-refresh" aria-hidden="true"></span>
-          <span class="set-main">
-            <span class="set-name" data-t>Tell me when a new {app} is ready</span>
-            <span class="set-sub" data-t>When you open {app}. Off: only the About page tells you.</span>
-          </span>
+          <span class="set-main"><span><span class="set-name" data-t>Show a message when {app} has an update</span><span class="tip-icon icon-info" aria-hidden="true"></span></span></span>
           <span class="set-control"><input type="checkbox" class="toggle" id="app-tell"></span>
         </label>
       </div>
@@ -2904,6 +2899,22 @@ tipBox.setAttribute("role", "tooltip");
 tipBox.className = "hidden";
 document.body.appendChild(tipBox);
 let tipFor = null;
+let tipTold = null;             // the element a screen reader reads it with
+
+/** A setting's row: the box stands beside the title, in the row's empty
+ *  middle -- under the row it hid the next setting's title. False: no room. */
+function tipBeside(row) {
+  const title = row.querySelector(".tip-icon").getBoundingClientRect();
+  const room = row.querySelector(".set-control").getBoundingClientRect().left - title.right - 24;
+  if (room < 170) return false;
+  const wide = Math.min(430, Math.floor(room)), left = Math.round(title.right + 10);
+  tipBox.style.maxWidth = `${wide}px`;
+  const at = row.getBoundingClientRect(), box = tipBox.getBoundingClientRect();
+  const top = Math.round(at.top + (at.height - box.height) / 2);
+  tipBox.style.left = `${left}px`;
+  tipBox.style.top = `${top}px`;
+  return true;
+}
 
 function showTip(el) {
   if (!el.dataset.tip) { hideTip(); return; }
@@ -2911,8 +2922,15 @@ function showTip(el) {
   tipFor = el;
   tipBox.textContent = el.dataset.tip;
   tipBox.classList.remove("hidden");
-  el.setAttribute("aria-describedby", "tip");
-  const at = el.getBoundingClientRect(), box = tipBox.getBoundingClientRect();
+  const row = el.classList.contains("set-row");
+  tipTold = (row && el.querySelector(".set-control > *")) || el;
+  tipTold.setAttribute("aria-describedby", "tip");
+  // From the left edge: measured where the last box stood, a long sentence
+  // near the right edge came out narrow.
+  tipBox.style.maxWidth = "";
+  tipBox.style.left = tipBox.style.top = "0";
+  if (row && tipBeside(el)) return;
+  const at = (row ? el.querySelector(".tip-icon") : el).getBoundingClientRect(), box = tipBox.getBoundingClientRect();
   const left = Math.min(Math.max(8, at.left + at.width / 2 - box.width / 2), innerWidth - box.width - 8);
   const top = at.bottom + 6 + box.height > innerHeight - 8 ? at.top - box.height - 6 : at.bottom + 6;
   tipBox.style.left = `${Math.round(left)}px`;
@@ -2920,8 +2938,8 @@ function showTip(el) {
 }
 
 function hideTip() {
-  if (tipFor && tipFor.getAttribute("aria-describedby") === "tip") tipFor.removeAttribute("aria-describedby");
-  tipFor = null;
+  if (tipTold && tipTold.getAttribute("aria-describedby") === "tip") tipTold.removeAttribute("aria-describedby");
+  tipFor = tipTold = null;
   tipBox.classList.add("hidden");
 }
 
@@ -5359,7 +5377,7 @@ $("update-bar-later").addEventListener("click", () => { updateBarLater = true; r
 // off) and on About, always; installed only on a press. Teleloadzai closes,
 // the setup runs, Teleloadzai opens again.
 let appNews = null;
-let appTell = true;              // Settings: "Tell me when a new … is ready", as it was at the opening
+let appTell = true;              // Settings: "Show a message when … has an update", as it was at the opening
 let appChecking = false;         // "Check now" pressed, GitHub's answer awaited
 // This page is the card's own window (`?card=update`): nothing but the card.
 const CARD_WINDOW = new URLSearchParams(location.search).get("card") === "update";

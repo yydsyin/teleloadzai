@@ -1180,7 +1180,7 @@ class Queue:
             self.save()
 
         def on_live() -> None:
-            """yt-dlp is recording a live stream. The "Stop a live recording
+            """yt-dlp is recording a live stream. The "Stop live recordings
             after" setting reached streamlink only, while Settings promised
             it for every live (round 7, 2026-10-18: a 1-minute limit, still
             recording after 80 s). Here it ends the recording itself, and

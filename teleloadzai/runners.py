@@ -259,7 +259,7 @@ def _n_m3u8dl_re(exe: Path, r: Request) -> list[str]:
     # `--live-real-time-merge` builds one `<name>.ts` as it records;
     # `--live-keep-segments false` drops the pieces (with them, every piece
     # would have been moved into the user's folder); `--live-record-limit`
-    # is the "Stop a live recording after" setting (110 s asked, 110.0 s
+    # is the "Stop live recordings after" setting (110 s asked, 110.0 s
     # recorded). It counts the stream's time from its first fetch, which
     # already holds the last minute or so. And no update check against
     # GitHub on every run.
