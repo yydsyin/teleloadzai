@@ -1676,14 +1676,16 @@
             </select>
           </span>
         </div>
-        <div class="set-row" data-t-attr="data-tip" data-tip="Only the list changes. Your files are never deleted.">
+        <div class="set-row" data-t-attr="data-tip" data-tip="Failed downloads stay. Your files are never deleted.">
           <span class="opt-icon icon-list-x" aria-hidden="true"></span>
-          <span class="set-main"><span><label class="set-name" for="list-on-close" data-t>Clear the downloads list on exit</label><span class="tip-icon icon-info" aria-hidden="true"></span></span></span>
+          <span class="set-main"><span><label class="set-name" for="list-clear" data-t>Clear the downloads list</label><span class="tip-icon icon-info" aria-hidden="true"></span></span></span>
           <span class="set-control">
-            <select id="list-on-close">
-              <option value="keep" data-t>Never</option>
-              <option value="finished" data-t>Finished</option>
-              <option value="ended" data-t>Finished and failed</option>
+            <select id="list-clear">
+              <option value="never" data-t>Never</option>
+              <option value="close" data-t>When {app} closes</option>
+              <option value="1" data-t>After 1 day</option>
+              <option value="7" data-t>After 7 days</option>
+              <option value="30" data-t>After 30 days</option>
             </select>
           </span>
         </div>
@@ -7368,12 +7370,13 @@ $("record-minutes").addEventListener("change", async () => {
     : tr("Saved: live recordings stop after {time}.", { time: $("record-minutes").selectedOptions[0].text }));
 });
 
-$("list-on-close").addEventListener("change", async () => {
-  await api("/api/settings", { list_on_close: $("list-on-close").value });
-  const now = $("list-on-close").value;
-  notify(now === "keep" ? tr("Saved: the list stays when you close {app}.")
-    : now === "finished" ? tr("Saved: finished downloads leave the list when you close {app}.")
-    : tr("Saved: finished and failed downloads leave the list when you close {app}."));
+$("list-clear").addEventListener("change", async () => {
+  const now = $("list-clear").value;
+  await api("/api/settings", { list_clear: now });
+  notify(now === "never" ? tr("Saved: downloads stay in the list.")
+    : now === "close" ? tr("Saved: finished downloads leave the list when you close {app}.")
+    : tr_n(Number(now), "Saved: finished downloads leave the list after {n} day.",
+           "Saved: finished downloads leave the list after {n} days."));
 });
 
 $("app-tell").addEventListener("change", async () => {
@@ -8144,7 +8147,7 @@ function showSettings(settings, start = true) {
   showFolderEnd();
   $("parallel").value = String(settings.max_parallel || 2);
   $("record-minutes").value = String(settings.record_minutes ?? 60);
-  $("list-on-close").value = settings.list_on_close || "keep";
+  $("list-clear").value = settings.list_clear || "close";
   updateMode = ["ask", "auto", "manual"].includes(settings.update_mode) ? settings.update_mode : "ask";
   $("update-mode").value = updateMode;
   paintUpdateSub();
@@ -8490,6 +8493,8 @@ $("setup-done").addEventListener("click", setupFinish);
   loadSignNews();
   setTimeout(loadSignNews, 30 * 1000);      // a fetch started by the first ask
   setInterval(loadSignNews, 10 * 60 * 1000);
+  // Rows that left by their date while nothing runs (Settings, "After 1 day").
+  setInterval(() => { if (!polling) refresh().catch(() => {}); }, 10 * 60 * 1000);
   if (!settings.setup_done) {      // first launch: one line (decision 17)
     $("welcome").classList.remove("hidden");
   }

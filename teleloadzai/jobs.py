@@ -82,7 +82,9 @@ _KEPT = ("id", "url", "mode", "quality", "title", "folder", "target", "tool",
          "skip_kind", "moves_later", "recording_held",
          # A yt-dlp live recording's files while it records: after a crash its
          # .part is kept at the next start, never written over by Continue (round 38).
-         "live_parts")
+         "live_parts",
+         # When it ended, for "Clear the downloads list" by days (2026-12-22).
+         "ended_at", "cut_making")
 # Rows kept; the oldest finished ones go first. Measured 2026-11-01 with the
 # page's own refresh(): each update while downloading took 14-19 ms at 200
 # rows, 40 ms at 500, 84-91 ms at 1,000 (felt as stutter), 177-217 ms at
@@ -298,8 +300,9 @@ def _as_mp3(kept: list[Path], job: "Job") -> tuple[list[Path], str]:
 def _still_owed(job: "Job") -> bool:
     """A row that names a file not in its place yet: a recording another
     program holds, a file the next start moves. Removed by itself, nothing
-    would say where that file is."""
-    return job.recording_held or job.moves_later
+    would say where that file is. The same for a recording cut off while it
+    was being made (tier A, 2026-12-22: gone at the next start)."""
+    return job.recording_held or job.moves_later or job.cut_making
 
 
 def _not_tagged(kept: list[Path], job: "Job") -> str:
@@ -417,6 +420,12 @@ class Job:
     # "Download again" on a split post: the old post's group, whose other
     # rows go only once the new run has the post (kept in jobs.json).
     old_parts: str = field(default="", repr=False)
+    # When the row ended (seconds since 1970; 0: not ended, or not written yet).
+    # Written in one place, `Queue._date_the_ends`, whatever way it ended.
+    ended_at: float = 0.0
+    # Teleloadzai closed while this stopped recording was still being made:
+    # the row says where its file is, so it never leaves by itself.
+    cut_making: bool = False
     # A video failed on a bare "ERROR:" line: the next line is its reason.
     reason_for: dict | None = field(default=None, repr=False)
     error: str = ""
@@ -560,6 +569,8 @@ class Queue:
             loaded = []
             for row in rows:
                 kept = {k: row[k] for k in _KEPT if k in row}
+                if not isinstance(kept.get("ended_at", 0.0), (int, float)):
+                    del kept["ended_at"]        # a damaged date: counted from now
                 job = Job(**kept)
                 # A row saved before these fields (2026-12-10): read once from
                 # its sentence, which was always English then.
@@ -631,6 +642,17 @@ class Queue:
                 self._jobs[job.id] = job
                 self._order.append(job.id)
 
+    def _date_the_ends(self) -> None:
+        """Every ended row has its date, a running one none. A row from before
+        this date existed counts from now; so does a date in the future (the
+        PC's clock was wrong): it would never leave. Lock held."""
+        now = time.time()
+        for job in self._jobs.values():
+            if job.state in ACTIVE_STATES:
+                job.ended_at = 0.0
+            elif not job.ended_at or job.ended_at > now:
+                job.ended_at = now
+
     def save(self) -> None:
         """Write the list, newest HISTORY_LIMIT rows, to a temporary file
         first, then put it in place: a crash mid-write never leaves half a
@@ -642,6 +664,7 @@ class Queue:
         # a finished row came back "interrupted" (hunt of 2026-10-31).
         with self._save_lock:
             with self._lock:
+                self._date_the_ends()
                 # The oldest finished rows go first; a row in progress never
                 # does. Failed and interrupted rows go last -- each is the
                 # only pointer to its unfinished pieces -- and a post's rows go
@@ -675,6 +698,8 @@ class Queue:
                             "{app}: the list keeps {rows} rows: {n} old failed or cut-off downloads left it.",
                             rows=HISTORY_LIMIT), "err")
                 rows = [{k: getattr(self._jobs[i], k) for k in _KEPT} for i in self._order]
+                for row in rows:        # in the file only: here, it may still end well
+                    row["cut_making"] = row["cut_making"] or _making(self._jobs[row["id"]])
             text = json.dumps({"version": 1, "jobs": rows}, ensure_ascii=False, indent=1)
             temp = self._store.with_name(self._store.name + ".tmp")
             try:
@@ -724,13 +749,14 @@ class Queue:
                             # in the folder now. Left red with its promise and a
                             # Retry, it invited a second download (round 18).
                             job.state, job.error, job.moves_later = DONE, "", False
+                            job.ended_at = 0.0      # it ends now, not when it failed
                             job.note = tr("Put in the folder at this start.")
                     continue
                 if str(path) not in job.files:
                     job.files.append(str(path))
                 if job_id in stuck:
                     continue            # a file still held: not done, "Continue" stays
-                job.state, job.interrupted = DONE, False
+                job.state, job.interrupted, job.ended_at = DONE, False, 0.0
                 job.note = tr("Saved from the download cut off last time.")
         self.save()
 
@@ -1064,31 +1090,34 @@ class Queue:
         self.save()
         return True
 
-    def clear_all(self, by_itself: bool = False) -> int:
+    def clear_all(self) -> int:
         """Every ended row -- done, "already there", stopped AND failed: the
         list's "Remove all" (the user, 2026-10-26: three Bilibili failures took
         six clicks to clear). Never a running, waiting or interrupted one. The
-        files stay on the disk: only the rows go. ``by_itself``: the Settings
-        choice at close, never a row that still points at a file to rescue."""
+        files stay on the disk: only the rows go."""
         with self._lock:
             ended = [i for i in self._order if self._jobs[i].state in (DONE, CANCELLED, ERROR)
-                     and not self._jobs[i].interrupted and not _making(self._jobs[i])
-                     and not (by_itself and _still_owed(self._jobs[i]))]
+                     and not self._jobs[i].interrupted and not _making(self._jobs[i])]
             for job_id in ended:
                 del self._jobs[job_id]
                 self._order.remove(job_id)
         self.save()
         return len(ended)
 
-    def clear_finished(self, by_itself: bool = False) -> int:
+    def clear_finished(self, by_itself: bool = False, days: int = 0) -> int:
         """Done, "already there" and stopped rows -- never a failed one: its
         words and its Retry went with the rest in one click, and "finished"
         reads as "succeeded" (loop round 1, 2026-10-23). A failed row has
-        its own Remove. Nor an interrupted one: it is not finished."""
+        its own Remove. Nor an interrupted one: it is not finished.
+        ``by_itself``: the Settings choice, never a row that still points at a
+        file to rescue; ``days``: only the rows that ended that long ago."""
         with self._lock:
+            self._date_the_ends()
+            before = time.time() - days * 86400
             finished = [i for i in self._order if self._jobs[i].state in ("done", "cancelled")
                         and not self._jobs[i].interrupted and not _making(self._jobs[i])
-                        and not (by_itself and _still_owed(self._jobs[i]))]
+                        and not (by_itself and _still_owed(self._jobs[i]))
+                        and (not days or self._jobs[i].ended_at <= before)]
             for job_id in finished:
                 del self._jobs[job_id]
                 self._order.remove(job_id)

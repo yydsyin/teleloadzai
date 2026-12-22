@@ -105,6 +105,9 @@ def _settings_recovered() -> None:
         settings_problem = ""
 
 
+LIST_CLEAR = ("never", "close", "1", "7", "30")     # days, in the last three
+
+
 def load_settings() -> dict:
     # Under the save's lock: on Windows a read during the save's replace is
     # refused (seen on this PC 2026-11-01), and a refused read would give the
@@ -205,11 +208,10 @@ def load_settings() -> dict:
         # A Windows message when a download ends and the window is not in
         # front (Phase 2 item 6). On by default; some people dislike them.
         "notify_done": bool(stored.get("notify_done", True)),
-        # The Downloads list when Teleloadzai closes (the user, 2026-12-22):
-        # "keep" all, or remove the "finished" rows, or the failed ones too
-        # ("ended"). Unfinished downloads always stay; no file is deleted.
-        "list_on_close": stored.get("list_on_close") if stored.get("list_on_close")
-                         in ("finished", "ended") else "keep",
+        # When finished downloads leave the list (the user, 2026-12-22): "close"
+        # (Teleloadzai closes), "never", or that many days after each one
+        # ended. Failed and unfinished ones always stay; no file is deleted.
+        "list_clear": stored.get("list_clear") if stored.get("list_clear") in LIST_CLEAR else "close",
         # The app's language (the roadmap's step 1, 2026-12-09): English
         # only until a second table exists; "pseudo" is the test language,
         # set by hand in settings.json, never offered.
@@ -372,12 +374,14 @@ def _version(value) -> str:
     return value if isinstance(value, str) and re.fullmatch(r"\d+(\.\d+){0,5}", value, re.ASCII) else ""
 
 
-def tidy_list() -> int:
-    """The Settings choice for the Downloads list when Teleloadzai closes:
-    the rows it removes. Unfinished downloads always stay."""
-    choice = load_settings()["list_on_close"]
-    return (QUEUE.clear_finished(by_itself=True) if choice == "finished"
-            else QUEUE.clear_all(by_itself=True) if choice == "ended" else 0)
+def tidy_list(between_runs: bool) -> int:
+    """The Settings choice "Clear the downloads list": how many rows it
+    removed. ``between_runs``: Teleloadzai closes or starts -- False for the
+    look made each hour while it is open."""
+    choice = load_settings()["list_clear"]
+    if choice == "close":
+        return QUEUE.clear_finished(by_itself=True) if between_runs else 0
+    return QUEUE.clear_finished(by_itself=True, days=int(choice)) if choice.isdigit() else 0
 
 
 def _apply_settings(settings: dict, body: dict) -> None:
@@ -395,8 +399,8 @@ def _apply_settings(settings: dict, body: dict) -> None:
         settings["sites_asked"] = bool(body["sites_asked"])
     if "record_minutes" in body and _number(body["record_minutes"], 0, 24 * 60) is not None:
         settings["record_minutes"] = _number(body["record_minutes"], 0, 24 * 60)
-    if body.get("list_on_close") in ("keep", "finished", "ended"):
-        settings["list_on_close"] = body["list_on_close"]
+    if body.get("list_clear") in LIST_CLEAR:
+        settings["list_clear"] = body["list_clear"]
     if body.get("update_mode") in ("ask", "auto", "manual"):
         settings["update_mode"] = body["update_mode"]
     if "app_skip" in body:

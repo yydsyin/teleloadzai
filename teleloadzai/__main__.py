@@ -282,13 +282,20 @@ def open_window(port: int, httpd=None, setup_only: bool = False) -> int:
     return 1 if failed else 0
 
 
-def _tidy() -> None:
+def _tidy(between_runs: bool = True) -> None:
     try:
-        tidy_list()
+        tidy_list(between_runs)
     except Exception as problem:            # never block the start or the shutdown
         text = tr("The finished downloads could not be removed from the list ({why}).", why=problem)
         print(text)
         console.add("app", f"{APP_NAME}: {text}", "err")
+
+
+def _tidy_each_hour() -> None:
+    """"After 1 day" must come true in a window left open for days too."""
+    while True:
+        time.sleep(3600)
+        _tidy(between_runs=False)
 
 
 def close_down() -> bool:
@@ -511,6 +518,7 @@ def main() -> int:
             except OSError:
                 pass
     QUEUE.rescued([(owner, path) for owner, path in rescued if owner], stuck)
+    threading.Thread(target=_tidy_each_hour, daemon=True).start()
 
     if args.no_browser or args.browser:
         # --no-browser wins: "only run the server, open nothing" (round 30).
