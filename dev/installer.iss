@@ -51,6 +51,11 @@ MinVersion=10.0
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
+; Inno's own words, and where the app may be (it can be hidden, 2026-12-22).
+[Messages]
+SetupAppRunningError=Setup has detected that %1 is currently running.%n%nPlease close it now (it may be hidden: look for its icon near the clock), then click OK to continue, or Cancel to exit.
+UninstallAppRunningError=Uninstall has detected that %1 is currently running.%n%nPlease close it now (it may be hidden: look for its icon near the clock), then click OK to continue, or Cancel to exit.
+
 [CustomMessages]
 english.ToolsTitle=Installing the programs for your sites
 english.ToolsTop=This needs the internet. It can take a few minutes.

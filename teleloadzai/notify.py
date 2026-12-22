@@ -16,6 +16,10 @@ the last one's end says them all. Its tray icon lives only while the
 message is up. A click on the box
 brings the window back; a click from Windows' notification list does not --
 Windows never sends it back for this kind of message (tried 2026-10-24).
+
+Since 2026-12-22 the same hidden window also holds the app's own icon near
+the clock while the user has hidden Teleloadzai (`stay` / `leave`): a click
+brings the window back, a right click also offers to quit.
 """
 
 from __future__ import annotations
@@ -28,6 +32,7 @@ import threading
 from typing import Callable
 
 from .config import APP_NAME
+from .paths import ICON_FILE
 from .texts import tr, tr_n
 
 GROUP_SECONDS = 3.0         # ends this close together share one message
@@ -37,6 +42,9 @@ GROUP_SECONDS = 3.0         # ends this close together share one message
 enabled: Callable[[], bool] = lambda: True
 busy: Callable[[], bool] = lambda: False
 on_click: Callable[[], None] | None = None
+# For the icon of a hidden app: "Quit" in its menu, and its hover words.
+on_quit: Callable[[], None] | None = None
+hidden_words: Callable[[], str] = lambda: APP_NAME
 
 # (name, "done" | "already" | "failed", files in that row)
 _pending: list[tuple[str, str, int]] = []
@@ -156,10 +164,43 @@ _WM_APP = 0x8000
 _CALLBACK = _WM_APP + 1     # the tray icon speaks
 _SHOW = _WM_APP + 2         # a message is waiting in _shows
 _STOP = _WM_APP + 3         # the app closes: the icon goes, then the loop
+_STAY = _WM_APP + 4         # the window is hidden: our icon stays
+_LEAVE = _WM_APP + 5        # the window is back: it goes
+_WM_TIMER, _WM_CONTEXTMENU, _NIN_SELECT, _NIN_KEYSELECT = 0x113, 0x7B, 0x400, 0x401
 _NIN_BALLOONHIDE, _NIN_BALLOONTIMEOUT, _NIN_BALLOONUSERCLICK = 0x403, 0x404, 0x405
 _hwnd = None
 _thread: threading.Thread | None = None
 _refusal_said = False
+_answered = threading.Event()   # Windows took or refused the staying icon
+_stays = False                  # ...and which of the two
+
+
+def stay() -> bool:
+    """Put our icon near the clock, for a window about to be hidden. False
+    when Windows refused it: the window must then not be hidden, nothing
+    would bring it back."""
+    if sys.platform != "win32" or _closed:
+        return False
+    _start()
+    if not _hwnd:
+        return False
+    _answered.clear()
+    ctypes.windll.user32.PostMessageW(ctypes.c_void_p(_hwnd), _STAY, 0, 0)
+    return _answered.wait(5) and _stays
+
+
+def leave() -> None:
+    """The window is back: its icon goes."""
+    if _hwnd:
+        ctypes.windll.user32.PostMessageW(ctypes.c_void_p(_hwnd), _LEAVE, 0, 0)
+
+
+def tell(title: str, text: str) -> None:
+    """One message now, whatever the "Tell me" setting: an answer to what the
+    user just did (where the hidden window went)."""
+    if _hwnd and not _closed:
+        _shows.put((title, text))
+        _wake()
 
 
 def _start() -> None:
@@ -211,7 +252,25 @@ def _loop(ready: threading.Event) -> None:
     user32.DefWindowProcW.restype = LRESULT
     user32.CreateWindowExW.restype = w.HWND
     user32.LoadIconW.restype = w.HICON
-    icon = user32.LoadIconW(None, ctypes.c_void_p(32512))      # the standard program icon
+    user32.LoadImageW.restype = w.HANDLE
+    user32.LoadImageW.argtypes = [w.HINSTANCE, w.LPCWSTR, w.UINT, ctypes.c_int, ctypes.c_int, w.UINT]
+    # Our own icon at the size of the notification area (SM_CXSMICON), else
+    # the standard program icon.
+    small = user32.GetSystemMetrics(49)
+    icon = (user32.LoadImageW(None, str(ICON_FILE), 1, small, small, 0x10)
+            or user32.LoadIconW(None, ctypes.c_void_p(32512)))
+    user32.CreatePopupMenu.restype = w.HMENU
+    user32.AppendMenuW.argtypes = [w.HMENU, w.UINT, ctypes.c_size_t, w.LPCWSTR]
+    user32.TrackPopupMenu.argtypes = [w.HMENU, w.UINT, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                                      w.HWND, ctypes.c_void_p]
+    user32.DestroyMenu.argtypes = [w.HMENU]
+    user32.SetForegroundWindow.argtypes = [w.HWND]
+    user32.SetTimer.argtypes = [w.HWND, ctypes.c_size_t, w.UINT, ctypes.c_void_p]
+    user32.KillTimer.argtypes = [w.HWND, ctypes.c_size_t]
+    # Windows says it when Explorer started again: every icon is gone then.
+    taskbar_back = user32.RegisterWindowMessageW("TaskbarCreated")
+    own = {"on": False}         # the hidden app's icon
+    mine = NOTIFYICONDATAW(cbSize=ctypes.sizeof(NOTIFYICONDATAW), uID=2)
     showing = {"on": False}
     nid = NOTIFYICONDATAW(cbSize=ctypes.sizeof(NOTIFYICONDATAW), uID=1)
 
@@ -220,7 +279,65 @@ def _loop(ready: threading.Event) -> None:
             shell32.Shell_NotifyIconW(2, ctypes.byref(nid))          # NIM_DELETE
             showing["on"] = False
 
+    def put_own() -> bool:
+        mine.hWnd, mine.hIcon, mine.uCallbackMessage = _hwnd, icon, _CALLBACK
+        mine.uFlags = 0x1 | 0x2 | 0x4 | 0x80                 # MESSAGE ICON TIP SHOWTIP
+        mine.szTip = own_words()
+        own["on"] = bool(shell32.Shell_NotifyIconW(0, ctypes.byref(mine)))
+        if own["on"]:
+            mine.uVersion = 4
+            shell32.Shell_NotifyIconW(4, ctypes.byref(mine))
+            user32.SetTimer(_hwnd, 1, 2000, None)            # the hover words follow
+        return own["on"]
+
+    def take_own() -> None:
+        if own["on"]:
+            user32.KillTimer(_hwnd, 1)
+            shell32.Shell_NotifyIconW(2, ctypes.byref(mine))
+            own["on"] = False
+
+    def own_words() -> str:
+        try:
+            return hidden_words()[:127]
+        except Exception:
+            return APP_NAME
+
+    def call(what: Callable[[], None] | None) -> None:
+        """Not on this thread: the close box would freeze the icon with it."""
+        def run() -> None:
+            try:
+                if what:
+                    what()
+            except Exception as problem:
+                print(f"The icon near the clock could not do it: {problem}")
+        threading.Thread(target=run, daemon=True).start()
+
+    def menu(x: int, y: int) -> None:
+        handle = user32.CreatePopupMenu()
+        user32.AppendMenuW(handle, 0x1000, 1, tr("Open {app}"))      # DEFAULT
+        user32.AppendMenuW(handle, 0, 2, tr("Quit"))
+        user32.SetMenuDefaultItem(ctypes.c_void_p(handle), 1, 0)
+        # In front first, or a click elsewhere would not close the menu
+        # (Microsoft's page of TrackPopupMenu).
+        user32.SetForegroundWindow(_hwnd)
+        chosen = user32.TrackPopupMenu(handle, 0x100 | 0x2, x, y, 0, _hwnd, None)   # RETURNCMD
+        user32.PostMessageW(ctypes.c_void_p(_hwnd), 0, 0, 0)
+        user32.DestroyMenu(handle)
+        if chosen == 1:
+            call(on_click)
+        elif chosen == 2:
+            call(on_quit)
+
     def show(title: str, text: str) -> None:
+        if own["on"]:
+            # From the icon already there: a second one beside it, for the
+            # same app, came and went.
+            mine.uFlags = 0x1 | 0x2 | 0x4 | 0x10 | 0x80
+            mine.szInfoTitle, mine.szInfo, mine.dwInfoFlags = title[:63], text[:255], 0x1
+            shown = shell32.Shell_NotifyIconW(1, ctypes.byref(mine))           # NIM_MODIFY
+            mine.uFlags, mine.szInfoTitle, mine.szInfo = 0x1 | 0x2 | 0x4 | 0x80, "", ""
+            if shown:
+                return
         remove()            # a new message replaces the one still up
         nid.hWnd = _hwnd
         nid.uFlags = 0x1 | 0x2 | 0x4 | 0x10                           # MESSAGE ICON TIP INFO
@@ -251,11 +368,37 @@ def _loop(ready: threading.Event) -> None:
                 show(*_shows.get_nowait())
             return 0
         if msg == _STOP:
+            take_own()
             remove()
             user32.PostQuitMessage(0)
             return 0
+        if msg == _STAY:
+            global _stays
+            _stays = own["on"] or put_own()
+            _answered.set()
+            return 0
+        if msg == _LEAVE:
+            take_own()
+            return 0
+        if msg == _WM_TIMER and own["on"]:
+            words = own_words()
+            if words != mine.szTip:
+                mine.szTip = words
+                shell32.Shell_NotifyIconW(1, ctypes.byref(mine))
+            return 0
+        if msg == taskbar_back and own["on"]:
+            take_own()              # still there: Windows refuses to add it twice
+            if not put_own():
+                call(on_click)      # no icon any more: the window comes back
+            return 0
         if msg == _CALLBACK:
             event = lparam & 0xFFFF
+            if (lparam >> 16) & 0xFFFF == 2:                 # our staying icon
+                if event in (_NIN_SELECT, _NIN_KEYSELECT, _NIN_BALLOONUSERCLICK):
+                    call(on_click)
+                elif event == _WM_CONTEXTMENU:
+                    menu(ctypes.c_short(wparam & 0xFFFF).value, ctypes.c_short((wparam >> 16) & 0xFFFF).value)
+                return 0
             if event == _NIN_BALLOONUSERCLICK and on_click:
                 try:
                     on_click()
@@ -292,6 +435,7 @@ def _loop(ready: threading.Event) -> None:
             user32.TranslateMessage(ctypes.byref(message))
             user32.DispatchMessageW(ctypes.byref(message))
     finally:
+        take_own()
         remove()
 
 

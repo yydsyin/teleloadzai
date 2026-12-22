@@ -83,6 +83,7 @@ ON_PURPOSE = {
         "Could not stop the Console's command:": PRINTED,
         "Could not forget the log-ins:": PRINTED,
     },
+    "closing.py": {"The closing box:": PRINTED, "Could not show the window:": PRINTED},
     "cookies.py": {"for the authentication": THEIRS},
     "commands.py": {
         '<link> best -o "live.ts" --hls-duration 00:00:30': "a command typed as is (decision 42)",
@@ -106,7 +107,8 @@ ON_PURPOSE = {
     },
     "needs.py": {"not a table": "an error's reason, always wrapped in a translated sentence",
                  "needs (unreadable {…}).json": CODE},
-    "notify.py": {"Could not bring the window to the front:": PRINTED},
+    "notify.py": {"Could not bring the window to the front:": PRINTED,
+                  "The icon near the clock could not do it:": PRINTED},
     "runners.py": {
         "Live stream found": THEIRS, "no recipe for": "a developer's error",
         "Traceback (most recent call last)": THEIRS,

@@ -105,7 +105,26 @@ _TITLE_TAG = "TLZ_T"
 # taken as our finished file, its "[download] Destination: <path>" as a piece
 # a Stop deletes (final hunt, 2026-12-02, seen with yt-dlp 2026.11.24).
 _TITLE_TEMPLATE = f"before_dl:{_TITLE_TAG}\t%(title)j"
+# The artist (by yt-dlp's own rule, `_artist`) and the video's pictures, for
+# an MP4's cover and artist (2026-12-22). Seen that day, yt-dlp 2026.12.18:
+# '"jawed"\t["https://i.ytimg.com/vi/…", …]', and 'NA\t[]' for a bare file.
+_ABOUT_TAG = "TLZ_I"
+_ABOUT_TEMPLATE = (f"before_dl:{_ABOUT_TAG}"
+                   "\t%(artist,artists,creator,creators,uploader,uploader_id)j"
+                   "\t%(thumbnails.:.url)j")
 _DESTINATION = "[download] Destination: "
+
+
+def _printed_about(fields: list[str]) -> About:
+    """`_ABOUT_TEMPLATE`'s line; what cannot be read is left empty."""
+    def read(n: int):
+        try:
+            return json.loads(fields[n])
+        except (IndexError, ValueError):
+            return None
+    artist, pictures = read(1), read(2)
+    return About(_artist({"artist": artist}),
+                 [p for p in pictures if isinstance(p, str)] if isinstance(pictures, list) else [])
 
 
 def _printed_title(printed: str) -> str:
@@ -293,6 +312,15 @@ def _subtitle_tracks(data: dict) -> tuple[tuple[str, str, bool], ...]:
 
 
 @dataclass(frozen=True)
+class About:
+    """What a program knows of one file it made: the artist, and the
+    addresses of the video's picture, the best one last (as yt-dlp lists
+    them). An MP4 gets them only from us (`runners.own_tags`)."""
+    artist: str = ""
+    pictures: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
 class DownloadResult:
     files: list[Path]
     log_tail: list[str]
@@ -303,6 +331,7 @@ class DownloadResult:
     # Why, when "nothing downloaded" needs more words (as runners.RunResult).
     skip_reason: str = ""
     skip_kind: str = ""         # jobs.Job.skip_kind: what the reason says, in a code word
+    about: dict = field(default_factory=dict)      # {file: About}
 
     @property
     def nothing_downloaded(self) -> bool:
@@ -978,6 +1007,7 @@ def download(
         "--print", _LIVE_TEMPLATE,
         "--print", _TITLE_TEMPLATE,
         "--print", _SIZES_TEMPLATE,
+        *(["--print", _ABOUT_TEMPLATE] if mode == "mp4" else []),
         # `--print` turns quiet mode on, and quiet mode hides "[Merger]" and
         # "[ExtractAudio]" -- the only signs of the step after the download.
         # Probed on this exact command, 2026-09-25: steps seen [] without
@@ -1031,6 +1061,8 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
         on_start(process)
 
     sizes: list[tuple[str, int, bool]] = []   # this video's two parts, if known
+    about: dict[Path, About] = {}
+    this_video = About()
     assert process.stdout is not None
     for line in process.stdout:
         line = line.rstrip("\n")
@@ -1039,6 +1071,8 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
                 on_progress(_whole(_progress(line.split("\t")), sizes))
         elif line.startswith(_SIZES_TAG):
             sizes = _part_sizes(line.split("\t"))
+        elif line.startswith(_ABOUT_TAG):
+            this_video = _printed_about(line.split("\t"))
         elif line.startswith(_LIVE_TAG):
             if on_live and line.split("\t", 1)[-1].strip() == "True":
                 on_live()
@@ -1049,6 +1083,7 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
         elif line.startswith(_FILE_TAG):
             finished = Path(line.split("\t", 1)[1].strip())
             files.append(finished)
+            about[finished] = this_video
             # Finished: no longer a piece a Stop may remove. Claimed while it
             # was reworked, video 1 of a run stayed claimed, and a Stop during
             # video 2 deleted it (hunt of 2026-11-08).
@@ -1153,7 +1188,7 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
             srt = video.with_name(f"{video.stem}.{sub_lang}.srt")
             if srt.is_file() and srt.stat().st_mtime >= started_at:
                 files.append(srt)
-    return DownloadResult(files, tail, skipped)
+    return DownloadResult(files, tail, skipped, about=about)
 
 
 def _untag(files: list[Path], tail: list[str], out_path: Path | None,

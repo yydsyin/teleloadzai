@@ -205,6 +205,11 @@ def load_settings() -> dict:
         # A Windows message when a download ends and the window is not in
         # front (Phase 2 item 6). On by default; some people dislike them.
         "notify_done": bool(stored.get("notify_done", True)),
+        # The Downloads list when Teleloadzai closes (the user, 2026-12-22):
+        # "keep" all, or remove the "finished" rows, or the failed ones too
+        # ("ended"). Unfinished downloads always stay; no file is deleted.
+        "list_on_close": stored.get("list_on_close") if stored.get("list_on_close")
+                         in ("finished", "ended") else "keep",
         # The app's language (the roadmap's step 1, 2026-12-09): English
         # only until a second table exists; "pseudo" is the test language,
         # set by hand in settings.json, never offered.
@@ -367,6 +372,14 @@ def _version(value) -> str:
     return value if isinstance(value, str) and re.fullmatch(r"\d+(\.\d+){0,5}", value, re.ASCII) else ""
 
 
+def tidy_list() -> int:
+    """The Settings choice for the Downloads list when Teleloadzai closes:
+    the rows it removes. Unfinished downloads always stay."""
+    choice = load_settings()["list_on_close"]
+    return (QUEUE.clear_finished(by_itself=True) if choice == "finished"
+            else QUEUE.clear_all(by_itself=True) if choice == "ended" else 0)
+
+
 def _apply_settings(settings: dict, body: dict) -> None:
     """The settings page's changes, onto `settings` (POST /api/settings)."""
     folder = (body.get("download_folder") or "").strip()
@@ -382,6 +395,8 @@ def _apply_settings(settings: dict, body: dict) -> None:
         settings["sites_asked"] = bool(body["sites_asked"])
     if "record_minutes" in body and _number(body["record_minutes"], 0, 24 * 60) is not None:
         settings["record_minutes"] = _number(body["record_minutes"], 0, 24 * 60)
+    if body.get("list_on_close") in ("keep", "finished", "ended"):
+        settings["list_on_close"] = body["list_on_close"]
     if body.get("update_mode") in ("ask", "auto", "manual"):
         settings["update_mode"] = body["update_mode"]
     if "app_skip" in body:
@@ -624,11 +639,14 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
     if subs not in ("embed", "file") or mode != "mp4" or not can.get("subs") \
             or not ytdlp.SUB_LANG.fullmatch(sub_lang or ""):
         subs, sub_lang = "", ""
-    # An MP3's cover and artist (2026-12-20). A picture moved since is not
-    # refused here: the run says it, and the MP3 still comes.
-    if mode != "mp3":
+    # The file's cover and artist (an MP3's 2026-12-20, an MP4's 2026-12-22).
+    # A picture moved since is not refused here: the run says it, and the
+    # file still comes. The video's picture is "" on an MP3, "video" on an MP4.
+    lost_cover = False
+    if mode == "mp4" and not can.get("tags"):
+        lost_cover = cover in ("video", "mine")
         cover, cover_file, artist = "", "", None
-    elif cover not in ("", "none", "mine") or (
+    elif cover not in ("", "none", "mine", *(("video",) if mode == "mp4" else ())) or (
             cover == "mine" and Path(cover_file).suffix.lower() not in runners.PICTURES):
         return {"error": "bad cover"}, 400
     cover_file = cover_file if cover == "mine" else ""
@@ -685,6 +703,9 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
                             tool=tool_name(tool), quality=lost_quality)
     elif lost_subs:
         answer["note"] = tr("{tool} makes no subtitles: this download goes without.", tool=tool_name(tool))
+    if lost_cover:
+        said = tr("{tool} gives the original files, so no cover is added.", tool=tool_name(tool))
+        answer["note"] = f"{answer.get('note', '')} {said}".strip()
     return answer, 200
 
 
@@ -713,6 +734,24 @@ def other_tool(job: dict) -> dict | None:
 
 def download_folder() -> Path:
     return Path(load_settings()["download_folder"])
+
+
+# The folder last used in a "Save as" or folder window, and the Settings
+# folder of that moment: the next window opens there, until Teleloadzai
+# closes or the Settings folder changes (the user, 2026-12-22). Never saved.
+_last_folder: tuple[Path, str] | None = None
+
+
+def window_folder() -> Path:
+    """Where a "Save as" or folder window opens."""
+    if _last_folder and _last_folder[1] == str(download_folder()) and _last_folder[0].is_dir():
+        return _last_folder[0]
+    return download_folder()
+
+
+def _folder_used(folder: Path) -> None:
+    global _last_folder
+    _last_folder = (folder, str(download_folder()))
 
 
 def record_minutes() -> int:
@@ -1448,12 +1487,14 @@ class Handler(BaseHTTPRequestHandler):
             # it starts, so a queue left alone never blocks on a dialog.
             mode = body.get("mode") or "mp4"
             try:
-                chosen = dialogs.save_file(body.get("suggested") or "", mode, download_folder(),
+                chosen = dialogs.save_file(body.get("suggested") or "", mode, window_folder(),
                                            taken=QUEUE.targets_in_use())
             except dialogs.DialogError as problem:
                 # Not a cancel. Until 2026-09-22 these looked identical.
                 self._json({"error": str(problem)}, 500)
                 return
+            if chosen is not None:
+                _folder_used(chosen.parent)
             self._json({"cancelled": True} if chosen is None else {"path": str(chosen)})
             return
 
@@ -1619,10 +1660,12 @@ class Handler(BaseHTTPRequestHandler):
             # One folder for several links: the Windows window, and the answer
             # -- the Settings folder is NOT changed (Browse… does that).
             try:
-                chosen = dialogs.pick_folder(download_folder())
+                chosen = dialogs.pick_folder(window_folder())
             except dialogs.DialogError as problem:
                 self._json({"error": str(problem)}, 500)
                 return
+            if chosen is not None:
+                _folder_used(chosen)
             self._json({"cancelled": True} if chosen is None else {"folder": str(chosen)})
             return
 

@@ -295,6 +295,19 @@ def _as_mp3(kept: list[Path], job: "Job") -> tuple[list[Path], str]:
     return final, " ".join(filter(None, [problem, own]))
 
 
+def _still_owed(job: "Job") -> bool:
+    """A row that names a file not in its place yet: a recording another
+    program holds, a file the next start moves. Removed by itself, nothing
+    would say where that file is."""
+    return job.recording_held or job.moves_later
+
+
+def _not_tagged(kept: list[Path], job: "Job") -> str:
+    """A live recording kept as .ts cannot hold the MP4's cover and artist
+    the user chose: said on its row ("" when he chose none)."""
+    return runners.own_tags(kept, job.cover, job.cover_file, job.artist, mode="mp4") if job.mode == "mp4" else ""
+
+
 def _keep_recording(destinations: list[Path]) -> list[Path]:
     """The `.part` of a stopped yt-dlp live recording, renamed `<name>.ts`
     beside it -- never over a file of the user's (a free name)."""
@@ -367,9 +380,11 @@ class Job:
     # .srt beside it; `sub_lang` the track's code ("en", "fr", "en-orig").
     subs: str = ""
     sub_lang: str = ""
-    # An MP3's cover and artist, the user's choice (2026-12-20): "" = the
-    # video's picture, "none", or "mine" = `cover_file`; artist None = the
-    # program's own, "" = none. Written once the MP3 exists (runners.own_tags).
+    # The file's cover and artist, the user's choice (an MP3's 2026-12-20, an
+    # MP4's 2026-12-22): "none" or "mine" = `cover_file`; the video's picture
+    # is "" on an MP3 (the program put it there) and "video" on an MP4, whose
+    # "" is none; artist None = the program's own, "" = none. Written once the
+    # file exists (runners.own_tags).
     cover: str = ""
     cover_file: str = ""
     artist: str | None = None
@@ -1049,28 +1064,31 @@ class Queue:
         self.save()
         return True
 
-    def clear_all(self) -> int:
+    def clear_all(self, by_itself: bool = False) -> int:
         """Every ended row -- done, "already there", stopped AND failed: the
         list's "Remove all" (the user, 2026-10-26: three Bilibili failures took
         six clicks to clear). Never a running, waiting or interrupted one. The
-        files stay on the disk: only the rows go."""
+        files stay on the disk: only the rows go. ``by_itself``: the Settings
+        choice at close, never a row that still points at a file to rescue."""
         with self._lock:
             ended = [i for i in self._order if self._jobs[i].state in (DONE, CANCELLED, ERROR)
-                     and not self._jobs[i].interrupted and not _making(self._jobs[i])]
+                     and not self._jobs[i].interrupted and not _making(self._jobs[i])
+                     and not (by_itself and _still_owed(self._jobs[i]))]
             for job_id in ended:
                 del self._jobs[job_id]
                 self._order.remove(job_id)
         self.save()
         return len(ended)
 
-    def clear_finished(self) -> int:
+    def clear_finished(self, by_itself: bool = False) -> int:
         """Done, "already there" and stopped rows -- never a failed one: its
         words and its Retry went with the rest in one click, and "finished"
         reads as "succeeded" (loop round 1, 2026-10-23). A failed row has
         its own Remove. Nor an interrupted one: it is not finished."""
         with self._lock:
             finished = [i for i in self._order if self._jobs[i].state in ("done", "cancelled")
-                        and not self._jobs[i].interrupted and not _making(self._jobs[i])]
+                        and not self._jobs[i].interrupted and not _making(self._jobs[i])
+                        and not (by_itself and _still_owed(self._jobs[i]))]
             for job_id in finished:
                 del self._jobs[job_id]
                 self._order.remove(job_id)
@@ -1264,6 +1282,7 @@ class Queue:
                         cookie_header=job.cookie_header,
                         stop=job.stop,
                         subs=job.subs, sub_lang=job.sub_lang, job_id=job.id,
+                        own_cover=job.mode == "mp4" and job.cover == "video",
                     ),
                     on_progress=on_percent, on_start=on_start, on_step=on_step,
                     on_bytes=on_bytes, on_line=on_line,
@@ -1288,6 +1307,27 @@ class Queue:
             # its cover (Phase 2 item 5) -- not the log. Outside the lock:
             # ffprobe takes a moment per file.
             note = ""
+            # Stop reaches the FFmpeg of the cover and the artist -- but not
+            # on a recording Stop has just ended: that one is kept, its
+            # choice still to be written.
+            with self._lock:
+                ended_by_stop = job.state == CANCELLED
+
+            def stopped_now() -> bool:
+                with self._lock:
+                    return not ended_by_stop and job.state == CANCELLED
+
+            cut_tags: list[str] = []
+
+            def own_tags(made: list[Path]) -> str:
+                said = runners.own_tags(
+                    made, job.cover, job.cover_file, job.artist, on_step,
+                    None if ended_by_stop else on_start, about=getattr(result, "about", None),
+                    page=job.url, stopped=stopped_now, mode=job.mode)
+                if stopped_now() and said:
+                    cut_tags.append(said)
+                return said
+
             if job.mode == "mp3":
                 made = [f for f in result.files if f not in getattr(result, "skipped", [])]
                 # The kbps only for yt-dlp: the other programs' MP3 is made
@@ -1295,12 +1335,7 @@ class Queue:
                 # and again 2026-10-24).
                 # The user's cover and artist first: what is asked to the file
                 # next is the file as it ends.
-                # Stop reaches its FFmpeg -- but not on a recording Stop has
-                # just ended: that one is kept, its choice still to be written.
-                with self._lock:
-                    ended_by_stop = job.state == CANCELLED
-                own = runners.own_tags(made, job.cover, job.cover_file, job.artist, on_step,
-                                       None if ended_by_stop else on_start)
+                own = own_tags(made)
                 note = " ".join(filter(None, [
                     ytdlp.kbps_note(made, job.quality) if job.tool == "yt-dlp" else "", own,
                     # No cover because the user wanted none: nothing to say.
@@ -1330,6 +1365,10 @@ class Queue:
                         and Path(f).suffix.lower() not in (".srt", ".vtt", ".ass")]
                 if made and all(ytdlp.has_video(Path(f)) is False for f in made):
                     note = " ".join(filter(None, [note, tr("Saved with sound only: this link gave no picture.")]))
+            if job.mode == "mp4" and runners.CHOICES.get(job.tool, {}).get("tags"):
+                # After what came is known: the user's cover and artist.
+                note = " ".join(filter(None, [note, own_tags(
+                    [f for f in result.files if f not in getattr(result, "skipped", [])])]))
             # A title too long for Windows' path limit is cut in the file name
             # -- by the same rule the name was built with (yt-dlp: bytes; the
             # other programs: Windows' units). Said, not silent (round 29;
@@ -1354,6 +1393,16 @@ class Queue:
             job.no_login_given = bool(getattr(result, "no_login_given", job.no_login_given))
 
             with self._lock:
+                if job.state == CANCELLED and not ended_by_stop:
+                    # Stopped after the download itself, while the cover and
+                    # artist were written: the file is whole and stays, named
+                    # on its row (yt-dlp's are named already, by on_final).
+                    whole = [str(p) for p in result.files
+                             if p not in getattr(result, "skipped", []) and p.is_file()]
+                    if job.tool != "yt-dlp" and whole:
+                        job.files = whole
+                    if cut_tags:
+                        job.error = cut_tags[0]
                 # A stopped row keeps files only for a live recording, which
                 # Stop ends without throwing away. A stopped yt-dlp job's
                 # files are deleted below as leftovers: never shown.
@@ -1420,7 +1469,7 @@ class Queue:
             if limit:
                 # Ended by its time limit: a finished recording, not an error.
                 kept = _keep_recording(destinations)
-                mp3_problem = ""
+                mp3_problem = _not_tagged(kept, job)
                 if job.mode == "mp3":
                     on_step(tr("making the MP3"))   # the row said "60 of 60 min" meanwhile (round 34)
                     kept, mp3_problem = _as_mp3(kept, job)
@@ -1490,7 +1539,7 @@ class Queue:
                     with self._lock:
                         job.error = _held_parts(destinations)
                         job.recording_held = True
-                mp3_problem = ""
+                mp3_problem = _not_tagged(kept, job)
                 if job.mode == "mp3":
                     # The .ts first: closing the app during the MP3 left a row
                     # with no pointer to it (round 35).

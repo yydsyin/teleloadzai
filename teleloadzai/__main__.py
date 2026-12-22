@@ -12,11 +12,13 @@ from __future__ import annotations
 
 import argparse
 import sys
+import threading
+import time
 
-from . import appupdate, commands, console, cookies, login, notify, runners, toolservers
+from . import appupdate, closing, commands, console, cookies, login, notify, runners, toolservers
 from .config import APP_NAME, APP_VERSION
 from .paths import ensure_dirs
-from .server import QUEUE, claim, forget_if_once, holder_is_us, serve, start_background
+from .server import QUEUE, claim, forget_if_once, holder_is_us, serve, start_background, tidy_list
 from .texts import N, tr, tr_n
 
 # The box Teleloadzai.pyw shows when the app cannot start. Here, because the
@@ -88,35 +90,82 @@ def say_port_taken(port: int, show_box: bool, folders: OSError | None = None) ->
         ctypes.windll.user32.MessageBoxW(None, text, APP_NAME, 0x40)   # "i" icon
 
 
-def ask_before_closing() -> bool:
-    """Closing during a download asks first (Phase 2 item 2, 2026-10-24).
-    pywebview cancels the close when a `closing` handler returns False (read
-    in its winforms code, 6.2.1). Windows writes the buttons in its own
-    language: Yes closes, No (the default) keeps the window open."""
-    left = QUEUE.unfinished()
-    if not left or sys.platform != "win32":
-        return True
-    import ctypes
+def _close_words() -> tuple[str, str] | None:
+    """The closing box's title and text (short: the user, 2026-12-22), or
+    None when nothing runs and the window may close at once."""
+    left, making = QUEUE.unfinished(), QUEUE.making()
+    if not left:
+        return None
+    left -= making
     # A stopped recording still being made into its MP4 or MP3 does not come
     # back "ready to continue": closing ends that step (round 34 of the hunt).
-    making = QUEUE.making()
-    left -= making
-    saving = tr_n(making,
-                  "A stopped recording is still being made into its MP4 or MP3. "
-                  "Closing ends that: the recording is kept as .ts.",
-                  "{n} stopped recordings are still being made into their MP4 or MP3. "
-                  "Closing ends that: the recordings are kept as .ts.") if making else ""
-    text = (tr_n(left, "1 download is not finished.", "{n} downloads are not finished.")
-            + "\n\n"
-            + tr_n(left, "Close {app} anyway? It stops now, and comes back the next time "
-                         "you open {app}, ready to continue.",
-                   "Close {app} anyway? They stop now, and come back the next time "
-                   "you open {app}, ready to continue.")
-            + (f"\n\n{saving}" if saving else "")) if left else (
-            f"{saving}\n\n" + tr("Close {app} anyway?"))
-    # MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2 | MB_SETFOREGROUND | MB_TOPMOST
-    answer = ctypes.windll.user32.MessageBoxW(None, text, APP_NAME, 0x4 | 0x20 | 0x100 | 0x10000 | 0x40000)
-    return answer == 6          # IDYES
+    recording = tr_n(making, "1 recording is still being saved. If you close now, it stays a .ts file.",
+                     "{n} recordings are still being saved. If you close now, they stay .ts files.") if making else ""
+    if not left:
+        return tr("{app} is still working"), recording
+    text = tr_n(left, "If you hide {app}, the download continues.", "If you hide {app}, the downloads continue.")
+    return (tr_n(left, "1 download is still running", "{n} downloads are not finished"),
+            f"{text}\n{recording}".strip())
+
+
+_asking = threading.Lock()              # one closing box at a time
+
+
+def ask_before_closing(window) -> bool:
+    """X during a download asks first (Phase 2 item 2, 2026-10-24): hide and
+    go on, stop and close, or neither (the user, 2026-12-22). pywebview
+    cancels the close when a `closing` handler returns False (read in its
+    winforms code, 6.2.1)."""
+    words = _close_words() if sys.platform == "win32" else None
+    if words is None:
+        return True
+    if not _asking.acquire(blocking=False):
+        return False                    # the box is already up
+    try:
+        hidden, owner = _hidden.is_set(), None
+        if not hidden:
+            try:
+                owner = int(window.native.Handle.ToInt64())
+            except Exception:
+                pass                    # the box then stands alone, on top
+        pressed = closing.ask(*words, [(closing.HIDE, tr("Hide")), (closing.STOP, tr("Stop and close")),
+                                       (closing.CANCEL, tr("Cancel"))], owner)
+    finally:
+        _asking.release()
+    if pressed == closing.HIDE and not hidden:
+        # Not from this handler: the window engine waits for its answer.
+        threading.Thread(target=_hide, args=(window,), daemon=True).start()
+    return pressed == closing.STOP
+
+
+_hidden = threading.Event()
+_told = False                           # where the window went: said once a run
+
+
+def _hide(window) -> None:
+    """The window goes, its icon stays near the clock. Never without the
+    icon: nothing on the screen would bring the window back."""
+    global _told
+    if not notify.stay():
+        console.add("app", f"{APP_NAME}: " + tr(
+            "Windows did not show {app}'s icon near the clock, so the window stays open."), "err")
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None, tr(
+            "Windows did not show {app}'s icon near the clock, so the window stays open."),
+            APP_NAME, 0x30 | 0x10000 | 0x40000)
+        return
+    _hidden.set()
+    window.hide()
+    if not _told:
+        _told = True
+        notify.tell(tr("{app} is hidden"), tr("Click its icon near the clock to open it."))
+
+
+def _hidden_words() -> str:
+    """The hidden app's icon, on hover."""
+    left = QUEUE.unfinished()
+    return (tr_n(left, "{app}: 1 download running", "{app}: {n} downloads not finished") if left
+            else tr("{app}: nothing is running"))
 
 
 def open_window(port: int, httpd=None, setup_only: bool = False) -> int:
@@ -171,7 +220,7 @@ def open_window(port: int, httpd=None, setup_only: bool = False) -> int:
                 width=CARD_SIZE[0], height=CARD_SIZE[1], x=card_at[0], y=card_at[1], resizable=False)
             window.events.closed += lambda: appupdate.shut_card()
         appupdate.close_window = window.destroy
-        window.events.closing += ask_before_closing
+        window.events.closing += lambda: ask_before_closing(window)
         # The log-in window goes with it: pywebview ends only when its LAST
         # window is gone (winforms on_close, 6.2.1), and closing the main one
         # during a log-in left downloads, servers and cookies running, the
@@ -195,8 +244,27 @@ def open_window(port: int, httpd=None, setup_only: bool = False) -> int:
             except Exception:
                 window.restore()    # no handle: the old way, it still comes back
             window.show()
+            if _hidden.is_set():
+                _hidden.clear()
+                notify.leave()      # its icon near the clock goes with it
 
         notify.on_click = to_front
+        # Quit, from the icon near the clock: the same question when a
+        # download runs, then the same close-down as the window's X.
+        notify.on_quit = window.destroy
+        notify.hidden_words = _hidden_words
+        if not setup_only:
+            # Teleloadzai started again. pywebview shows a closed window
+            # with no error and no effect: said as "closing" (False).
+            gone = threading.Event()
+            window.events.closed += lambda: gone.set()
+
+            def show_again() -> bool:
+                if gone.is_set():
+                    return False
+                to_front()
+                return not gone.is_set()
+            closing.listen(port, show_again)
         # A "Forget them" that Windows refused last time happens now, before
         # WebView2 takes hold of the folder again.
         login.forget_pending()
@@ -212,6 +280,15 @@ def open_window(port: int, httpd=None, setup_only: bool = False) -> int:
         httpd.shutdown()
         httpd.server_close()
     return 1 if failed else 0
+
+
+def _tidy() -> None:
+    try:
+        tidy_list()
+    except Exception as problem:            # never block the start or the shutdown
+        text = tr("The finished downloads could not be removed from the list ({why}).", why=problem)
+        print(text)
+        console.add("app", f"{APP_NAME}: {text}", "err")
 
 
 def close_down() -> bool:
@@ -235,6 +312,9 @@ def close_down() -> bool:
             print("The Console's command was stopped.")
     except Exception as problem:            # never block the shutdown
         print(f"Could not stop the Console's command: {problem}")
+    # The user's choice for the list (Settings, 2026-12-22), once every
+    # download is stopped: what is unfinished stays, to continue.
+    _tidy()
     notify.close()          # no icon may stay in the notification area
     for server in toolservers.ALL:
         if server.stop_now():
@@ -332,8 +412,24 @@ def main() -> int:
     try:
         httpd = claim(args.port)
     except OSError:
-        say_port_taken(args.port, show_box=not args.no_browser)
-        return 1
+        httpd = None
+        if not (args.no_browser or args.browser or args.setup):
+            # Already open, hidden or not: its window comes back (2026-12-22).
+            shown = closing.show_the_other(args.port)
+            if shown:
+                return 0
+            # Closing right now (stopping its downloads takes some seconds):
+            # we wait for its place, then open.
+            ends = time.monotonic() + 12
+            while shown is None and httpd is None and time.monotonic() < ends:
+                time.sleep(0.4)
+                try:
+                    httpd = claim(args.port)
+                except OSError:
+                    pass
+        if httpd is None:
+            say_port_taken(args.port, show_box=not args.no_browser)
+            return 1
     _say_running()
 
     # "Forget when I close" also has to survive NOT being closed properly.
@@ -402,6 +498,9 @@ def main() -> int:
     # The list of the last run, after the sweep above has moved what cut-off
     # downloads finished: only now is the port ours (decision 21).
     QUEUE.load()
+    # A PC switched off with Teleloadzai open skips the close-down: the list
+    # is tidied now, before the files saved from a crash come in.
+    _tidy()
     # The rows whose work folder still holds a file that could not be moved:
     # never called done (round 19 -- a post went green with a file stuck).
     stuck = set()

@@ -1318,9 +1318,9 @@
           <span class="hint hidden" id="quality-why"></span>
         </span>
       </div>
-      <!-- An MP3's cover and artist (the user, 2026-12-20: "it's not us to
-           impose it"; model drawn and chosen the same day). Only for MP3:
-           our MP4 carries neither. -->
+      <!-- The file's cover and artist (the user, 2026-12-20: "it's not us to
+           impose it"; model drawn and chosen the same day; for MP4 too since
+           2026-12-22). An MP4 starts on None, which then comes first. -->
       <div class="opt-row" id="row-cover">
         <span class="opt-icon icon-picture" aria-hidden="true"></span>
         <span class="opt-name" aria-hidden="true" data-t>Cover</span>
@@ -1673,6 +1673,20 @@
               <option value="120" data-t>2 hours</option>
               <option value="240" data-t>4 hours</option>
               <option value="0" data-t>No limit</option>
+            </select>
+          </span>
+        </div>
+        <div class="set-row">
+          <span class="opt-icon icon-stack" aria-hidden="true"></span>
+          <span class="set-main">
+            <label class="set-name" for="list-on-close" data-t>Downloads list, when I close {app}</label>
+            <span class="set-sub" data-t>Only the list changes. Your files are never deleted.</span>
+          </span>
+          <span class="set-control">
+            <select id="list-on-close">
+              <option value="keep" data-t>Keep it all</option>
+              <option value="finished" data-t>Remove the finished ones</option>
+              <option value="ended" data-t>Remove the finished and failed ones</option>
             </select>
           </span>
         </div>
@@ -2405,7 +2419,7 @@ function applyChoices(tool) {
   $("quality-info").dataset.tip = note;
   $("quality-info").classList.toggle("hidden", !note);
   paintSubs(tool);
-  oneTags.paint(mode === "mp3" && "mp3" in can);
+  oneTags.paint(mode === "mp3" ? "mp3" in can : Boolean(can.tags), mode, mode === "mp3" || can.picture);
 }
 
 // ---- Subtitles (Phase 2 item 7, drawn and chosen 2026-10-25) --------------
@@ -2491,54 +2505,71 @@ function paintSubs(tool) {
 function coverAndArtist(pre) {
   const el = (id) => $(pre + id);
   const several = pre !== "";
-  let pick = "", mine = null, typed = false, card = 0, video = "";
-  function paint(shown) {
+  // `chosen`: null until a button is pressed -- then an MP3 has the video's
+  // picture ("") and an MP4 none, as each always was. `format` is the card's;
+  // `picture`: this program gives the video's own picture.
+  let chosen = null, mine = null, typed = false, card = 0, video = "", format = "", picture = true;
+  const usual = () => (format === "mp4" ? "none" : "");
+  const picked = () => (chosen === null || (chosen === "" && !picture) ? usual() : chosen);
+  function paint(shown, newFormat, newPicture) {
     if (shown !== undefined) {
       el("cover-control").classList.toggle("hidden", !shown);
       el("artist-control").classList.toggle("hidden", !shown);
+      picture = Boolean(newPicture);
+      if (newFormat !== format) {
+        format = newFormat;
+        // The usual choice first: None for an MP4. The other two move, never
+        // None itself, so the keyboard's place is not lost on a button moved.
+        const [none, ...rest] = ["none", "", "mine"].map((c) => el("cover-pick").querySelector(`[data-cover="${c}"]`));
+        for (const b of rest) el("cover-pick").insertBefore(b, format === "mp4" ? null : none);
+      }
+      el("cover-pick").querySelector('[data-cover=""]').classList.toggle("hidden", !picture);
     }
+    const pick = picked();
     for (const b of el("cover-pick").children) b.setAttribute("aria-pressed", String(b.dataset.cover === pick));
     const small = pick === "mine" ? mine.preview : pick === "" ? video : "";
     if (small) el("cover-small").src = small;
     el("cover-small").classList.toggle("hidden", !small);
     el("cover-name").textContent = pick === "mine" ? mine.name : "";
     el("cover-name").title = pick === "mine" ? mine.path : "";
-    // Empty by the user's own hand: no artist. Never touched: the program's.
-    el("artist").placeholder = several ? tr("Each video's own")
-      : typed ? tr("No artist") : tr("The video's own");
+    // Empty: a pale "Unknown" that goes as soon as something is typed (the
+    // user, 2026-12-22). It is only shown: no artist is written then.
+    el("artist").placeholder = several ? tr("Each video's own") : tr("Unknown");
   }
   for (const b of el("cover-pick").children) {
     b.addEventListener("click", async () => {
-      if (b.dataset.cover !== "mine") { pick = b.dataset.cover; paint(); return; }
+      if (b.dataset.cover !== "mine") { chosen = b.dataset.cover; paint(); return; }
       const asked = card;
       b.disabled = true;
       setStatus(tr("Choose the cover picture…"));
-      let chosen;
-      try { chosen = await api("/api/pick-picture", {}); }
+      let file;
+      try { file = await api("/api/pick-picture", {}); }
       finally { b.disabled = false; }
       if (card !== asked) { setStatus(""); return; }      // another card now
-      if (chosen.error) { setStatus(chosen.error); return; }
+      if (file.error) { setStatus(file.error); return; }
       setStatus("");
-      if (chosen.cancelled) return;         // the choice before stands
-      mine = chosen;
-      pick = "mine";
+      if (file.cancelled) return;           // the choice before stands
+      mine = file;
+      chosen = "mine";
       paint();
     });
   }
   el("artist").addEventListener("input", () => { typed = true; paint(); });
   return {
     paint,
-    reset() { pick = ""; mine = null; typed = false; video = ""; card++; el("artist").value = ""; paint(); },
+    reset() { chosen = null; mine = null; typed = false; video = ""; card++; el("artist").value = ""; paint(); },
     /** The read's answer; an artist typed meanwhile stays. */
     read(artist, picture) {
       video = picture || "";
       if (!typed) el("artist").value = artist || "";
       paint();
     },
-    /** What Download sends for an MP3. null = leave the program's own. */
-    request() {
-      const artist = el("artist").value.trim();
-      return { cover: pick, cover_file: pick === "mine" ? mine.path : "",
+    /** What Download sends for a file of this format (a card of several may
+     *  mix both). null = the program's own artist. An MP3 already has the
+     *  video's picture (""), an MP4 must be given it ("video"). */
+    request(fmt) {
+      const artist = el("artist").value.trim(), pick = picked();
+      return { cover: pick === "" && fmt === "mp4" ? "video" : pick, cover_file: pick === "mine" ? mine.path : "",
         artist: artist || (typed && !several ? "" : null) };
     },
   };
@@ -6292,7 +6323,7 @@ async function goPressed(mine) {
     replace: rereadFor && rereadFor.url === currentUrl
       && lastJobs.some((j) => j.id === rereadFor.id && j.state === "error") ? rereadFor.id : "",
     ...subsRequest(),
-    ...(mode === "mp3" ? oneTags.request() : {}),
+    ...oneTags.request(mode),
   });
   if (job.error) { setStatus(tr("Error: {error}", { error: job.error })); return; }
   rereadFor = null;
@@ -6593,7 +6624,18 @@ function eachRow(item) {
   return li;
 }
 
+/** The card's Cover and Artist: shown as soon as one row can take them (not
+ *  "Original files"); what the card shows goes on every such row, MP3 and
+ *  MP4 alike. Again at each row's change: its format decides the usual one. */
+function paintBatchTags() {
+  const each = severalMode === "each";
+  const mp3 = each ? batch.some((i) => i.tool && i.fmt === "mp3") : batchMode === "mp3";
+  const takers = batch.filter((i) => i.tool).map((i) => ((each ? rowTool(i) : i.tool) || {}).choices || {});
+  batchTags.paint(mp3 || takers.some((c) => c.tags), mp3 ? "mp3" : "mp4", mp3 || takers.some((c) => c.picture));
+}
+
 function redrawRow(item) {
+  paintBatchTags();
   const old = [...$("batch-links").children].find((li) => li._item === item);
   if (!old) { renderBatch(); return; }
   const focused = document.activeElement;
@@ -6972,8 +7014,7 @@ function renderBatch() {
   }
   select.classList.toggle("hidden", !mp3);
   $("batch-quality-why").classList.toggle("hidden", mp3);
-  // "Choose for each": shown as soon as one row is an MP3; it goes on those.
-  batchTags.paint(each ? batch.some((i) => i.tool && i.fmt === "mp3") : mp3);
+  paintBatchTags();
   // The folder itself, and a way to change it: the row said "You choose it
   // when you press Download" (the user, 2026-11-05). Not drawn when each
   // video has its own window: no folder to show, so the row says that --
@@ -7056,7 +7097,8 @@ $("batch-go").addEventListener("click", async () => {
   const folder = batchFolder;
   const go = $("batch-go");
   go.disabled = true;
-  const tags = batchTags.request();      // as they are at the press, for every video
+  const tags = batchTags.request(batchMode);    // as they are at the press, for every video
+  const notes = new Set();               // what a program leaves out, said once
   const refused = [];
   let added = 0;
   // A playlist, "Same for all": one row per video, all of them (past 50
@@ -7079,9 +7121,10 @@ $("batch-go").addEventListener("click", async () => {
       quality: batchMode === "mp3" ? $("batch-quality").value : "best",
       tool: item.tool.id, platform: item.found.platform_id || "", folder,
       ...(item.group || {}),
-      ...(batchMode === "mp3" ? tags : {}),
+      ...tags,
     });
     if (!answer) { lost = true; break; }
+    if (answer.note) notes.add(answer.note);
     if (answer.error) refused.push(`${shortLink(item.url)}: ${answer.error}`);
     else added++;
   }
@@ -7107,7 +7150,9 @@ $("batch-go").addEventListener("click", async () => {
   const done = (whole && added ? (partsOf ? tr_n(added, "{n} part of the video added, one row each.", "{n} parts of the video added, one row each.")
       : tr_n(added, "{n} video of the playlist added, one row each.", "{n} videos of the playlist added, one row each."))
     : tr_n(added, "{n} download added.", "{n} downloads added.")) + back;
-  if (refused.length || back) setStatus(`${done}${refused.length ? " " + tr("Not added: {list}", { list: refused.join(" · ") }) : ""}`);
+  if (refused.length || back || notes.size) {
+    setStatus([done, refused.length ? tr("Not added: {list}", { list: refused.join(" · ") }) : "", ...notes].filter(Boolean).join(" "));
+  }
   else notify(done);
 });
 
@@ -7141,7 +7186,9 @@ async function downloadEach(ready) {
   go.disabled = true;
   const refused = [];
   const cancelled = [];
-  const tags = batchTags.request();      // as they are at the press, for every MP3 row
+  // As they are at the press, for every row.
+  const tags = { mp3: batchTags.request("mp3"), mp4: batchTags.request("mp4") };
+  const notes = new Set();               // what a program leaves out, said once
   let added = 0;
   let lost = false;
   const pl = playlistGroup();         // a playlist's rows stay together, in order
@@ -7174,9 +7221,10 @@ async function downloadEach(ready) {
       // Only a choice its row really showed (item 7, "Choose for each").
       ...(item.fmt === "mp4" && item.subs && makesSubs(tool)
         ? { subs: item.subs, sub_lang: item.subLang } : {}),
-      ...(item.fmt === "mp3" ? tags : {}),
+      ...tags[item.fmt],
     });
     if (!answer) { lost = true; break; }
+    if (answer.note) notes.add(answer.note);
     if (answer.error) refused.push(`${label}: ${answer.error}`);
     else added++;
   }
@@ -7199,8 +7247,8 @@ async function downloadEach(ready) {
   const done = tr_n(added, "{n} download added.", "{n} downloads added.");
   const said = [done,
     cancelled.length ? tr("Not added (Cancel pressed): {list}", { list: cancelled.join(" · ") }) : "",
-    refused.length ? tr("Not added: {list}", { list: refused.join(" · ") }) : ""].filter(Boolean).join(" ") + back;
-  if (cancelled.length || refused.length || back) setStatus(said);
+    refused.length ? tr("Not added: {list}", { list: refused.join(" · ") }) : "", ...notes].filter(Boolean).join(" ") + back;
+  if (cancelled.length || refused.length || back || notes.size) setStatus(said);
   else notify(done);
 }
 
@@ -7300,6 +7348,14 @@ $("record-minutes").addEventListener("change", async () => {
   await api("/api/settings", { record_minutes: Number($("record-minutes").value) });
   notify($("record-minutes").value === "0" ? tr("Saved: live recordings have no limit.")
     : tr("Saved: live recordings stop after {time}.", { time: $("record-minutes").selectedOptions[0].text }));
+});
+
+$("list-on-close").addEventListener("change", async () => {
+  await api("/api/settings", { list_on_close: $("list-on-close").value });
+  const now = $("list-on-close").value;
+  notify(now === "keep" ? tr("Saved: the list stays when you close {app}.")
+    : now === "finished" ? tr("Saved: finished downloads leave the list when you close {app}.")
+    : tr("Saved: finished and failed downloads leave the list when you close {app}."));
 });
 
 $("app-tell").addEventListener("change", async () => {
@@ -8070,6 +8126,7 @@ function showSettings(settings, start = true) {
   showFolderEnd();
   $("parallel").value = String(settings.max_parallel || 2);
   $("record-minutes").value = String(settings.record_minutes ?? 60);
+  $("list-on-close").value = settings.list_on_close || "keep";
   updateMode = ["ask", "auto", "manual"].includes(settings.update_mode) ? settings.update_mode : "ask";
   $("update-mode").value = updateMode;
   paintUpdateSub();

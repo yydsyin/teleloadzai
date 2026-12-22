@@ -23,6 +23,7 @@ ROOT = _root()
 BIN_DIR = ROOT / "bin"            # the download tools live here
 DATA_DIR = ROOT / "data"          # settings + the "last update check" notes
 WEB_DIR = Path(__file__).resolve().parent / "web"
+ICON_FILE = Path(__file__).resolve().parent / "icon" / "teleloadzai.ico"
 
 # Every user keeps his own Downloads folder. A personal folder is a setting,
 # not a default, so the app never writes outside a place the user expects.

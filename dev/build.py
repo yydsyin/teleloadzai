@@ -78,7 +78,8 @@ def package_app(python: Path) -> Path:
     say("PyInstaller: the app folder")
     data = [(PACKAGE / "web", "teleloadzai/web"),
             (PACKAGE / "texts", "teleloadzai/texts"),
-            (PACKAGE / "signs.json", "teleloadzai")]
+            (PACKAGE / "signs.json", "teleloadzai"),
+            (ICON, "teleloadzai/icon")]          # near the clock, when hidden
     command = [str(python), "-m", "PyInstaller", "--noconfirm", "--clean", "--onedir", "--windowed",
                "--name", APP_NAME, "--icon", str(ICON),
                "--paths", str(ROOT), "--collect-submodules", "teleloadzai",

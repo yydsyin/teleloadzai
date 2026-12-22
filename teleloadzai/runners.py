@@ -46,6 +46,7 @@ from .texts import N, tr, tr_n
 from .dialogs import (NAME_ENDING, NAME_TOO_LONG, UNKNOWN, PathTooLong, fit_name, free_name, name_room,
                       units, without_media_ending)
 from .paths import BIN_DIR, DATA_DIR, make_folder
+from .ytdlp import About
 
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
@@ -98,6 +99,9 @@ class Request:
     # Subtitles (Phase 2 item 7): "" off, "embed", "file"; the track's code.
     subs: str = ""
     sub_lang: str = ""
+    # The video's own picture as the MP4's cover: only yutto is told, it
+    # writes it by itself (`own_tags` does it for the others).
+    own_cover: bool = False
     # The row this run belongs to: written in its work folder, so the start-
     # up sweep can tell which row a file it saves from a crash finishes.
     job_id: str = ""
@@ -129,6 +133,8 @@ class RunResult:
     # asked (yutto ran without the log-in it was given).
     note: str = ""
     no_login_given: bool = False    # cookies were allowed, but none could be given
+    # What the program knows of each file it made (`own_tags`).
+    about: dict = field(default_factory=dict)
 
     @property
     def nothing_downloaded(self) -> bool:
@@ -306,11 +312,12 @@ def _yutto(_exe: Path, r: Request) -> list[str]:
     # Every flag read from its own --help (2.3.1) and seen 2026-11-09.
     # `--no-progress`: through a pipe it prints no percentage anyway; the row
     # measures the bytes in the folder. No comments overlay (danmaku), no
-    # subtitles, no cover picture, no chapters: one video file, as asked.
+    # subtitles, no chapters: one video file, as asked. Its picture only when
+    # the card asks for it (2026-12-22).
     command = [r.url, "-d", str(r.out_dir), "--tmp-dir", str(r.out_dir),
                "-q", _YUTTO_QUALITY.get(r.quality, "127"),
                "--no-color", "--no-progress", "--no-danmaku", "--no-subtitle",
-               "--no-cover", "--no-chapter-info"]
+               *([] if r.own_cover else ["--no-cover"]), "--no-chapter-info"]
     # Our name ("Save as", else the card's title). yutto fills `-tp` with
     # Python's str.format, so a brace in a title is doubled to stay a brace.
     # With no title, yutto's own (it reads the video's) beats "unknown".
@@ -615,7 +622,8 @@ def _tiktok(request: Request, on_progress: Callable[[int], None] | None,
                keep_theirs=not (request.force or request.out_name))
     # `or ""`: a key present with null gave None, and [:80] failed AFTER the
     # video was saved (silent-failure hunt, 2026-11-22).
-    return RunResult([target], [f"TikTokDownloader: {(data.get('desc') or '')[:80]}"])
+    return RunResult([target], [f"TikTokDownloader: {(data.get('desc') or '')[:80]}"],
+                     about={target: About(str(data.get("nickname") or ""), [data.get("static_cover")])})
 
 
 def _kuaishou(request: Request, on_progress: Callable[[int], None] | None,
@@ -674,7 +682,8 @@ def _kuaishou(request: Request, on_progress: Callable[[int], None] | None,
         target = request.out_dir / (name + ".mp4")
         _fetch(address, target, "kuaishou.com", on_progress, on_bytes=on_bytes,
                stop=request.stop, keep_theirs=not (request.force or request.out_name))
-    return RunResult([target], [f"KS-Downloader: {str(data.get('caption') or '')[:80]}"])
+    return RunResult([target], [f"KS-Downloader: {str(data.get('caption') or '')[:80]}"],
+                     about={target: About(str(data.get("name") or ""), [data.get("coverUrl")])})
 
 
 def _to_mp3_or_clean(video: Path, target: Path, request: Request,
@@ -813,10 +822,11 @@ def _tags(title: object = "", artist: object = "") -> dict[str, str]:
     return {k: " ".join(str(v).split()) for k, v in found.items() if v and str(v).strip()}
 
 
-# --- The user's own cover and artist on an MP3 (2026-12-20) -----------------
-# The user: "it's not us to impose it". Done once, on the finished MP3, so it
+# --- The user's own cover and artist, on an MP3 (2026-12-20) and an MP4
+# (2026-12-22) ---------------------------------------------------------------
+# The user: "it's not us to impose it". Done once, on the finished file, so it
 # is the same for every program: the card's choice never depends on which one
-# made the file. Probed the same day on our FFmpeg 9.0.2: the sound is copied,
+# made it. Probed the same day on our FFmpeg 9.0.2: the sound is copied,
 # byte for byte the same; the picture must be turned into a JPG FIRST, alone --
 # both in one command gave a 5 s MP3 of 0.04 s, with exit code 0.
 
@@ -860,46 +870,158 @@ def _ffmpeg(arguments: list[str], data: bytes | None, timeout: int, failed: str 
 
 def cover_jpeg(picture: Path, side: int = 1200) -> bytes:
     """The user's picture as a JPG, at most ``side`` pixels: a 12 MB photo would
-    go into every MP3. Turned the way the phone held it, white where it was
-    see-through. Given to FFmpeg as bytes: in a path, "%03d" is a pattern."""
+    go into every file."""
     if picture.suffix.lower() not in PICTURES:
         raise RunnerError(tr("This file is not a JPG, PNG, WebP or BMP picture."))
     if picture.stat().st_size > PICTURE_MAX:
         raise RunnerError(tr("This picture is over 50 MB. Choose a smaller one."))
+    return _as_jpeg(picture.read_bytes(), side)
+
+
+def _as_jpeg(data: bytes, side: int = 1200) -> bytes:
+    """A picture's bytes as a JPG. Turned the way the phone held it, white
+    where it was see-through. Given to FFmpeg as bytes: in a path, "%03d" is
+    a pattern."""
     shape = (f"[0:v:0]scale=w='min({side},iw)':h='min({side},ih)':force_original_aspect_ratio=decrease,"
              "format=rgba,split[a][b];[a]drawbox=c=white:t=fill:replace=1[w];"
              "[w][b]overlay=format=auto,format=yuvj420p[c]")
     unread = tr("This file could not be read as a picture.")
     made = _ffmpeg(["-i", "pipe:0", "-filter_complex", shape, "-map", "[c]", "-frames:v", "1",
-                    "-c:v", "mjpeg", "-q:v", "2", "-f", "mjpeg", "pipe:1"], picture.read_bytes(), 60, unread)
+                    "-c:v", "mjpeg", "-q:v", "2", "-f", "mjpeg", "pipe:1"], data, 60, unread)
     if not made:
         raise RunnerError(unread)
     return made
 
 
-def _mp3_facts(path: Path) -> tuple[str, str, float]:
-    """An MP3's artist, album artist and length, asked to the file."""
+def _facts(path: Path) -> dict:
+    """A file's artist, album artist, length and tracks, asked to the file."""
     ffmpeg = tools.installed_path("ffmpeg")
     if ffmpeg is None:
         raise RunnerError(tr("FFmpeg is not installed."))
     found = subprocess.run(
         [str(ffmpeg.with_name("ffprobe.exe")), "-v", "error", "-show_entries",
-         "format=duration:format_tags=artist,album_artist", "-of", "json", str(path)],
+         "format=duration:format_tags=artist,album_artist:"
+         "stream=codec_type:stream_disposition=attached_pic", "-of", "json", str(path)],
         capture_output=True, stdin=subprocess.DEVNULL, timeout=60, creationflags=_NO_WINDOW)
-    facts = json.loads(found.stdout.decode("utf-8", "replace") or "{}").get("format") or {}
+    answer = json.loads(found.stdout.decode("utf-8", "replace") or "{}")
+    facts = answer.get("format") or {}
     tags = {k.lower(): v for k, v in (facts.get("tags") or {}).items()}
-    return tags.get("artist", ""), tags.get("album_artist", ""), float(facts.get("duration") or 0)
+    streams = [s for s in answer.get("streams") or [] if isinstance(s, dict)]
+    pictures = [bool((s.get("disposition") or {}).get("attached_pic"))
+                for s in streams if s.get("codec_type") == "video"]
+    return {"artist": tags.get("artist", ""), "album_artist": tags.get("album_artist", ""),
+            "length": float(facts.get("duration") or 0),
+            "covers": pictures,                 # per picture track: is it a cover?
+            "tracks": (pictures.count(False), *(sum(s.get("codec_type") == kind for s in streams)
+                                                for kind in ("audio", "subtitle")))}
+
+
+# The site's own pictures, the best one last. The first ones asked are often
+# missing (six 404 on "Me at the zoo", 2026-12-22): the next is tried, as
+# yt-dlp does. Never through yt-dlp itself: its --write-thumbnail writes
+# "Title.webp" in the user's folder first, whatever place it is given (seen
+# the same day), and a picture of his by that name would be taken.
+_PICTURE_TRIES = 15
+_PICTURE_SECONDS = 40
+
+
+def _site_picture(addresses: list[str], page: str) -> bytes | None:
+    """The video's picture as a JPG, or None when none of them can be read."""
+    split = urllib.parse.urlsplit(page)
+    ends = time.monotonic() + _PICTURE_SECONDS
+    known = [a for a in addresses if isinstance(a, str) and a.startswith(("http://", "https://"))]
+    for address in known[::-1][:_PICTURE_TRIES]:
+        left = ends - time.monotonic()
+        if left <= 0:
+            break
+        try:
+            request = urllib.request.Request(address, headers={
+                "User-Agent": _BROWSER, "Referer": f"{split.scheme}://{split.netloc}/"})
+            with urllib.request.urlopen(request, timeout=min(20, left)) as answer:
+                data = answer.read(10 * 1024 * 1024 + 1)
+            if data and len(data) <= 10 * 1024 * 1024:
+                return _as_jpeg(data)
+        except Exception:
+            continue            # the next one; none at all is said on the row
+    return None
+
+
+def _tagged(path: Path, facts: dict, cover: str, picture: bytes | None, labels: list[str],
+            on_start: Callable[[subprocess.Popen], None] | None) -> None:
+    """Write ``path`` again with its cover and labels, the sound and the
+    picture copied as they are; the old file goes only for a whole new one."""
+    partial = path.with_name(path.name + ".tmp")
+    mp4 = path.suffix.lower() == ".mp4"
+    command = ["-i", str(path)]
+    if picture is not None:
+        command += ["-f", "mjpeg", "-i", "pipe:0"]
+    if mp4:
+        # Its tracks by kind: "-map 0" also takes a chapters track FFmpeg
+        # cannot copy (it writes the chapters again by itself).
+        for n, is_cover in enumerate(facts["covers"]):
+            if not is_cover or (picture is None and cover != "none"):
+                command += ["-map", f"0:v:{n}"]
+        command += ["-map", "0:a?", "-map", "0:s?"]
+        if picture is not None:
+            command += ["-map", "1:v:0", f"-disposition:v:{facts['covers'].count(False)}", "attached_pic"]
+        # Playable while it is still coming, as yt-dlp writes it; "unofficial":
+        # without it FFmpeg leaves out a Dolby Vision video's own mark.
+        ending = ["-movflags", "+faststart", "-strict", "unofficial", "-f", "mp4"]
+    else:
+        command += ["-map", "0:a:0"]
+        if picture is not None:
+            command += ["-map", "1:v:0", "-disposition:v", "attached_pic", "-metadata:s:v",
+                        "title=Album cover", "-metadata:s:v", "comment=Cover (front)"]
+        elif cover != "none":
+            command += ["-map", "0:v?"]
+        ending = ["-id3v2_version", "3", "-f", "mp3"]
+    try:
+        # 10 min, and more for a big video on a slow disk (about 20 MB/s).
+        limit = 600 + path.stat().st_size // (20 * 1024 * 1024)
+        _ffmpeg([*command, "-c", "copy", *labels, *ending, str(partial)], picture, limit,
+                on_start=on_start)
+        # Exit code 0 is not proof: the new file must be as long as the old,
+        # with the same tracks.
+        new = _facts(partial)
+        if (abs(new["length"] - facts["length"]) > max(1.0, facts["length"] * 0.02)
+                or new["tracks"] != facts["tracks"]):
+            raise RunnerError(tr("the new file was not whole"))
+        for wait in (0.3, 1.0, 2.0, None):      # an antivirus reads a new file
+            try:
+                partial.replace(path)
+                break
+            except PermissionError:
+                if wait is None:
+                    raise
+                time.sleep(wait)
+    except Exception:
+        _drop(partial)
+        raise
 
 
 def own_tags(files: list[Path], cover: str, cover_file: str, artist: str | None,
              on_step: Callable[[str], None] | None = None,
-             on_start: Callable[[subprocess.Popen], None] | None = None) -> str:
-    """Put the user's cover ("" = the video's, "none", "mine") and artist
-    (None = the program's) into these finished MP3s. Returns the row's
+             on_start: Callable[[subprocess.Popen], None] | None = None,
+             about: dict[Path, About] | None = None, page: str = "",
+             stopped: Callable[[], bool] = lambda: False, mode: str = "mp3") -> str:
+    """Put the user's cover and artist into these finished files. An MP3
+    already has the program's own: "" leaves its cover, None its artist. An
+    MP4 has neither: "video" asks the video's picture, "" and "none" none,
+    None the artist the program knows (``about``). Returns the row's
     sentence, "" when all went well. Never raises: the download is done, and
     a cover that could not be written must not turn it into a failure."""
-    mp3s = [f for f in files if f.suffix.lower() == ".mp3" and f.is_file()]
-    if not mp3s or (not cover and artist is None):
+    ours = [f for f in files if f.suffix.lower() == "." + mode and f.is_file()]
+    if mode == "mp4":
+        cover = cover or "none"
+    if not ours:
+        # A live recording kept as .ts, a video that came as .webm: neither
+        # can take them. Said only when the user asked for something.
+        others = [f for f in files if f.suffix.lower() in (".ts", ".webm", ".mkv", ".flv", ".mov") and f.is_file()]
+        if mode == "mp4" and others and (cover != "none" or artist):
+            return tr("The cover and the artist were not written: only an MP4 file can hold them, "
+                      "and this one is {ending}.", ending=others[0].suffix)
+        return ""
+    if mode == "mp3" and not cover and artist is None:
         return ""
     notes: list[str] = []
     picture: bytes | None = None
@@ -907,55 +1029,59 @@ def own_tags(files: list[Path], cover: str, cover_file: str, artist: str | None,
         try:
             picture = cover_jpeg(Path(cover_file))
         except FileNotFoundError:
-            notes.append(tr("Your picture was moved or deleted, so it is not on the MP3."))
+            notes.append(tr("Your picture was moved or deleted, so it is not on the file."))
         except Exception as problem:
             notes.append(tr("Your picture could not be used: {why}", why=cookies.redact(str(problem))))
         if picture is None:
-            cover = ""                      # the video's own stays
+            cover = "" if mode == "mp3" else "none"     # the video's own stays
     failed: list[str] = []
-    for mp3 in mp3s:
-        partial = mp3.with_name(mp3.name + ".tmp")
+    bare = 0
+    cut = False                             # Stop came before the end
+    for path in ours:
+        known = (about or {}).get(path) or About()
         try:
-            was, album_artist, length = _mp3_facts(mp3)
+            facts = _facts(path)
+            wanted = artist if artist is not None or mode == "mp3" else clean_artist(known.artist)
             labels = []
-            if artist is not None and artist != was:
-                labels += ["-metadata", f"artist={artist}"]
+            if wanted is not None and wanted != facts["artist"]:
+                labels += ["-metadata", f"artist={wanted}"]
             # Players group by the album artist: the old name stayed there.
             # Only with a changed artist: the card sends the name it shows,
             # and an untouched song lost its own album artist (tier A check).
-            if labels and album_artist and artist != album_artist:
-                labels += ["-metadata", f"album_artist={artist}"]
-            if not cover and not labels:
-                continue                    # already what the card showed
-            if on_step:
+            if labels and facts["album_artist"] and wanted != facts["album_artist"]:
+                labels += ["-metadata", f"album_artist={wanted}"]
+            if on_step and (cover in ("mine", "video") or labels):
                 on_step(tr("writing the cover and the artist"))
-            command = ["-i", str(mp3)]
-            if picture is not None:
-                command += ["-f", "mjpeg", "-i", "pipe:0", "-map", "0:a:0", "-map", "1:v:0",
-                            "-disposition:v", "attached_pic", "-metadata:s:v", "title=Album cover",
-                            "-metadata:s:v", "comment=Cover (front)"]
-            elif cover == "none":
-                command += ["-map", "0:a:0"]
-            else:
-                command += ["-map", "0:a:0", "-map", "0:v?"]
-            _ffmpeg([*command, "-c", "copy", *labels, "-id3v2_version", "3", "-f", "mp3", str(partial)],
-                    picture, 600, on_start=on_start)
-            # Exit code 0 is not proof: the new file must be as long as the old.
-            if abs(_mp3_facts(partial)[2] - length) > max(1.0, length * 0.02):
-                raise RunnerError(tr("the new file was not whole"))
-            for wait in (0.3, 1.0, 2.0, None):      # an antivirus reads a new file
-                try:
-                    partial.replace(mp3)
-                    break
-                except PermissionError:
-                    if wait is None:
-                        raise
-                    time.sleep(wait)
+            mine = picture
+            has_cover = True in facts["covers"]
+            if cover == "video" and not has_cover:      # yutto writes its own
+                mine = _site_picture(known.pictures, page)
+                bare += mine is None
+            if mine is None and not labels and not (cover == "none" and has_cover):
+                continue                    # already what the card showed
+            if stopped():
+                cut = True
+                break
+            _tagged(path, facts, cover, mine, labels, on_start)
         except Exception as problem:
-            _drop(partial)
+            if stopped():
+                cut = True                  # Stop ended its FFmpeg: no failure
+                break
             why = getattr(problem, "strerror", "") or str(problem)
             failed.append(cookies.redact(why))
-    if failed:
+    if cut:
+        return tr("The file is whole, but its cover and artist were not written.")
+    if bare == 1 and len(ours) == 1:
+        notes.append(tr("Saved without a cover picture."))
+    elif bare:
+        notes.append(tr_n(bare, "{n} of {total} videos was saved without a cover picture.",
+                          "{n} of {total} videos were saved without a cover picture.", total=len(ours)))
+    if failed and mode == "mp4":
+        notes.append(tr_n(len(failed), "The cover and the artist you chose could not be written ({why}). "
+                          "The video itself is whole.",
+                          "The cover and the artist you chose could not be written on {n} videos ({why}). "
+                          "The videos themselves are whole.", why=failed[0][:160]))
+    elif failed:
         notes.append(tr_n(len(failed), "The cover and the artist you chose could not be written ({why}). "
                           "The MP3 itself is whole.",
                           "The cover and the artist you chose could not be written on {n} MP3s ({why}). "
@@ -1559,20 +1685,23 @@ def _fetch(address: str, target: Path, site: str,
 #   "label": the MP4 button's words, where the tool hands back the post's own
 #   files (pictures, videos) as they are, not an MP4 we chose.
 #   "subs": the Subtitles row's choices reach it (Phase 2 item 7).
+#   "tags": its MP4 can take a cover and an artist (`own_tags`) -- not
+#   "Original files", which stay as they are. "picture": it gives the video's
+#   own picture too.
 # Read in each recipe on 2026-09-26; measured where a choice is passed on.
 CHOICES: dict[str, dict] = {
     # Measured 2026-09-25/26 on real files: 2160/1080/720/480/360p and
     # 320/192/128 kbps each came out as asked. Subtitles probed 2026-10-25:
     # "In the video" = a mov_text track, nothing left beside it.
-    "yt-dlp": {"mp3": "kbps", "mp4": "height", "subs": True},
+    "yt-dlp": {"mp3": "kbps", "mp4": "height", "subs": True, "tags": True, "picture": True},
     # Heights passed as its own stream names (_STREAMLINK_QUALITY); not
     # measured on a live stream.
     # MP3, for the five below: the tool's video, then our FFmpeg keeps the
     # sound at the kbps asked (_to_mp3 / _sound_of). Measured 2026-09-26 with
     # ffprobe on real links, 128 and 320 each came out as asked.
-    "streamlink": {"mp3": "kbps", "mp4": "height"},
-    "tiktokdownloader": {"mp3": "kbps", "mp4": ""},
-    "ks-downloader": {"mp3": "kbps", "mp4": ""},
+    "streamlink": {"mp3": "kbps", "mp4": "height", "tags": True},
+    "tiktokdownloader": {"mp3": "kbps", "mp4": "", "tags": True, "picture": True},
+    "ks-downloader": {"mp3": "kbps", "mp4": "", "tags": True, "picture": True},
     # Neither the MP4 choice nor the quality reaches these: the post's own
     # files, as they are. gallery-dl makes no MP3.
     "gallery-dl": {"mp4": "", "label": N("Original files")},
@@ -1583,7 +1712,7 @@ CHOICES: dict[str, dict] = {
     # MP4 only (the plan of 2026-11-09): MP3 and subtitles move the card to
     # yt-dlp. Heights seen 2026-11-09: 360p and 480p without a log-in, 1080p
     # with one -- capped by `top_height`.
-    "yutto": {"mp4": "height"},
+    "yutto": {"mp4": "height", "tags": True, "picture": True},
 }
 
 
