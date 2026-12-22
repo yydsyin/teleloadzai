@@ -2136,8 +2136,13 @@ def _keep_tested_download(now: dict, before: dict | None) -> dict:
 # "review") sets "declined" on the line in PROPOSALS_FILE -- the same result
 # is then not proposed again -- or "accepted" with its date: publish_accepted
 # changes the list on a later day. Nothing else here changes the app.
+# One refusal does not last (the user, 2026-12-22): a FAILURE that Claude's
+# review refused, seen again on a later day, comes back ("refused_before") and
+# the user decides. Rumble failed 3 days and only the first was said. The
+# user's own no ("declined" with no review named) stays a no.
 PROPOSALS_FILE = OUT_DIR / "proposals.json"
 REVIEW_FILE = OUT_DIR / "to-review.md"
+_BY_REVIEW = "Claude's review"      # how "declined_by" starts when it was not the user
 SIGN_KINDS = {"fails": "Program fails (warning sign)", "codec": "File to avoid (yt-dlp)",
               "needs": "Needs before Download", "quality": "A log-in does not unlock",
               "link": "Link fix (language part)"}
@@ -2454,6 +2459,14 @@ def signs_to_review(new: dict, new_programs: dict, today: str,
         if line and line.get("value") == value:
             if line.get("last") != today:
                 line["count"] = line.get("count", 1) + 1
+                if (kind == "fails" and value == "fails" and line.get("declined")
+                        and str(line.get("declined_by", "")).startswith(_BY_REVIEW)):
+                    line["refused_before"] = line["declined_by"]
+                    # "review" too: with the old refusal still named, a PC shut
+                    # down during the new review left the sign "answered" by it
+                    # and never reviewed again (the tier A check, probed).
+                    for field in ("told", "declined", "declined_by", "review"):
+                        line.pop(field, None)
             if by_hand:
                 # Seen again by a check run by hand (Claude's re-check in the
                 # user's session): the second look that replaced the second
@@ -2496,7 +2509,7 @@ def signs_to_review(new: dict, new_programs: dict, today: str,
         now = _sign_now(kind, site, program, listed)
         if _agrees(kind, line["value"], now):
             for field in ("told", "declined", "declined_by", "accepted", "accepted_by", "reviewed_evidence",
-                          "rechecked"):
+                          "rechecked", "refused_before"):
                 line.pop(field, None)
         elif not line.get("declined"):
             # From the first day (the user, 2026-12-13): the second look is
@@ -2510,14 +2523,19 @@ def signs_to_review(new: dict, new_programs: dict, today: str,
             "Seen by the daily check, and different from the sign list (teleloadzai/signs.json). "
             "Claude re-checks it at once in your session (\"rechecked\" on its line); nothing "
             "reaches users before YOUR yes, then `--publish` publishes it the same day. A change "
-            "refused at the review: \"declined\": true on its line in proposals.json.", "",
+            "the user refuses: \"declined\": true on its line in proposals.json, and it stays refused. "
+            "A failure refused by Claude's review only (\"declined_by\": \"Claude's review ...\") comes back "
+            "to the user when it is seen again on a later day.", "",
             "The risk, said simply: a site that refuses everybody for an hour can fail both checks, and every user then sees a wrong warning until the next daily check. A warning never blocks Download.", ""]
     for key, line, now in waiting:
         kind, _, pair = key.partition("|")
         site, _, program = pair.partition("|")
         text.append(f"- **{SIGN_KINDS[kind]}** · {names.get(site, site)} · {tool_name(program)}: "
                     f"the list says *{now}*, the check saw *{line['value']}* on {line['count']} days "
-                    f"({line['first']} → {line['last']}). Evidence: {line['evidence']}")
+                    f"({line['first']} → {line['last']}). "
+                    + ("Refused by a review before, and seen again on a later day: the user decides. "
+                       if line.get("refused_before") else "")
+                    + f"Evidence: {line['evidence']}")
     if not waiting:
         text.append("Nothing to review.")
     # The review file first: if it cannot be written, "told" is not saved
@@ -2624,7 +2642,7 @@ def auto_review(waiting: list, report_file: Path) -> tuple[Path | None, str]:
 
 Read:
 - {inputs / 'to-review.md'} : the changes waiting, each seen by the daily quality check ({keys}); Claude re-checks each one in the developer's session before he decides.
-- {inputs / 'proposals.json'} : the same lines with their evidence and dates; "declined": true means refused before.
+- {inputs / 'proposals.json'} : the same lines with their evidence and dates; "declined": true means refused before; "refused_before": a review refused it, then it failed again on a later day -- the developer decides that one, your verdict is advice to him.
 - {inputs / 'report.md'} : today's full report.
 - {inputs / 'signs.json'} : the sign list users get now.
 - {inputs / 'runs.log'} : one line per past run.
@@ -3015,8 +3033,12 @@ def record_verdicts(review_file: Path, waiting: list, today: str) -> tuple[list[
         site, _, program = pair.partition("|")
         said = f"{names.get(site, site)} · {tool_name(program)}: {SIGN_KINDS.get(kind, kind)}, {now} → {line['value']}"
         verdict = verdicts.get(key)
-        if verdict == "DECLINE":
-            line.update(declined=True, declined_by=f"Claude's review {review_file.name}")
+        if verdict == "DECLINE" and line.get("refused_before"):
+            # Refused once, then seen again on a later day: a second refusal
+            # by itself would make it silent again (Rumble, 2026-12-22).
+            asked.append(f"{said} (Claude would refuse it again, but it failed on {line['count']} days: you decide)")
+        elif verdict == "DECLINE":
+            line.update(declined=True, declined_by=f"{_BY_REVIEW} {review_file.name}")
             declined.append(said)
         elif verdict == "ACCEPT":
             # The same writing and checks as the publish: "accepted" is said
