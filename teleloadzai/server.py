@@ -253,7 +253,11 @@ def clipboard_count() -> int:
     return int(ctypes.windll.user32.GetClipboardSequenceNumber())
 
 
-def clipboard_links() -> list[str]:
+# What a copied image or file puts there: CF_BITMAP, CF_DIB, CF_HDROP, CF_DIBV5.
+_PICTURE_OR_FILE = (2, 8, 15, 17)
+
+
+def clipboard_links(asked: bool = True) -> list[str]:
     """The links in the Windows clipboard -- and NOTHING else of it.
 
     A clipboard can hold a password or a private message: its text never
@@ -261,6 +265,10 @@ def clipboard_links() -> list[str]:
     Windows' own functions (ctypes, standard library: decision 20), only
     when the page asks -- the window came to the front, or Paste was pressed.
     Raises OSError when another program holds the clipboard.
+
+    Not `asked` (offered by itself): an image or a file copied last is not a
+    link, though many programs put a text beside it, like the page's address
+    (the user, 2026-12-23). The Paste button still takes it.
     """
     if sys.platform != "win32":
         return []
@@ -279,6 +287,8 @@ def clipboard_links() -> list[str]:
     else:
         raise OSError(tr("another program is using the clipboard"))
     try:
+        if not asked and any(user32.IsClipboardFormatAvailable(kind) for kind in _PICTURE_OR_FILE):
+            return []
         handle = user32.GetClipboardData(13)        # CF_UNICODETEXT
         if not handle:
             return []                               # a picture, a file, nothing
@@ -1712,7 +1722,7 @@ class Handler(BaseHTTPRequestHandler):
                     self._json({"links": [], "waiting": True, "count": count})
                     return
             try:
-                self._json({"links": clipboard_links(), "count": count})
+                self._json({"links": clipboard_links(bool(body.get("asked"))), "count": count})
             except OSError as problem:
                 self._json({"links": [], "error": tr("The clipboard could not be read: {why}.", why=problem)})
             return

@@ -6719,11 +6719,13 @@ async function useClipboard(asked) {
     if (answer.count) clipSeen = answer.count;
     if (!links.length) {
       // Something else was copied since: the link we put there is no longer
-      // the last copy, so it goes (the user, 2026-12-23). Not while the card
-      // or the sentence about that link is being read.
-      if (fresh && $("url").value && !(answer.links || []).length
-          && $("unsupported").classList.contains("hidden") && $("url-error").classList.contains("hidden")) {
+      // the last copy, so it goes, with what was said about it (the user,
+      // 2026-12-23: "don't paste the link if it is not the last I copied").
+      if (fresh && $("url").value && !(answer.links || []).length) {
         $("url").value = lastOffered = "";
+        $("unsupported").classList.add("hidden");
+        $("url-error").classList.add("hidden");
+        $("url").removeAttribute("aria-invalid");
         setReadLabel();
         if (offeredSaid && $("status-text").textContent === offeredSaid) setStatus("");
       }
