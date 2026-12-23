@@ -80,7 +80,7 @@ def chosen(stored: dict, own: list[dict]) -> str:
     picture = stored.get("picture")
     if picture == "own" and own:                # the settings of that same day
         return own[0]["file"]
-    return picture if picture in PICTURES or picture in [o["file"] for o in own] else "lights"
+    return picture if picture in PICTURES or picture in [o["file"] for o in own] else "lake"
 
 
 def take(source: Path) -> str:

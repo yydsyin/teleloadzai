@@ -218,9 +218,9 @@ def load_settings() -> dict:
         # set by hand in settings.json, never offered.
         "language": stored.get("language") if stored.get("language")
                     in (*texts.LANGUAGES, texts.TEST_LANGUAGE) else "en",
-        # The look (the user, 2026-12-23): as Windows by default. The own
+        # The look (the user, 2026-12-23): Picture with Lake Bondhus by default. The own
         # picture is a copy in data/, with the colours the page read in it.
-        "theme": stored.get("theme") if stored.get("theme") in themes.THEMES else "auto",
+        "theme": stored.get("theme") if stored.get("theme") in themes.THEMES else "picture",
         "picture": themes.chosen(stored, own_pictures),
         "own_pictures": own_pictures,
     }
@@ -1164,6 +1164,23 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             return {}
 
+    def _drop_body(self) -> None:
+        """Take a refused request's body off the line, unread. Left there,
+        Windows cut the connection before our answer arrived (26 of 3,000
+        refusals, 2026-12-23). Never more than 64 KB or one second."""
+        end = time.monotonic() + 1
+        try:
+            left = min(int(self.headers.get("Content-Length") or 0), 65536)
+            while left > 0 and (wait := end - time.monotonic()) > 0:
+                self.connection.settimeout(wait)
+                got = self.rfile.read1(left)
+                if not got:
+                    break
+                left -= len(got)
+            self.connection.settimeout(1)       # for the answer
+        except (OSError, ValueError):
+            pass                # not sent, or not a number: refused all the same
+
     def _authorised(self) -> bool:
         """Local host + secret token. Blocks other pages and DNS rebinding."""
         host = (self.headers.get("Host") or "").split(":")[0]
@@ -1392,10 +1409,11 @@ class Handler(BaseHTTPRequestHandler):
     def _do_post(self) -> None:
         path = urlsplit(self.path).path
         if not path.startswith("/api/") or not self._authorised():
-            # Its body is never read: the connection is closed, or those bytes
+            # Its body is never used: the connection is closed, or those bytes
             # began the next request on it ('{"asked":false}GET' -> 501), and
             # a tab holding an old token showed an empty list (2026-10-31).
             self.close_connection = True
+            self._drop_body()
             self._json({"error": "not allowed"}, 403)
             return
 

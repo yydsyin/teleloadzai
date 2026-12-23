@@ -61,7 +61,7 @@
      moved when changing page (248 vs 256 px, measured 2026-10-31). */
   html { scrollbar-gutter: stable; }
   .wrap { max-width: 860px; margin: 0 auto; }
-  .sub { color: var(--soft); font-size: 13px; }
+  .sub { color: var(--soft); font-size: 14px; }
   .side {
     position: fixed; left: 0; top: 0; bottom: 0; width: var(--side); z-index: 30;
     display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 0;
@@ -70,7 +70,7 @@
   .side button {
     width: 72px; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 5px;
     padding: 10px 0 8px; border: 0; border-radius: 10px; background: transparent;
-    color: var(--soft); font-size: 12px; font-weight: 500; cursor: pointer;
+    color: var(--soft); font-size: 13px; font-weight: 500; cursor: pointer;
   }
   .side button .nav-icon { width: 22px; height: 22px; }
   .side button:not([aria-current="page"]):hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
@@ -87,7 +87,7 @@
     position: absolute; top: 2px; left: calc(50% + 12px); min-width: 17px; height: 17px; padding: 0 4px;
     border-radius: 99px; background: var(--bad); color: var(--card);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 4%, var(--bg));
-    font-size: 12px; font-weight: 700; line-height: 17px; text-align: center;
+    font-size: 13px; font-weight: 700; line-height: 17px; text-align: center;
   }
   /* 48 px above every page's title: at 16 the title touched the top of the
      window (the user, 2026-10-26, model A of three). */
@@ -160,7 +160,7 @@
      card, scrolling past 6 lines so Download stays in sight. */
   .batch-links {
     list-style: none; margin: 10px 0 0; padding: 6px 0 0; border-top: 1px solid var(--line);
-    max-height: min(196px, 15vh); overflow-y: auto; font-size: 13px;
+    max-height: min(196px, 15vh); overflow-y: auto; font-size: 14px;
   }
   .wrap:has(#batch:not(.hidden)) #jobs-empty { display: none; }
   .batch-links li { display: flex; gap: 12px; justify-content: space-between; padding: 4px 0; }
@@ -168,7 +168,7 @@
   .batch-links .prog { flex: none; color: var(--soft); }
   .batch-links .link.untitled { color: var(--soft); }
   .batch-all { display: flex; align-items: center; gap: 8px; margin-top: 10px; width: fit-content;
-               font-size: 13px; color: var(--soft); cursor: pointer; }
+               font-size: 14px; color: var(--soft); cursor: pointer; }
   .batch-links .pick-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; cursor: pointer; }
   .batch-links .pick { flex: none; margin: 0; }
   .batch-links li.unpicked .link, .batch-links li.unpicked .each-title { color: var(--soft); text-decoration: line-through; }
@@ -193,9 +193,9 @@
     display: grid; align-items: center; gap: 8px 12px; justify-content: start;
     grid-template-columns: 7.5rem 6.5rem minmax(0, 12rem) auto;
   }
-  .each-choices > .each-best, .each-choices > .each-none { font-size: 13px; color: var(--soft); }
-  .each-choices .seg-track button { min-height: 28px; padding: 0 10px; font-size: 13px; }
-  .each-choices select { font-size: 13px; }
+  .each-choices > .each-best, .each-choices > .each-none { font-size: 14px; color: var(--soft); }
+  .each-choices .seg-track button { min-height: 28px; padding: 0 10px; font-size: 14px; }
+  .each-choices select { font-size: 14px; }
   .each-choices .prog { color: var(--soft); }
   #batch-skipped { margin-top: 8px; line-height: 1.6; }
   /* Over the list: filters with counts. ("6 of 6 finished · 3 failed" went
@@ -217,7 +217,7 @@
   .list-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
   #list-filters:not(:has(button:not(.hidden))) { display: none; }
   .job.filtered-out, .group-label.filtered-out { display: none; }
-  #list-filters button { min-height: 30px; padding: 0 10px; font-size: 13px; }
+  #list-filters button { min-height: 30px; padding: 0 10px; font-size: 14px; }
   #list-filters button[data-filter="error"]:not([aria-pressed="true"]):not(:disabled) { color: var(--bad); }
   /* A filter with nothing in it stays, grey: the filters appeared and went
      as the downloads moved, and the list jumped (2026-11-01). */
@@ -279,7 +279,7 @@
     background: transparent; color: var(--soft);
     border: 1px solid var(--line); font-weight: 500;
   }
-  button.tiny { min-height: 30px; padding: 4px 12px; font-size: 13px; font-weight: 500; }
+  button.tiny { min-height: 30px; padding: 4px 12px; font-size: 14px; font-weight: 500; }
   /* Remove a program: red, told apart from Update beside it (the user's
      choice, 2026-11-27). Still an outline: one filled button per screen. */
   #tools-list button[data-remove] { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
@@ -317,7 +317,7 @@
   .set-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   .set-name { font-weight: 600; }
   .set-row[data-tip] .tip-icon { width: 16px; height: 16px; margin-left: 7px; vertical-align: -3px; }
-  .set-sub { font-size: 13px; color: var(--soft); line-height: 1.5; }
+  .set-sub { font-size: 14px; color: var(--soft); line-height: 1.5; }
   .set-control { display: flex; align-items: center; gap: 8px; flex: none; }
   /* One above the other in the Updates card: 233 and 195 px wide, their
      left edges 37 px apart (review of 2026-11-01). */
@@ -358,7 +358,7 @@
   .about-tools > * { padding: 7px 32px 7px 0; white-space: nowrap;
                      border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
   .about-tools > :nth-child(4n) { padding-right: 0; }
-  .about-tools .about-head { font-size: 12px; color: var(--soft); text-transform: uppercase; letter-spacing: .05em;
+  .about-tools .about-head { font-size: 13px; color: var(--soft); text-transform: uppercase; letter-spacing: .05em;
                              padding-top: 0; border-bottom-color: var(--line); }
   .about-tools .about-prog { display: flex; align-items: center; gap: 10px; }
   .about-tools .soft { color: var(--soft); }
@@ -391,7 +391,14 @@
   /* The name column holds "Needs your account · seen Oct 24" on one line
      since 2026-10-25 (it wrapped at 150 px). */
   /* +32 px for the logo and its gap (2026-11-27): the need lines wrapped. */
-  #sites-table { display: grid; grid-template-columns: minmax(128px, 262px) minmax(0, 1fr) auto; }
+  #sites-table { display: grid; grid-template-columns: minmax(128px, 280px) minmax(0, 1fr) auto; }
+  /* A program's name stays whole; in the small window the switch leaves room
+     for "Logged in" (it was drawn over yt-dlp, hunt of 2026-12-23). */
+  #sites-table .seg-track button { white-space: nowrap; }
+  @media (max-width: 900px) {
+    #sites-table { grid-template-columns: minmax(128px, 262px) minmax(0, 1fr) auto; }
+    #sites-table .seg-track button { padding-left: 6px; padding-right: 6px; }
+  }
   #sites-table > div { display: contents; }
   #sites-table > div > * {
     padding: 9px 10px 9px 0; border-top: 1px solid var(--line);
@@ -400,11 +407,11 @@
   #sites-table > div > :first-child { padding-left: 16px; }
   #sites-table > div > :last-child { padding-right: 16px; }
   #sites-table > div:first-child > * { border-top: 0; }
-  #sites-table .site-head > * { font-size: 12px; color: var(--soft); min-height: 0; padding-top: 10px; padding-bottom: 6px; }
+  #sites-table .site-head > * { font-size: 13px; color: var(--soft); min-height: 0; padding-top: 10px; padding-bottom: 6px; }
   #sites-table .program { color: var(--soft); font-size: 14px; }
   /* The site's name, and under it what it needs (2026-10-25). */
   #sites-table .site-name { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; }
-  #sites-table .need-line { font-size: 12px; color: var(--soft); font-weight: 400; }
+  #sites-table .need-line { font-size: 13px; color: var(--soft); font-weight: 400; }
   /* Brand logos (model A, 2026-11-27): the logo left of the name and its need line. */
   .brand-logo { width: 22px; height: 22px; flex: none; color: var(--ink); }
 
@@ -453,7 +460,7 @@
   #tour-title { font-size: 17px; font-weight: 600; }
   #tour-text { margin: 5px 0 14px; color: var(--soft); }
   .tour-foot { display: flex; align-items: center; gap: 8px; }
-  .tour-foot .tour-count { margin-right: auto; color: var(--soft); font-size: 13px; white-space: nowrap; }
+  .tour-foot .tour-count { margin-right: auto; color: var(--soft); font-size: 14px; white-space: nowrap; }
   .tour-foot #tour-skip { border-color: transparent; background: none; }
   @media (prefers-reduced-motion: reduce) { #tour-light, #tour-box { transition: none; } }
   body.touring :is(#result, #batch, #unsupported, #welcome, #update-bar, #app-card, #jobs, #jobs-empty, #resume-bar, #list-tools,
@@ -473,35 +480,37 @@
   .theme-tile:has(input:focus-visible), .theme-photo:has(input:focus-visible) .theme-image { outline: 2px solid var(--accent); outline-offset: 2px; }
   .theme-tile input, .theme-photo input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
   .theme-tile b, .theme-photo b { display: block; margin-top: 7px; font-weight: 600; overflow-wrap: anywhere; }
-  .theme-tile small { display: block; font-size: 12px; color: var(--soft); }
-  .theme-mini { --m-bg: transparent; position: relative; display: block; height: 78px; border-radius: 7px; overflow: hidden; background: var(--m-bg) center / cover; }
-  .theme-mini i { position: absolute; left: 14%; right: 14%; border-radius: 4px; background: var(--m-card); }
-  .theme-mini i:nth-child(1) { top: 16px; height: 22px; }
-  .theme-mini i:nth-child(2) { top: 44px; height: 12px; }
-  .theme-mini i:nth-child(3) { top: 22px; height: 10px; left: auto; right: 17%; width: 18px; border-radius: 3px; background: var(--m-go); }
-  .theme-mini.light { --m-bg: #ebe5d8; --m-card: #fffdf9; --m-go: #f5c400; }
-  .theme-mini.night { --m-bg: #161513; --m-card: #2b2925; --m-go: #f5c400; }
+  .theme-tile small { display: block; font-size: 13px; color: var(--soft); }
+  .theme-mini { --m-bg: transparent; position: relative; display: block; aspect-ratio: 320 / 196; border-radius: 7px; overflow: hidden; background: var(--m-bg) center / cover; }
+  .theme-mini svg { display: block; width: 100%; height: 100%; }
+  .theme-mini:not(.photo) .on-photo { display: none; }
+  /* The same colours as the light and the dark theme at the top. */
+  .theme-mini.light { --m-bg: #ebe5d8; --m-card: #fffdf9; --m-ink: #2e2b26; --m-soft: #a59d8f; --m-line: #e2d8c4; --m-go: #f5c400; --m-go-ink: #1d1b17; }
+  .theme-mini.night { --m-bg: #161513; --m-card: #25231f; --m-ink: #ede8dd; --m-soft: #8b8478; --m-line: #3a3630; --m-go: #f5c400; --m-go-ink: #1d1b17; }
   .theme-mini .theme-mini { position: absolute; inset: 0; height: auto; clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%); }
   .theme-more { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
-  .theme-more > span { display: block; margin-bottom: 8px; font-size: 13px; color: var(--soft); }
+  .theme-more > span { display: block; margin-bottom: 8px; font-size: 14px; color: var(--soft); }
   .theme-image { display: grid; place-items: center; height: 84px; border: 2px solid transparent; border-radius: 9px;
     background: var(--bg) center / cover; background-origin: border-box; }
   .theme-own { position: relative; min-width: 0; }
   .theme-own b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .theme-own .theme-drop { position: absolute; top: 6px; right: 6px; min-height: 26px; min-width: 26px; padding: 0 7px; font-size: 13px;
+  .theme-own .theme-drop { position: absolute; top: 6px; right: 6px; min-height: 26px; min-width: 26px; padding: 0 7px; font-size: 14px;
     border-radius: 7px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); opacity: 0; }
   .theme-own:is(:hover, :focus-within) .theme-drop, .theme-drop.danger { opacity: 1; }
   .theme-own .theme-drop.danger { color: var(--bad); border-color: var(--bad); }
   button.theme-photo { padding: 0; border: 0; background: none; color: var(--ink); text-align: left; min-height: 0; font-weight: 400; }
   button.theme-photo .theme-image { border: 2px dashed var(--line-strong); background: none; color: var(--soft); font-size: 26px; }
-  .theme-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-height: 30px; margin-top: 10px; font-size: 13px; color: var(--soft); }
+  .theme-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-height: 30px; margin-top: 10px; font-size: 14px; color: var(--soft); }
   .theme-foot a { color: var(--accent); }
 
   /* A picture behind the app. Words never stand on it: each title and each
      line outside a card gets a panel of the card's colour. */
-  :root.pic { background: var(--bg); }
-  :root.pic body { background: none; }
+  :root.pic { background: var(--bg); scrollbar-gutter: auto; }
+  /* The picture reaches the window's edge; the page keeps its place whether
+     it scrolls or not (100vw counts the scroll bar). */
+  :root.pic body { width: calc(100vw - 15px); }
   :root.pic body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--picture, none) center / cover; }
+  :root.pic body { background: none; }
   :root.pic .side { background: color-mix(in srgb, var(--bg) 90%, transparent); }
   :root.pic :is(.page-title, .linkbox-title) { width: fit-content; padding: 3px 12px; border-radius: 9px; background: color-mix(in srgb, var(--card) 94%, transparent); }
   :root.pic :is(.con-head, .con-where, .setup-sub, #setup-theme > .setup-foot, #setup-choose > .setup-foot,
@@ -509,9 +518,10 @@
     padding: 7px 12px; border-radius: 9px; background: color-mix(in srgb, var(--card) 94%, transparent); }
   :root.pic :is(.con-where, .setup-sub, #settings-problem, #login-blocked, #cookies-error, #url-error) { width: fit-content; }
   :root.pic .wrap:has(:is(#result, #unsupported, #batch):not(.hidden)) #read { background: var(--card); }
-  /* In the middle of the free space (the user, 2026-12-23: lower, it "seems
-     weird"): a panel, not words on a page. */
-  :root.pic #jobs-empty { flex: none; margin: auto; padding: 20px 40px; border-radius: 16px; background: color-mix(in srgb, var(--card) 93%, transparent); }
+  :root.pic #tour-jobs { background: var(--card); border-radius: 12px; padding: 0 12px; }
+  /* Low, and in the middle from left to right (the user, 2026-12-23, after
+     seeing it half way down in the real window): the picture stays in sight. */
+  :root.pic #jobs-empty { flex: none; margin: auto auto 5vh; padding: 20px 40px; border-radius: 16px; background: color-mix(in srgb, var(--card) 93%, transparent); }
   :root.pic #jobs-empty svg { display: none; }
   /* Links and Download can be two colours of the picture: an icon and its
      square stay in one. */
@@ -535,7 +545,7 @@
      ("TikTokDownloader, yt-dlp, already installed"), cut in the small window
      -- the user saw a cut part twice that day. They wrap instead. */
   .setup-site .setup-name b { display: block; font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
-  .setup-site .setup-name span { display: block; font-size: 12px; color: var(--soft); overflow-wrap: anywhere; }
+  .setup-site .setup-name span { display: block; font-size: 13px; color: var(--soft); overflow-wrap: anywhere; }
   .setup-foot { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
   .setup-foot .setup-say { color: var(--soft); font-size: 14px; flex: 1 1 260px; }
   /* Model B (the user, 2026-12-14): "All sites" in the bottom row; ticked
@@ -586,17 +596,17 @@
   .setup-item .brand-logo { width: 26px; height: 26px; }
   .setup-item .setup-what { flex: 1; min-width: 0; line-height: 1.3; }
   .setup-item .setup-what b { display: block; font-weight: 600; overflow-wrap: anywhere; }
-  .setup-item .setup-state { font-size: 13px; color: var(--soft); overflow-wrap: anywhere; }
+  .setup-item .setup-state { font-size: 14px; color: var(--soft); overflow-wrap: anywhere; }
   .setup-item.running { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   .setup-item.failed { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 7%, var(--card)); }
   .setup-item.failed b { color: var(--bad); }
   .setup-mark { width: 20px; height: 20px; border-radius: 50%; flex: none; display: grid; place-items: center;
-    font-size: 12px; font-weight: 700; color: var(--card); border: 2px solid var(--line-strong); box-sizing: border-box; }
+    font-size: 13px; font-weight: 700; color: var(--card); border: 2px solid var(--line-strong); box-sizing: border-box; }
   .setup-item.done .setup-mark { background: var(--ok); border-color: var(--ok); }
   .setup-item.failed .setup-mark { background: var(--bad); border-color: var(--bad); }
   .setup-item.running .setup-mark { border-color: var(--accent); }
   .brand-logo.letter { display: inline-grid; place-items: center; box-sizing: border-box; border-radius: 6px;
-    border: 1px solid var(--line-strong); color: var(--soft); font-size: 12px; font-weight: 700; }
+    border: 1px solid var(--line-strong); color: var(--soft); font-size: 13px; font-weight: 700; }
   #sites-table .site-name.has-logo { display: grid; grid-template-columns: 22px minmax(0, 1fr);
     column-gap: 10px; align-items: center; justify-content: start; }
   #sites-table .site-name.has-logo > .brand-logo { grid-row: 1 / span 2; }
@@ -612,7 +622,7 @@
   @keyframes flash-red-row { 50% { background: color-mix(in srgb, var(--bad) 18%, transparent); } }
   /* A removed warning said in words: a colour for 4 seconds did not say what
      had changed (the user, 2026-12-16). Stays while Sites is open. */
-  .sign-gone { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.35; color: var(--soft); white-space: normal; }
+  .sign-gone { display: block; margin-top: 4px; font-size: 13.5px; line-height: 1.35; color: var(--soft); white-space: normal; }
   .sign-gone b { color: var(--ok-text); font-weight: 600; }
   .flash-red-row { animation: flash-red-row 1.2s ease-in-out 3; }
   .flash-green { animation: flash-green 1.2s ease-in-out 3; }
@@ -683,7 +693,7 @@
   /* 24 px tall at least, the smallest target WCAG 2.5.8 allows: it was 20
      (first review of the redesign, 2026-10-23). */
   details.more > summary {
-    cursor: pointer; color: var(--accent); font-size: 13px; margin-top: 10px;
+    cursor: pointer; color: var(--accent); font-size: 14px; margin-top: 10px;
     list-style-position: inside; padding-block: 2px;
   }
   /* Windows' "Show animations" off: nothing slides, the bar jumps. */
@@ -718,7 +728,7 @@
   #status-close:hover, #status-close:focus-visible { opacity: 1; }
   #status-close:focus-visible { outline: 2px solid var(--card); outline-offset: 2px; }
 
-  .hint { color: var(--soft); font-size: 13px; }
+  .hint { color: var(--soft); font-size: 14px; }
   .hidden { display: none !important; }
   /* One filled button on screen: once a card is shown, Read only reads
      again, and Download is the step (loop round 2). */
@@ -828,7 +838,7 @@
     .thumb.waiting, .title.reading, .preview.arrived .thumb, .preview.arrived .title { animation: none; }
   }
   .title { font-weight: 600; margin-bottom: 2px; word-break: break-word; }
-  .meta { color: var(--soft); font-size: 13px; }
+  .meta { color: var(--soft); font-size: 14px; }
   /* yt-dlp could not read a link it would itself download: say it as a
      problem, not as a title. */
   #result.is-error .title { color: var(--bad); }
@@ -844,7 +854,7 @@
      colour and its own word, never a grey "maybe" (decision 36). */
   .login-visited::before { background: var(--visit); }
   /* The log-in state on Sites: words with their dot, beside the button. */
-  .login-sign { font-size: 13px; font-weight: 600; white-space: nowrap; margin-right: 10px; }
+  .login-sign { font-size: 14px; font-weight: 600; white-space: nowrap; margin-right: 10px; }
   .login-sign.login-logged_in { color: var(--ok-text); }
   .login-sign.login-expired { color: var(--bad); }
   .login-sign.login-visited { color: var(--visit); }
@@ -853,7 +863,7 @@
 
   /* The site and the tool: words in the label's grey line, not chips --
      two pills under the title read as buttons (review of 2026-10-22). */
-  .tag { display: inline; font-size: 13px; color: var(--soft); }
+  .tag { display: inline; font-size: 14px; color: var(--soft); }
   #tool:not(:empty)::before { content: "· "; }
   /* No bottom margin: the card's foot was 28 px under Download and 16 px
      over the title (loop round 2, 2026-10-18). The install box below gets
@@ -912,7 +922,7 @@
   .wrap[data-showing="console"] { display: flex; flex-direction: column; height: 100vh; padding-bottom: 16px; }
   #console-page { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
   .con-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .con-chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px;
+  .con-chip { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 99px;
     background: color-mix(in srgb, var(--ink) 8%, var(--card)); color: var(--soft); }
   .con-chip.running { background: color-mix(in srgb, var(--ok) 16%, var(--card)); color: var(--ok-text); }
   .con-state { flex: 1; min-width: 160px; color: var(--soft); font-size: 14px; }
@@ -948,7 +958,7 @@
   .con-bar input { flex: 1; min-width: 0; font: 14px "Cascadia Mono", Consolas, monospace; }
   .con-bar button { white-space: nowrap; }
   .con-ex button { white-space: nowrap; flex: none; }
-  .con-where { margin: 0; font-size: 13px; color: var(--soft); }
+  .con-where { margin: 0; font-size: 14px; color: var(--soft); }
   .con-guide { min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: 12px;
     background: var(--card); padding: 12px 14px; }
   .con-guide-title { margin: 0 0 8px; font-size: 16px; }
@@ -957,8 +967,8 @@
   .con-ex code { display: block; font: 14px/1.5 "Cascadia Mono", Consolas, monospace;
     color: var(--ink); overflow-wrap: anywhere; }
   .con-ex .what { display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
-    font-size: 13px; color: var(--soft); margin-top: 2px; }
-  .con-guide .none { font-size: 13px; color: var(--soft); margin: 0; }
+    font-size: 14px; color: var(--soft); margin-top: 2px; }
+  .con-guide .none { font-size: 14px; color: var(--soft); margin: 0; }
   .con-back { display: none; }
   /* The small window: the guide shows IN PLACE of the log -- two stacked
      boxes, each with its own scrollbar, were easy to get stuck in (model 2,
@@ -1013,7 +1023,7 @@
      words ("Download…", "Download 3") without erasing it. Shown only where
      the key works: a filled, live Download (Phase 2 item 4). */
   #go:not(.ghost):not(:disabled)::after, #batch-go:not(:disabled)::after {
-    content: attr(data-key); margin-left: 4px; font-size: 12px; font-weight: 500;   /* "Ctrl+Enter", translated */
+    content: attr(data-key); margin-left: 4px; font-size: 13px; font-weight: 500;   /* "Ctrl+Enter", translated */
     color: color-mix(in srgb, var(--go-ink) 72%, var(--go));
   }
   .opt-foot {
@@ -1071,7 +1081,7 @@
   .tool-solo { display: inline-flex; align-items: center; font-size: 14px; }
   #tip { position: fixed; z-index: 50; max-width: 280px; padding: 7px 10px; background: var(--card);
          color: var(--ink); border: 1px solid var(--line-strong); border-radius: 8px;
-         font-size: 13px; line-height: 1.45; pointer-events: none; }
+         font-size: 14px; line-height: 1.45; pointer-events: none; }
 
   .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .head-tools { display: inline-flex; gap: 6px; }
@@ -1120,19 +1130,19 @@
      start, a third of the bar filled -- read as "30 % done", a measure
      nobody took (grids of 2026-11-01). The seconds say it is alive. */
   @media (prefers-reduced-motion: reduce) { .jprog.unknown .pbar > i { animation: none; visibility: hidden; } }
-  .prog-line { font-size: 12px; color: var(--soft); margin-top: 5px; font-variant-numeric: tabular-nums;
+  .prog-line { font-size: 13px; color: var(--soft); margin-top: 5px; font-variant-numeric: tabular-nums;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .job.state-running .job-right .small { font-size: 13px; color: var(--ink); font-weight: 600; }
+  .job.state-running .job-right .small { font-size: 14px; color: var(--ink); font-weight: 600; }
   .ftag {
     display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .03em;
     padding: 2px 7px; border-radius: 6px; margin-right: 10px; vertical-align: 1px;
     background: color-mix(in srgb, var(--ink) 9%, var(--card)); color: var(--soft);
   }
-  .done-at { font-size: 13px; font-weight: 600; color: var(--ok-text); }
+  .done-at { font-size: 14px; font-weight: 600; color: var(--ok-text); }
   .done-at.gone { color: var(--soft); font-weight: 500; }
   .link-btn {
     min-height: 28px; padding: 0 2px; border: 0; background: none; cursor: pointer;
-    color: var(--ink); font-size: 13px; text-decoration: underline; text-underline-offset: 3px;
+    color: var(--ink); font-size: 14px; text-decoration: underline; text-underline-offset: 3px;
   }
   .link-btn:hover { color: var(--accent); }
   /* A failed row: one line and its reason (chosen 2026-10-25 from drawn
@@ -1140,7 +1150,7 @@
      "Failed" says it stopped; the other ways out wait in ⋯, and the
      program's words are in the report under it (2026-11-21). */
   .fail-why:empty { display: none; }
-  .fail-why { color: var(--soft); font-size: 13px; margin-top: 3px; line-height: 1.45; }
+  .fail-why { color: var(--soft); font-size: 14px; margin-top: 3px; line-height: 1.45; }
   .fail-why b { font-weight: inherit; }
   /* The report, on the row itself (the user, 2026-11-21: Details and the
      report were the same thing), with its copy button in its corner. */
@@ -1170,7 +1180,7 @@
   .mark {
     width: 20px; height: 20px; border-radius: 50%; flex: none; margin-right: 2px;
     display: inline-flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 700; line-height: 1; color: var(--card);
+    font-size: 13px; font-weight: 700; line-height: 1; color: var(--card);
   }
   .mark.ok { background: var(--ok); }
   .mark.bad { background: var(--bad); }
@@ -1183,7 +1193,7 @@
   @media (prefers-reduced-motion: reduce) { .mark.run { animation: none; } }
   .job.failrow .fail-why, .job.failrow .fail-note, .job.failrow .report { margin-left: 32px; }
   /* A playlist's label above its rows, one row per video (2026-11-01). */
-  .group-label { font-size: 12px; color: var(--soft); padding: 12px 0 4px; border-top: 1px solid var(--line); }
+  .group-label { font-size: 13px; color: var(--soft); padding: 12px 0 4px; border-top: 1px solid var(--line); }
   .more-wrap { position: relative; display: inline-flex; }
   .more-btn {
     min-height: 28px; width: 30px; padding: 0; border: 0; background: none; cursor: pointer;
@@ -1198,7 +1208,7 @@
   .more-menu.hidden { display: none; }
   .more-menu button {
     text-align: left; border: 0; background: none; min-height: 32px; padding: 0 10px;
-    border-radius: 6px; font-size: 13px; color: var(--ink); cursor: pointer; white-space: nowrap;
+    border-radius: 6px; font-size: 14px; color: var(--ink); cursor: pointer; white-space: nowrap;
   }
   .more-menu button:hover, .more-menu button:focus-visible { background: color-mix(in srgb, var(--ink) 7%, var(--card)); }
   .job-name { font-weight: 500; word-break: break-word; }
@@ -1214,11 +1224,11 @@
      2026-10-31: "see the process of all videos in the list"). A long
      playlist scrolls inside the row and follows the video under way. */
   .items { list-style: none; margin: 8px 0 0 8px; padding: 0 0 0 12px; border-left: 2px solid var(--line);
-    max-height: 220px; overflow-y: auto; font-size: 13px; }
+    max-height: 220px; overflow-y: auto; font-size: 14px; }
   .items li { display: flex; align-items: baseline; gap: 10px; padding: 3px 0; }
   .items .imark { flex: none; width: 1em; text-align: center; color: var(--soft); }
   .items .iname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .items .istate { flex: none; color: var(--soft); font-size: 12px; }
+  .items .istate { flex: none; color: var(--soft); font-size: 13px; }
   .items .item-done .imark { color: var(--ok); }
   .items .item-failed .imark, .items .item-failed .istate { color: var(--bad); }
   .items .item-running .iname { font-weight: 600; }
@@ -1232,7 +1242,7 @@
   /* "Already there" goes quiet: nothing came down. */
   .job.state-skipped .job-name { color: var(--soft); }
   .state-error .job-right .small { color: var(--bad); font-weight: 600; }
-  .small { font-size: 12px; color: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .small { font-size: 13px; color: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
   .tool { border-top: 1px solid var(--line); padding: 11px 0; }
   .tool:first-child { border-top: 0; }
@@ -1240,14 +1250,14 @@
   .tool-name { font-weight: 600; }
   .tool-buttons { display: flex; gap: 6px; flex: none; }
   .badge {
-    display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 99px;
+    display: inline-block; font-size: 13px; padding: 1px 7px; border-radius: 99px;
     border: 1px solid var(--line); color: var(--soft); margin-left: 6px; white-space: nowrap;
   }
   .badge.ok { color: var(--ok-text); border-color: var(--ok); }
   .badge.alert { color: var(--bad); border-color: var(--bad); }
   /* An update is good news, not a failure: ochre, not red (review of 2026-10-25). */
   .badge.new { color: var(--accent); border-color: var(--accent); }
-  .err { color: var(--bad); font-size: 13px; margin-top: 6px; word-break: break-word; }
+  .err { color: var(--bad); font-size: 14px; margin-top: 6px; word-break: break-word; }
   a { color: var(--accent); }
   /* A warning is a tinted card, not a thick coloured side bar. */
   .warn {
@@ -1278,7 +1288,7 @@
       go: "#6a8c49", "go-hover": "#779a56", "go-ink": "#0c1108" } },
   };
   const NAMES = Object.keys(OURS.lights.colours);
-  window.ourTheme = (name) => OURS[name] || OURS.lights;
+  window.ourTheme = (name) => OURS[name] || OURS.lake;
   const root = document.documentElement;
   const windowsDark = matchMedia("(prefers-color-scheme: dark)");
   // The update's card is a small window of its own: the colours, no picture.
@@ -1304,7 +1314,7 @@
    *  or null. False when it is gone. */
   window.paintTheme = async (theme) => {
     now = theme;
-    const pic = theme.theme === "picture" ? theme.own || OURS[theme.picture] || OURS.lights : null;
+    const pic = theme.theme === "picture" ? theme.own || OURS[theme.picture] || OURS.lake : null;
     root.classList.toggle("dark", pic ? !!pic.dark : theme.theme === "dark" || (theme.theme !== "light" && windowsDark.matches));
     root.classList.toggle("pic", !!pic && !card);
     for (const name of NAMES) {
@@ -1659,6 +1669,10 @@
           <span class="opt-control seg-track"><button type="button" aria-pressed="false">MP3</button><button type="button" aria-pressed="true">MP4</button></span></div>
         <div class="opt-row"><span class="opt-icon icon-sliders" aria-hidden="true"></span><span class="opt-name" data-t>Quality</span>
           <span class="opt-control"><span class="tip-icon icon-lock" aria-hidden="true"></span><select tabindex="-1" aria-label="Quality" data-t-attr="aria-label" id="tour-quality"></select></span></div>
+      </div>
+      <div id="tour-cover">
+        <div class="opt-row"><span class="opt-icon icon-picture" aria-hidden="true"></span><span class="opt-name" data-t>Cover</span>
+          <span class="opt-control seg-track"><button type="button" aria-pressed="true" data-t>Video's picture</button><button type="button" aria-pressed="false" data-t>My picture…</button><button type="button" aria-pressed="false" data-t>None</button></span></div>
       </div>
       <div class="opt-row"><span class="opt-icon icon-tool" aria-hidden="true"></span><span class="opt-name" data-t>Program</span>
         <span class="opt-control"><span class="switch seg-track" id="tour-tools"></span></span></div>
@@ -5722,20 +5736,27 @@ let tourTimers = [];
 let tourLink = "";               // the user's own words in the link box
 const TOUR_LINK = "https://www.youtube.com/watch?v=example";
 const TOUR = [
-  { view: "main", on: ".linkbox", title: () => tr("Paste a link"), text: () => tr("Copy the address of a video and paste it here. Then press Continue.") },
+  { view: "main", on: ".linkbox", title: () => tr("Paste a link"), text: () => tr("Copy the address of a video and paste it here. Then press Continue. You can paste several links at once.") },
   { view: "main", on: "#tour-choices", title: () => tr("Choose"),
     text: () => tr("MP4 is the video, MP3 is only the sound. A lock means that the bigger sizes need a log-in.") },
+  { view: "main", on: "#tour-cover", title: () => tr("Cover and artist"),
+    text: () => tr("Keep the video's picture, take your own, or none. You can change the artist's name too.") },
   { view: "main", on: "#tour-tools", title: () => tr("This sign is a warning"),
     text: () => tr("The program failed on this site lately. You can still try it, or use the other one.") },
   { view: "main", on: "#tour-go", title: () => tr("Download"), text: () => tr("Press it when you are ready. The file goes to the folder you choose.") },
-  { view: "main", on: "#tour-jobs", title: () => tr("Follow it here"), text: () => tr("The bar shows how far it is. When it ends, press Open.") },
+  { view: "main", on: "#tour-jobs", title: () => tr("Follow it here"), text: () => tr("When it ends, press Open. If you close the window before, {app} can go on near the clock.") },
   { view: "sites", on: "#sites-table", title: () => tr("Sites and log-ins"),
     text: () => tr("Some videos need your account. Press Log in beside the site, and its own page opens.") },
   { view: "programs", on: "#nav-programs", title: () => tr("Programs"),
     text: () => tr("The programs that download for you are here. A red ! means that an update is ready.") },
   { view: "settings", on: "#pane-downloads .set-row", to: "#pane-downloads .set-row:nth-child(2)", title: () => tr("Settings"),
     text: () => tr("Choose the folder for your files here. {app} can ask you each time, or always use this folder.") },
+  { view: "settings", on: "#theme-settings", title: () => tr("Your theme"),
+    text: () => tr("Choose Picture, and {app} takes its colours. Then press + to add your own.") },
+  { view: "about", on: "#about-page .about-card", title: () => tr("About"),
+    text: () => tr("Here you see when a new version of {app} is ready. You can take this tour again too.") },
 ];
+const TOUR_FOLLOW = TOUR.findIndex((step) => step.on === "#tour-jobs");
 
 function tourJob(percent) {
   const ended = percent >= 100;
@@ -5777,7 +5798,7 @@ function tourGo(step) {
   window.scrollTo({ top: 0, behavior: "instant" });
   document.body.dataset.tour = view;
   $("tour-card").classList.toggle("hidden", tourAt < 1);
-  $("tour-jobs").classList.toggle("hidden", tourAt < 4);
+  $("tour-jobs").classList.toggle("hidden", tourAt < TOUR_FOLLOW);
   // The link writes itself, then stays; the bar fills on its own step.
   $("url").value = TOUR_LINK;
   if (tourAt === 0 && !calm) {
@@ -5791,7 +5812,7 @@ function tourGo(step) {
   }
   setReadLabel();
   tourJob(calm ? 60 : 0);
-  if (tourAt === 4 && !calm) {
+  if (tourAt === TOUR_FOLLOW && !calm) {
     let percent = 0;
     tourTimers.push(setInterval(() => { if (percent < 100) tourJob(percent = Math.min(100, percent + 2)); }, 70));
   }
@@ -7676,24 +7697,38 @@ $("record-minutes").addEventListener("change", async () => {
 // theme before comes back (api() says why).
 const COMMONS = "https://commons.wikimedia.org/wiki/File:";
 const PHOTOS = [
-  { id: "lights", name: N("Northern lights"), small: "/pictures/lights-small.jpg", by: "Joshua Strang, US Air Force",
-    page: COMMONS + "Aurora_borealis_over_Eielson_Air_Force_Base,_Alaska.jpg" },
   { id: "lake", name: N("Lake Bondhus"), small: "/pictures/lake-small.jpg", by: "Alchemist-hp, Free Art License",
     page: COMMONS + "Lake_Bondhus_Norway_2862.jpg" },
+  { id: "lights", name: N("Northern lights"), small: "/pictures/lights-small.jpg", by: "Joshua Strang, US Air Force",
+    page: COMMONS + "Aurora_borealis_over_Eielson_Air_Force_Base,_Alaska.jpg" },
   { id: "clover", name: N("Clover"), small: "/pictures/clover-small.jpg", by: "Ivan Radic, CC BY 2.0",
     page: COMMONS + "Big_clover_leaves_up_close._Deep_green_color_(51147366547).jpg" },
 ];
-let themeNow = window.THEME_AT_START || { theme: "auto", picture: "lights", own: null };
+let themeNow = window.THEME_AT_START || { theme: "picture", picture: "lake", own: null };
 let ownPictures = [];                   // the user's own, in the order added
+/** The app in small, in a theme's own colours: its menu, the link box, the
+ *  card and a download (the user, 2026-12-23: "with the precise illustration"). */
+const MINI_APP = `<svg viewBox="0 0 320 196">
+  <g fill="var(--m-card)"><rect width="38" height="196"/><rect x="54" y="9" width="66" height="14" rx="4" class="on-photo"/><rect x="54" y="28" width="196" height="22" rx="5"/><rect x="54" y="60" width="250" height="86" rx="7"/><rect x="54" y="155" width="250" height="32" rx="7"/></g>
+  <g fill="none" stroke="var(--m-line)"><rect x="54.5" y="28.5" width="195" height="21" rx="5"/><rect x="54.5" y="60.5" width="249" height="85" rx="7"/><rect x="54.5" y="155.5" width="249" height="31" rx="7"/></g>
+  <rect x="6" y="9" width="26" height="24" rx="5" fill="var(--m-go)" opacity=".28"/>
+  <g fill="var(--m-ink)"><path d="M18 12h2v4h2.5L19 20l-3.5-4H18zM13.500 20.500h11v1.500h-11z"/><rect x="11" y="25" width="16" height="3" rx="1.5"/><rect x="60" y="13.5" width="52" height="5" rx="2.5"/><rect x="256" y="28" width="48" height="22" rx="5"/><rect x="128" y="69" width="118" height="6" rx="3"/><rect x="64" y="162" width="96" height="5" rx="2.5"/></g>
+  <g fill="var(--m-soft)"><rect x="13.500" y="43" width="11" height="8" rx="2"/><rect x="11" y="55" width="16" height="3" rx="1.5"/><rect x="13.500" y="73" width="4.800" height="8" rx="1.500"/><rect x="19.700" y="73" width="4.800" height="8" rx="1.500"/><rect x="11" y="85" width="16" height="3" rx="1.5"/><rect x="13.500" y="163" width="11" height="2.200" rx="1"/><rect x="13.500" y="168.500" width="11" height="2.200" rx="1"/><rect x="11" y="175" width="16" height="3" rx="1.5"/><rect x="62" y="36.5" width="92" height="5" rx="2.5"/><rect x="128" y="82" width="70" height="4" rx="2"/><rect x="64" y="113" width="40" height="5" rx="2.5"/></g>
+  <rect x="267" y="36.5" width="26" height="5" rx="2.5" fill="var(--m-card)"/>
+  <rect x="62" y="68" width="56" height="32" rx="4" fill="var(--m-line)"/><path d="M85 77v14l12-7z" fill="var(--m-soft)"/>
+  <rect x="128" y="107" width="82" height="16" rx="5" fill="none" stroke="var(--m-line)"/><rect x="169" y="108.5" width="39" height="13" rx="4" fill="var(--m-ink)"/><rect x="137" y="113" width="22" height="4" rx="2" fill="var(--m-soft)"/><rect x="178" y="113" width="22" height="4" rx="2" fill="var(--m-card)"/>
+  <rect x="236" y="122" width="60" height="17" rx="5" fill="var(--m-go)"/><rect x="247" y="128.5" width="38" height="4" rx="2" fill="var(--m-go-ink)"/>
+  <rect x="64" y="174" width="230" height="5" rx="2.5" fill="var(--m-line)"/><rect x="64" y="174" width="140" height="5" rx="2.5" fill="var(--m-ink)"/></svg>`;
+
 const themeBoxes = [];
 
 function buildThemes(box, group) {
   const tile = (value, name, says, mini) => {
     const label = document.createElement("label");
     label.className = "theme-tile";
-    label.innerHTML = `<input type="radio" name="theme-${group}" value="${value}"><span class="theme-mini ${mini}" aria-hidden="true"><i></i><i></i><i></i></span><b></b><small></small>`;
+    label.innerHTML = `<input type="radio" name="theme-${group}" value="${value}"><span class="theme-mini ${mini}" aria-hidden="true">${MINI_APP}</span><b></b><small></small>`;
     // "Same as Windows": half of it is the dark drawing.
-    if (value === "auto") label.querySelector(".theme-mini").insertAdjacentHTML("beforeend", '<span class="theme-mini night"><i></i><i></i><i></i></span>');
+    if (value === "auto") label.querySelector(".theme-mini").insertAdjacentHTML("beforeend", `<span class="theme-mini night">${MINI_APP}</span>`);
     label.querySelector("b").textContent = name;
     label.querySelector("small").textContent = says;
     label.querySelector("input").addEventListener("change", () => chooseTheme({ theme: value }));
@@ -7712,8 +7747,9 @@ function buildThemes(box, group) {
   tiles.className = "theme-tiles";
   tiles.setAttribute("role", "radiogroup");
   tiles.setAttribute("aria-label", tr("Theme"));
-  tiles.append(tile("auto", tr("Same as Windows"), tr("Light or dark"), "light"), tile("light", tr("Light"), tr("Warm paper"), "light"),
-    tile("dark", tr("Dark"), tr("For the evening"), "night"), tile("picture", tr("Picture"), tr("With its colours"), "photo"));
+  // Picture first: the usual one, with Lake Bondhus (the user, 2026-12-23).
+  tiles.append(tile("picture", tr("Picture"), tr("With its colours"), "photo"), tile("auto", tr("Same as Windows"), tr("Light or dark"), "light"),
+    tile("light", tr("Light"), tr("Warm paper"), "light"), tile("dark", tr("Dark"), tr("For the evening"), "night"));
   const more = document.createElement("div");
   more.className = "theme-more";
   const title = document.createElement("span");
@@ -7809,7 +7845,7 @@ function showThemes() {
     // The Picture tile is a small drawing of what it gives.
     const mini = box.tiles.querySelector(".theme-mini.photo");
     const colours = own ? own.colours : window.ourTheme(picture).colours;
-    if (mini && colours) { mini.style.setProperty("--m-card", colours.card); mini.style.setProperty("--m-go", colours.go); }
+    if (mini && colours) for (const name of ["card", "ink", "soft", "line", "go", "go-ink"]) mini.style.setProperty("--m-" + name, colours[name]);
     if (mini && photo) mini.style.backgroundImage = `url("${photo.small}")`;
     if (mini && own) smallPicture(own.file).then((url) => { if (url && themeNow.picture === own.file) mini.style.backgroundImage = `url("${url}")`; });
   }
@@ -8392,7 +8428,8 @@ function renderSites() {
       const chosen = tools.find((t) => t.id === (site.tools || {}).chosen) || tools[0];
       const seen = chosen && siteNeeds[`${site.id}|${chosen.id}`];
       needLine.textContent = seen ? tr("{need} · seen {date}", { need: tr(NEED_WORDS[seen.need]),
-        date: dateText(new Date(seen.seen + "T12:00"), { day: "numeric", month: "short" }) }) : "";
+        // Never "Nov" on one line and "9" on the next.
+        date: dateText(new Date(seen.seen + "T12:00"), { day: "numeric", month: "short" }).replace(/ /g, "\u00a0") }) : "";
       needLine.classList.toggle("hidden", !seen);
     };
     sayNeed();
