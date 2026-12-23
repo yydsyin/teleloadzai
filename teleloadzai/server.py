@@ -26,7 +26,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from . import appupdate, commands, console, cookies, dialogs, explain, login, needs, notify, runners, signs, texts, toolservers, tools, ytdlp
+from . import appupdate, commands, console, cookies, dialogs, explain, login, needs, notify, runners, signs, texts, themes, toolservers, tools, ytdlp
 from .config import APP_NAME, APP_REPO, APP_VERSION
 from .detect import Detection, detect
 from .jobs import DONE, ERROR, Queue, SameVideoBusy, TargetInUse, target_clashes
@@ -154,6 +154,7 @@ def load_settings() -> dict:
     parallel = MAX_PARALLEL_DEFAULT if parallel is None else parallel
     choices = stored.get("tool_choice")
     folder = stored.get("download_folder")
+    own_picture = themes.clean_own(stored.get("own_picture"))
     return {
         "download_folder": folder if isinstance(folder, str) and folder else str(DEFAULT_DOWNLOAD_DIR),
         "max_parallel": parallel,
@@ -217,6 +218,12 @@ def load_settings() -> dict:
         # set by hand in settings.json, never offered.
         "language": stored.get("language") if stored.get("language")
                     in (*texts.LANGUAGES, texts.TEST_LANGUAGE) else "en",
+        # The look (the user, 2026-12-23): as Windows by default. The own
+        # picture is a copy in data/, with the colours the page read in it.
+        "theme": stored.get("theme") if stored.get("theme") in themes.THEMES else "auto",
+        "picture": stored.get("picture") if stored.get("picture") in themes.PICTURES
+                   and (own_picture or stored.get("picture") != "own") else "lights",
+        "own_picture": own_picture,
     }
 
 
@@ -237,6 +244,15 @@ _SUBTITLE_ENDINGS = (".srt", ".vtt", ".ass")
 
 # The same link shape as the page's `linksIn`.
 _LINK = re.compile(r"https?://[^\s\"'<>，。！？、]+", re.IGNORECASE)
+
+
+def clipboard_count() -> int:
+    """Windows' own count of copies: another number, something new was copied.
+    Nothing of the clipboard is read to know it. 0 when Windows refuses."""
+    if sys.platform != "win32":
+        return 0
+    import ctypes
+    return int(ctypes.windll.user32.GetClipboardSequenceNumber())
 
 
 def clipboard_links() -> list[str]:
@@ -425,6 +441,10 @@ def _apply_settings(settings: dict, body: dict) -> None:
         settings["several_mode"] = body["several_mode"]
     if body.get("subs_mode") in ("", "embed", "file"):
         settings["subs_mode"] = body["subs_mode"]
+    if body.get("theme") in themes.THEMES:
+        settings["theme"] = body["theme"]
+    if body.get("picture") in themes.PICTURES:
+        settings["picture"] = body["picture"]
     if "notify_done" in body:        # False is a real value, not "missing"
         settings["notify_done"] = bool(body["notify_done"])
     if isinstance(body.get("tool_choice"), dict):
@@ -960,12 +980,16 @@ def _console_read(read_id: str, answer: dict) -> None:
 _pictures_folder: Path | None = None      # where the last cover was taken
 
 
+def _pictures_start() -> Path:
+    """Where a picture window opens (a cover, the theme's own picture)."""
+    start = _pictures_folder or Path.home() / "Pictures"
+    return start if start.is_dir() else download_folder()
+
+
 def _pick_picture() -> tuple[dict, int]:
     global _pictures_folder
-    start = _pictures_folder or Path.home() / "Pictures"
     try:
-        chosen = dialogs.open_file(tr("Choose the cover picture"),
-                                   start if start.is_dir() else download_folder(), "picture")
+        chosen = dialogs.open_file(tr("Choose the cover picture"), _pictures_start(), "picture")
     except dialogs.DialogError as problem:
         return {"error": str(problem)}, 500
     if chosen is None:
@@ -1175,7 +1199,8 @@ class Handler(BaseHTTPRequestHandler):
             # injected here instead of being written inside the page.
             page = (page.replace("__APP_TOKEN__", TOKEN).replace("__APP_NAME__", APP_NAME)
                     .replace("__APP_VERSION__", APP_VERSION)
-                    .replace("__APP_REPO__", APP_REPO))
+                    .replace("__APP_REPO__", APP_REPO)
+                    .replace("__APP_THEME__", json.dumps(themes.at_start(load_settings())).replace("<", "\\u003c")))
             # The texts last: a translation is data, never read for the
             # names above. Every "<" is written <, so no text can end
             # the script ("</script>") or open a comment ("<!--").
@@ -1195,9 +1220,25 @@ class Handler(BaseHTTPRequestHandler):
             self._send((WEB_DIR / "logos" / name).read_bytes(), _LOGO_FILES[name])
             return
 
+        # The theme's ready-made pictures, the same way (web/pictures/).
+        if path.startswith("/pictures/") and path[len("/pictures/"):] in themes.FILES:
+            name = path[len("/pictures/"):]
+            self._send((WEB_DIR / "pictures" / name).read_bytes(), themes.FILES[name])
+            return
+
         if path.startswith("/api/"):
             if not self._authorised():
                 self._json({"error": "not allowed"}, 403)
+                return
+
+            if path == "/api/theme/picture":
+                # The user's own picture: only with the token, never to
+                # another page open in the user's browser.
+                found = themes.read((parse_qs(urlsplit(self.path).query).get("file") or [""])[0])
+                if found is None:
+                    self._json({"error": "not there"}, 404)
+                else:
+                    self._send(*found)
                 return
 
             if path == "/api/settings":
@@ -1593,11 +1634,24 @@ class Handler(BaseHTTPRequestHandler):
             # Only links come back (clipboard_links). "asked" = the Paste
             # button: it works even with the switch off; the window coming to
             # the front only when the user left the switch on.
-            if not body.get("asked") and not load_settings()["use_clipboard"]:
-                self._json({"links": []})
+            # Each NEW copy is taken once ("seen" = the count of the last one),
+            # and only with our window in front (the user, 2026-12-23: "sometimes
+            # it works sometimes no" -- only a return to the window was looked at).
+            count = clipboard_count()       # before the text: a copy made meanwhile is seen next time
+            if body.get("ours"):            # copied or pasted in this window: nothing to offer
+                self._json({"links": [], "count": count})
                 return
+            if not body.get("asked"):
+                if not count or count == body.get("seen") or not load_settings()["use_clipboard"]:
+                    self._json({"links": [], "count": count})
+                    return
+                # In a browser tab (development) only the page can tell.
+                in_tab = login.unavailable_reason() is not None
+                if not (body.get("focused") if in_tab else notify.window_in_front()):
+                    self._json({"links": [], "waiting": True, "count": count})
+                    return
             try:
-                self._json({"links": clipboard_links()})
+                self._json({"links": clipboard_links(), "count": count})
             except OSError as problem:
                 self._json({"links": [], "error": tr("The clipboard could not be read: {why}.", why=problem)})
             return
@@ -1940,6 +1994,37 @@ class Handler(BaseHTTPRequestHandler):
                 # with Browse said "Folder saved." (round 38 of the hunt).
                 from .paths import write_refused
                 settings = {**settings, "folder_state": "refused" if write_refused(Path(chosen)) else "there"}
+            self._json(settings if written else _not_saved(refused), 200 if written else 409)
+            return
+
+        if path == "/api/theme/pick":
+            # Copied into data/ at once; the page then reads it (its colours)
+            # and answers with /api/theme/own.
+            try:
+                chosen = dialogs.open_file(tr("Choose your picture"), _pictures_start(), "picture")
+                self._json({"cancelled": True} if chosen is None else {"file": themes.take(chosen)})
+            except (dialogs.DialogError, themes.PictureError) as problem:
+                self._json({"error": str(problem)})
+            return
+
+        if path == "/api/theme/own":
+            # Kept with its colours, or dropped when the page could not read it.
+            own, refused = themes.clean_own(body), None
+            if own is None:
+                themes.drop(str(body.get("file") or ""))
+                self._json({"dropped": True})
+                return
+            with _settings_change:
+                settings = {**load_settings(), "theme": "picture", "picture": "own", "own_picture": own}
+                try:
+                    written = save_settings(settings)
+                except OSError as problem:      # Windows refused the write
+                    written, refused = False, problem
+                # Under the lock: the file kept is the one the settings name.
+                if written:
+                    themes.keep_only(own["file"])
+                else:
+                    themes.drop(own["file"])
             self._json(settings if written else _not_saved(refused), 200 if written else 409)
             return
 

@@ -25,20 +25,22 @@
     --radius: 12px;
     /* Windows' own parts (scrollbar, list pop-up, checkbox) follow the theme:
        in dark mode they were drawn light (round 1, 2026-09-26). */
-    color-scheme: light dark;
+    color-scheme: light;
     /* Filled buttons other than Download: ink, with paper text. */
     --accent-fill: #2e2b26; --on-fill: #fffdf8;
     /* Download, and nothing else. Ink on this yellow is 10.5:1. */
     --go: #f5c400; --go-hover: #e6b700; --go-ink: #1d1b17;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #161513; --card: #25231f; --ink: #ede8dd; --soft: #aaa293;
-      --line: #3a3630; --line-strong: #4e483f; --accent: #e3bb4f; --ok: #5cc28a; --bad: #f07a6a;
-      --ok-text: #5cc28a;
-      --visit: #8fb3e8;
-      --accent-fill: #ede8dd; --on-fill: #1b1a17;
-    }
+  /* Dark: the "Dark" theme, "Same as Windows" while Windows is dark, and a
+     dark picture. The class comes from #theme-start below, before anything
+     is drawn (2026-12-23; a media query until then). */
+  :root.dark {
+    color-scheme: dark;
+    --bg: #161513; --card: #25231f; --ink: #ede8dd; --soft: #aaa293;
+    --line: #3a3630; --line-strong: #4e483f; --accent: #e3bb4f; --ok: #5cc28a; --bad: #f07a6a;
+    --ok-text: #5cc28a;
+    --visit: #8fb3e8;
+    --accent-fill: #ede8dd; --on-fill: #1b1a17;
   }
   * { box-sizing: border-box; }
   /* The left menu (model S1, chosen by the user 2026-10-25 from a drawing,
@@ -458,6 +460,52 @@
     #list-bar, #jobs-card .head-tools) { display: none !important; }
   /* The sign the last step explains, shown for that step only. */
   body.touring[data-tour="programs"] #programs-badge { display: block !important; }
+  /* The theme (the user, 2026-12-23): the same choice in Settings and in the
+     setup's first step. Each tile is a small drawing of the app. */
+  .theme-group { padding: 14px 16px 16px; }
+  .theme-group > .set-name { margin: 0 0 10px; font-size: inherit; }
+  .theme-tiles, .theme-photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 620px) { .theme-tiles, .theme-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .theme-tile, .theme-photo { position: relative; display: block; cursor: pointer; min-width: 0; font-size: 14px; }
+  .theme-tile { padding: 7px 7px 9px; border: 2px solid var(--line); border-radius: 12px; }
+  .theme-tile:hover, .theme-photo:hover .theme-image { border-color: var(--line-strong); }
+  .theme-tile:has(input:checked), .theme-photo:has(input:checked) .theme-image { border-color: var(--accent); }
+  .theme-tile:has(input:focus-visible), .theme-photo:has(input:focus-visible) .theme-image { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .theme-tile input, .theme-photo input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .theme-tile b, .theme-photo b { display: block; margin-top: 7px; font-weight: 600; overflow-wrap: anywhere; }
+  .theme-tile small { display: block; font-size: 12px; color: var(--soft); }
+  .theme-mini { --m-bg: transparent; position: relative; display: block; height: 78px; border-radius: 7px; overflow: hidden; background: var(--m-bg) center / cover; }
+  .theme-mini i { position: absolute; left: 14%; right: 14%; border-radius: 4px; background: var(--m-card); }
+  .theme-mini i:nth-child(1) { top: 16px; height: 22px; }
+  .theme-mini i:nth-child(2) { top: 44px; height: 12px; }
+  .theme-mini i:nth-child(3) { top: 22px; height: 10px; left: auto; right: 17%; width: 18px; border-radius: 3px; background: var(--m-go); }
+  .theme-mini.light { --m-bg: #ebe5d8; --m-card: #fffdf9; --m-go: #f5c400; }
+  .theme-mini.night { --m-bg: #161513; --m-card: #2b2925; --m-go: #f5c400; }
+  .theme-mini .theme-mini { position: absolute; inset: 0; height: auto; clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%); }
+  .theme-more { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .theme-more > span { display: block; margin-bottom: 8px; font-size: 13px; color: var(--soft); }
+  .theme-image { display: grid; place-items: center; height: 84px; border: 2px solid transparent; border-radius: 9px;
+    background: var(--bg) center / cover; background-origin: border-box; }
+  button.theme-photo { padding: 0; border: 0; background: none; color: var(--ink); text-align: left; min-height: 0; font-weight: 400; }
+  button.theme-photo .theme-image { border: 2px dashed var(--line-strong); background: none; color: var(--soft); font-size: 26px; }
+  .theme-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-height: 30px; margin-top: 10px; font-size: 13px; color: var(--soft); }
+  .theme-foot a { color: var(--accent); }
+
+  /* A picture behind the app. Words never stand on it: each title and each
+     line outside a card gets a panel of the card's colour. */
+  :root.pic { background: var(--bg); }
+  :root.pic body { background: none; }
+  :root.pic body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--picture, none) center / cover; }
+  :root.pic .side { background: color-mix(in srgb, var(--bg) 90%, transparent); }
+  :root.pic :is(.page-title, .linkbox-title) { width: fit-content; padding: 3px 12px; border-radius: 9px; background: color-mix(in srgb, var(--card) 94%, transparent); }
+  :root.pic :is(.con-head, .con-where, .setup-sub, #setup-theme > .setup-foot, #setup-choose > .setup-foot,
+    #settings-problem, #login-blocked, #cookies-error, #url-error):not(:empty) {
+    padding: 7px 12px; border-radius: 9px; background: color-mix(in srgb, var(--card) 94%, transparent); }
+  :root.pic :is(.con-where, .setup-sub, #settings-problem, #login-blocked, #cookies-error, #url-error) { width: fit-content; }
+  :root.pic .wrap:has(:is(#result, #unsupported, #batch):not(.hidden)) #read { background: var(--card); }
+  :root.pic #jobs-empty { flex: none; margin: auto auto 8vh; padding: 20px 40px; border-radius: 16px; background: color-mix(in srgb, var(--card) 93%, transparent); }
+  :root.pic #jobs-empty svg { display: none; }
+
   .setup-head { display: flex; align-items: center; gap: 10px; }
   .setup-sub { color: var(--soft); margin: 4px 0 16px; }
   .setup-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -483,8 +531,8 @@
      ticks every site, unticked clears them all. */
   .setup-all { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; flex: none; }
   .setup-all input { width: 18px; height: 18px; margin: 0; cursor: pointer; }
-  #setup-install:not(:disabled) { background: var(--go); color: var(--go-ink); padding: 8px 24px; }
-  #setup-install:not(:disabled):hover { background: var(--go-hover); }
+  :is(#setup-install, #setup-next):not(:disabled) { background: var(--go); color: var(--go-ink); padding: 8px 24px; }
+  :is(#setup-install, #setup-next):not(:disabled):hover { background: var(--go-hover); }
   /* Installing (model A, the user, 2026-12-16; "don't let big free space
      away of the card"): one card that fills the window -- how many are in,
      what runs now with its real size, and every program inside it. */
@@ -983,9 +1031,7 @@
   }
   /* In dark mode the card colour is DARKER than the track: the chosen
      option sank instead of rising (loop round 1, 2026-10-23). */
-  @media (prefers-color-scheme: dark) {
-    .seg-track button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 16%, var(--card)); }
-  }
+  :root.dark .seg-track button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 16%, var(--card)); }
   /* One format only (gallery-dl): said as text, not a toggle with nothing
      to toggle against. */
   .seg-track:has(.choice.only) { background: none; padding: 0; }
@@ -1202,6 +1248,69 @@
      on the account-suspension warning of hard rule 5 (critique, 2026-09-26). */
   .warn .hint, .hint.warn { color: var(--ink); }
 </style>
+<script id="theme-start">
+// The theme, before anything is drawn: set later, a dark app flashed white
+// at each start. No sentence here: the page's texts come with its script.
+(() => {
+  // Ours: colours chosen by hand on each picture, 4.5:1 at least for every
+  // text on a card (data/tests/theme_contrast_test.js).
+  const OURS = {
+    lights: { dark: true, image: "/pictures/lights.jpg", colours: { bg: "#11122b", card: "#1a1c3a", ink: "#f0f2fb", soft: "#b4b9d6",
+      line: "#2e3157", "line-strong": "#4a4f80", accent: "#7fe3b4", "accent-fill": "#f0f2fb", "on-fill": "#1a1c3a",
+      go: "#6fe0ab", "go-hover": "#5fcb99", "go-ink": "#0d1f1a" } },
+    lake: { dark: true, image: "/pictures/lake.jpg", colours: { bg: "#141a19", card: "#1d2524", ink: "#eef3f1", soft: "#b0bcb8",
+      line: "#303b39", "line-strong": "#4b5a57", accent: "#9fd0c0", "accent-fill": "#eef3f1", "on-fill": "#1d2524",
+      go: "#e6c27a", "go-hover": "#d5b067", "go-ink": "#201a0e" } },
+    clover: { dark: true, image: "/pictures/clover.jpg", colours: { bg: "#101a15", card: "#17221c", ink: "#e9f0e8", soft: "#a5b5a9",
+      line: "#2a3a31", "line-strong": "#41574a", accent: "#dcbb62", "accent-fill": "#e9f0e8", "on-fill": "#17221c",
+      go: "#e3bb4f", "go-hover": "#d0a93f", "go-ink": "#1b1a12" } },
+  };
+  const NAMES = Object.keys(OURS.lights.colours);
+  const root = document.documentElement;
+  const windowsDark = matchMedia("(prefers-color-scheme: dark)");
+  // The update's card is a small window of its own: the colours, no picture.
+  const card = new URLSearchParams(location.search).get("card") === "update";
+  let now = null;
+  let own = { file: "", url: null };        // the user's own picture, read once
+
+  /** The own picture's address for this page only, or "" when it is gone. */
+  window.ownPicture = (file) => {
+    if (own.file === file) return own.url;
+    const url = fetch("/api/theme/picture?file=" + encodeURIComponent(file), { headers: { "X-App-Token": "__APP_TOKEN__" } })
+      .then((answer) => (answer.ok ? answer.blob() : null))
+      .then((blob) => (blob ? URL.createObjectURL(blob) : ""), () => "");
+    const before = own.url;
+    own = { file, url };
+    if (before) before.then((old) => { if (old) setTimeout(() => URL.revokeObjectURL(old), 5000); });
+    // Not read (the app busy, the file held): asked again next time.
+    url.then((got) => { if (!got && own.url === url) own = { file: "", url: null }; });
+    return url;
+  };
+
+  /** Draw a theme: {theme, picture, own}. False when its picture is gone. */
+  window.paintTheme = async (theme) => {
+    now = theme;
+    const mine = theme.picture === "own" ? theme.own : null;
+    const pic = theme.theme === "picture" ? mine || OURS[theme.picture] || OURS.lights : null;
+    root.classList.toggle("dark", pic ? !!pic.dark : theme.theme === "dark" || (theme.theme !== "light" && windowsDark.matches));
+    root.classList.toggle("pic", !!pic && !card);
+    for (const name of NAMES) {
+      if (pic) root.style.setProperty("--" + name, pic.colours[name]);
+      else root.style.removeProperty("--" + name);
+    }
+    if (!pic || card) { root.style.removeProperty("--picture"); return true; }
+    if (!pic.file) { root.style.setProperty("--picture", `url("${pic.image}")`); return true; }
+    const url = await window.ownPicture(pic.file);
+    if (now !== theme) return true;         // another choice since
+    if (url) root.style.setProperty("--picture", `url("${url}")`);
+    else root.style.removeProperty("--picture");
+    return !!url;
+  };
+  window.THEME_AT_START = __APP_THEME__;
+  window.themeReady = window.paintTheme(window.THEME_AT_START);
+  windowsDark.addEventListener("change", () => window.paintTheme(now));
+})();
+</script>
 </head>
 <body>
 <!-- The app's menu (model S1, the user's choice, 2026-10-25): each item is
@@ -1612,6 +1721,10 @@
            what it cannot say floats beside it on hover or Tab, the ⓘ says
            there is something (the user, 2026-12-22). A title that says it
            all has no description. -->
+      <div class="set-group theme-group">
+        <h3 class="set-name" id="theme-title" data-t>Theme</h3>
+        <div id="theme-settings"></div>
+      </div>
       <div class="set-group">
         <div class="set-row set-row-wide">
           <span class="opt-icon icon-folder" aria-hidden="true"></span>
@@ -1712,7 +1825,10 @@
           <div class="set-main">
             <span class="set-name" data-t>Use my log-ins for downloads</span>
             <!-- Decision 35: what it is for, what we do not do, kept short. -->
-            <span class="set-sub" data-t>For videos that need a log-in. Kept on this PC only.</span>
+            <span class="set-sub" id="logins-for" data-t>For videos that need a log-in. Kept on this PC only.</span>
+            <!-- Nothing saved, so no switch: the card says what to do, or it
+                 looked useless (the user, 2026-12-23). -->
+            <span class="set-sub hidden" id="logins-none" data-t>No log-in saved yet. Some videos need one: press Log in beside a site below. Kept on this PC only.</span>
             <!-- Paused: the page below goes grey (decision 36); said in words,
                  or it looked broken (review of 2026-10-25). -->
             <span class="set-sub hidden" id="cookies-paused" data-t data-t-bold="first">Off: your log-ins are not used.</span>
@@ -1727,7 +1843,6 @@
               <span class="sr-only" id="cookies-state" data-t>off</span>
               <input type="checkbox" class="toggle" id="cookies-switch">
             </label>
-            <span class="hint" id="cookies-state-plain" data-t>off</span>
           </span>
         </div>
       </div>
@@ -1943,7 +2058,17 @@
   <!-- The setup window (2026-12-14, the user's model): which sites, then
        their programs installed, before the app is used. -->
   <div data-view="setup" id="setup-page">
-    <div id="setup-choose">
+    <!-- First the look (the user, 2026-12-23): the whole window changes at
+         each choice, which is saved at once, as in Settings. -->
+    <div id="setup-theme">
+      <h2 class="pane-title page-title" id="setup-theme-title" tabindex="-1" data-t>Choose your theme</h2>
+      <div class="set-group theme-group"><div id="theme-setup"></div></div>
+      <div class="setup-foot">
+        <span class="setup-say" data-t>You can change it later in Settings.</span>
+        <button type="button" id="setup-next" data-t>Next: your sites</button>
+      </div>
+    </div>
+    <div id="setup-choose" class="hidden">
       <div class="setup-head"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="28" fill="#7d5d00"/><g fill="none" stroke="#ffe27a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><line x1="32" y1="18" x2="32" y2="37"/><polyline points="24,30 32,38 40,30"/><line x1="22" y1="45" x2="42" y2="45"/></g></svg>
         <h2 class="pane-title page-title" id="setup-title" tabindex="-1" data-t>Which sites do you use?</h2></div>
       <p class="setup-sub" id="setup-sub"></p>
@@ -2867,7 +2992,9 @@ function showChosenTool() {
 
 let statusTimer = null;
 
+let statusAt = 0;            // when the line at the bottom was last written
 const setStatus = (text) => {
+  statusAt = Date.now();
   // Fixed at the bottom of the window, so it is read on any screen and at
   // any scroll. It hides itself when empty. A message set this way STAYS:
   // errors and questions must not vanish before they are read.
@@ -3681,7 +3808,8 @@ function failReport(job) {
 
 /** Copy text; false when the window refuses both ways. */
 async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true; }
+  ownClipboard();               // before too: a look may fall in between
+  try { await navigator.clipboard.writeText(text); ownClipboard(); return true; }
   catch {
     // The window may refuse the clipboard API: the older way, a hidden box.
     const area = document.createElement("textarea");
@@ -5798,7 +5926,7 @@ function showView(name) {
   (name === "settings" ? $("set-downloads") : name === "sites" ? $("set-accounts")
     : name === "programs" ? $("set-tools") : name === "console" ? $("con-title")
     : name === "about" ? $("set-about")
-    : name === "setup" ? (setupWorking ? $("setup-work-title") : $("setup-title"))
+    : name === "setup" ? (setupWorking ? $("setup-work-title") : $("setup-theme-title"))
     : $("url")).focus({ preventScroll: true });
 }
 
@@ -6188,52 +6316,101 @@ $("url").addEventListener("input", () => {
   $("url").removeAttribute("aria-invalid");
 });
 
-// The links last offered: cleared by hand, they do not come back.
+// The text we put in the box ourselves: while nobody touched it, a newer
+// copy takes its place. Anything typed or pasted stays.
 let lastOffered = "";
+// Windows counts the copies: each new one is offered once, the same link
+// copied again too (the user, 2026-12-23: "sometimes it works sometimes no").
+let clipSeen = null;          // null: nothing looked at since the app opened
+let clipLooking = false;
+// Copied, cut or pasted IN this window (a report holds a link): not offered.
+let clipOursAt = 0;
+let clipAtStart = null;       // the count seen while the window was still behind
+function ownClipboard() { clipOursAt = Date.now(); }
+document.addEventListener("paste", ownClipboard, true);
+for (const kind of ["copy", "cut"]) document.addEventListener(kind, () => {
+  // With nothing selected Windows gets nothing: a link copied elsewhere and
+  // still waiting was marked as ours, and lost (tier A, 2026-12-23).
+  const el = document.activeElement;
+  if (String(window.getSelection() || "") || (el && el.selectionStart !== el.selectionEnd)) ownClipboard();
+}, true);
 // The failed row a card was opened from ("Read the link again"): { id, url }.
 let rereadFor = null;
 // Read a link the moment it is pasted (Settings; off by default, the user,
 // 2026-10-26). Off: a pasted or offered link waits for Read or Enter.
 let autoRead = false;
 
-/** `asked`: the Paste button. Otherwise the window came to the front, and
- *  only then, only on the main screen, only with an empty box and no card,
- *  only links not offered before nor already in the list. */
+/** Once a second, and at once when the window comes back: is there a new copy? */
+async function lookClipboard() {
+  if (clipLooking || CARD_WINDOW) return;
+  clipLooking = true;
+  try {
+    if (!clipOursAt) { await useClipboard(false); return; }
+    if (Date.now() - clipOursAt < 200) return;      // Windows may not have it yet
+    const at = clipOursAt;
+    const answer = await api("/api/clipboard", { ours: true });
+    if (answer.count) clipSeen = answer.count;
+    if (clipOursAt === at) clipOursAt = 0;
+  } catch { /* no answer: the next look tries again; other calls say it */ }
+  finally { clipLooking = false; }
+}
+
+/** `asked`: the Paste button. Otherwise a new copy, taken only with the
+ *  window in front, on the main screen, with no card, and a box that is
+ *  empty or still holds what we put there. */
 async function useClipboard(asked) {
   if (CARD_WINDOW || tourAt >= 0) return;          // the box holds the tour's example
   if (document.querySelector(".wrap").dataset.showing !== "main") return;
   const busy = !$("result").classList.contains("hidden") || !$("batch").classList.contains("hidden");
-  if (!asked && ($("url").value.trim() || busy)) return;
+  const free = () => !$("url").value.trim() || ($("url").value === lastOffered && !$("read").disabled);
+  if (!asked && (busy || !free() || !$("use-clipboard").checked)) return;
+  // Reading at once clears the message line: a new one is left time to be read.
+  if (!asked && autoRead && $("status-text").textContent && Date.now() - statusAt < 6000) return;
   // No answer from our server: Paste did nothing at all, and each return to
   // the window left an error in the developer console (review of
   // 2026-11-01). Paste says so; coming back stays quiet, nobody asked.
   let answer;
   try {
-    answer = await api("/api/clipboard", { asked });
+    answer = await api("/api/clipboard", asked ? { asked } : { seen: clipSeen, focused: document.hasFocus() });
   } catch (problem) {
     // api() already said a lost answer (reload, or restart): not overwritten (round 27).
     if (asked && !(problem && problem.said)) setStatus(tr("{app} did not answer. Restart {app}."));
     return;
   }
-  if (answer.error) { if (asked) setStatus(answer.error); return; }
+  if (answer.error) { if (asked) setStatus(answer.error); return; }      // held a moment: looked at again
+  if (answer.waiting) {                         // our window is not in front
+    if (clipSeen === null && clipAtStart === null) clipAtStart = answer.count;
+    return;
+  }
   let links = answer.links || [];
   if (!asked) {
-    const inList = new Set(lastJobs.map((j) => j.url));
-    links = links.filter((l) => !inList.has(l));
-    if (!links.length || links.join(" ") === lastOffered) return;
-    if ($("url").value.trim()) return;          // typed into meanwhile
-  }
+    if (!free() || clipOursAt) return;          // typed or pasted meanwhile
+    if (document.querySelector(".wrap").dataset.showing !== "main") return;
+    // Copied before the app opened, maybe long ago: not a link of the list.
+    if (clipSeen === null && (clipAtStart === null || clipAtStart === answer.count)) {
+      const inList = new Set(lastJobs.map((j) => j.url));
+      links = links.filter((l) => !inList.has(l));
+    }
+    if (answer.count) clipSeen = answer.count;
+    if (!links.length) return;
+  } else if (answer.count) clipSeen = answer.count;
   if (!links.length) {
     setStatus(tr("No link in what you copied."));
     return;
   }
-  lastOffered = links.join(" ");
+  lastOffered = asked ? "" : links.join(" ");
   $("url").value = links.join(" ");
+  // What was said about the text before goes with it (tier A, 2026-12-23).
+  $("unsupported").classList.add("hidden");
+  $("url-error").classList.add("hidden");
+  $("url").removeAttribute("aria-invalid");
   if (!autoRead) {
     // The link waits in the box, to be changed if needed (the setting).
     $("url").focus();
     setReadLabel();
-    if (!asked) notify(tr_n(links.length, "Your copied link is in the box. Press Continue.",
+    // Never over another message: "Added, without the quality you chose" was
+    // gone within a second (tier A, 2026-12-23). The box shows the link anyway.
+    if (!asked && !$("status-text").textContent) notify(tr_n(links.length, "Your copied link is in the box. Press Continue.",
       "Your {n} copied links are in the box. Press Continue."));
     return;
   }
@@ -6249,9 +6426,9 @@ $("read").addEventListener("click", () => {
 });
 // The window comes to the front: WebView2 gives the page its focus back, or
 // shows it again after a minimise.
-window.addEventListener("focus", () => useClipboard(false));
+window.addEventListener("focus", lookClipboard);
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") useClipboard(false);
+  if (document.visibilityState === "visible") lookClipboard();
 });
 // Ctrl+Enter is Download's key, handled with it: here it re-read the link
 // instead, and nothing was downloaded (seen in the test, 2026-10-24).
@@ -7480,6 +7657,255 @@ $("record-minutes").addEventListener("change", async () => {
     : tr("Saved: live recordings stop after {time}.", { time: $("record-minutes").selectedOptions[0].text }));
 });
 
+// ---- The theme (the user, 2026-12-23) --------------------------------------
+// Drawn twice, in Settings and in the setup's first step, by one function.
+// A choice changes the whole window at once, then is saved; not saved, the
+// theme before comes back (api() says why).
+const COMMONS = "https://commons.wikimedia.org/wiki/File:";
+const PHOTOS = [
+  { id: "lights", name: N("Northern lights"), small: "/pictures/lights-small.jpg", by: "Joshua Strang, US Air Force",
+    page: COMMONS + "Aurora_borealis_over_Eielson_Air_Force_Base,_Alaska.jpg" },
+  { id: "lake", name: N("Lake Bondhus"), small: "/pictures/lake-small.jpg", by: "Alchemist-hp, Free Art License",
+    page: COMMONS + "Lake_Bondhus_Norway_2862.jpg" },
+  { id: "clover", name: N("Clover"), small: "/pictures/clover-small.jpg", by: "Umberto Salvagnin, CC BY 2.0",
+    page: COMMONS + "Luck_is..._(explored).jpg" },
+];
+let themeNow = window.THEME_AT_START || { theme: "auto", picture: "lights", own: null };
+const themeBoxes = [];
+
+function buildThemes(box, group) {
+  const tile = (value, name, says, mini) => {
+    const label = document.createElement("label");
+    label.className = "theme-tile";
+    label.innerHTML = `<input type="radio" name="theme-${group}" value="${value}"><span class="theme-mini ${mini}" aria-hidden="true"><i></i><i></i><i></i></span><b></b><small></small>`;
+    // "Same as Windows": half of it is the dark drawing.
+    if (value === "auto") label.querySelector(".theme-mini").insertAdjacentHTML("beforeend", '<span class="theme-mini night"><i></i><i></i><i></i></span>');
+    label.querySelector("b").textContent = name;
+    label.querySelector("small").textContent = says;
+    label.querySelector("input").addEventListener("change", () => chooseTheme({ theme: value }));
+    return label;
+  };
+  const photo = (value, name, small) => {
+    const label = document.createElement("label");
+    label.className = "theme-photo";
+    label.innerHTML = `<input type="radio" name="picture-${group}" value="${value}"><span class="theme-image" aria-hidden="true"></span><b></b>`;
+    label.querySelector("b").textContent = name;
+    if (small) label.querySelector(".theme-image").style.backgroundImage = `url("${small}")`;
+    label.querySelector("input").addEventListener("change", () => chooseTheme({ theme: "picture", picture: value }));
+    return label;
+  };
+  const tiles = document.createElement("div");
+  tiles.className = "theme-tiles";
+  tiles.setAttribute("role", "radiogroup");
+  tiles.setAttribute("aria-label", tr("Theme"));
+  tiles.append(tile("auto", tr("Same as Windows"), tr("Light or dark"), "light"), tile("light", tr("Light"), tr("Warm paper"), "light"),
+    tile("dark", tr("Dark"), tr("For the evening"), "night"), tile("picture", tr("Picture"), tr("With its colours"), "photo"));
+  const more = document.createElement("div");
+  more.className = "theme-more";
+  const title = document.createElement("span");
+  title.textContent = tr("Choose a picture");
+  const photos = document.createElement("div");
+  photos.className = "theme-photos";
+  photos.setAttribute("role", "radiogroup");
+  photos.setAttribute("aria-label", tr("Choose a picture"));
+  // The own picture: a choice like the others once there is one, until then
+  // a button that opens Windows' window.
+  const own = photo("own", tr("Your own picture"), "");
+  const add = document.createElement("button");
+  add.type = "button";
+  add.className = "theme-photo";
+  add.innerHTML = '<span class="theme-image" aria-hidden="true">+</span><b></b>';
+  add.querySelector("b").textContent = tr("Your own picture…");
+  add.addEventListener("click", pickPicture);
+  photos.append(...PHOTOS.map((p) => photo(p.id, tr(p.name), p.small)), own, add);
+  const foot = document.createElement("div");
+  foot.className = "theme-foot";
+  const says = document.createElement("span");
+  const page = document.createElement("a");
+  page.target = "_blank";
+  page.rel = "noopener noreferrer";
+  page.textContent = tr("See the photo");
+  const change = document.createElement("button");
+  change.type = "button";
+  change.className = "ghost tiny";
+  change.textContent = tr("Choose another picture…");
+  change.addEventListener("click", pickPicture);
+  foot.append(says, page, change);
+  more.append(title, photos, foot);
+  box.replaceChildren(tiles, more);
+  themeBoxes.push({ tiles, more, photos, own, add, says, page, change });
+}
+
+function showThemes() {
+  const { theme, picture, own } = themeNow;
+  const photo = PHOTOS.find((p) => p.id === picture);
+  for (const box of themeBoxes) {
+    for (const input of box.tiles.querySelectorAll("input")) input.checked = input.value === theme;
+    for (const input of box.photos.querySelectorAll("input")) input.checked = theme === "picture" && input.value === picture;
+    box.more.classList.toggle("hidden", theme !== "picture");
+    box.own.classList.toggle("hidden", !own);
+    box.add.classList.toggle("hidden", !!own);
+    box.says.textContent = picture === "own" ? tr("Your picture stays on this PC.")
+      : tr("Photo: {who}", { who: (photo || PHOTOS[0]).by });
+    box.page.classList.toggle("hidden", !(photo && photo.page));
+    if (photo && photo.page) box.page.href = photo.page;
+    box.change.classList.toggle("hidden", picture !== "own");
+    // The Picture tile is a small drawing of what it gives.
+    const mini = box.tiles.querySelector(".theme-mini.photo");
+    const colours = picture === "own" && own ? own.colours : { lights: { card: "#1a1c3a", go: "#6fe0ab" }, lake: { card: "#1d2524", go: "#e6c27a" },
+      clover: { card: "#17221c", go: "#e3bb4f" } }[picture];
+    if (mini && colours) { mini.style.setProperty("--m-card", colours.card); mini.style.setProperty("--m-go", colours.go); }
+    if (mini && photo) mini.style.backgroundImage = `url("${photo.small}")`;
+    if (own) window.ownPicture(own.file).then((url) => {
+      if (!url || themeNow.own !== own) return;
+      box.own.querySelector(".theme-image").style.backgroundImage = `url("${url}")`;
+      if (mini && themeNow.picture === "own") mini.style.backgroundImage = `url("${url}")`;
+    });
+  }
+}
+
+/** The theme the server holds, shown and drawn. */
+function themeFrom(settings) {
+  if (!settings || !settings.theme || !window.paintTheme) return;
+  const held = { theme: settings.theme, picture: settings.picture, own: settings.own_picture || null };
+  if (JSON.stringify(held) !== JSON.stringify(themeNow)) { themeNow = held; window.paintTheme(held); }
+  showThemes();
+}
+
+// One save at a time, in the order pressed: two quick choices could reach
+// the server the other way round, and the older one stayed saved.
+let themeSaves = Promise.resolve();
+function saveTheme(path, change) {
+  const sent = themeSaves.then(() => api(path, change)).then((answer) => {
+    if (answer && answer.error) { setStatus(answer.error); throw new Error(answer.error); }
+    return answer;
+  });
+  themeSaves = sent.catch(() => {});
+  return sent;
+}
+
+async function chooseTheme(change) {
+  const before = themeNow;
+  const wanted = themeNow = { ...themeNow, ...change };
+  showThemes();
+  window.paintTheme(wanted).then((there) => { if (!there && themeNow === wanted) sayPictureGone(); });
+  try {
+    await saveTheme("/api/settings", change);
+  } catch (problem) {
+    // Already said. The theme before comes back, unless another choice was made since.
+    if (themeNow === wanted) { themeNow = before; window.paintTheme(before); showThemes(); }
+    throw problem;
+  }
+}
+
+function sayPictureGone() {
+  setStatus(tr("Your own picture could not be opened. Choose it again in Settings."));
+}
+
+let pickingPicture = false;
+async function pickPicture() {
+  if (pickingPicture) return;           // one Windows window at a time
+  pickingPicture = true;
+  setStatus(tr("Choose a picture…"));
+  try {
+    const answer = await api("/api/theme/pick", {});
+    if (answer.error) { setStatus(answer.error); return; }
+    if (answer.cancelled) { setStatus(""); return; }
+    setStatus(tr("Reading the colours of your picture…"));
+    let found = null;
+    try { found = await picturePalette(answer.file); } catch { /* said just below */ }
+    if (!found) {
+      await api("/api/theme/own", { file: answer.file });       // its copy goes
+      setStatus(tr("This picture could not be opened. Choose another one."));
+      return;
+    }
+    themeFrom(await saveTheme("/api/theme/own", { file: answer.file, ...found }));
+    setStatus("");
+  } finally {
+    pickingPicture = false;
+  }
+}
+
+/** A picture's colours, read on a small copy of it. */
+async function picturePalette(file) {
+  const answer = await fetch("/api/theme/picture?file=" + encodeURIComponent(file), { headers: { "X-App-Token": TOKEN } });
+  if (!answer.ok) return null;
+  const url = URL.createObjectURL(await answer.blob());
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 64;
+    const pen = canvas.getContext("2d");
+    pen.drawImage(image, 0, 0, 64, 64);
+    return paletteOf(pen.getImageData(0, 0, 64, 64).data);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+const lightOf = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
+  .map((c) => (c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4)).reduce((sum, c, i) => sum + c * [.2126, .7152, .0722][i], 0);
+/** How well a text reads on a colour (WCAG): 4.5 at least for ours. */
+const contrast = (one, two) => {
+  const [low, high] = [lightOf(one), lightOf(two)].sort((x, y) => x - y);
+  return (high + .05) / (low + .05);
+};
+function hsl(h, s, l) {
+  const part = (n) => {
+    const k = (n + h / 30) % 12;
+    return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0");
+  };
+  return "#" + part(0) + part(8) + part(4);
+}
+/** The colour moved lighter or darker until it reads on every ground. */
+function readable(h, s, l, step, grounds, least = 4.5) {
+  let colour = hsl(h, s, l);
+  while (l > .02 && l < .98 && grounds.some((g) => contrast(colour, g) < least)) colour = hsl(h, s, l += step);
+  return colour;
+}
+
+/** The app's colours from a picture's points (RGBA). A dark picture gives
+ *  dark cards, a light one light cards: the commonest hue tints them, the
+ *  most vivid one is Download's. */
+function paletteOf(points) {
+  const tint = new Array(24).fill(0), vivid = new Array(24).fill(0);
+  let light = 0, seen = 0;
+  for (let i = 0; i < points.length; i += 4) {
+    if (points[i + 3] < 128) continue;      // a see-through part shows no colour
+    const [r, g, b] = [points[i] / 255, points[i + 1] / 255, points[i + 2] / 255];
+    const most = Math.max(r, g, b), chroma = most - Math.min(r, g, b);
+    seen++;
+    light += .2126 * r + .7152 * g + .0722 * b;
+    if (chroma < .04) continue;             // a grey has no hue
+    const hue = 60 * (most === r ? ((g - b) / chroma + 6) % 6 : most === g ? (b - r) / chroma + 2 : (r - g) / chroma + 4);
+    const bin = Math.floor(hue / 15) % 24;
+    tint[bin] += chroma;
+    vivid[bin] += chroma ** 3;
+  }
+  const dark = !seen || light / seen < .5;
+  const best = (bins) => bins.indexOf(Math.max(...bins)) * 15 + 7.5;
+  const grey = tint.reduce((sum, v) => sum + v, 0) < seen * .02;    // black and white: the app's own yellow
+  const h = grey ? 40 : best(tint), a = grey ? 45 : best(vivid), s = grey ? .05 : .24;
+  const colours = dark
+    ? { bg: hsl(h, s, .08), card: hsl(h, s, .125), ink: hsl(h, s / 2, .95), line: hsl(h, s, .21), "line-strong": hsl(h, s * .8, .34) }
+    : { bg: hsl(h, s, .89), card: hsl(h, s, .985), ink: hsl(h, s, .13), line: hsl(h, s, .82), "line-strong": hsl(h, s * .8, .7) };
+  const step = dark ? .02 : -.02, grounds = [colours.card, colours.bg];
+  colours.soft = readable(h, s / 2, dark ? .68 : .38, step, grounds, 5);
+  colours.accent = readable(a, .7, dark ? .64 : .34, step, grounds, 5);
+  colours["accent-fill"] = colours.ink;
+  colours["on-fill"] = colours.card;
+  colours["go-ink"] = hsl(a, .45, .09);
+  colours.go = readable(a, .78, .6, .02, [colours["go-ink"], ...(dark ? grounds : [])], 6);
+  colours["go-hover"] = readable(a, .7, .54, .02, [colours["go-ink"]], 5);
+  return { dark, colours };
+}
+
+buildThemes($("theme-settings"), "settings");
+buildThemes($("theme-setup"), "setup");
+showThemes();
+
 $("list-clear").addEventListener("change", async () => {
   const now = $("list-clear").value;
   await api("/api/settings", { list_clear: now });
@@ -7513,7 +7939,7 @@ $("auto-read").addEventListener("change", async () => {
 $("use-clipboard").addEventListener("change", async () => {
   const on = $("use-clipboard").checked;
   await api("/api/settings", { use_clipboard: on });
-  notify(on ? tr("Saved: copied links are used when you come back.")
+  notify(on ? tr("Saved: a link you copy goes into the box.")
             : tr("Saved: copied links are left alone."));
 });
 
@@ -7549,7 +7975,8 @@ function renderCookies(state) {
   // The switch only exists when there is something to switch. With no
   // cookies it would be a control that cannot move — the defect it replaces.
   $("cookies-switch-box").classList.toggle("hidden", !have);
-  $("cookies-state-plain").classList.toggle("hidden", !!have);
+  $("logins-for").classList.toggle("hidden", !have);
+  $("logins-none").classList.toggle("hidden", !!have);
   // Paused: log-ins saved, switch off. Everything on the Sites page but the
   // switch's own row goes grey and out of reach (the user, 2026-10-23).
   const paused = Boolean(have && !state.enabled);
@@ -7570,7 +7997,6 @@ function renderCookies(state) {
     : [tr_n(state.total, "{n} cookie", "{n} cookies"),
        tr_n(state.sites.length + (state.more_sites || 0), "{n} site", "{n} sites")].join(", ");
   if (!have) {
-    $("cookies-state-plain").textContent = tr("off · none saved");
     $("cookies-summary").textContent = "";
     return;
   }
@@ -8287,6 +8713,7 @@ function showSettings(settings, start = true) {
   $("parallel").value = String(settings.max_parallel || 2);
   $("record-minutes").value = String(settings.record_minutes ?? 60);
   $("list-clear").value = settings.list_clear || "close";
+  themeFrom(settings);
   updateMode = ["ask", "auto", "manual"].includes(settings.update_mode) ? settings.update_mode : "ask";
   $("update-mode").value = updateMode;
   paintUpdateSub();
@@ -8410,6 +8837,8 @@ async function enterSetup(only) {
   }
   document.body.classList.add("setup");
   renderSetup();
+  $("setup-theme").classList.remove("hidden");
+  $("setup-choose").classList.add("hidden");
   showView("setup");
 }
 
@@ -8568,6 +8997,12 @@ async function setupFinish() {
   showView("main");
 }
 
+$("setup-next").addEventListener("click", () => {
+  $("setup-theme").classList.add("hidden");
+  $("setup-choose").classList.remove("hidden");
+  window.scrollTo(0, 0);
+  $("setup-title").focus({ preventScroll: true });
+});
 $("setup-install").addEventListener("click", setupInstall);
 $("setup-all").addEventListener("change", () => {
   for (const box of document.querySelectorAll("#setup-grid input")) box.checked = $("setup-all").checked;
@@ -8607,6 +9042,7 @@ $("setup-done").addEventListener("click", setupFinish);
     $("settings-problem").classList.remove("hidden");
   }
   showSettings(settings);
+  if (window.themeReady) window.themeReady.then((there) => { if (!there) sayPictureGone(); });
   // Loaded at startup, not only when Settings is opened: a download can fail
   // before the user has ever been in there, and the failure must already know
   // which log-in to offer.
@@ -8638,7 +9074,8 @@ $("setup-done").addEventListener("click", setupFinish);
     $("welcome").classList.remove("hidden");
   }
 
-  refresh().then(() => useClipboard(false));     // opening the app is "coming back" too
+  // Opening the app is "coming back" too; then each new copy.
+  refresh().then(() => { lookClipboard(); setInterval(lookClipboard, 1000); });
   $("url").focus();
   setReadLabel();
 })();

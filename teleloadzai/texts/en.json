@@ -45,17 +45,17 @@
  },
  "1 download: {title} ({tool})": {
   "where": [
-   "index.html:5870"
+   "index.html:5998"
   ]
  },
  "1 hour": {
   "where": [
-   "index.html:1672"
+   "index.html:1785"
   ]
  },
  "1 program was not installed. Press Retry, or install it later on the Programs page.": {
   "where": [
-   "index.html:8469"
+   "index.html:8898"
   ],
   "other": "{n} programs were not installed. Press Retry, or install them later on the Programs page."
  },
@@ -77,22 +77,22 @@
  },
  "15 minutes": {
   "where": [
-   "index.html:1670"
+   "index.html:1783"
   ]
  },
  "2 hours": {
   "where": [
-   "index.html:1673"
+   "index.html:1786"
   ]
  },
  "30 minutes": {
   "where": [
-   "index.html:1671"
+   "index.html:1784"
   ]
  },
  "4 hours": {
   "where": [
-   "index.html:1674"
+   "index.html:1787"
   ]
  },
  "A command is already running. Stop it first.": {
@@ -102,22 +102,22 @@
  },
  "A command is still running. Press Stop, or wait for its end.": {
   "where": [
-   "index.html:5954"
+   "index.html:6082"
   ]
  },
  "A cookies.txt from your browser": {
   "where": [
-   "index.html:1775"
+   "index.html:1890"
   ]
  },
  "A download folder is needed: the folder before was kept.": {
   "where": [
-   "index.html:7464"
+   "index.html:7641"
   ]
  },
  "A download still running holds a copy: it is deleted when that download ends, or at the next start.": {
   "where": [
-   "index.html:8277"
+   "index.html:8703"
   ]
  },
  "a line of the sign list {where} was left out — {why}.": {
@@ -133,12 +133,12 @@
  },
  "a new version is ready": {
   "where": [
-   "index.html:5513"
+   "index.html:5641"
   ]
  },
  "A newer version is offered; nothing changes without you.": {
   "where": [
-   "index.html:5382"
+   "index.html:5510"
   ]
  },
  "A piece of this video did not come, so the video was not saved.": {
@@ -159,49 +159,49 @@
  },
  "A small window shows the install. Then {app} opens again.": {
   "where": [
-   "index.html:5442"
+   "index.html:5570"
   ]
  },
  "A visit is enough": {
   "where": [
-   "index.html:8207"
+   "index.html:8633"
   ]
  },
  "A window has opened on {site}. Log in there as usual. It closes by itself once you are in.": {
   "where": [
-   "index.html:8013"
+   "index.html:8439"
   ]
  },
  "A window has opened on {site}. Log in there. It closes by itself once you are in.": {
   "where": [
-   "index.html:8018"
+   "index.html:8444"
   ]
  },
  "About": {
   "where": [
-   "index.html:1215",
-   "index.html:1977"
+   "index.html:1324",
+   "index.html:2102"
   ]
  },
  "About the quality": {
   "where": [
-   "index.html:1316"
+   "index.html:1425"
   ]
  },
  "Above {size}p, {tool} needs your log-in: turn on “Use my log-ins” on the Sites page.": {
   "where": [
-   "server.py:1030"
+   "server.py:1054"
   ]
  },
  "Above {size}p, {tool} needs your {site} log-in. Log in on the Sites page.": {
   "where": [
-   "server.py:1032"
+   "server.py:1056"
   ]
  },
  "Added to Downloads.": {
   "where": [
-   "index.html:6440",
-   "index.html:6441"
+   "index.html:6617",
+   "index.html:6618"
   ]
  },
  "adding the subtitles": {
@@ -211,33 +211,33 @@
  },
  "Adding {done} of {total}…": {
   "where": [
-   "index.html:7245",
-   "index.html:7344"
+   "index.html:7422",
+   "index.html:7521"
   ]
  },
  "After 1 day": {
   "where": [
-   "index.html:1686"
+   "index.html:1799"
   ]
  },
  "After 30 days": {
   "where": [
-   "index.html:1688"
+   "index.html:1801"
   ]
  },
  "After 7 days": {
   "where": [
-   "index.html:1687"
+   "index.html:1800"
   ]
  },
  "All": {
   "where": [
-   "index.html:4569"
+   "index.html:4697"
   ]
  },
  "All done.": {
   "where": [
-   "index.html:8471"
+   "index.html:8900"
   ]
  },
  "All files": {
@@ -247,18 +247,18 @@
  },
  "All sites": {
   "where": [
-   "index.html:1952"
+   "index.html:2077"
   ]
  },
  "All · {done} of {total} ticked": {
   "where": [
-   "index.html:6564"
+   "index.html:6741"
   ]
  },
  "Already in your folder": {
   "where": [
-   "index.html:3747",
-   "index.html:3898"
+   "index.html:3875",
+   "index.html:4026"
   ]
  },
  "Already there: nothing was downloaded.": {
@@ -268,7 +268,7 @@
  },
  "always needed": {
   "where": [
-   "index.html:4780"
+   "index.html:4908"
   ]
  },
  "an error in {app} ({why})": {
@@ -278,9 +278,9 @@
  },
  "An example video": {
   "where": [
-   "index.html:5601",
-   "index.html:5604",
-   "index.html:1532"
+   "index.html:5729",
+   "index.html:5732",
+   "index.html:1641"
   ]
  },
  "an older copy, {folder}, could not be deleted. The installed {tool} was kept: close {app}, delete that folder, and try again.": {
@@ -305,12 +305,12 @@
  },
  "Another download in the list is already saving to “{name}”. Choose another name.": {
   "where": [
-   "server.py:694"
+   "server.py:714"
   ]
  },
  "another program is using the clipboard": {
   "where": [
-   "server.py:266"
+   "server.py:282"
   ]
  },
  "Archive.org": {
@@ -320,24 +320,24 @@
  },
  "Artist": {
   "where": [
-   "index.html:1341",
-   "index.html:1465"
+   "index.html:1450",
+   "index.html:1574"
   ]
  },
  "Ask me first (recommended)": {
   "where": [
-   "index.html:1907"
+   "index.html:2022"
   ]
  },
  "Ask where to save each file": {
   "where": [
-   "index.html:1628"
+   "index.html:1741"
   ]
  },
  "Asking GitHub…": {
   "where": [
-   "index.html:5453",
-   "index.html:5725"
+   "index.html:5581",
+   "index.html:5853"
   ]
  },
  "asking python.org for the newest Python": {
@@ -347,17 +347,17 @@
  },
  "Auto-scroll": {
   "where": [
-   "index.html:1854"
+   "index.html:1969"
   ]
  },
  "Automatic": {
   "where": [
-   "index.html:1908"
+   "index.html:2023"
   ]
  },
  "Back": {
   "where": [
-   "index.html:2008"
+   "index.html:2133"
   ]
  },
  "Bandcamp": {
@@ -367,42 +367,42 @@
  },
  "Basic commands": {
   "where": [
-   "index.html:5902",
-   "index.html:1871",
-   "index.html:1873"
+   "index.html:6030",
+   "index.html:1986",
+   "index.html:1988"
   ]
  },
  "Basic commands: {tool}": {
   "where": [
-   "index.html:5902"
+   "index.html:6030"
   ]
  },
  "Best": {
   "where": [
-   "index.html:2999",
-   "index.html:6661",
-   "index.html:6671",
-   "index.html:7132"
+   "index.html:3126",
+   "index.html:6838",
+   "index.html:6848",
+   "index.html:7309"
   ]
  },
  "Best for each video": {
   "where": [
-   "index.html:1447"
+   "index.html:1556"
   ]
  },
  "Best · no smaller size to choose": {
   "where": [
-   "index.html:2626"
+   "index.html:2751"
   ]
  },
  "Best · the sizes are not known before the download": {
   "where": [
-   "index.html:2629"
+   "index.html:2754"
   ]
  },
  "Best · {tool} has no size choice": {
   "where": [
-   "index.html:2408"
+   "index.html:2533"
   ]
  },
  "Better quality": {
@@ -437,41 +437,41 @@
  },
  "Browse…": {
   "where": [
-   "index.html:1623"
+   "index.html:1736"
   ]
  },
  "But a file has that name: downloads will fail until you choose another folder.": {
   "where": [
-   "index.html:7427"
+   "index.html:7604"
   ]
  },
  "But its drive is not connected: downloads will fail until it is.": {
   "where": [
-   "index.html:7428"
+   "index.html:7605"
   ]
  },
  "But Windows does not let {app} write in it: downloads will fail until you choose another folder.": {
   "where": [
-   "index.html:7429"
+   "index.html:7606"
   ]
  },
  "Cancel": {
   "where": [
    "__main__.py:132",
-   "index.html:5498",
-   "index.html:5510",
-   "index.html:1820"
+   "index.html:5626",
+   "index.html:5638",
+   "index.html:1935"
   ]
  },
  "Cancelled.": {
   "where": [
-   "index.html:6405",
-   "index.html:6411"
+   "index.html:6582",
+   "index.html:6588"
   ]
  },
  "Cannot log in here: {why}.": {
   "where": [
-   "index.html:7619"
+   "index.html:8045"
   ]
  },
  "cannot reach GitHub (tried less than an hour ago)": {
@@ -487,17 +487,17 @@
  },
  "Change the folder for these downloads": {
   "where": [
-   "index.html:1474"
+   "index.html:1583"
   ]
  },
  "Change…": {
   "where": [
-   "index.html:1474"
+   "index.html:1583"
   ]
  },
  "Check now": {
   "where": [
-   "index.html:1991"
+   "index.html:2116"
   ]
  },
  "Check that the link opens a note on xiaohongshu.com.": {
@@ -527,7 +527,7 @@
  },
  "Check versions": {
   "where": [
-   "index.html:1891"
+   "index.html:2006"
   ]
  },
  "Check your internet connection and the link, then read it again.": {
@@ -552,17 +552,17 @@
  },
  "Choices": {
   "where": [
-   "index.html:1407"
+   "index.html:1516"
   ]
  },
  "Choices for these videos": {
   "where": [
-   "index.html:1408"
+   "index.html:1517"
   ]
  },
  "Choose": {
   "where": [
-   "index.html:5585"
+   "index.html:5713"
   ]
  },
  "Choose a folder with a shorter path in Settings → Download folder, then paste the link again.": {
@@ -572,38 +572,54 @@
  },
  "Choose a folder: {tool} names the file…": {
   "where": [
-   "index.html:6402"
+   "index.html:6579"
   ]
  },
  "Choose a folder…": {
   "where": [
-   "index.html:7436"
+   "index.html:7613"
+  ]
+ },
+ "Choose a picture": {
+  "where": [
+   "index.html:7706",
+   "index.html:7710"
+  ]
+ },
+ "Choose a picture…": {
+  "where": [
+   "index.html:7809"
   ]
  },
  "Choose a site below": {
   "where": [
-   "index.html:1771"
+   "index.html:1886"
+  ]
+ },
+ "Choose another picture…": {
+  "where": [
+   "index.html:7731"
   ]
  },
  "Choose for each": {
   "where": [
-   "index.html:1410"
+   "index.html:1519"
   ]
  },
  "Choose my cookies.txt…": {
   "where": [
-   "index.html:7547",
-   "index.html:1776"
+   "index.html:7973",
+   "index.html:1891"
   ]
  },
  "Choose the cover picture": {
   "where": [
-   "server.py:967"
+   "server.py:992"
   ]
  },
  "Choose the cover picture…": {
   "where": [
-   "index.html:2534"
+   "index.html:2659"
   ]
  },
  "Choose the download folder": {
@@ -613,37 +629,47 @@
  },
  "Choose the folder for these downloads…": {
   "where": [
-   "index.html:7192"
+   "index.html:7369"
   ]
  },
  "Choose the folder for your files here. {app} can ask you each time, or always use this folder.": {
   "where": [
-   "index.html:5596"
+   "index.html:5724"
   ]
  },
  "Choose the folder for “{name}”: {tool} names the file…": {
   "where": [
-   "index.html:7334"
+   "index.html:7511"
   ]
  },
  "Choose where to save it…": {
   "where": [
-   "index.html:6408"
+   "index.html:6585"
   ]
  },
  "Choose where to save “{name}”…": {
   "where": [
-   "index.html:7335"
+   "index.html:7512"
   ]
  },
  "Choose your cookies.txt": {
   "where": [
-   "server.py:1808"
+   "server.py:1862"
   ]
  },
  "Choose your cookies.txt in the window that opens…": {
   "where": [
-   "index.html:8221"
+   "index.html:8647"
+  ]
+ },
+ "Choose your picture": {
+  "where": [
+   "server.py:2004"
+  ]
+ },
+ "Choose your theme": {
+  "where": [
+   "index.html:2064"
   ]
  },
  "Choose yt-dlp for this link.": {
@@ -653,43 +679,43 @@
  },
  "Choosing {done} of {total}…": {
   "where": [
-   "index.html:7330"
+   "index.html:7507"
   ]
  },
  "Chosen for the MP3: {tools} makes none": {
   "where": [
-   "index.html:7042"
+   "index.html:7219"
   ],
   "other": "Chosen for the MP3: {tools} make none"
  },
  "Chosen for the MP3: {tool} makes none.": {
   "where": [
-   "index.html:2785"
+   "index.html:2910"
   ]
  },
  "Chosen for the subtitles: {tool} makes none.": {
   "where": [
-   "index.html:2786"
+   "index.html:2911"
   ]
  },
  "Clear": {
   "where": [
-   "index.html:1851"
+   "index.html:1966"
   ]
  },
  "Clear all? Click again": {
   "where": [
-   "index.html:5993"
+   "index.html:6121"
   ]
  },
  "Clear finished": {
   "where": [
-   "index.html:1559"
+   "index.html:1668"
   ]
  },
  "Clear the downloads list": {
   "where": [
-   "index.html:1681"
+   "index.html:1794"
   ]
  },
  "Click its icon near the clock to open it.": {
@@ -699,57 +725,62 @@
  },
  "Click to close": {
   "where": [
-   "index.html:6261"
+   "index.html:6438"
   ]
  },
  "Close": {
   "where": [
-   "index.html:5498"
+   "index.html:5626"
   ]
  },
  "Close this card": {
   "where": [
-   "index.html:1267",
-   "index.html:1400"
+   "index.html:1376",
+   "index.html:1509"
   ]
  },
  "Close this message": {
   "where": [
-   "index.html:1231"
+   "index.html:1340"
+  ]
+ },
+ "Clover": {
+  "where": [
+   "index.html:7670"
   ]
  },
  "Console": {
   "where": [
-   "index.html:1211",
-   "index.html:1846"
+   "index.html:1320",
+   "index.html:1961"
   ]
  },
  "Console copied.": {
   "where": [
-   "index.html:6009"
+   "index.html:6137"
   ]
  },
  "Continue": {
   "where": [
-   "index.html:4043",
-   "index.html:6180",
-   "index.html:8349"
+   "index.html:4171",
+   "index.html:6308",
+   "index.html:8776"
   ]
  },
  "Continue it": {
   "where": [
-   "index.html:4653"
+   "index.html:4781"
   ],
   "other": "Continue them"
  },
  "Continue starts a new recording.": {
   "where": [
-   "index.html:4063"
+   "index.html:4191"
   ]
  },
  "Continue them": {
   "where": [
-   "index.html:1572"
+   "index.html:1681"
   ]
  },
  "Cookie file": {
@@ -759,69 +790,69 @@
  },
  "Cookies forgotten.": {
   "where": [
-   "index.html:8274"
+   "index.html:8700"
   ]
  },
  "Copy all": {
   "where": [
-   "index.html:1852"
+   "index.html:1967"
   ]
  },
  "Copy report": {
   "where": [
-   "index.html:4079",
-   "index.html:4080"
+   "index.html:4207",
+   "index.html:4208"
   ]
  },
  "Copy the address of a video and paste it here. Then press Continue.": {
   "where": [
-   "index.html:5584"
+   "index.html:5712"
   ]
  },
  "Copy version": {
   "where": [
-   "index.html:1986"
+   "index.html:2111"
   ]
  },
  "Could not copy the console.": {
   "where": [
-   "index.html:6008"
+   "index.html:6136"
   ]
  },
  "Could not copy the report. Select its text instead.": {
   "where": [
-   "index.html:4159"
+   "index.html:4287"
   ]
  },
  "Could not copy the version.": {
   "where": [
-   "index.html:5001"
+   "index.html:5129"
   ]
  },
  "Could not read the title: {why}": {
   "where": [
-   "server.py:954",
-   "server.py:1404",
-   "server.py:1409"
+   "server.py:974",
+   "server.py:1445",
+   "server.py:1450"
   ]
  },
  "Could not save this choice: {why}": {
   "where": [
-   "index.html:7176"
+   "index.html:7353"
   ]
  },
  "Cover": {
   "where": [
-   "index.html:1328",
-   "index.html:1332",
-   "index.html:1452",
-   "index.html:1456"
+   "index.html:1437",
+   "index.html:1441",
+   "index.html:1561",
+   "index.html:1565"
   ]
  },
  "Ctrl+Enter": {
   "where": [
-   "index.html:1383",
-   "index.html:1477"
+   "index.html:1492",
+   "index.html:1586"
   ]
  },
  "Cut a part (seconds 10 to 20), no re-encoding": {
@@ -832,6 +863,11 @@
  "Dailymotion": {
   "where": [
    "platforms.py:161"
+  ]
+ },
+ "Dark": {
+  "where": [
+   "index.html:7702"
   ]
  },
  "data/{file} could not be read ({why}); left as it is. Program versions are asked again.": {
@@ -871,13 +907,13 @@
  },
  "Done": {
   "where": [
-   "index.html:4570",
-   "index.html:1971"
+   "index.html:4698",
+   "index.html:2096"
   ]
  },
  "Done, in your folder.": {
   "where": [
-   "index.html:3886"
+   "index.html:4014"
   ]
  },
  "Done.": {
@@ -887,7 +923,7 @@
  },
  "Done. This window closes now.": {
   "where": [
-   "index.html:8557"
+   "index.html:8986"
   ]
  },
  "Douyin": {
@@ -902,13 +938,13 @@
  },
  "Download": {
   "where": [
-   "index.html:2269",
-   "index.html:5589",
-   "index.html:6567",
-   "index.html:1210",
-   "index.html:1383",
-   "index.html:1477",
-   "index.html:1543"
+   "index.html:2394",
+   "index.html:5717",
+   "index.html:6744",
+   "index.html:1319",
+   "index.html:1492",
+   "index.html:1586",
+   "index.html:1652"
   ]
  },
  "Download a Bilibili video (480p without a log-in)": {
@@ -923,8 +959,8 @@
  },
  "Download again": {
   "where": [
-   "index.html:3958",
-   "index.html:4043"
+   "index.html:4086",
+   "index.html:4171"
   ]
  },
  "Download failed": {
@@ -940,17 +976,17 @@
  },
  "Download folder": {
   "where": [
-   "index.html:1619"
+   "index.html:1732"
   ]
  },
  "Download not started: a new link was pasted. Press Download again for it.": {
   "where": [
-   "index.html:6362"
+   "index.html:6539"
   ]
  },
  "Download not started: {why}": {
   "where": [
-   "index.html:6377"
+   "index.html:6554"
   ]
  },
  "Download the post's files": {
@@ -960,29 +996,29 @@
  },
  "Download the whole post again": {
   "where": [
-   "index.html:3958"
+   "index.html:4086"
   ]
  },
  "Download {n}": {
   "where": [
-   "index.html:6567"
+   "index.html:6744"
   ]
  },
  "Download: {title}": {
   "where": [
-   "index.html:6580"
+   "index.html:6757"
   ]
  },
  "Downloading": {
   "where": [
-   "index.html:3797",
-   "index.html:3812",
-   "index.html:3927"
+   "index.html:3925",
+   "index.html:3940",
+   "index.html:4055"
   ]
  },
  "Downloading a lot can get your account suspended. Use a second account.": {
   "where": [
-   "index.html:1801"
+   "index.html:1916"
   ]
  },
  "downloading pip for Python": {
@@ -997,17 +1033,17 @@
  },
  "Downloading the picture": {
   "where": [
-   "index.html:3811"
+   "index.html:3939"
   ]
  },
  "Downloading the sound": {
   "where": [
-   "index.html:3811"
+   "index.html:3939"
   ]
  },
  "Downloading the update": {
   "where": [
-   "index.html:5444"
+   "index.html:5572"
   ]
  },
  "downloading {tool}": {
@@ -1019,18 +1055,18 @@
  },
  "Downloads": {
   "where": [
-   "index.html:4538",
-   "index.html:1550"
+   "index.html:4666",
+   "index.html:1659"
   ]
  },
  "Downloads ({n})": {
   "where": [
-   "index.html:4538"
+   "index.html:4666"
   ]
  },
  "Downloads at the same time": {
   "where": [
-   "index.html:1657"
+   "index.html:1770"
   ]
  },
  "Downloads ended": {
@@ -1050,48 +1086,48 @@
  },
  "Download…": {
   "where": [
-   "index.html:2269"
+   "index.html:2394"
   ]
  },
  "Each belongs to its own authors. {app} only starts them.": {
   "where": [
-   "index.html:1996"
+   "index.html:2121"
   ]
  },
  "Each video asks where to save it": {
   "where": [
-   "index.html:7145"
+   "index.html:7322"
   ]
  },
  "Each video's own": {
   "where": [
-   "index.html:2527"
+   "index.html:2652"
   ]
  },
  "Each video's picture": {
   "where": [
-   "index.html:1457"
+   "index.html:1566"
   ]
  },
  "Easier now.": {
   "where": [
-   "index.html:7866"
+   "index.html:8292"
   ]
  },
  "Error: {error}": {
   "where": [
-   "index.html:3224",
-   "index.html:4234",
-   "index.html:4275",
-   "index.html:4295",
-   "index.html:4675",
-   "index.html:6404",
-   "index.html:6410",
-   "index.html:6425",
-   "index.html:7197",
-   "index.html:7392",
-   "index.html:7407",
-   "index.html:7439"
+   "index.html:3351",
+   "index.html:4362",
+   "index.html:4403",
+   "index.html:4423",
+   "index.html:4803",
+   "index.html:6581",
+   "index.html:6587",
+   "index.html:6602",
+   "index.html:7374",
+   "index.html:7569",
+   "index.html:7584",
+   "index.html:7616"
   ]
  },
  "Every usable cookie in that file has expired. Log in to the site again in your browser, then export a fresh file.": {
@@ -1101,7 +1137,7 @@
  },
  "Expired": {
   "where": [
-   "index.html:7938"
+   "index.html:8364"
   ]
  },
  "Facebook": {
@@ -1111,22 +1147,22 @@
  },
  "Failed": {
   "where": [
-   "index.html:3750",
-   "index.html:3897",
-   "index.html:4570"
+   "index.html:3878",
+   "index.html:4025",
+   "index.html:4698"
   ]
  },
  "Failed downloads stay. Your files are never deleted.": {
   "where": [
-   "index.html:1679"
+   "index.html:1792"
   ]
  },
  "Failed: {why}": {
   "where": [
    "jobs.py:2017",
-   "server.py:906",
-   "server.py:909",
-   "index.html:8462"
+   "server.py:926",
+   "server.py:929",
+   "index.html:8891"
   ]
  },
  "Faster, opens locked streams": {
@@ -1141,12 +1177,12 @@
  },
  "Fewer sites": {
   "where": [
-   "index.html:7974"
+   "index.html:8400"
   ]
  },
  "FFmpeg is missing. Paste one link alone to install it.": {
   "where": [
-   "index.html:7107"
+   "index.html:7284"
   ]
  },
  "FFmpeg is not installed.": {
@@ -1172,17 +1208,17 @@
  },
  "File {n}": {
   "where": [
-   "index.html:3926"
+   "index.html:4054"
   ]
  },
  "Files": {
   "where": [
-   "index.html:4126"
+   "index.html:4254"
   ]
  },
  "Finish": {
   "where": [
-   "index.html:5662"
+   "index.html:5790"
   ]
  },
  "finishing the file": {
@@ -1221,22 +1257,22 @@
  },
  "Folder": {
   "where": [
-   "index.html:1472"
+   "index.html:1581"
   ]
  },
  "Folder saved.": {
   "where": [
-   "index.html:7424"
+   "index.html:7601"
   ]
  },
  "Follow it here": {
   "where": [
-   "index.html:5590"
+   "index.html:5718"
   ]
  },
  "for a video address that ends in .m3u8 or .mpd": {
   "where": [
-   "index.html:8384"
+   "index.html:8811"
   ]
  },
  "For photos, try gallery-dl (it needs your Instagram log-in).": {
@@ -1244,42 +1280,47 @@
    "explain.py:170"
   ]
  },
+ "For the evening": {
+  "where": [
+   "index.html:7702"
+  ]
+ },
  "For videos that need a log-in. Kept on this PC only.": {
   "where": [
-   "index.html:1715"
+   "index.html:1828"
   ]
  },
  "Forget every log-in? Click again": {
   "where": [
-   "index.html:8248"
+   "index.html:8674"
   ]
  },
  "Forget everything": {
   "where": [
-   "index.html:1831"
+   "index.html:1946"
   ]
  },
  "Forget them": {
   "where": [
-   "index.html:1797"
+   "index.html:1912"
   ]
  },
  "Format": {
   "where": [
-   "index.html:1299",
-   "index.html:1300",
-   "index.html:1435",
-   "index.html:1536"
+   "index.html:1408",
+   "index.html:1409",
+   "index.html:1544",
+   "index.html:1645"
   ]
  },
  "Format for all these links": {
   "where": [
-   "index.html:1436"
+   "index.html:1545"
   ]
  },
  "Format for {name}": {
   "where": [
-   "index.html:6629"
+   "index.html:6806"
   ]
  },
  "gallery-dl cannot download this kind of video.": {
@@ -1329,17 +1370,17 @@
  },
  "Gone · moved or deleted": {
   "where": [
-   "index.html:4036"
+   "index.html:4164"
   ]
  },
  "Gone: moved or deleted.": {
   "where": [
-   "index.html:3885"
+   "index.html:4013"
   ]
  },
  "Guide": {
   "where": [
-   "index.html:1856"
+   "index.html:1971"
   ]
  },
  "Hide": {
@@ -1349,12 +1390,12 @@
  },
  "How to get a cookies.txt file": {
   "where": [
-   "index.html:1783"
+   "index.html:1898"
   ]
  },
  "https://…   One link, or several": {
   "where": [
-   "index.html:1255"
+   "index.html:1364"
   ]
  },
  "Huya": {
@@ -1364,13 +1405,13 @@
  },
  "I have logged in": {
   "where": [
-   "index.html:1819"
+   "index.html:1934"
   ]
  },
  "idle": {
   "where": [
-   "index.html:5865",
-   "index.html:1848"
+   "index.html:5993",
+   "index.html:1963"
   ]
  },
  "If it asks you to accept its disclaimer, open it once by hand and accept it, then try again.": {
@@ -1380,17 +1421,17 @@
  },
  "If it fails there too, report it in your own words; if not, use Report a problem on About.": {
   "where": [
-   "index.html:4180"
+   "index.html:4308"
   ]
  },
  "If this link needs an account, logging in may help.": {
   "where": [
-   "index.html:3546"
+   "index.html:3673"
   ]
  },
  "If you can watch it on {site}, log in again here.": {
   "where": [
-   "index.html:2661"
+   "index.html:2786"
   ]
  },
  "If you hide {app}, the download continues.": {
@@ -1408,7 +1449,7 @@
  },
  "If {tool} can download it, it names the file itself.": {
   "where": [
-   "index.html:2350"
+   "index.html:2475"
   ]
  },
  "Images and galleries": {
@@ -1423,23 +1464,23 @@
  },
  "Import a cookie file": {
   "where": [
-   "index.html:1774"
+   "index.html:1889"
   ]
  },
  "Import a cookie file…": {
   "where": [
-   "index.html:7547"
+   "index.html:7973"
   ]
  },
  "In the video": {
   "where": [
-   "index.html:1355",
-   "index.html:1421"
+   "index.html:1464",
+   "index.html:1530"
   ]
  },
  "In your folder": {
   "where": [
-   "index.html:3897"
+   "index.html:4025"
   ]
  },
  "Instagram": {
@@ -1464,81 +1505,81 @@
  },
  "Install": {
   "where": [
-   "index.html:4800",
-   "index.html:8345"
+   "index.html:4928",
+   "index.html:8772"
   ]
  },
  "Install 1 program": {
   "where": [
-   "index.html:8357"
+   "index.html:8784"
   ],
   "other": "Install {n} programs"
  },
  "Install a \"cookies.txt\" add-on in your browser and export your cookies (choose Netscape if it asks). Your file is never changed.": {
   "where": [
-   "index.html:1785"
+   "index.html:1900"
   ]
  },
  "Install a program on Programs first.": {
   "where": [
-   "index.html:5910",
-   "index.html:5972"
+   "index.html:6038",
+   "index.html:6100"
   ]
  },
  "Install and continue": {
   "where": [
-   "index.html:1390"
+   "index.html:1499"
   ]
  },
  "Install failed: {why}": {
   "where": [
-   "index.html:6156"
+   "index.html:6284"
   ]
  },
  "Install Python": {
   "where": [
-   "index.html:1933"
+   "index.html:2048"
   ]
  },
  "Install Python: {app} downloads it ({size} MB), then installs this program again.": {
   "where": [
-   "index.html:4903"
+   "index.html:5031"
   ],
   "other": "Install Python: {app} downloads it ({size} MB), then installs these programs again."
  },
  "Install {first} and continue": {
   "where": [
-   "index.html:2863"
+   "index.html:2988"
   ]
  },
  "Install {first} and {second} and continue": {
   "where": [
-   "index.html:2862"
+   "index.html:2987"
   ]
  },
  "Installed": {
   "where": [
-   "index.html:8460"
+   "index.html:8889"
   ]
  },
  "installed elsewhere": {
   "where": [
-   "index.html:4781"
+   "index.html:4909"
   ]
  },
  "Installed programs": {
   "where": [
-   "index.html:1888"
+   "index.html:2003"
   ]
  },
  "Installing the programs for your sites": {
   "where": [
-   "index.html:1959"
+   "index.html:2084"
   ]
  },
  "Installing {tool}": {
   "where": [
-   "server.py:854"
+   "server.py:874"
   ]
  },
  "installing {tool} with pip": {
@@ -1548,33 +1589,33 @@
  },
  "Installing…": {
   "where": [
-   "index.html:8461"
+   "index.html:8890"
   ]
  },
  "Installing… Each program's row shows how far it is.": {
   "where": [
-   "index.html:5742"
+   "index.html:5870"
   ]
  },
  "Installing… this can take a moment.": {
   "where": [
-   "index.html:2860",
-   "index.html:6142"
+   "index.html:2985",
+   "index.html:6270"
   ]
  },
  "Interrupted": {
   "where": [
-   "index.html:3758"
+   "index.html:3886"
   ]
  },
  "it did not start": {
   "where": [
-   "index.html:5103"
+   "index.html:5231"
   ]
  },
  "It does not exist yet: it will be made at the first download.": {
   "where": [
-   "index.html:7425"
+   "index.html:7602"
   ]
  },
  "It holds {sites} and others.": {
@@ -1615,12 +1656,12 @@
  },
  "It {wait}. Then {app} closes and opens again.": {
   "where": [
-   "index.html:5443"
+   "index.html:5571"
   ]
  },
  "Its arguments": {
   "where": [
-   "index.html:1865"
+   "index.html:1980"
   ]
  },
  "Its last line: {line}": {
@@ -1645,7 +1686,7 @@
  },
  "its program is not installed. Paste this link alone to install it.": {
   "where": [
-   "index.html:6860"
+   "index.html:7037"
   ]
  },
  "Its version could not be read: {why}": {
@@ -1660,7 +1701,7 @@
  },
  "just now": {
   "where": [
-   "index.html:7994"
+   "index.html:8420"
   ]
  },
  "Kept from downloads cut off last time: {files}": {
@@ -1683,15 +1724,30 @@
    "tools.py:172"
   ]
  },
+ "Lake Bondhus": {
+  "where": [
+   "index.html:7668"
+  ]
+ },
  "Later": {
   "where": [
-   "index.html:5498",
-   "index.html:1242"
+   "index.html:5626",
+   "index.html:1351"
   ]
  },
  "Licence": {
   "where": [
-   "index.html:4931"
+   "index.html:5059"
+  ]
+ },
+ "Light": {
+  "where": [
+   "index.html:7701"
+  ]
+ },
+ "Light or dark": {
+  "where": [
+   "index.html:7701"
   ]
  },
  "LinkedIn": {
@@ -1726,36 +1782,36 @@
  },
  "Loading…": {
   "where": [
-   "index.html:4927",
-   "index.html:1811",
-   "index.html:1894",
-   "index.html:1995"
+   "index.html:5055",
+   "index.html:1926",
+   "index.html:2009",
+   "index.html:2120"
   ]
  },
  "Locked sizes": {
   "where": [
-   "index.html:1315"
+   "index.html:1424"
   ]
  },
  "Log in": {
   "where": [
-   "index.html:7816"
+   "index.html:8242"
   ]
  },
  "Log in again": {
   "where": [
-   "index.html:2833",
-   "index.html:7816"
+   "index.html:2958",
+   "index.html:8242"
   ]
  },
  "Log in again to {site}": {
   "where": [
-   "index.html:3605"
+   "index.html:3732"
   ]
  },
  "Log in on the site": {
   "where": [
-   "index.html:1769"
+   "index.html:1884"
   ]
  },
  "Log in to the site you want, then export again. If you need a site {app} does not know yet, it cannot use that site's cookies.": {
@@ -1776,65 +1832,65 @@
  "Log in to {site}": {
   "where": [
    "login.py:656",
-   "index.html:2834",
-   "index.html:3605",
-   "index.html:8011"
+   "index.html:2959",
+   "index.html:3732",
+   "index.html:8437"
   ]
  },
  "Log in with an e-mail or a phone number: a Facebook or Google log-in would open in your browser, where {app} cannot see it.": {
   "where": [
-   "index.html:8024"
+   "index.html:8450"
   ]
  },
  "Log in, then press Retry.": {
   "where": [
-   "index.html:3523"
+   "index.html:3650"
   ]
  },
  "Log-in": {
   "where": [
-   "index.html:7794"
+   "index.html:8220"
   ]
  },
  "Log-in expired on {date}.": {
   "where": [
-   "index.html:7812"
+   "index.html:8238"
   ]
  },
  "Logged in": {
   "where": [
-   "index.html:7938"
+   "index.html:8364"
   ]
  },
  "Logged in to {site}: {n} cookie saved. If a download failed, press Retry on it.": {
   "where": [
-   "index.html:8115"
+   "index.html:8541"
   ],
   "other": "Logged in to {site}: {n} cookies saved. If a download failed, press Retry on it."
  },
  "Logged in {ago}, until {date}.": {
   "where": [
-   "index.html:7808"
+   "index.html:8234"
   ]
  },
  "Logged in {ago}.": {
   "where": [
-   "index.html:7809"
+   "index.html:8235"
   ]
  },
  "Logged in, until {date}.": {
   "where": [
-   "index.html:7810"
+   "index.html:8236"
   ]
  },
  "Logged in.": {
   "where": [
-   "index.html:7810"
+   "index.html:8236"
   ]
  },
  "Logging in may let you download it.": {
   "where": [
-   "index.html:2706"
+   "index.html:2831"
   ]
  },
  "Logging in to Reddit may let you download it.": {
@@ -1844,12 +1900,12 @@
  },
  "Logging in works only in the {app} window, not in a browser tab.": {
   "where": [
-   "index.html:2817"
+   "index.html:2942"
   ]
  },
  "Looking for a new version…": {
   "where": [
-   "index.html:5454"
+   "index.html:5582"
   ]
  },
  "Makes MP3s, and joins picture and sound.": {
@@ -1875,7 +1931,7 @@
  },
  "Manual": {
   "where": [
-   "index.html:1909"
+   "index.html:2024"
   ]
  },
  "Mixcloud": {
@@ -1885,17 +1941,17 @@
  },
  "More than the site's own sound only makes a bigger file.": {
   "where": [
-   "index.html:2396"
+   "index.html:2521"
   ]
  },
  "More: the whole list": {
   "where": [
-   "index.html:1560"
+   "index.html:1669"
   ]
  },
  "More: {name}": {
   "where": [
-   "index.html:4214"
+   "index.html:4342"
   ]
  },
  "MP3 audio": {
@@ -1905,7 +1961,7 @@
  },
  "MP4 is the video, MP3 is only the sound. A lock means that the bigger sizes need a log-in.": {
   "where": [
-   "index.html:5586"
+   "index.html:5714"
   ]
  },
  "MP4 video": {
@@ -1915,8 +1971,8 @@
  },
  "My picture…": {
   "where": [
-   "index.html:1334",
-   "index.html:1458"
+   "index.html:1443",
+   "index.html:1567"
   ]
  },
  "N_m3u8DL-RE cannot read this link.": {
@@ -1931,12 +1987,12 @@
  },
  "Needs your account": {
   "where": [
-   "index.html:8207"
+   "index.html:8633"
   ]
  },
  "needs {program}": {
   "where": [
-   "index.html:4792"
+   "index.html:4920"
   ]
  },
  "Netflix": {
@@ -1946,22 +2002,27 @@
  },
  "Never": {
   "where": [
-   "index.html:1684"
+   "index.html:1797"
   ]
  },
  "New version": {
   "where": [
-   "index.html:1506"
+   "index.html:1615"
   ]
  },
  "New versions could not be checked: {why}. The versions shown are from the last check. Try again later.": {
   "where": [
-   "index.html:5730"
+   "index.html:5858"
   ]
  },
  "Next": {
   "where": [
-   "index.html:5662"
+   "index.html:5790"
+  ]
+ },
+ "Next: your sites": {
+  "where": [
+   "index.html:2068"
   ]
  },
  "Niconico": {
@@ -1981,7 +2042,7 @@
  },
  "No cookies came back: the log-in may not have finished. Try again.": {
   "where": [
-   "index.html:8143"
+   "index.html:8569"
   ]
  },
  "No cookies were found in that file. It should start with \"# Netscape HTTP Cookie File\" and have one cookie per line.": {
@@ -1996,28 +2057,33 @@
  },
  "No download running": {
   "where": [
-   "index.html:5869",
-   "index.html:1849"
+   "index.html:5997",
+   "index.html:1964"
   ]
  },
  "No examples yet. --help lists its options.": {
   "where": [
-   "index.html:5909"
+   "index.html:6037"
   ]
  },
  "No limit": {
   "where": [
-   "index.html:1675"
+   "index.html:1788"
   ]
  },
  "No link in what you copied.": {
   "where": [
-   "index.html:6227"
+   "index.html:6398"
   ]
  },
  "no list in the answer": {
   "where": [
-   "index.html:5013"
+   "index.html:5141"
+  ]
+ },
+ "No log-in saved yet. Some videos need one: press Log in beside a site below. Kept on this PC only.": {
+  "where": [
+   "index.html:1831"
   ]
  },
  "no log-in window is open": {
@@ -2027,22 +2093,22 @@
  },
  "No preview for {site} links: {tool} reads it when it downloads.": {
   "where": [
-   "index.html:3354"
+   "index.html:3481"
   ]
  },
  "no program here makes an MP3 of it.": {
   "where": [
-   "index.html:6877"
+   "index.html:7054"
   ]
  },
  "No program installed": {
   "where": [
-   "index.html:5895"
+   "index.html:6023"
   ]
  },
  "No program is installed yet. Programs lists them all.": {
   "where": [
-   "index.html:4926"
+   "index.html:5054"
   ]
  },
  "No program to install for this site.": {
@@ -2054,29 +2120,29 @@
   "where": [
    "tools.py:425",
    "toolservers.py:470",
-   "index.html:8511"
+   "index.html:8940"
   ]
  },
  "no subtitles": {
   "where": [
-   "index.html:6724"
+   "index.html:6901"
   ]
  },
  "No thanks": {
   "where": [
-   "index.html:1497"
+   "index.html:1606"
   ]
  },
  "No title found": {
   "where": [
-   "index.html:2308",
-   "index.html:3400"
+   "index.html:2433",
+   "index.html:3527"
   ]
  },
  "No title in the answer.": {
   "where": [
-   "server.py:957",
-   "server.py:1415"
+   "server.py:977",
+   "server.py:1456"
   ]
  },
  "No video number in that link. {app} downloads only video links (…/video/<number>) with TikTokDownloader.": {
@@ -2091,23 +2157,28 @@
  },
  "None": {
   "where": [
-   "index.html:1335",
-   "index.html:1459"
+   "index.html:1444",
+   "index.html:1568"
   ]
  },
  "None of these downloads can be retried now: each failed row says why.": {
   "where": [
-   "index.html:4732"
+   "index.html:4860"
   ]
  },
  "None saved": {
   "where": [
-   "index.html:7568"
+   "index.html:7995"
   ]
  },
  "None with {tool}": {
   "where": [
-   "index.html:6699"
+   "index.html:6876"
+  ]
+ },
+ "Northern lights": {
+  "where": [
+   "index.html:7666"
   ]
  },
  "not a list of signs": {
@@ -2117,105 +2188,105 @@
  },
  "Not added (Cancel pressed): {list}": {
   "where": [
-   "index.html:7379"
+   "index.html:7556"
   ]
  },
  "Not added:": {
   "where": [
-   "index.html:7112"
+   "index.html:7289"
   ]
  },
  "Not added: {list}": {
   "where": [
-   "index.html:7282",
-   "index.html:7380"
+   "index.html:7459",
+   "index.html:7557"
   ]
  },
  "Not checked yet.": {
   "where": [
-   "index.html:5459"
+   "index.html:5587"
   ]
  },
  "Not downloaded": {
   "where": [
-   "index.html:3898"
+   "index.html:4026"
   ]
  },
  "not installed": {
   "where": [
-   "index.html:4818"
+   "index.html:4946"
   ]
  },
  "not installed · latest {version}": {
   "where": [
-   "index.html:4818"
+   "index.html:4946"
   ]
  },
  "Not logged in.": {
   "where": [
-   "index.html:7814"
+   "index.html:8240"
   ]
  },
  "not read: no subtitles chosen": {
   "where": [
-   "index.html:6724"
+   "index.html:6901"
   ]
  },
  "not read: {app} stopped answering": {
   "where": [
-   "index.html:6938"
+   "index.html:7115"
   ]
  },
  "Not saved: {tool} is no longer offered for {site}. The list is shown again.": {
   "where": [
-   "index.html:7906"
+   "index.html:8332"
   ]
  },
  "Not saved: {why}": {
   "where": [
-   "index.html:6015",
-   "index.html:7897"
+   "index.html:6143",
+   "index.html:8323"
   ]
  },
  "Not saved: {why}.": {
   "where": [
-   "server.py:1483"
+   "server.py:1524"
   ]
  },
  "Not started: {list}": {
   "where": [
-   "index.html:4723",
-   "index.html:4745"
+   "index.html:4851",
+   "index.html:4873"
   ]
  },
  "Not this video": {
   "where": [
-   "index.html:6699"
+   "index.html:6876"
   ]
  },
  "Not updated: {list}": {
   "where": [
-   "index.html:5220"
+   "index.html:5348"
   ]
  },
  "Not updated: {list}.": {
   "where": [
-   "index.html:5262"
+   "index.html:5390"
   ]
  },
  "not usable": {
   "where": [
-   "index.html:7582"
+   "index.html:8008"
   ]
  },
  "Not usable yet: {list}": {
   "where": [
-   "index.html:3315"
+   "index.html:3442"
   ]
  },
  "Not usable: import a new file": {
   "where": [
-   "index.html:7569"
+   "index.html:7996"
   ]
  },
  "Nothing downloaded": {
@@ -2225,12 +2296,12 @@
  },
  "Nothing to copy yet.": {
   "where": [
-   "index.html:6007"
+   "index.html:6135"
   ]
  },
  "Nothing yet. Title reads, downloads, updates and your commands write here.": {
   "where": [
-   "index.html:1861"
+   "index.html:1976"
   ]
  },
  "Odysee": {
@@ -2240,41 +2311,35 @@
  },
  "Off": {
   "where": [
-   "index.html:1354",
-   "index.html:1420"
+   "index.html:1463",
+   "index.html:1529"
   ]
  },
  "off": {
   "where": [
-   "index.html:1727",
-   "index.html:1730"
-  ]
- },
- "off · none saved": {
-  "where": [
-   "index.html:7573"
+   "index.html:1843"
   ]
  },
  "off · paused": {
   "where": [
-   "index.html:7588",
-   "index.html:8191"
+   "index.html:8014",
+   "index.html:8617"
   ]
  },
  "Off: your log-ins are not used.": {
   "where": [
-   "index.html:1718"
+   "index.html:1834"
   ]
  },
  "on": {
   "where": [
-   "index.html:7588",
-   "index.html:8191"
+   "index.html:8014",
+   "index.html:8617"
   ]
  },
  "On the Download page, the empty box takes the link you copied. Only links are taken.": {
   "where": [
-   "index.html:1641"
+   "index.html:1754"
   ]
  },
  "On the Programs page, remove it, then install it again.": {
@@ -2285,7 +2350,7 @@
  },
  "One window for the best video and audio download programs. Free and open source (MIT licence).": {
   "where": [
-   "index.html:1980"
+   "index.html:2105"
   ]
  },
  "only an installed {app} can update itself": {
@@ -2300,23 +2365,23 @@
  },
  "Only while you are in another window.": {
   "where": [
-   "index.html:1649"
+   "index.html:1762"
   ]
  },
  "Open": {
   "where": [
-   "index.html:4025",
-   "index.html:4040"
+   "index.html:4153",
+   "index.html:4168"
   ]
  },
  "Open its page": {
   "where": [
-   "index.html:5475"
+   "index.html:5603"
   ]
  },
  "Open on GitHub": {
   "where": [
-   "index.html:1983"
+   "index.html:2108"
   ]
  },
  "Open {app}": {
@@ -2326,32 +2391,32 @@
  },
  "Open {site} once": {
   "where": [
-   "index.html:2834"
+   "index.html:2959"
   ]
  },
  "Opening {site} works only in the {app} window, not in a browser tab.": {
   "where": [
-   "index.html:2816"
+   "index.html:2941"
   ]
  },
  "Opens {tool}'s issues on GitHub (the form is in {language}).": {
   "where": [
-   "index.html:4176"
+   "index.html:4304"
   ]
  },
  "Opens {tool}'s issues on GitHub.": {
   "where": [
-   "index.html:4177"
+   "index.html:4305"
   ]
  },
  "Or choose {tool} above: it works without a log-in.": {
   "where": [
-   "index.html:2678"
+   "index.html:2803"
   ]
  },
  "Or try {tool}.": {
   "where": [
-   "index.html:3529"
+   "index.html:3656"
   ]
  },
  "Original file": {
@@ -2361,7 +2426,7 @@
  },
  "original file": {
   "where": [
-   "index.html:4109"
+   "index.html:4237"
   ]
  },
  "Original files": {
@@ -2372,7 +2437,7 @@
  },
  "original files": {
   "where": [
-   "index.html:4108"
+   "index.html:4236"
   ]
  },
  "Other videos can still work. This one may be limited to some countries.": {
@@ -2382,17 +2447,17 @@
  },
  "Pages": {
   "where": [
-   "index.html:1209"
+   "index.html:1318"
   ]
  },
  "Part {n}": {
   "where": [
-   "index.html:6595"
+   "index.html:6772"
   ]
  },
  "Part {n} of {total}": {
   "where": [
-   "index.html:3449"
+   "index.html:3576"
   ]
  },
  "Past videos and clips": {
@@ -2402,24 +2467,24 @@
  },
  "Paste": {
   "where": [
-   "index.html:6180",
-   "index.html:1257"
+   "index.html:6308",
+   "index.html:1366"
   ]
  },
  "Paste a link": {
   "where": [
-   "index.html:5584",
-   "index.html:1251"
+   "index.html:5712",
+   "index.html:1360"
   ]
  },
  "Paste a link above to start, or take the one-minute tour.": {
   "where": [
-   "index.html:1494"
+   "index.html:1603"
   ]
  },
  "Paste copied links automatically": {
   "where": [
-   "index.html:1644"
+   "index.html:1757"
   ]
  },
  "Paste the link again and choose a shorter name, or a folder with a shorter path.": {
@@ -2439,6 +2504,11 @@
    "tools.py:185"
   ]
  },
+ "Photo: {who}": {
+  "where": [
+   "index.html:7749"
+  ]
+ },
  "Photos, videos and stories": {
   "where": [
    "platforms.py:109"
@@ -2446,7 +2516,8 @@
  },
  "Picture": {
   "where": [
-   "dialogs.py:138"
+   "dialogs.py:138",
+   "index.html:7702"
   ]
  },
  "Pinterest": {
@@ -2466,9 +2537,9 @@
  },
  "Playlist": {
   "where": [
-   "index.html:4358",
-   "index.html:6842",
-   "index.html:7015"
+   "index.html:4486",
+   "index.html:7019",
+   "index.html:7192"
   ]
  },
  "Port {port}, which {tool} must use, is taken by another program. Close it and try again, or use another program.": {
@@ -2498,7 +2569,7 @@
  },
  "Press it when you are ready. The file goes to the folder you choose.": {
   "where": [
-   "index.html:5589"
+   "index.html:5717"
   ]
  },
  "Press Retry: it usually works the next time.": {
@@ -2508,12 +2579,12 @@
  },
  "Preview": {
   "where": [
-   "index.html:1924"
+   "index.html:2039"
   ]
  },
  "Preview gets fixes for broken sites sooner.": {
   "where": [
-   "index.html:1919"
+   "index.html:2034"
   ]
  },
  "Prime Video": {
@@ -2528,54 +2599,54 @@
  },
  "Program": {
   "where": [
-   "index.html:4931",
-   "index.html:7794",
-   "index.html:1366",
-   "index.html:1367",
-   "index.html:1541",
-   "index.html:1863"
+   "index.html:5059",
+   "index.html:8220",
+   "index.html:1475",
+   "index.html:1476",
+   "index.html:1650",
+   "index.html:1978"
   ]
  },
  "Program for this download": {
   "where": [
-   "index.html:1369"
+   "index.html:1478"
   ]
  },
  "Program for {name}": {
   "where": [
-   "index.html:6735"
+   "index.html:6912"
   ]
  },
  "Program for {site}": {
   "where": [
-   "index.html:7879"
+   "index.html:8305"
   ]
  },
  "Program updates": {
   "where": [
-   "index.html:1237"
+   "index.html:1346"
   ]
  },
  "Programs": {
   "where": [
-   "index.html:5593",
-   "index.html:1212",
-   "index.html:1884"
+   "index.html:5721",
+   "index.html:1321",
+   "index.html:1999"
   ]
  },
  "Programs update when {app} starts; a failed download updates its program and tries once more.": {
   "where": [
-   "index.html:5383"
+   "index.html:5511"
   ]
  },
  "Project": {
   "where": [
-   "index.html:4931"
+   "index.html:5059"
   ]
  },
  "Put in box": {
   "where": [
-   "index.html:5926"
+   "index.html:6054"
   ]
  },
  "Put in the folder at this start.": {
@@ -2585,17 +2656,17 @@
  },
  "Put {command} in the box": {
   "where": [
-   "index.html:5927"
+   "index.html:6055"
   ]
  },
  "Python comes with it ({size} MB)": {
   "where": [
-   "index.html:4837"
+   "index.html:4965"
   ]
  },
  "Python comes with it ({size} MB).": {
   "where": [
-   "index.html:2849"
+   "index.html:2974"
   ]
  },
  "Python for {app} is not there after its install. Try again.": {
@@ -2605,7 +2676,7 @@
  },
  "Python is missing": {
   "where": [
-   "index.html:1930"
+   "index.html:2045"
   ]
  },
  "Python is ready": {
@@ -2630,17 +2701,17 @@
  },
  "Quality": {
   "where": [
-   "index.html:1307",
-   "index.html:1311",
-   "index.html:1443",
-   "index.html:1445",
-   "index.html:1538",
-   "index.html:1539"
+   "index.html:1416",
+   "index.html:1420",
+   "index.html:1552",
+   "index.html:1554",
+   "index.html:1647",
+   "index.html:1648"
   ]
  },
  "Quality for {name}": {
   "where": [
-   "index.html:6658"
+   "index.html:6835"
   ]
  },
  "Quit": {
@@ -2650,23 +2721,28 @@
  },
  "Read again": {
   "where": [
-   "index.html:6180"
+   "index.html:6308"
   ]
  },
  "Read pasted links automatically": {
   "where": [
-   "index.html:1636"
+   "index.html:1749"
   ]
  },
  "Read the link again": {
   "where": [
-   "index.html:3631",
-   "index.html:4008"
+   "index.html:3758",
+   "index.html:4136"
   ]
  },
  "Read: {title}": {
   "where": [
-   "index.html:3458"
+   "index.html:3585"
+  ]
+ },
+ "Reading the colours of your picture…": {
+  "where": [
+   "index.html:7814"
   ]
  },
  "reading the link": {
@@ -2676,12 +2752,12 @@
  },
  "Reading the links… {done} of {total}": {
   "where": [
-   "index.html:7013"
+   "index.html:7190"
   ]
  },
  "reading the part names… {done} of {total}": {
   "where": [
-   "index.html:7032"
+   "index.html:7209"
   ]
  },
  "reading the post": {
@@ -2692,49 +2768,49 @@
  },
  "Reading the site…": {
   "where": [
-   "index.html:3371"
+   "index.html:3498"
   ]
  },
  "Reading the title": {
   "where": [
-   "index.html:3363"
+   "index.html:3490"
   ]
  },
  "Reading the title · {tool} · {link}": {
   "where": [
-   "server.py:1388",
-   "server.py:1383"
+   "server.py:1429",
+   "server.py:1424"
   ]
  },
  "reading the titles… {done} of {total}": {
   "where": [
-   "index.html:7033"
+   "index.html:7210"
   ]
  },
  "Reading the videos… {done} of {total}": {
   "where": [
-   "index.html:7014"
+   "index.html:7191"
   ]
  },
  "Reading {site}…": {
   "where": [
-   "index.html:3371"
+   "index.html:3498"
   ]
  },
  "Reading…": {
   "where": [
-   "index.html:3210",
-   "index.html:6924"
+   "index.html:3337",
+   "index.html:7101"
   ]
  },
  "reading…": {
   "where": [
-   "index.html:7072"
+   "index.html:7249"
   ]
  },
  "Ready to download": {
   "where": [
-   "index.html:3352"
+   "index.html:3479"
   ]
  },
  "received {done} bytes out of {total}": {
@@ -2749,7 +2825,7 @@
  },
  "Recommended": {
   "where": [
-   "index.html:1770"
+   "index.html:1885"
   ]
  },
  "Record 30 seconds of it in the best quality": {
@@ -2759,22 +2835,22 @@
  },
  "Record again": {
   "where": [
-   "index.html:4027"
+   "index.html:4155"
   ]
  },
  "Recorded": {
   "where": [
-   "index.html:3751"
+   "index.html:3879"
   ]
  },
  "Recording live": {
   "where": [
-   "index.html:3777"
+   "index.html:3905"
   ]
  },
  "Recording live, no time limit": {
   "where": [
-   "index.html:3772"
+   "index.html:3900"
   ]
  },
  "Records live streams.": {
@@ -2799,29 +2875,29 @@
  },
  "Reload the page (F5) and paste the others again.": {
   "where": [
-   "index.html:2162"
+   "index.html:2287"
   ]
  },
  "Reload the page (F5) and press the button again.": {
   "where": [
-   "index.html:4707"
+   "index.html:4835"
   ]
  },
  "Remove": {
   "where": [
-   "index.html:4812"
+   "index.html:4940"
   ]
  },
  "Remove all": {
   "where": [
-   "index.html:1562"
+   "index.html:1671"
   ]
  },
  "Remove from list": {
   "where": [
-   "index.html:4009",
-   "index.html:4019",
-   "index.html:4028"
+   "index.html:4137",
+   "index.html:4147",
+   "index.html:4156"
   ]
  },
  "Remove the language part (…/zh-Hans/…) so the link reads bilibili.com/video/BV…, then paste it again.": {
@@ -2831,28 +2907,28 @@
  },
  "Remove {n}? Click again": {
   "where": [
-   "index.html:7403"
+   "index.html:7580"
   ]
  },
  "Remove {tool}": {
   "where": [
-   "index.html:4812"
+   "index.html:4940"
   ]
  },
  "Remove {tool}? Click again": {
   "where": [
-   "index.html:4864"
+   "index.html:4992"
   ]
  },
  "Removed from the list. {n} unfinished piece of it stays in your folders: you can delete it there.": {
   "where": [
-   "index.html:4667"
+   "index.html:4795"
   ],
   "other": "Removed from the list. {n} unfinished pieces stay in your folders: you can delete them there."
  },
  "Removed from the list. {n} unfinished piece of it stays in {folder}: you can delete it there.": {
   "where": [
-   "index.html:4665"
+   "index.html:4793"
   ],
   "other": "Removed from the list. {n} unfinished pieces stay in {folder}: you can delete them there."
  },
@@ -2864,48 +2940,48 @@
  },
  "Replace the file? Click again": {
   "where": [
-   "index.html:4259"
+   "index.html:4387"
   ]
  },
  "Replace the post's files? Click again": {
   "where": [
-   "index.html:4259"
+   "index.html:4387"
   ]
  },
  "Report a problem": {
   "where": [
-   "index.html:1984"
+   "index.html:2109"
   ]
  },
  "Report copied.": {
   "where": [
-   "index.html:4158"
+   "index.html:4286"
   ]
  },
  "Report to {tool} on GitHub": {
   "where": [
-   "index.html:4182"
+   "index.html:4310"
   ]
  },
  "Retry": {
   "where": [
-   "index.html:3614",
-   "index.html:8480"
+   "index.html:3741",
+   "index.html:8909"
   ]
  },
  "Retry failed": {
   "where": [
-   "index.html:1558"
+   "index.html:1667"
   ]
  },
  "Retry {tool}": {
   "where": [
-   "index.html:8481"
+   "index.html:8910"
   ]
  },
  "Retrying…": {
   "where": [
-   "index.html:5317"
+   "index.html:5445"
   ]
  },
  "Rumble": {
@@ -2915,38 +2991,43 @@
  },
  "Run": {
   "where": [
-   "index.html:5944",
-   "index.html:1867"
+   "index.html:6072",
+   "index.html:1982"
   ]
  },
  "Running": {
   "where": [
-   "index.html:4569"
+   "index.html:4697"
   ]
  },
  "running": {
   "where": [
-   "index.html:5865"
+   "index.html:5993"
   ]
  },
  "Running without your log-in: {why}.": {
   "where": [
-   "index.html:4054"
+   "index.html:4182"
   ]
  },
  "Runs in your download folder.": {
   "where": [
-   "index.html:1869"
+   "index.html:1984"
+  ]
+ },
+ "Same as Windows": {
+  "where": [
+   "index.html:7701"
   ]
  },
  "Same for all": {
   "where": [
-   "index.html:1409"
+   "index.html:1518"
   ]
  },
  "Save as file": {
   "where": [
-   "index.html:1853"
+   "index.html:1968"
   ]
  },
  "Saved as “{name}”: the name “{plain}” was already used in this folder.": {
@@ -2961,22 +3042,22 @@
  },
  "Saved before it failed: {name}.": {
   "where": [
-   "index.html:4199"
+   "index.html:4327"
   ]
  },
  "Saved before it failed: {n} files, {name} first.": {
   "where": [
-   "index.html:4200"
+   "index.html:4328"
   ]
  },
  "Saved before it stopped: {name}.": {
   "where": [
-   "index.html:4196"
+   "index.html:4324"
   ]
  },
  "Saved before it stopped: {n} files, {name} first.": {
   "where": [
-   "index.html:4197"
+   "index.html:4325"
   ]
  },
  "Saved from the download cut off last time.": {
@@ -3005,139 +3086,144 @@
    "ytdlp.py:456"
   ]
  },
+ "Saved: a link you copy goes into the box.": {
+  "where": [
+   "index.html:7942"
+  ]
+ },
  "Saved: a message when a download ends.": {
   "where": [
-   "index.html:7503"
+   "index.html:7929"
   ]
  },
  "Saved: a pasted link is read at once.": {
   "where": [
-   "index.html:7510"
+   "index.html:7936"
   ]
  },
  "Saved: a pasted link waits for Continue.": {
   "where": [
-   "index.html:7511"
+   "index.html:7937"
   ]
  },
  "Saved: copied links are left alone.": {
   "where": [
-   "index.html:7517"
-  ]
- },
- "Saved: copied links are used when you come back.": {
-  "where": [
-   "index.html:7516"
+   "index.html:7943"
   ]
  },
  "Saved: downloads stay in the list.": {
   "where": [
-   "index.html:7486"
+   "index.html:7912"
   ]
  },
  "Saved: files go to your Download folder without asking.": {
   "where": [
-   "index.html:7528"
+   "index.html:7954"
   ]
  },
  "Saved: finished downloads leave the list after {n} day.": {
   "where": [
-   "index.html:7488"
+   "index.html:7914"
   ],
   "other": "Saved: finished downloads leave the list after {n} days."
  },
  "Saved: finished downloads leave the list when you close {app}.": {
   "where": [
-   "index.html:7487"
+   "index.html:7913"
   ]
  },
  "Saved: live recordings have no limit.": {
   "where": [
-   "index.html:7479"
+   "index.html:7656"
   ]
  },
  "Saved: live recordings stop after {time}.": {
   "where": [
-   "index.html:7480"
+   "index.html:7657"
   ]
  },
  "Saved: no message.": {
   "where": [
-   "index.html:7504"
+   "index.html:7930"
   ]
  },
  "Saved: only the About page tells you about a new version.": {
   "where": [
-   "index.html:7497"
+   "index.html:7923"
   ]
  },
  "Saved: updates · {choice}.": {
   "where": [
-   "index.html:5395"
+   "index.html:5523"
   ]
  },
  "Saved: when {app} closes, every log-in is forgotten.": {
   "where": [
-   "index.html:8201"
+   "index.html:8627"
   ]
  },
  "Saved: when {app} closes, you stay logged in.": {
   "where": [
-   "index.html:8202"
+   "index.html:8628"
   ]
  },
  "Saved: Windows will ask where to save each file.": {
   "where": [
-   "index.html:7527"
+   "index.html:7953"
   ]
  },
  "Saved: yt-dlp will use its Preview version. Press “Switch to Preview” to change it now.": {
   "where": [
-   "index.html:5404"
+   "index.html:5532"
   ]
  },
  "Saved: yt-dlp will use its Stable version.": {
   "where": [
-   "index.html:5405"
+   "index.html:5533"
   ]
  },
  "Saved: {app} tells you about a new version when it opens.": {
   "where": [
-   "index.html:7496"
+   "index.html:7922"
   ]
  },
  "Saved: {n} download at the same time.": {
   "where": [
-   "index.html:7474"
+   "index.html:7651"
   ],
   "other": "Saved: {n} downloads at the same time."
  },
  "Saved: {path}": {
   "where": [
-   "index.html:6016"
+   "index.html:6144"
   ]
  },
  "Saved: {site} uses {tool}.": {
   "where": [
-   "index.html:7909"
+   "index.html:8335"
   ]
  },
  "Saving the folder…": {
   "where": [
-   "index.html:7452"
+   "index.html:7629"
+  ]
+ },
+ "See the photo": {
+  "where": [
+   "index.html:7727"
   ]
  },
  "Separate file": {
   "where": [
-   "index.html:1356",
-   "index.html:1422"
+   "index.html:1465",
+   "index.html:1531"
   ]
  },
  "Settings": {
   "where": [
-   "index.html:5595",
-   "index.html:1214",
-   "index.html:1607"
+   "index.html:5723",
+   "index.html:1323",
+   "index.html:1716"
   ]
  },
  "shipped with the app": {
@@ -3147,77 +3233,77 @@
  },
  "short link could not be opened": {
   "where": [
-   "index.html:7075"
+   "index.html:7252"
   ]
  },
  "Show": {
   "where": [
-   "index.html:1575"
+   "index.html:1684"
   ]
  },
  "Show a message when a download ends": {
   "where": [
-   "index.html:1652"
+   "index.html:1765"
   ]
  },
  "Show a message when {app} has an update": {
   "where": [
-   "index.html:1697"
+   "index.html:1810"
   ]
  },
  "Show in folder": {
   "where": [
-   "index.html:4013",
-   "index.html:4026",
-   "index.html:4067",
-   "index.html:4074"
+   "index.html:4141",
+   "index.html:4154",
+   "index.html:4195",
+   "index.html:4202"
   ]
  },
  "Show me around": {
   "where": [
-   "index.html:1498"
+   "index.html:1607"
   ]
  },
  "Show the program's message": {
   "where": [
-   "index.html:1285"
+   "index.html:1394"
   ]
  },
  "Shows the video and its choices as soon as you paste a link. Off: press Continue first.": {
   "where": [
-   "index.html:1633"
+   "index.html:1746"
   ]
  },
  "Site": {
   "where": [
-   "index.html:7794"
+   "index.html:8220"
   ]
  },
  "Sites": {
   "where": [
-   "index.html:1213",
-   "index.html:1708"
+   "index.html:1322",
+   "index.html:1821"
   ]
  },
  "Sites and log-ins": {
   "where": [
-   "index.html:5591"
+   "index.html:5719"
   ]
  },
  "Skip": {
   "where": [
-   "index.html:1954",
-   "index.html:2007"
+   "index.html:2079",
+   "index.html:2132"
   ]
  },
  "Skip this version": {
   "where": [
-   "index.html:1522"
+   "index.html:1631"
   ]
  },
  "Skipped": {
   "where": [
-   "index.html:3747"
+   "index.html:3875"
   ]
  },
  "Smaller file": {
@@ -3243,7 +3329,7 @@
  },
  "Some videos need your account. Press Log in beside the site, and its own page opens.": {
   "where": [
-   "index.html:5592"
+   "index.html:5720"
   ]
  },
  "SoundCloud": {
@@ -3258,19 +3344,19 @@
  },
  "Stable (recommended)": {
   "where": [
-   "index.html:1923"
+   "index.html:2038"
   ]
  },
  "starting": {
   "where": [
    "appupdate.py:313",
-   "server.py:831",
-   "index.html:5183"
+   "server.py:851",
+   "index.html:5311"
   ]
  },
  "Starting the download…": {
   "where": [
-   "index.html:3800"
+   "index.html:3928"
   ]
  },
  "starting {tool}": {
@@ -3281,29 +3367,29 @@
  },
  "Starting…": {
   "where": [
-   "index.html:5491",
-   "index.html:8451"
+   "index.html:5619",
+   "index.html:8880"
   ]
  },
  "Stay logged in": {
   "where": [
-   "index.html:1830"
+   "index.html:1945"
   ]
  },
  "Stop": {
   "where": [
-   "index.html:4044",
-   "index.html:5944"
+   "index.html:4172",
+   "index.html:6072"
   ]
  },
  "Stop all": {
   "where": [
-   "index.html:1557"
+   "index.html:1666"
   ]
  },
  "Stop all ({n})": {
   "where": [
-   "index.html:4543"
+   "index.html:4671"
   ]
  },
  "Stop and close": {
@@ -3313,20 +3399,20 @@
  },
  "Stop live recordings after": {
   "where": [
-   "index.html:1667"
+   "index.html:1780"
   ]
  },
  "Stop {n} download? Click again": {
   "where": [
-   "index.html:7390"
+   "index.html:7567"
   ],
   "other": "Stop {n} downloads? Click again"
  },
  "Stopped": {
   "where": [
-   "index.html:3758",
-   "index.html:3897",
-   "index.html:4570"
+   "index.html:3886",
+   "index.html:4025",
+   "index.html:4698"
   ]
  },
  "Stopped.": {
@@ -3336,7 +3422,7 @@
  },
  "Stopped. {step}…": {
   "where": [
-   "index.html:3755"
+   "index.html:3883"
   ]
  },
  "Stream links (.m3u8, .mpd).": {
@@ -3356,59 +3442,59 @@
  },
  "Subtitle language": {
   "where": [
-   "index.html:1358"
+   "index.html:1467"
   ]
  },
  "Subtitle language for {name}": {
   "where": [
-   "index.html:6696"
+   "index.html:6873"
   ]
  },
  "Subtitles": {
   "where": [
-   "index.html:1351",
-   "index.html:1353",
-   "index.html:1418"
+   "index.html:1460",
+   "index.html:1462",
+   "index.html:1527"
   ]
  },
  "Subtitles for these videos": {
   "where": [
-   "index.html:1419"
+   "index.html:1528"
   ]
  },
  "Switch to Preview": {
   "where": [
-   "index.html:4808"
+   "index.html:4936"
   ]
  },
  "Switch to Stable": {
   "where": [
-   "index.html:4808"
+   "index.html:4936"
   ]
  },
  "Switch {tool}": {
   "where": [
-   "index.html:4806"
+   "index.html:4934"
   ]
  },
  "Switched to the Preview version: {version}.": {
   "where": [
-   "server.py:898"
+   "server.py:918"
   ]
  },
  "Switched to the Stable version: {version}.": {
   "where": [
-   "server.py:900"
+   "server.py:920"
   ]
  },
  "Switching yt-dlp to its Preview version… To go back later, open Programs.": {
   "where": [
-   "index.html:5370"
+   "index.html:5498"
   ]
  },
  "switching…": {
   "where": [
-   "index.html:5354"
+   "index.html:5482"
   ]
  },
  "Take the sound out of a video, as an MP3": {
@@ -3418,12 +3504,12 @@
  },
  "Take the tour": {
   "where": [
-   "index.html:1985"
+   "index.html:2110"
   ]
  },
  "Taking the cookies…": {
   "where": [
-   "index.html:8134"
+   "index.html:8560"
   ]
  },
  "TED": {
@@ -3443,13 +3529,13 @@
  },
  "that download is still running, or no longer exists": {
   "where": [
-   "server.py:700"
+   "server.py:720"
   ]
  },
  "that download no longer exists": {
   "where": [
-   "server.py:1706",
-   "server.py:1766"
+   "server.py:1760",
+   "server.py:1820"
   ]
  },
  "That file could not be read: {why}": {
@@ -3484,12 +3570,12 @@
  },
  "That is not a link. Paste a video address (https://…).": {
   "where": [
-   "index.html:3186"
+   "index.html:3313"
   ]
  },
  "The \"Save as\" window will suggest the name \"{name}\".": {
   "where": [
-   "index.html:2343"
+   "index.html:2468"
   ]
  },
  "the answer came from another address": {
@@ -3504,7 +3590,7 @@
  },
  "The bar shows how far it is. When it ends, press Open.": {
   "where": [
-   "index.html:5590"
+   "index.html:5718"
   ]
  },
  "The best video up to 720p, with its sound": {
@@ -3524,7 +3610,7 @@
  },
  "The clipboard could not be read: {why}.": {
   "where": [
-   "server.py:1602"
+   "server.py:1656"
   ]
  },
  "The connection was lost during the download ({why}). Nothing was kept: try again.": {
@@ -3540,7 +3626,7 @@
  },
  "the Console is empty, so there is nothing to save": {
   "where": [
-   "server.py:1657"
+   "server.py:1711"
   ]
  },
  "The Console runs one program, with no shell: “{word}” is not supported.": {
@@ -3555,7 +3641,7 @@
  },
  "The Console's program list could not be loaded. Open the Console again.": {
   "where": [
-   "index.html:5887"
+   "index.html:6015"
   ]
  },
  "The cookies are saved, but “Use my log-ins” could not be switched on ({why}).": {
@@ -3565,7 +3651,7 @@
  },
  "The cookies are saved, but “Use my log-ins” could not be switched on ({why}). Switch it on on the Sites page.": {
   "where": [
-   "server.py:520"
+   "server.py:540"
   ]
  },
  "The cookies could not be prepared for this download: {why}": {
@@ -3590,7 +3676,7 @@
  },
  "the copied text could not be read just now": {
   "where": [
-   "server.py:275"
+   "server.py:291"
   ]
  },
  "The cover and the artist could not be written ({why}). The video itself is whole.": {
@@ -3677,7 +3763,7 @@
  },
  "The file is no longer where it was saved: it may have been moved or deleted.": {
   "where": [
-   "server.py:1743"
+   "server.py:1797"
   ]
  },
  "The file is whole, but its cover and artist were not written.": {
@@ -3692,7 +3778,7 @@
  },
  "The file will be named \"{name}\".": {
   "where": [
-   "index.html:2345"
+   "index.html:2470"
   ]
  },
  "The file window could not open: {why}": {
@@ -3718,43 +3804,43 @@
  },
  "The folder of download copies (data/cookie-runs) could not be read: copies of your log-ins may be left in it. {app} tries again at the next start.": {
   "where": [
-   "index.html:8275"
+   "index.html:8701"
   ]
  },
  "The folder {folder} does not exist. If it was on a drive that was removed, plug it back in; otherwise choose another folder.": {
   "where": [
-   "server.py:669"
+   "server.py:689"
   ]
  },
  "The folder “{old}” no longer exists, so this download goes to {new}.": {
   "where": [
-   "server.py:545"
+   "server.py:565"
   ]
  },
  "The install could not be started. Try again.": {
   "where": [
-   "index.html:5748",
-   "index.html:6148"
+   "index.html:5876",
+   "index.html:6276"
   ]
  },
  "the install did not start": {
   "where": [
-   "index.html:8508"
+   "index.html:8937"
   ]
  },
  "The install of {tool} did not finish: {why}.": {
   "where": [
-   "index.html:5201"
+   "index.html:5329"
   ]
  },
  "The last check did not work.": {
   "where": [
-   "index.html:5455"
+   "index.html:5583"
   ]
  },
  "The last check did not work: {why}.": {
   "where": [
-   "index.html:5455"
+   "index.html:5583"
   ]
  },
  "The link may be wrong, or the item was deleted.": {
@@ -3769,7 +3855,7 @@
  },
  "The list of sites could not be read. Each program is installed when a link needs it.": {
   "where": [
-   "index.html:8407"
+   "index.html:8834"
   ]
  },
  "The list of your downloads could not be saved ({why}). Downloads go on, but after a restart the list may be older.": {
@@ -3799,23 +3885,23 @@
  },
  "The log-in window closed by itself when the site left its log-in page, but no {site} cookies were found. Nothing was saved. Try again.": {
   "where": [
-   "index.html:8123"
+   "index.html:8549"
   ]
  },
  "The log-in window closed when {site} left its log-in page: {n} cookie saved. {app} cannot check the log-in yet: if a download failed for a log-in, press Retry on it.": {
   "where": [
-   "index.html:8092"
+   "index.html:8518"
   ],
   "other": "The log-in window closed when {site} left its log-in page: {n} cookies saved. {app} cannot check the log-in yet: if a download failed for a log-in, press Retry on it."
  },
  "The log-in window could not be read: {why}": {
   "where": [
-   "server.py:1896"
+   "server.py:1950"
   ]
  },
  "The log-in window could not open: {why}": {
   "where": [
-   "index.html:8008"
+   "index.html:8434"
   ]
  },
  "The MP3 could not be made ({why}): the recording was kept as it was ({ending}).": {
@@ -3908,9 +3994,14 @@
    "runners.py:1275"
   ]
  },
+ "The picture could not be copied ({why}).": {
+  "where": [
+   "themes.py:83"
+  ]
+ },
  "The problem may also be ours: Report a problem is on About.": {
   "where": [
-   "index.html:4181"
+   "index.html:4309"
   ]
  },
  "The program downloaded a video with no sound, so there is no MP3 to make.": {
@@ -3925,34 +4016,34 @@
  },
  "The program failed on this site lately. You can still try it, or use the other one.": {
   "where": [
-   "index.html:5588"
+   "index.html:5716"
   ]
  },
  "The programs for these sites are already installed.": {
   "where": [
-   "index.html:8348"
+   "index.html:8775"
   ]
  },
  "The programs list could not be loaded. Open this page again to try.": {
   "where": [
-   "index.html:4927",
-   "index.html:5017"
+   "index.html:5055",
+   "index.html:5145"
   ]
  },
  "The programs list could not be refreshed: the last one is shown.": {
   "where": [
-   "index.html:5024",
-   "index.html:5261"
+   "index.html:5152",
+   "index.html:5389"
   ]
  },
  "The programs that download for you are here. A red ! means that an update is ready.": {
   "where": [
-   "index.html:5594"
+   "index.html:5722"
   ]
  },
  "The programs {app} runs": {
   "where": [
-   "index.html:1994"
+   "index.html:2119"
   ]
  },
  "The recording could not be turned into an MP4, so it was kept as .ts. It plays in VLC.": {
@@ -3973,7 +4064,7 @@
  },
  "The settings could not be read: {why}": {
   "where": [
-   "index.html:8602"
+   "index.html:9037"
   ]
  },
  "the setup was stopped as soon as it started (by an antivirus, for example)": {
@@ -3983,17 +4074,17 @@
  },
  "The sign list changed while you looked: here is the new one.": {
   "where": [
-   "server.py:1481"
+   "server.py:1522"
   ]
  },
  "The sign list could not be renewed ({why}). The last one is used, from {date}.": {
   "where": [
-   "index.html:7648"
+   "index.html:8074"
   ]
  },
  "The sign list could not be renewed ({why}). The last one is used.": {
   "where": [
-   "index.html:7649"
+   "index.html:8075"
   ]
  },
  "the sign list is not loaded": {
@@ -4075,39 +4166,39 @@
  },
  "The update did not change {tool}: {version} is kept.": {
   "where": [
-   "server.py:902",
-   "index.html:5203"
+   "server.py:922",
+   "index.html:5331"
   ]
  },
  "The update did not finish: no answer after 30 minutes.": {
   "where": [
-   "index.html:6132"
+   "index.html:6260"
   ]
  },
  "The update did not finish: {why}.": {
   "where": [
-   "index.html:6131"
+   "index.html:6259"
   ]
  },
  "The update is downloaded": {
   "where": [
-   "index.html:5443"
+   "index.html:5571"
   ]
  },
  "The update of {tool} could not be followed. Look at Programs.": {
   "where": [
-   "index.html:5300"
+   "index.html:5428"
   ]
  },
  "The update of {tool} did not finish: {why}.": {
   "where": [
-   "index.html:5200"
+   "index.html:5328"
   ]
  },
  "The update of {tool} gave no answer after 30 minutes.": {
   "where": [
-   "index.html:5309",
-   "index.html:6110"
+   "index.html:5437",
+   "index.html:6238"
   ]
  },
  "the update to {version} was not finished; {here} is kept.": {
@@ -4117,7 +4208,7 @@
  },
  "The update was not finished": {
   "where": [
-   "index.html:5447"
+   "index.html:5575"
   ]
  },
  "the update was not installed: {why}": {
@@ -4163,7 +4254,7 @@
  },
  "The warning on {tool} is gone.": {
   "where": [
-   "index.html:7867"
+   "index.html:8293"
   ]
  },
  "the window engine is not installed, so {app} cannot open a log-in window. Import a cookies.txt instead": {
@@ -4173,13 +4264,19 @@
  },
  "The {n} download already in the list keeps the old folder.": {
   "where": [
-   "index.html:7430"
+   "index.html:7607"
   ],
   "other": "The {n} downloads already in the list keep the old folder."
  },
+ "Theme": {
+  "where": [
+   "index.html:7700",
+   "index.html:1725"
+  ]
+ },
  "Then {app} closes for a moment and opens again by itself.": {
   "where": [
-   "index.html:5444"
+   "index.html:5572"
   ]
  },
  "There is no live stream at this link right now.": {
@@ -4209,7 +4306,7 @@
  },
  "This command is too long (8,000 characters at most).": {
   "where": [
-   "server.py:1618"
+   "server.py:1672"
   ]
  },
  "This file could not be read as a picture.": {
@@ -4220,6 +4317,11 @@
  "This file is not a JPG, PNG, WebP or BMP picture.": {
   "where": [
    "runners.py:904"
+  ]
+ },
+ "This file is not a picture {app} can show. Choose a JPG, PNG, WebP or BMP file.": {
+  "where": [
+   "themes.py:71"
   ]
  },
  "This folder's path is too long for Windows to save a file in it. Choose a folder with a shorter path in Settings.": {
@@ -4234,7 +4336,7 @@
  },
  "This link failed last time with {tool}.": {
   "where": [
-   "index.html:2264"
+   "index.html:2389"
   ]
  },
  "This link is a note, not a video. {app} downloads only video links (…/video/<number>) with TikTokDownloader.": {
@@ -4253,9 +4355,19 @@
    "explain.py:198"
   ]
  },
+ "This picture could not be opened. Choose another one.": {
+  "where": [
+   "index.html:7819"
+  ]
+ },
  "This picture is over 50 MB. Choose a smaller one.": {
   "where": [
    "runners.py:906"
+  ]
+ },
+ "This picture is too big ({size} MB). Choose one under {most} MB.": {
+  "where": [
+   "themes.py:73"
   ]
  },
  "This program found nothing it can download on this page.": {
@@ -4265,7 +4377,7 @@
  },
  "This program is being updated. Run the command when it is done.": {
   "where": [
-   "server.py:1615"
+   "server.py:1669"
   ]
  },
  "This program needs Python: see Programs.": {
@@ -4276,12 +4388,12 @@
  },
  "This short link could not be opened. If the download fails, paste the full link.": {
   "where": [
-   "index.html:1276"
+   "index.html:1385"
   ]
  },
  "This sign is a warning": {
   "where": [
-   "index.html:5587"
+   "index.html:5715"
   ]
  },
  "This site protects its videos and music against copying (DRM). {app} does not download protected content.": {
@@ -4297,12 +4409,12 @@
  "This video is already downloading to this folder. Wait for it to end, or choose another folder.": {
   "where": [
    "jobs.py:1078",
-   "server.py:697"
+   "server.py:717"
   ]
  },
  "This window could not close by itself. Close it to finish the installation.": {
   "where": [
-   "index.html:8558"
+   "index.html:8987"
   ]
  },
  "This window only exists on Windows.": {
@@ -4312,7 +4424,7 @@
  },
  "Tick the sites you use, or press Skip.": {
   "where": [
-   "index.html:8344"
+   "index.html:8771"
   ]
  },
  "TikTok": {
@@ -4352,70 +4464,70 @@
  },
  "TikTokDownloader's author no longer maintains the part that signs Douyin's requests (its own README, 2026). If Douyin changed it, an update will not fix this.": {
   "where": [
-   "index.html:5377"
+   "index.html:5505"
   ]
  },
  "Tip: if {tool} is refused, open {site} once with the button below. No log-in needed.": {
   "where": [
-   "index.html:2694"
+   "index.html:2819"
   ]
  },
  "Tip: if {tool} is refused, open {site} once. No log-in needed.": {
   "where": [
-   "index.html:2693"
+   "index.html:2818"
   ]
  },
  "title not read": {
   "where": [
-   "index.html:6617",
-   "index.html:7071"
+   "index.html:6794",
+   "index.html:7248"
   ]
  },
  "Title: {title}": {
   "where": [
-   "server.py:956",
-   "server.py:1414"
+   "server.py:976",
+   "server.py:1455"
   ]
  },
  "To install: {names}.": {
   "where": [
-   "index.html:8355"
+   "index.html:8782"
   ]
  },
  "To try {tool}, choose it above.": {
   "where": [
-   "index.html:2800"
+   "index.html:2925"
   ]
  },
  "Try a newer test version": {
   "where": [
-   "index.html:3613",
-   "index.html:5361"
+   "index.html:3740",
+   "index.html:5489"
   ]
  },
  "Try again": {
   "where": [
-   "index.html:5475"
+   "index.html:5603"
   ]
  },
  "Try anyway": {
   "where": [
-   "index.html:2269"
+   "index.html:2394"
   ]
  },
  "Try updating {tool} first.": {
   "where": [
-   "index.html:3545"
+   "index.html:3672"
   ]
  },
  "Try with {tool}": {
   "where": [
-   "index.html:3606"
+   "index.html:3733"
   ]
  },
  "Turn them on in the Sites page.": {
   "where": [
-   "index.html:2687"
+   "index.html:2812"
   ]
  },
  "Twitch": {
@@ -4425,23 +4537,23 @@
  },
  "Two ways to add a log-in": {
   "where": [
-   "index.html:1766"
+   "index.html:1881"
   ]
  },
  "Type the whole path of the folder, for example {example}, or press Browse….": {
   "where": [
-   "server.py:1957"
+   "server.py:2042"
   ]
  },
  "Unknown": {
   "where": [
-   "index.html:2527"
+   "index.html:2652"
   ]
  },
  "unknown error": {
   "where": [
    "ytdlp.py:1565",
-   "index.html:5199"
+   "index.html:5327"
   ]
  },
  "Unknown site": {
@@ -4456,7 +4568,7 @@
  },
  "Unknown title · {link}": {
   "where": [
-   "index.html:4102"
+   "index.html:4230"
   ]
  },
  "unpacking Python": {
@@ -4477,40 +4589,40 @@
  },
  "update": {
   "where": [
-   "index.html:4782"
+   "index.html:4910"
   ]
  },
  "Update": {
   "where": [
-   "index.html:4809"
+   "index.html:4937"
   ]
  },
  "Update all": {
   "where": [
-   "index.html:1241",
-   "index.html:1890"
+   "index.html:1350",
+   "index.html:2005"
   ]
  },
  "Update all ({n})": {
   "where": [
-   "index.html:5170"
+   "index.html:5298"
   ]
  },
  "Update failed. Try again": {
   "where": [
-   "index.html:5287",
-   "index.html:6121",
-   "index.html:6130"
+   "index.html:5415",
+   "index.html:6249",
+   "index.html:6258"
   ]
  },
  "Update finished": {
   "where": [
-   "index.html:5446"
+   "index.html:5574"
   ]
  },
  "Update now": {
   "where": [
-   "index.html:5475"
+   "index.html:5603"
   ]
  },
  "Update yt-dlp, then try again.": {
@@ -4520,13 +4632,13 @@
  },
  "Update {tool}": {
   "where": [
-   "index.html:2275",
-   "index.html:4807"
+   "index.html:2400",
+   "index.html:4935"
   ]
  },
  "Update {tool} and retry": {
   "where": [
-   "index.html:3610"
+   "index.html:3737"
   ]
  },
  "updated to {version}.": {
@@ -4536,90 +4648,90 @@
  },
  "Updated: {before} → {after}.": {
   "where": [
-   "server.py:897"
+   "server.py:917"
   ]
  },
  "Updates": {
   "where": [
-   "index.html:1900"
+   "index.html:2015"
   ]
  },
  "Updates ready: {list}.": {
   "where": [
-   "index.html:5184"
+   "index.html:5312"
   ]
  },
  "Updating {list}…": {
   "where": [
-   "index.html:5183"
+   "index.html:5311"
   ]
  },
  "Updating {tool}": {
   "where": [
-   "server.py:853"
+   "server.py:873"
   ]
  },
  "updating…": {
   "where": [
-   "index.html:3609",
-   "index.html:5278"
+   "index.html:3736",
+   "index.html:5406"
   ]
  },
  "Updating…": {
   "where": [
-   "index.html:6118"
+   "index.html:6246"
   ]
  },
  "Use my log-ins for downloads": {
   "where": [
-   "index.html:1713"
+   "index.html:1826"
   ]
  },
  "Using the link you copied.": {
   "where": [
-   "index.html:6244"
+   "index.html:6421"
   ],
   "other": "Using the {n} links you copied."
  },
  "Using {chosen}: {usual}, the usual program for {site}, needs you to be logged in to {site}, and log-ins are switched off in the Sites page.": {
   "where": [
-   "index.html:2735"
+   "index.html:2860"
   ]
  },
  "Using {chosen}: {usual}, the usual program for {site}, needs you to be logged in to {site}.": {
   "where": [
-   "index.html:2736"
+   "index.html:2861"
   ]
  },
  "Using {used}: {usual} is not installed": {
   "where": [
-   "index.html:7041"
+   "index.html:7218"
   ]
  },
  "Using {used}: {usual} needs a log-in": {
   "where": [
-   "index.html:7040"
+   "index.html:7217"
   ]
  },
  "Version": {
   "where": [
-   "index.html:4931"
+   "index.html:5059"
   ]
  },
  "Version copied, without the programs' versions: their list is still loading.": {
   "where": [
-   "index.html:5000"
+   "index.html:5128"
   ]
  },
  "Version copied.": {
   "where": [
-   "index.html:5000"
+   "index.html:5128"
   ]
  },
  "version not known": {
   "where": [
-   "index.html:4770",
-   "index.html:4976"
+   "index.html:4898",
+   "index.html:5104"
   ]
  },
  "Video pins": {
@@ -4629,12 +4741,12 @@
  },
  "Video {n}": {
   "where": [
-   "index.html:3926"
+   "index.html:4054"
   ]
  },
  "Video's picture": {
   "where": [
-   "index.html:1333"
+   "index.html:1442"
   ]
  },
  "Videos": {
@@ -4650,17 +4762,17 @@
  },
  "Videos not read yet come at their best size, without subtitles.": {
   "where": [
-   "index.html:6469"
+   "index.html:6646"
   ]
  },
  "Videos not read yet come at their best size.": {
   "where": [
-   "index.html:6470"
+   "index.html:6647"
   ]
  },
  "Videos not read yet come without subtitles.": {
   "where": [
-   "index.html:6471"
+   "index.html:6648"
   ]
  },
  "Videos only": {
@@ -4670,7 +4782,7 @@
  },
  "Videos work without a log-in. Photos and stories need gallery-dl and your Instagram log-in.": {
   "where": [
-   "index.html:2721"
+   "index.html:2846"
   ]
  },
  "Videos, or MP3": {
@@ -4690,19 +4802,19 @@
  },
  "Visited": {
   "where": [
-   "index.html:7938"
+   "index.html:8364"
   ]
  },
  "Visited, no account.": {
   "where": [
-   "index.html:7813"
+   "index.html:8239"
   ]
  },
  "Waiting": {
   "where": [
-   "index.html:3761",
-   "index.html:3897",
-   "index.html:4569"
+   "index.html:3889",
+   "index.html:4025",
+   "index.html:4697"
   ]
  },
  "waiting for another program's pip install to finish": {
@@ -4722,36 +4834,41 @@
  },
  "Waiting for the title…": {
   "where": [
-   "index.html:6352"
+   "index.html:6529"
   ]
  },
  "Waiting for you": {
   "where": [
-   "index.html:1816"
+   "index.html:1931"
   ]
  },
  "Waiting: its program updates first": {
   "where": [
-   "index.html:3761"
+   "index.html:3889"
   ]
  },
  "waits for a program's install to finish": {
   "where": [
-   "server.py:923"
+   "server.py:943"
   ]
  },
  "waits for the Console's command to finish": {
   "where": [
-   "server.py:925",
-   "server.py:866"
+   "server.py:945",
+   "server.py:886"
   ]
  },
  "waits for {n} download to finish": {
   "where": [
-   "server.py:920",
-   "server.py:864"
+   "server.py:940",
+   "server.py:884"
   ],
   "other": "waits for {n} downloads to finish"
+ },
+ "Warm paper": {
+  "where": [
+   "index.html:7701"
+  ]
  },
  "WeChat Channels": {
   "where": [
@@ -4770,7 +4887,7 @@
  },
  "Welcome to {app}": {
   "where": [
-   "index.html:1493"
+   "index.html:1602"
   ]
  },
  "What a file holds: length, picture, sound": {
@@ -4780,7 +4897,7 @@
  },
  "What a site saves when you log in, so it knows it's you. {app} keeps only the site you log in to, and gives it only to the download program.": {
   "where": [
-   "index.html:1751"
+   "index.html:1866"
   ]
  },
  "what changed in the sign list cannot be followed: {file} could not be written ({why}).": {
@@ -4790,17 +4907,17 @@
  },
  "What is a cookie?": {
   "where": [
-   "index.html:1750"
+   "index.html:1865"
   ]
  },
  "What is already recorded is kept.": {
   "where": [
-   "index.html:1665"
+   "index.html:1778"
   ]
  },
  "What the programs say": {
   "where": [
-   "index.html:1861"
+   "index.html:1976"
   ]
  },
  "What was recorded before {app} closed is in {folder}, which cannot be opened now. Connect the drive, then start {app} again.": {
@@ -4821,27 +4938,27 @@
  },
  "What's new": {
   "where": [
-   "index.html:1518"
+   "index.html:1627"
   ]
  },
  "When I close {app}": {
   "where": [
-   "index.html:1827"
+   "index.html:1942"
   ]
  },
  "When you open {app}. Off: only the About page tells you.": {
   "where": [
-   "index.html:1694"
+   "index.html:1807"
   ]
  },
  "When {app} closes": {
   "where": [
-   "index.html:1685"
+   "index.html:1798"
   ]
  },
  "Which sites do you use?": {
   "where": [
-   "index.html:1948"
+   "index.html:2073"
   ]
  },
  "Which version is installed": {
@@ -4855,19 +4972,19 @@
  },
  "Window closed: {n} cookie saved, but no log-in was seen: Sites shows {site} as Visited. If a download needs an account, open the window again and log in.": {
   "where": [
-   "index.html:8111"
+   "index.html:8537"
   ],
   "other": "Window closed: {n} cookies saved, but no log-in was seen: Sites shows {site} as Visited. If a download needs an account, open the window again and log in."
  },
  "Window closed: {n} cookie saved. If a download failed, press Retry on it.": {
   "where": [
-   "index.html:8117"
+   "index.html:8543"
   ],
   "other": "Window closed: {n} cookies saved. If a download failed, press Retry on it."
  },
  "Windows could not open it: {why}": {
   "where": [
-   "server.py:1756"
+   "server.py:1810"
   ]
  },
  "Windows could not start the setup ({why})": {
@@ -4877,7 +4994,7 @@
  },
  "Windows could not write the file: {why}": {
   "where": [
-   "server.py:1673"
+   "server.py:1727"
   ]
  },
  "Windows did not let {app} show its message when a download ends. The list still shows how each download ended.": {
@@ -4906,19 +5023,24 @@
    "dialogs.py:323"
   ]
  },
+ "With its colours": {
+  "where": [
+   "index.html:7702"
+  ]
+ },
  "Working…": {
   "where": [
-   "index.html:3800"
+   "index.html:3928"
   ]
  },
  "working…": {
   "where": [
-   "index.html:4799"
+   "index.html:4927"
   ]
  },
  "Works again.": {
   "where": [
-   "index.html:7866"
+   "index.html:8292"
   ]
  },
  "Works most of the time": {
@@ -4928,18 +5050,18 @@
  },
  "Works with {sites} and {n} other site.": {
   "where": [
-   "index.html:8597"
+   "index.html:9032"
   ],
   "other": "Works with {sites} and {n} other sites."
  },
  "Works without a log-in": {
   "where": [
-   "index.html:8207"
+   "index.html:8633"
   ]
  },
  "Wrap lines": {
   "where": [
-   "index.html:1855"
+   "index.html:1970"
   ]
  },
  "writing the cover and the artist": {
@@ -4989,93 +5111,98 @@
  },
  "You are logged in now: press “Read again” to read the link with your log-in.": {
   "where": [
-   "index.html:2659"
+   "index.html:2784"
   ]
  },
  "You can also install a program later, on the Programs page.": {
   "where": [
-   "index.html:8468"
+   "index.html:8897"
+  ]
+ },
+ "You can change it later in Settings.": {
+  "where": [
+   "index.html:2067"
   ]
  },
  "You can take the tour later, in About.": {
   "where": [
-   "index.html:5571"
+   "index.html:5699"
   ]
  },
  "You closed the window before {app} could take anything from {site}. Nothing was saved. Try again, and close it only once you are logged in.": {
   "where": [
-   "index.html:8129"
+   "index.html:8555"
   ]
  },
  "You get: {what}": {
   "where": [
-   "index.html:2382"
+   "index.html:2507"
   ]
  },
  "You have the newest version. Checked on {date}.": {
   "where": [
-   "index.html:5462"
+   "index.html:5590"
   ]
  },
  "You have the newest version. Checked today at {time}.": {
   "where": [
-   "index.html:5461"
+   "index.html:5589"
   ]
  },
  "You have {here}. The update closes {app} and opens it again.": {
   "where": [
-   "index.html:5448"
+   "index.html:5576"
   ]
  },
  "You now have {app} {version}.": {
   "where": [
-   "index.html:5446"
+   "index.html:5574"
   ]
  },
  "You skipped this version.": {
   "where": [
-   "index.html:5501"
+   "index.html:5629"
   ]
  },
  "You still have {app} {here}.": {
   "where": [
-   "index.html:5447"
+   "index.html:5575"
   ]
  },
  "You'll choose a folder: {tool} names the file.": {
   "where": [
-   "index.html:2340"
+   "index.html:2465"
   ]
  },
  "Your choice could not be saved: this window may come back next time.": {
   "where": [
-   "index.html:8564"
+   "index.html:8993"
   ]
  },
  "Your command is running": {
   "where": [
-   "index.html:5868"
+   "index.html:5996"
   ]
  },
  "Your copied link is in the box. Press Continue.": {
   "where": [
-   "index.html:6236"
+   "index.html:6413"
   ],
   "other": "Your {n} copied links are in the box. Press Continue."
  },
  "Your downloads will appear here.": {
   "where": [
-   "index.html:1588"
+   "index.html:1697"
   ]
  },
  "Your log-ins and cookie file": {
   "where": [
-   "index.html:1742"
+   "index.html:1857"
   ]
  },
  "Your log-ins could not be forgotten ({why}). Close any download that uses them, then try again.": {
   "where": [
-   "server.py:1843"
+   "server.py:1897"
   ]
  },
  "Your log-ins from the last run could not be forgotten ({why}). They are still saved: forget them on the Sites page.": {
@@ -5089,6 +5216,21 @@
    "runners.py:798"
   ]
  },
+ "Your own picture": {
+  "where": [
+   "index.html:7713"
+  ]
+ },
+ "Your own picture could not be opened. Choose it again in Settings.": {
+  "where": [
+   "index.html:7802"
+  ]
+ },
+ "Your own picture…": {
+  "where": [
+   "index.html:7718"
+  ]
+ },
  "Your PC sends programs through a proxy, and that proxy does not answer.": {
   "where": [
    "explain.py:253"
@@ -5097,6 +5239,11 @@
  "Your picture could not be used: {why}": {
   "where": [
    "runners.py:1066"
+  ]
+ },
+ "Your picture stays on this PC.": {
+  "where": [
+   "index.html:7748"
   ]
  },
  "Your picture was moved or deleted, so it is not on the file.": {
@@ -5111,22 +5258,22 @@
  },
  "Your saved {site} log-in has passed its date: logging in again may help.": {
   "where": [
-   "index.html:3412"
+   "index.html:3539"
   ]
  },
  "your settings cannot be saved now": {
   "where": [
-   "server.py:517"
+   "server.py:537"
   ]
  },
  "Your settings could not be saved ({why}). Try again.": {
   "where": [
-   "server.py:356"
+   "server.py:372"
   ]
  },
  "Your settings could not be saved.": {
   "where": [
-   "server.py:357"
+   "server.py:373"
   ]
  },
  "Your settings file could not be read ({why}): {app} uses its usual settings, and changes are not saved until it can be read.": {
@@ -5151,22 +5298,22 @@
  },
  "Your sites": {
   "where": [
-   "index.html:1811"
+   "index.html:1926"
   ]
  },
  "Your visit to {site} is saved, but log-ins are switched off.": {
   "where": [
-   "index.html:2685"
+   "index.html:2810"
   ]
  },
  "Your {site} log-in is saved, but log-ins are switched off.": {
   "where": [
-   "index.html:2686"
+   "index.html:2811"
   ]
  },
  "Your {tool} command is running": {
   "where": [
-   "index.html:5868"
+   "index.html:5996"
   ]
  },
  "your {tool} is saved as {folder} and could not be put back. Close {app}, rename that folder to {name}, and try again.": {
@@ -5216,7 +5363,7 @@
  },
  "yt-dlp version": {
   "where": [
-   "index.html:1916"
+   "index.html:2031"
   ]
  },
  "yutto cannot read this Bilibili link.": {
@@ -5241,12 +5388,12 @@
  },
  "{action}: {name}": {
   "where": [
-   "index.html:4211"
+   "index.html:4339"
   ]
  },
  "{action}: {site}. {state}": {
   "where": [
-   "index.html:7946"
+   "index.html:8372"
   ]
  },
  "{app} cannot give cookies to {tool} yet": {
@@ -5271,17 +5418,17 @@
  },
  "{app} closes now": {
   "where": [
-   "index.html:5442"
+   "index.html:5570"
   ]
  },
  "{app} console": {
   "where": [
-   "server.py:1660"
+   "server.py:1714"
   ]
  },
  "{app} could not check for a newer {tool}.": {
   "where": [
-   "index.html:3518"
+   "index.html:3645"
   ]
  },
  "{app} could not create the download folder {folder}. If it was on a drive that was removed, plug it back in; otherwise choose another folder. (Windows says: {why})": {
@@ -5301,7 +5448,7 @@
  },
  "{app} could not take the cookies: {why}": {
   "where": [
-   "index.html:8084"
+   "index.html:8510"
   ]
  },
  "{app} could not write in {folder}. Choose another folder. (Windows says: {why})": {
@@ -5312,34 +5459,34 @@
  },
  "{app} did not answer": {
   "where": [
-   "index.html:5099"
+   "index.html:5227"
   ]
  },
  "{app} did not answer, so nothing was saved. Restart {app}.": {
   "where": [
-   "index.html:6014"
+   "index.html:6142"
   ]
  },
  "{app} did not answer, so the Console was not cleared. Restart {app}.": {
   "where": [
-   "index.html:5998"
+   "index.html:6126"
   ]
  },
  "{app} did not answer. Restart {app}.": {
   "where": [
-   "index.html:5960",
-   "index.html:6215"
+   "index.html:6088",
+   "index.html:6377"
   ]
  },
  "{app} did not answer: the folder may not be saved. Restart {app}.": {
   "where": [
-   "index.html:7458"
+   "index.html:7635"
   ]
  },
  "{app} does not download {site}.": {
   "where": [
-   "index.html:3230",
-   "index.html:6974"
+   "index.html:3357",
+   "index.html:7151"
   ]
  },
  "{app} does not know how to drive this program yet": {
@@ -5349,7 +5496,7 @@
  },
  "{app} does not know this error.": {
   "where": [
-   "index.html:3539"
+   "index.html:3666"
   ]
  },
  "{app} does not know where to log in for {site}": {
@@ -5359,23 +5506,23 @@
  },
  "{app} gave an answer this page cannot read ({code}). Reload the page (F5).": {
   "where": [
-   "index.html:2117"
+   "index.html:2242"
   ]
  },
  "{app} got no answer while reading the title.": {
   "where": [
-   "index.html:3414"
+   "index.html:3541"
   ]
  },
  "{app} hit an unexpected problem ({kind}: {words}).": {
   "where": [
-   "server.py:1166",
-   "server.py:1349"
+   "server.py:1190",
+   "server.py:1390"
   ]
  },
  "{app} installs only the programs these sites need. You can add more later.": {
   "where": [
-   "index.html:8368"
+   "index.html:8795"
   ]
  },
  "{app} is already open. Look for its window in the taskbar. If that window does not answer, end {app} in Task Manager, then start it again.": {
@@ -5421,48 +5568,48 @@
  },
  "{app} keeps only the sites it downloads from. The rest is thrown away.": {
   "where": [
-   "index.html:1788"
+   "index.html:1903"
   ]
  },
  "{app} only shows which programs have a newer version.": {
   "where": [
-   "index.html:5384"
+   "index.html:5512"
   ]
  },
  "{app} restarted. Reload this page (F5)": {
   "where": [
-   "index.html:5095"
+   "index.html:5223"
   ]
  },
  "{app} restarted. Reload this page (F5) to continue.": {
   "where": [
-   "index.html:2113"
+   "index.html:2238"
   ]
  },
  "{app} stopped answering": {
   "where": [
-   "index.html:6786"
+   "index.html:6963"
   ]
  },
  "{app} stopped answering while the log-in window was open. Reload the page (F5) to see whether the log-in worked.": {
   "where": [
-   "index.html:8042"
+   "index.html:8468"
   ]
  },
  "{app} stopped answering. Close it and open it again.": {
   "where": [
-   "index.html:2108"
+   "index.html:2233"
   ]
  },
  "{app} update": {
   "where": [
    "__main__.py:219",
-   "index.html:8583"
+   "index.html:9018"
   ]
  },
  "{app} was closed during this download.": {
   "where": [
-   "index.html:4062"
+   "index.html:4190"
   ]
  },
  "{app} was not closed, so nothing was changed": {
@@ -5472,12 +5619,12 @@
  },
  "{app} was not updated": {
   "where": [
-   "index.html:5445"
+   "index.html:5573"
   ]
  },
  "{app} {version} is here": {
   "where": [
-   "index.html:5448"
+   "index.html:5576"
   ]
  },
  "{app}: 1 download running": {
@@ -5529,7 +5676,7 @@
  },
  "{app}: the list of past log-ins could not be cleared ({why}); it is cleared at the next Forget.": {
   "where": [
-   "server.py:1854"
+   "server.py:1908"
   ]
  },
  "{app}: the log-in is saved, but {file} could not be written ({why}): the Sites page will not show when it was made.": {
@@ -5579,38 +5726,38 @@
  },
  "{cookies}, for {n} site.": {
   "where": [
-   "index.html:7598"
+   "index.html:8024"
   ],
   "other": "{cookies}, for {n} sites."
  },
  "{done} of {total} added, then {app} stopped answering.": {
   "where": [
-   "index.html:2161"
+   "index.html:2286"
   ]
  },
  "{done} of {total} done": {
   "where": [
-   "index.html:3939"
+   "index.html:4067"
   ]
  },
  "{done} of {total} downloads continue.": {
   "where": [
-   "index.html:4722"
+   "index.html:4850"
   ]
  },
  "{done} of {total} downloads started again.": {
   "where": [
-   "index.html:4744"
+   "index.html:4872"
   ]
  },
  "{done} of {total} installed": {
   "where": [
-   "index.html:8430"
+   "index.html:8859"
   ]
  },
  "{done} of {total} started again, then {app} stopped answering.": {
   "where": [
-   "index.html:4706"
+   "index.html:4834"
   ]
  },
  "{files} not found in the archive": {
@@ -5681,34 +5828,34 @@
  },
  "{link}: the same video as link {n}.": {
   "where": [
-   "index.html:6912"
+   "index.html:7089"
   ]
  },
  "{m} min {s} s": {
   "where": [
-   "index.html:3853"
+   "index.html:3981"
   ]
  },
  "{names} and {last}": {
   "where": [
-   "index.html:4901"
+   "index.html:5029"
   ]
  },
  "{names} needs {app}'s own Python, which is missing.": {
   "where": [
-   "index.html:4898"
+   "index.html:5026"
   ],
   "other": "{names} need {app}'s own Python, which is missing."
  },
  "{name} (automatic)": {
   "where": [
-   "index.html:2472",
-   "index.html:6700"
+   "index.html:2597",
+   "index.html:6877"
   ]
  },
  "{name} and {n} more": {
   "where": [
-   "index.html:4097"
+   "index.html:4225"
   ]
  },
  "{name} failed. Open {app} to see why.": {
@@ -5728,22 +5875,22 @@
  },
  "{name} {n}": {
   "where": [
-   "index.html:4603"
+   "index.html:4731"
   ]
  },
  "{name}: download failed.": {
   "where": [
-   "index.html:4480"
+   "index.html:4608"
   ]
  },
  "{name}: download finished.": {
   "where": [
-   "index.html:4479"
+   "index.html:4607"
   ]
  },
  "{name}: nothing was downloaded.": {
   "where": [
-   "index.html:4479"
+   "index.html:4607"
   ]
  },
  "{name}: {files} files are in your folder.": {
@@ -5753,7 +5900,7 @@
  },
  "{need} · seen {date}": {
   "where": [
-   "index.html:7858"
+   "index.html:8284"
   ]
  },
  "{note} (checked {date})": {
@@ -5769,80 +5916,80 @@
  },
  "{n} cookie": {
   "where": [
-   "index.html:7570",
-   "index.html:7600"
+   "index.html:7997",
+   "index.html:8026"
   ],
   "other": "{n} cookies"
  },
  "{n} cookie in the file had expired: your saved ones, still valid, were kept.": {
   "where": [
-   "index.html:8237"
+   "index.html:8663"
   ],
   "other": "{n} cookies in the file had expired: your saved ones, still valid, were kept."
  },
  "{n} cookie kept, {others} from other sites left out.": {
   "where": [
-   "index.html:8230"
+   "index.html:8656"
   ],
   "other": "{n} cookies kept, {others} from other sites left out."
  },
  "{n} cookie kept.": {
   "where": [
-   "index.html:8232"
+   "index.html:8658"
   ],
   "other": "{n} cookies kept."
  },
  "{n} cookie saved from the log-in.": {
   "where": [
-   "index.html:8104"
+   "index.html:8530"
   ],
   "other": "{n} cookies saved from the log-in."
  },
  "{n} cookie saved, but {app} saw no log-in to {site}. If a download needs an account, open the window again and log in.": {
   "where": [
-   "index.html:8107"
+   "index.html:8533"
   ],
   "other": "{n} cookies saved, but {app} saw no log-in to {site}. If a download needs an account, open the window again and log in."
  },
  "{n} cookie saved. {app} cannot check the log-in to {site} yet: if a download failed for a log-in, press Retry on it.": {
   "where": [
-   "index.html:8098"
+   "index.html:8524"
   ],
   "other": "{n} cookies saved. {app} cannot check the log-in to {site} yet: if a download failed for a log-in, press Retry on it."
  },
  "{n} damaged line was skipped: export the file again if a log-in is missing.": {
   "where": [
-   "index.html:8233"
+   "index.html:8659"
   ],
   "other": "{n} damaged lines were skipped: export the file again if a log-in is missing."
  },
  "{n} days ago": {
   "where": [
-   "index.html:7997"
+   "index.html:8423"
   ]
  },
  "{n} done": {
   "where": [
-   "index.html:4360"
+   "index.html:4488"
   ],
   "other": "{n} done"
  },
  "{n} download added.": {
   "where": [
-   "index.html:7280",
-   "index.html:7377"
+   "index.html:7457",
+   "index.html:7554"
   ],
   "other": "{n} downloads added."
  },
  "{n} download continues.": {
   "where": [
-   "index.html:4719"
+   "index.html:4847"
   ],
   "other": "{n} downloads continue."
  },
  "{n} download did not finish when {app} closed.": {
   "where": [
-   "index.html:4651"
+   "index.html:4779"
   ],
   "other": "{n} downloads did not finish when {app} closed."
  },
@@ -5854,40 +6001,40 @@
  },
  "{n} download started again.": {
   "where": [
-   "index.html:4741"
+   "index.html:4869"
   ],
   "other": "{n} downloads started again."
  },
  "{n} download stopped.": {
   "where": [
-   "index.html:7393"
+   "index.html:7570"
   ],
   "other": "{n} downloads stopped."
  },
  "{n} downloads: {list}": {
   "where": [
-   "index.html:5871"
+   "index.html:5999"
   ]
  },
  "{n} failed": {
   "where": [
    "notify.py:129",
-   "index.html:3940",
-   "index.html:4361"
+   "index.html:4068",
+   "index.html:4489"
   ],
   "other": "{n} failed"
  },
  "{n} file": {
   "where": [
-   "index.html:3742",
-   "index.html:3942",
-   "index.html:4359"
+   "index.html:3870",
+   "index.html:4070",
+   "index.html:4487"
   ],
   "other": "{n} files"
  },
  "{n} file so far": {
   "where": [
-   "index.html:3941"
+   "index.html:4069"
   ],
   "other": "{n} files so far"
  },
@@ -5899,72 +6046,72 @@
  },
  "{n} h ago": {
   "where": [
-   "index.html:7996"
+   "index.html:8422"
   ]
  },
  "{n} items: you get all {n}": {
   "where": [
-   "index.html:3447"
+   "index.html:3574"
   ]
  },
  "{n} kbps": {
   "where": [
-   "index.html:3000",
-   "index.html:4107",
-   "index.html:6661",
-   "index.html:7132"
+   "index.html:3127",
+   "index.html:4235",
+   "index.html:6838",
+   "index.html:7309"
   ]
  },
  "{n} link": {
   "where": [
-   "index.html:7017"
+   "index.html:7194"
   ],
   "other": "{n} links"
  },
  "{n} link left out is back in the box: press Read to add it.": {
   "where": [
-   "index.html:7301"
+   "index.html:7478"
   ],
   "other": "{n} links left out are back in the box: press Read to add them."
  },
  "{n} link was given twice: added once.": {
   "where": [
-   "index.html:6989"
+   "index.html:7166"
   ],
   "other": "{n} links were given twice: added once."
  },
  "{n} link was left out: paste it again.": {
   "where": [
-   "index.html:7274",
-   "index.html:7374"
+   "index.html:7451",
+   "index.html:7551"
   ],
   "other": "{n} links were left out: paste them again."
  },
  "{n} links left out: {max} at most at once. Paste the rest after.": {
   "where": [
-   "index.html:6987"
+   "index.html:7164"
   ]
  },
  "{n} min ago": {
   "where": [
-   "index.html:7994"
+   "index.html:8420"
   ]
  },
  "{n} more site with nothing to set": {
   "where": [
-   "index.html:7975"
+   "index.html:8401"
   ],
   "other": "{n} more sites with nothing to set"
  },
  "{n} of them has already expired.": {
   "where": [
-   "index.html:7595"
+   "index.html:8021"
   ],
   "other": "{n} of them have already expired."
  },
  "{n} of {total}": {
   "where": [
-   "index.html:5659"
+   "index.html:5787"
   ]
  },
  "{n} of {total} MP3s was saved without a cover picture.": {
@@ -5993,13 +6140,13 @@
  },
  "{n} part": {
   "where": [
-   "index.html:7015"
+   "index.html:7192"
   ],
   "other": "{n} parts"
  },
  "{n} part of the video added, one row each.": {
   "where": [
-   "index.html:7278"
+   "index.html:7455"
   ],
   "other": "{n} parts of the video added, one row each."
  },
@@ -6011,13 +6158,13 @@
  },
  "{n} sign changed": {
   "where": [
-   "index.html:7727"
+   "index.html:8153"
   ],
   "other": "{n} signs changed"
  },
  "{n} site": {
   "where": [
-   "index.html:7571"
+   "index.html:7998"
   ],
   "other": "{n} sites"
  },
@@ -6029,38 +6176,38 @@
  },
  "{n} unfinished piece of this download is still in your folder.": {
   "where": [
-   "index.html:4071"
+   "index.html:4199"
   ],
   "other": "{n} unfinished pieces of this download are still in your folder."
  },
  "{n} update ready": {
   "where": [
-   "index.html:5173"
+   "index.html:5301"
   ],
   "other": "{n} updates ready"
  },
  "{n} video": {
   "where": [
-   "index.html:4359",
-   "index.html:7016",
-   "index.html:7017"
+   "index.html:4487",
+   "index.html:7193",
+   "index.html:7194"
   ],
   "other": "{n} videos"
  },
  "{n} video of the playlist added, one row each.": {
   "where": [
-   "index.html:7279"
+   "index.html:7456"
   ],
   "other": "{n} videos of the playlist added, one row each."
  },
  "{n} videos left out: {max} at most when choosing for each video.": {
   "where": [
-   "index.html:6994"
+   "index.html:7171"
   ]
  },
  "{n} videos, one row each: the list may be slow.": {
   "where": [
-   "index.html:7000"
+   "index.html:7177"
   ]
  },
  "{parts}. Open {app} to see them.": {
@@ -6070,64 +6217,64 @@
  },
  "{percent} %": {
   "where": [
-   "index.html:8447"
+   "index.html:8876"
   ]
  },
  "{reader} could not read the title. {tool} reads it when it downloads.": {
   "where": [
-   "index.html:2290"
+   "index.html:2415"
   ]
  },
  "{site} asks for an account. Logging in may help.": {
   "where": [
-   "index.html:2708"
+   "index.html:2833"
   ]
  },
  "{site} needs {tool}, not installed yet.": {
   "where": [
-   "index.html:2852"
+   "index.html:2977"
   ]
  },
  "{site} refused this video, even with your {site} log-in.": {
   "where": [
-   "index.html:2307"
+   "index.html:2432"
   ]
  },
  "{site}'s cookies from the log-in window are saved, but {app} cannot check a log-in yet. Download uses them.": {
   "where": [
-   "index.html:2666"
+   "index.html:2791"
   ]
  },
  "{site}: installs {tool}": {
   "where": [
-   "index.html:8389"
+   "index.html:8816"
   ]
  },
  "{size} GB": {
   "where": [
-   "index.html:3823"
+   "index.html:3951"
   ]
  },
  "{size} KB": {
   "where": [
-   "index.html:3821"
+   "index.html:3949"
   ]
  },
  "{size} MB": {
   "where": [
-   "index.html:2847",
-   "index.html:3822",
-   "index.html:4815"
+   "index.html:2972",
+   "index.html:3950",
+   "index.html:4943"
   ]
  },
  "{size} so far": {
   "where": [
-   "index.html:3843"
+   "index.html:3971"
   ]
  },
  "{size}/s": {
   "where": [
-   "index.html:3848"
+   "index.html:3976"
   ]
  },
  "{step} · connection lost, trying again ({this} of {total})": {
@@ -6137,38 +6284,38 @@
  },
  "{step}…": {
   "where": [
-   "index.html:3788"
+   "index.html:3916"
   ]
  },
  "{s} s": {
   "where": [
-   "index.html:3852"
+   "index.html:3980"
   ]
  },
  "{time} left": {
   "where": [
-   "index.html:3807"
+   "index.html:3935"
   ]
  },
  "{time} of {minutes} min": {
   "where": [
-   "index.html:3776"
+   "index.html:3904"
   ]
  },
  "{title} · {n} video": {
   "where": [
-   "index.html:6795"
+   "index.html:6972"
   ],
   "other": "{title} · {n} videos"
  },
  "{tool} (with Python)": {
   "where": [
-   "index.html:8356"
+   "index.html:8783"
   ]
  },
  "{tool} ({size})": {
   "where": [
-   "index.html:2846"
+   "index.html:2971"
   ]
  },
  "{tool} answered something that is not JSON": {
@@ -6188,27 +6335,27 @@
  },
  "{tool} asks for less than before.": {
   "where": [
-   "index.html:7868"
+   "index.html:8294"
   ]
  },
  "{tool} cannot make an MP3. Choose MP4, or another program.": {
   "where": [
-   "server.py:618"
+   "server.py:638"
   ]
  },
  "{tool} cannot read this link. Choose another program.": {
   "where": [
-   "server.py:635"
+   "server.py:655"
   ]
  },
  "{tool} cannot take the {quality} you chose and subtitles: this download goes without.": {
   "where": [
-   "server.py:704"
+   "server.py:724"
   ]
  },
  "{tool} cannot take the {quality} you chose: this download goes without.": {
   "where": [
-   "server.py:707"
+   "server.py:727"
   ]
  },
  "{tool} closed itself while starting.": {
@@ -6218,12 +6365,12 @@
  },
  "{tool} comes with it.": {
   "where": [
-   "index.html:2853"
+   "index.html:2978"
   ]
  },
  "{tool} could not be removed: something still uses it. Try again in a moment.": {
   "where": [
-   "index.html:4876"
+   "index.html:5004"
   ]
  },
  "{tool} could not be started: {why}.": {
@@ -6238,7 +6385,7 @@
  },
  "{tool} could not read this link.": {
   "where": [
-   "index.html:3415"
+   "index.html:3542"
   ]
  },
  "{tool} could not start: {why}.": {
@@ -6274,48 +6421,48 @@
  },
  "{tool} gives the original files, so no artist is added.": {
   "where": [
-   "server.py:717"
+   "server.py:737"
   ]
  },
  "{tool} gives the original files, so no cover is added.": {
   "where": [
-   "server.py:715"
+   "server.py:735"
   ]
  },
  "{tool} gives the original files, so no cover or artist is added.": {
   "where": [
-   "server.py:713"
+   "server.py:733"
   ]
  },
  "{tool} gives {size}p at most without your log-in to this site. Choose {size}p or less, or log in on the Sites page.": {
   "where": [
-   "server.py:631"
+   "server.py:651"
   ]
  },
  "{tool} installed.": {
   "where": [
-   "index.html:5205"
+   "index.html:5333"
   ]
  },
  "{tool} installed: {version}.": {
   "where": [
-   "server.py:893",
-   "index.html:5204"
+   "server.py:913",
+   "index.html:5332"
   ]
  },
  "{tool} is already the newest version.": {
   "where": [
-   "index.html:3513"
+   "index.html:3640"
   ]
  },
  "{tool} is being installed or updated, so it was not removed. Remove it when that ends.": {
   "where": [
-   "index.html:4873"
+   "index.html:5001"
   ]
  },
  "{tool} is downloading now, so it was not removed. Remove it when its downloads end.": {
   "where": [
-   "index.html:4874"
+   "index.html:5002"
   ]
  },
  "{tool} is in use by another program. The installed one was kept: try again in a moment.": {
@@ -6338,7 +6485,7 @@
  },
  "{tool} is not installed yet. Every download needs it.": {
   "where": [
-   "index.html:2854"
+   "index.html:2979"
   ]
  },
  "{tool} is not installed. Install it on Programs first.": {
@@ -6353,54 +6500,54 @@
  },
  "{tool} is not installed. Install it on the Programs page, then try again.": {
   "where": [
-   "server.py:640"
+   "server.py:660"
   ]
  },
  "{tool} is not installed. Paste this link alone to install it.": {
   "where": [
-   "index.html:6859"
+   "index.html:7036"
   ]
  },
  "{tool} is reading the post. This takes about 20 seconds…": {
   "where": [
-   "index.html:3370"
+   "index.html:3497"
   ]
  },
  "{tool} is running in the Console, so it was not removed. Remove it when the command ends.": {
   "where": [
-   "index.html:4871"
+   "index.html:4999"
   ]
  },
  "{tool} is up to date. Its test version may help.": {
   "where": [
-   "index.html:3543"
+   "index.html:3670"
   ]
  },
  "{tool} is up to date. Try again in a few days.": {
   "where": [
-   "index.html:2318",
-   "index.html:3544"
+   "index.html:2443",
+   "index.html:3671"
   ]
  },
  "{tool} licence: {licence}, opens in your browser": {
   "where": [
-   "index.html:4958",
-   "index.html:4978"
+   "index.html:5086",
+   "index.html:5106"
   ]
  },
  "{tool} makes no MP3.": {
   "where": [
-   "index.html:2787"
+   "index.html:2912"
   ]
  },
  "{tool} makes no subtitles: this download goes without.": {
   "where": [
-   "server.py:710"
+   "server.py:730"
   ]
  },
  "{tool} names the file from the post's text, or \"{name}\" if it has none.": {
   "where": [
-   "index.html:2347"
+   "index.html:2472"
   ]
  },
  "{tool} needs Python {need} or newer, and {app}'s Python is {have}.": {
@@ -6410,22 +6557,22 @@
  },
  "{tool} needs you to be logged in to {site}.": {
   "where": [
-   "index.html:2710"
+   "index.html:2835"
   ]
  },
  "{tool} now uses its Preview version ({version}).": {
   "where": [
-   "index.html:5207"
+   "index.html:5335"
   ]
  },
  "{tool} now uses its Stable version ({version}).": {
   "where": [
-   "index.html:5208"
+   "index.html:5336"
   ]
  },
  "{tool} says this needs a log-in.": {
   "where": [
-   "index.html:3523"
+   "index.html:3650"
   ]
  },
  "{tool} stopped listening while starting: {why}": {
@@ -6440,34 +6587,34 @@
  },
  "{tool} updated: {before} → {after}.": {
   "where": [
-   "index.html:5209"
+   "index.html:5337"
   ]
  },
  "{tool} was updated, but its version number could not be saved. The same update may be offered again.": {
   "where": [
-   "server.py:895",
-   "index.html:5202"
+   "server.py:915",
+   "index.html:5330"
   ]
  },
  "{tool} → Preview version": {
   "where": [
-   "index.html:5141"
+   "index.html:5269"
   ]
  },
  "{tool} → Stable version": {
   "where": [
-   "index.html:5142"
+   "index.html:5270"
   ]
  },
  "{tool}'s own page, opens in your browser": {
   "where": [
-   "index.html:4964",
-   "index.html:4979"
+   "index.html:5092",
+   "index.html:5107"
   ]
  },
  "{tool}, already installed": {
   "where": [
-   "index.html:8382"
+   "index.html:8809"
   ]
  },
  "{tool}: done.": {
@@ -6482,12 +6629,12 @@
  },
  "“Same for all” takes the whole playlist.": {
   "where": [
-   "index.html:6995"
+   "index.html:7172"
   ]
  },
  "“Use my log-ins” is now on: your saved log-ins are used for downloads.": {
   "where": [
-   "server.py:502"
+   "server.py:522"
   ]
  },
  "“Use my log-ins” was switched off": {
@@ -6497,28 +6644,28 @@
  },
  "“{name}” cannot be a cover: {why}": {
   "where": [
-   "server.py:977",
-   "server.py:979"
+   "server.py:1001",
+   "server.py:1003"
   ]
  },
  "“{text}”: not a link.": {
   "where": [
-   "index.html:7106"
+   "index.html:7283"
   ]
  },
  "…and {n} more videos": {
   "where": [
-   "index.html:7084"
+   "index.html:7261"
   ]
  },
  "…and {n} more videos (not ticked)": {
   "where": [
-   "index.html:7085"
+   "index.html:7262"
   ]
  },
  "← Back to the log": {
   "where": [
-   "index.html:1874"
+   "index.html:1989"
   ]
  }
 }

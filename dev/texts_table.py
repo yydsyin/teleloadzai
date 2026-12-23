@@ -162,7 +162,7 @@ class Unmarked(HTMLParser):
             pass
 
     def handle_data(self, data):
-        if not any(marked or tag in ("style", "title") for tag, marked in self.open):
+        if not any(marked or tag in ("style", "title", "script") for tag, marked in self.open):
             self.say(data)
 
 
