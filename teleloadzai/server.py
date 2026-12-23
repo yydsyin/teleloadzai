@@ -31,7 +31,7 @@ from .config import APP_NAME, APP_REPO, APP_VERSION
 from .detect import Detection, detect
 from .jobs import DONE, ERROR, Queue, SameVideoBusy, TargetInUse, target_clashes
 from .paths import DATA_DIR, DEFAULT_DOWNLOAD_DIR, WEB_DIR, ensure_dirs
-from .platforms import PLATFORMS, STREAM, tool_name
+from .platforms import GUIDES, PLATFORMS, STREAM, tool_name
 from .texts import tr, tr_n
 
 SETTINGS_FILE = DATA_DIR / "settings.json"
@@ -1085,6 +1085,11 @@ def links_help() -> dict:
         rows.append({"id": p.id, "name": tr(p.name), "links": list(p.links),
                      "note": tr(p.links_note) if p.links_note else "",
                      "fails": fails[0] if all(fails) else ""})
+        guide = GUIDES.get(p.id)
+        if guide:
+            rows[-1]["guide"] = {"open": tr(guide.open), "must": list(guide.must), "bar": guide.bar,
+                                 "share": guide.share, "app": guide.app, "avoid": tr(guide.avoid),
+                                 "all_of_it": guide.all_of_it}
     return {"sites": rows, "never": [tr(p.name) for p in PLATFORMS if not p.is_supported]}
 
 

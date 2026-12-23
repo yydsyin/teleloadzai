@@ -40,6 +40,10 @@ THEIRS = "another program's words, searched for in its output"
 SIGN_RULE = "why a sign line was refused: Console only, English on purpose (batch 3)"
 REPORT = "the copied failure report: for the program's authors, in English"
 ON_PURPOSE = {
+    "platforms.py": {
+        "7.43 复制打开抖音，看看… [[https://v.douyin.com/AbCdEf12/]] 10/15": "what Douyin's app copies",
+        "98 … 😆 [[http://xhslink.com/o/AbCdEf]]，复制本条信息…": "what Xiaohongshu's app copies",
+    },
     "index.html": {
         '[${out}${"·".repeat(Math.max(1, Math.round(letters * 0.4)))}]': "the test language itself",
         "[data-t], [data-t-attr]": CODE,

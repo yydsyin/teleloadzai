@@ -103,15 +103,28 @@
 
   .links-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
   .links-head .page-title { margin: 0; }
-  .links-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-  .links-ways .set-group { margin: 0; display: flex; flex-direction: column; }
-  .links-ways ol { margin: 6px 0 12px; padding-left: 20px; }
-  .links-ways li { margin: 3px 0; }
-  .links-bar { margin-top: auto; display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 99px;
-    border: 1px solid var(--line); background: var(--bg); font-size: 14px; min-width: 0; }
-  .links-bar .nav-icon { width: 14px; height: 14px; flex: none; color: var(--soft); }
-  /* The blue a browser puts on a chosen address: white on it, 5.9:1. */
-  .links-bar mark { background: #0a64c8; color: #fff; padding: 1px 4px; border-radius: 3px; overflow-wrap: anywhere; }
+  .links-lead { margin: 0 0 12px; color: var(--soft); }
+  :root.pic .links-lead { width: fit-content; padding: 7px 12px; border-radius: 9px; background: color-mix(in srgb, var(--card) 94%, transparent); }
+  .links-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; padding: 10px; }
+  .links-tiles .links-say { grid-column: 1 / -1; }
+  .links-tile { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 9px; border: 1px solid transparent; border-radius: 9px;
+    background: none; color: var(--ink); font-size: 14px; font-weight: 500; text-align: left; }
+  .links-tile:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .links-tile[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .links-guide { margin-top: 14px; padding: 16px 18px; }
+  .links-guide h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 19px; }
+  .links-guide h4 { margin: 0 0 6px; font-size: 15px; }
+  .links-guide ol { margin: 0 0 10px; padding-left: 20px; }
+  .links-guide li { margin: 3px 0; }
+  .links-guide li b { font-weight: 650; overflow-wrap: anywhere; }
+  .links-guide p { margin: 7px 0 0; font-size: 14px; color: var(--soft); }
+  .links-guide p.bad { margin: 0 0 12px; color: var(--bad); }
+  .links-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px 26px; }
+  .links-two + .links-two { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .links-two > div { min-width: 0; }
+  .links-eg { padding: 9px 13px; border: 1px solid var(--line); border-radius: 12px; font: 13px/1.65 "Cascadia Mono", Consolas, monospace;
+    color: var(--soft); background: color-mix(in srgb, var(--ink) 4%, var(--card)); overflow-wrap: anywhere; }
+  .links-eg mark { color: var(--ink); font-weight: 700; padding: 1px 3px; border-radius: 4px; background: color-mix(in srgb, var(--accent) 24%, transparent); }
   #links-list { margin-top: 14px; }
   .links-row { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 4px 14px; padding: 10px 16px; border-top: 1px solid var(--line); }
   .links-row:first-child { border-top: 0; }
@@ -119,9 +132,9 @@
   .links-forms { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; min-height: 28px; }
   .links-forms code { font: 13px/1.5 "Cascadia Mono", Consolas, monospace; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line);
     background: var(--bg); overflow-wrap: anywhere; }
-  .links-forms p, .links-say { margin: 0; flex-basis: 100%; font-size: 14px; color: var(--soft); }
+  .links-note, .links-say { margin: 0; font-size: 14px; color: var(--soft); align-self: center; }
   .links-say { padding: 12px 16px; }
-  .links-forms p.bad { color: var(--bad); }
+  .links-say.bad { color: var(--bad); }
   @media (max-width: 640px) { .links-row { grid-template-columns: 1fr; } }
   .screen-title { font-size: 18px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
   .linkbox { flex: none; margin: 0 0 18px; }
@@ -2214,27 +2227,10 @@
       <button type="button" class="ghost tiny on-page" id="links-back" data-t>Back</button>
       <h2 class="pane-title page-title" id="links-title" tabindex="-1" data-t>Which links work</h2>
     </div>
-    <div class="links-ways" id="links-ways">
-      <div class="set-group about-card">
-        <h3 class="set-name about-title" data-t>On this computer</h3>
-        <ol>
-          <li data-t>Open the page of the video, not a profile.</li>
-          <li data-t>Click the address bar, at the top of the browser. The link turns blue.</li>
-          <li data-t>Press Ctrl+C. Then press Paste in {app}.</li>
-        </ol>
-        <div class="links-bar" aria-hidden="true"><span class="nav-icon icon-globe"></span><mark id="links-example"></mark></div>
-      </div>
-      <div class="set-group about-card">
-        <h3 class="set-name about-title" data-t>In an app or on your phone</h3>
-        <ol>
-          <li data-t>Open the video and press Share.</li>
-          <li data-t>Choose Copy link.</li>
-          <li data-t>Send the link to this computer. Then paste it in {app}.</li>
-        </ol>
-        <div class="links-bar" aria-hidden="true"><span data-t>Share</span> → <mark data-t>Copy link</mark></div>
-      </div>
-    </div>
-    <div class="set-group" id="links-list"><p class="links-say" data-t>Loading…</p></div>
+    <p class="links-lead" data-t>Choose a site to see how to copy its link.</p>
+    <div class="set-group links-tiles" id="links-tiles"><p class="links-say" data-t>Loading…</p></div>
+    <div class="set-group links-guide hidden" id="links-guide" aria-live="polite"></div>
+    <div class="set-group" id="links-list"></div>
   </div>
 
   <div data-view="about" id="about-page">
@@ -5894,48 +5890,123 @@ $("about-tour").addEventListener("click", startTour);
 
 // -- Which links work (the user, 2026-12-23) --------------------------------
 $("links-open").addEventListener("click", () => showView("links"));
-$("links-example").textContent = "youtube.com/watch?v=jNQXAC9IVRw";
 $("links-back").addEventListener("click", () => { showView("main"); $("links-open").focus(); });
 
-function linksRow(site) {
+const linksLogo = (site) => site.id === "stream" ? STREAM_ICON : brandLogo(SITE_LOGO[site.id] || site.id) || toolLogo("", site.id);
+
+function linksRow({ name, note }) {
   const row = document.createElement("div");
   row.className = "links-row";
-  const name = document.createElement("span");
-  name.className = "links-site";
-  name.innerHTML = site.id === "stream" ? STREAM_ICON : site.id ? brandLogo(SITE_LOGO[site.id] || site.id) || toolLogo("", site.id) : "";
-  name.append(site.name);
-  const forms = document.createElement("span");
-  forms.className = "links-forms";
-  for (const link of site.links || []) {
-    const code = document.createElement("code");
-    code.textContent = link;
-    forms.append(code);
-  }
-  for (const [text, bad] of [[site.note], [site.fails, true]]) {
-    if (!text) continue;
-    const say = document.createElement("p");
-    if (bad) say.className = "bad";
-    say.textContent = text;
-    forms.append(say);
-  }
-  row.append(name, forms);
+  row.append(Object.assign(document.createElement("span"), { className: "links-site", textContent: name }),
+    Object.assign(document.createElement("p"), { className: "links-note", textContent: note }));
   return row;
+}
+
+let linksSite = "youtube";         // the guide shown, kept while the app is open
+
+/** An example link, the part that finds the video coloured ([[ ]]). */
+function linksExample(text) {
+  const box = document.createElement("div");
+  box.className = "links-eg";
+  text.split(/\[\[|\]\]/).forEach((part, n) => {
+    if (part) box.append(n % 2 ? Object.assign(document.createElement("mark"), { textContent: part }) : part);
+  });
+  return box;
+}
+
+/** One column of a guide: a title, its steps, and what comes under them. */
+function linksColumn(title, steps, ...under) {
+  const column = document.createElement("div");
+  column.append(Object.assign(document.createElement("h4"), { textContent: title }));
+  if (steps.length) {
+    const list = document.createElement("ol");
+    for (const step of steps) {
+      const item = document.createElement("li");
+      item.append(...[].concat(step));
+      list.append(item);
+    }
+    column.append(list);
+  }
+  column.append(...under.filter(Boolean));
+  return column;
+}
+
+/** "Check that … is in the address bar.": the parts in bold. */
+function linksMust(must) {
+  const bold = must.map((part) => Object.assign(document.createElement("b"), { textContent: part }));
+  const list = bold.length < 2 ? [bold[0]]
+    : tr("{list} or {last}", { list: "\u0001", last: "\u0002" }).split(/([\u0001\u0002])/).flatMap((piece) =>
+      piece === "\u0001" ? bold.slice(0, -1).flatMap((part, n) => n ? [", ", part] : [part]) : piece === "\u0002" ? [bold.at(-1)] : [piece]);
+  const [before, after] = tr("Check that {parts} is in the address bar.", { parts: "\u0001" }).split("\u0001");
+  return [before, ...list, after];
+}
+
+function showGuide(site) {
+  const box = $("links-guide"), guide = site.guide;
+  linksSite = site.id;
+  for (const tile of $("links-tiles").querySelectorAll(".links-tile")) tile.setAttribute("aria-pressed", String(tile.dataset.site === site.id));
+  const say = (text, bad) => Object.assign(document.createElement("p"), { textContent: text, className: bad ? "bad" : "" });
+  const head = document.createElement("h3");
+  head.innerHTML = linksLogo(site);
+  head.append(site.name);
+  const forms = document.createElement("div");
+  forms.className = "links-forms";
+  for (const link of site.links || []) forms.append(Object.assign(document.createElement("code"), { textContent: link }));
+  const works = document.createElement("div");
+  works.className = "links-two";
+  works.append(linksColumn(tr("These links work"), [], forms));
+  const parts = [head, site.fails && say(site.fails, true)];
+  if (guide) {
+    const two = document.createElement("div");
+    two.className = "links-two";
+    two.append(linksColumn(tr("In the browser"),
+      [guide.open, linksMust(guide.must), tr("Click the address, then press Ctrl+C. A long link is fine."), tr("Paste the link on the Download page, then press Continue.")],
+      linksExample(guide.bar),
+      say(guide.all_of_it ? tr("Copy all of it: some posts do not open without the end.")
+        : tr("The coloured part is the important one. The rest can stay.")),
+      // Beside the step that says what to look for: on rednote.com, /explore/
+      // passes the check and is refused (tier A, 2026-12-23).
+      site.note && say(site.note)));
+    if (guide.app) {
+      const around = guide.share && !/^\[\[/.test(guide.share);
+      two.append(linksColumn(tr("In the {site} app", { site: site.name }),
+        [guide.open, tr("Press Share, then Copy link."), tr("Send it to this computer, then paste it on the Download page.")],
+        guide.share && linksExample(guide.share),
+        !guide.share ? say(tr("If {app} cannot read that link, open it in your browser and copy the address from there."))
+          : around && say(tr("You can paste all the text: {app} finds the link in it."))));
+    }
+    parts.push(two);
+    works.append(linksColumn(tr("These do not"), [], say(guide.avoid)));
+  } else forms.after(say(tr("The address of a stream, with .m3u8 or .mpd in it.")));
+  box.replaceChildren(...parts.filter(Boolean), works);
+  box.classList.remove("hidden");
 }
 
 // Read each time the page opens: a warning may have come or gone.
 async function loadLinks() {
-  const list = $("links-list");
+  const tiles = $("links-tiles");
   let data, told = false;
   try { data = await api("/api/links"); }
   catch (problem) { data = { error: (problem && problem.message) || "" }; told = Boolean(problem && problem.said); }
   if (!Array.isArray(data.sites)) {
     const why = tr("The list could not be read: {why}", { why: noDot(data.error || "") });
     // The last list stays, and it is said: its warnings can be old.
-    if (list.querySelector(".links-row")) { if (!told) setStatus(why); return; }
-    list.replaceChildren(Object.assign(document.createElement("p"), { className: "links-say bad", textContent: why }));
+    if (tiles.querySelector(".links-tile")) { if (!told) setStatus(why); return; }
+    tiles.replaceChildren(Object.assign(document.createElement("p"), { className: "links-say bad", textContent: why }));
     return;
   }
-  list.replaceChildren(...data.sites.map(linksRow),
+  tiles.replaceChildren(...data.sites.map((site) => {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "links-tile";
+    tile.dataset.site = site.id;
+    tile.innerHTML = linksLogo(site);
+    tile.append(site.name);
+    tile.addEventListener("click", () => showGuide(site));
+    return tile;
+  }));
+  showGuide(data.sites.find((site) => site.id === linksSite) || data.sites[0]);
+  $("links-list").replaceChildren(
     linksRow({ name: tr("Other sites"), note: tr("Paste the link and try. yt-dlp reads many other sites.") }),
     linksRow({ name: tr("Not possible"), note: tr("{sites}: {app} cannot download from them.", { sites: data.never.join(", ") }) }));
 }
@@ -5968,8 +6039,8 @@ const TOUR = [
     text: () => tr("Choose Picture, and {app} takes its colours. Then press + to add your own.") },
   { view: "about", on: "#about-page .about-card", title: () => tr("About"),
     text: () => tr("Here you see when a new version of {app} is ready. You can take this tour again too.") },
-  { view: "links", on: "#links-ways", title: () => tr("Which links work"),
-    text: () => tr("Here is how to copy a link, and the links that work. To see it again, use the small button beside Paste a link.") },
+  { view: "links", on: "#links-tiles", title: () => tr("Which links work"),
+    text: () => tr("Press a site to see how to copy its link. To see this page again, use the small button beside Paste a link.") },
 ];
 const TOUR_FOLLOW = TOUR.findIndex((step) => step.on === "#tour-jobs");
 
@@ -6559,6 +6630,7 @@ function setReadLabel() {
   $("read").textContent = !text.trim() ? tr("Paste") : card && text === cardBox ? tr("Read again") : tr("Continue");
 }
 $("url").addEventListener("input", () => {
+  lastOffered = "";             // touched by the user: theirs now, it stays
   setReadLabel();
   // The error was about the text that was there: "That is not a link"
   // stayed under an emptied box, then under a new, good link (critique of
@@ -6570,6 +6642,7 @@ $("url").addEventListener("input", () => {
 // The text we put in the box ourselves: while nobody touched it, a newer
 // copy takes its place. Anything typed or pasted stays.
 let lastOffered = "";
+let offeredSaid = "";         // the message shown with it, taken away with it
 // Windows counts the copies: each new one is offered once, the same link
 // copied again too (the user, 2026-12-23: "sometimes it works sometimes no").
 let clipSeen = null;          // null: nothing looked at since the app opened
@@ -6642,8 +6715,20 @@ async function useClipboard(asked) {
       const inList = new Set(lastJobs.map((j) => j.url));
       links = links.filter((l) => !inList.has(l));
     }
+    const fresh = answer.count && answer.count !== clipSeen;      // else: nothing new was copied
     if (answer.count) clipSeen = answer.count;
-    if (!links.length) return;
+    if (!links.length) {
+      // Something else was copied since: the link we put there is no longer
+      // the last copy, so it goes (the user, 2026-12-23). Not while the card
+      // or the sentence about that link is being read.
+      if (fresh && $("url").value && !(answer.links || []).length
+          && $("unsupported").classList.contains("hidden") && $("url-error").classList.contains("hidden")) {
+        $("url").value = lastOffered = "";
+        setReadLabel();
+        if (offeredSaid && $("status-text").textContent === offeredSaid) setStatus("");
+      }
+      return;
+    }
   } else if (answer.count) clipSeen = answer.count;
   if (!links.length) {
     setStatus(tr("No link in what you copied."));
@@ -6661,8 +6746,11 @@ async function useClipboard(asked) {
     setReadLabel();
     // Never over another message: "Added, without the quality you chose" was
     // gone within a second (tier A, 2026-12-23). The box shows the link anyway.
-    if (!asked && !$("status-text").textContent) notify(tr_n(links.length, "Your copied link is in the box. Press Continue.",
-      "Your {n} copied links are in the box. Press Continue."));
+    if (!asked && !$("status-text").textContent) {
+      offeredSaid = tr_n(links.length, "Your copied link is in the box. Press Continue.",
+        "Your {n} copied links are in the box. Press Continue.");
+      notify(offeredSaid);
+    }
     return;
   }
   if (links.length > 1) readMany(links); else read();
@@ -6691,6 +6779,7 @@ $("status").title = tr("Click to close");
 // box holds the new text only after the event, hence the zero delay. Read
 // stays, to read again.
 $("url").addEventListener("paste", (event) => {
+  lastOffered = "";             // the same link pasted again is the user's
   // The box is one line: the browser glues pasted lines together with
   // nothing between them ("…IVRwhttps://www.tiktok…"). The links are taken
   // from the paste itself, before that (several links, 2026-10-24).

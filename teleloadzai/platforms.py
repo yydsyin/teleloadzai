@@ -119,12 +119,12 @@ PLATFORMS: tuple[Platform, ...] = (
              # (runners.READS_ONLY).
              (ToolOption("yt-dlp", N("1080p, no log-in needed")),
               ToolOption("yutto", N("1080p with your log-in, 480p without"))),
-             links=("bilibili.com/video/BV…", "b23.tv/BV…")),
+             links=("bilibili.com/video/BV…", "b23.tv/…", "bilibili.tv/…/video/…")),
     Platform("instagram", N("Instagram"),
              ("instagram.com", "instagr.am"),
              (ToolOption("gallery-dl", N("Photos, videos and stories")),
               ToolOption("yt-dlp", N("Videos only"))),
-             links=("instagram.com/reel/…", "instagram.com/p/…")),
+             links=("instagram.com/reel/…", "instagram.com/reels/…", "instagram.com/p/…")),
     Platform("tiktok", N("TikTok"),
              ("tiktok.com",),
              # Measured 2026-09-25 on the same video: TikTokDownloader
@@ -133,11 +133,11 @@ PLATFORMS: tuple[Platform, ...] = (
              # the watermark" until then, never checked (decision 38).
              (ToolOption("tiktokdownloader", N("Better quality")),
               ToolOption("yt-dlp", N("Smaller file"))),
-             links=("tiktok.com/@…/video/…",)),
+             links=("tiktok.com/@…/video/…", "vm.tiktok.com/…", "vt.tiktok.com/…")),
     Platform("douyin", N("Douyin"),
              ("douyin.com", "iesdouyin.com"),
              (ToolOption("tiktokdownloader", ""),),
-             links=("douyin.com/video/…", "douyin.com/user/…?modal_id=…")),
+             links=("douyin.com/video/…", "douyin.com/…?modal_id=…", "v.douyin.com/…")),
     # One tool, and the only one that works (decision 39). Tested 2026-09-23
     # on the same video: KS-Downloader downloaded it; yt-dlp ("Unsupported
     # URL"), lux and you-get failed. f2, listed here until 2026-09-22, has no
@@ -153,7 +153,8 @@ PLATFORMS: tuple[Platform, ...] = (
     Platform("xiaohongshu", N("Xiaohongshu"),
              ("xiaohongshu.com", "rednote.com", "xhslink.com", "xhslink.cn"),
              (ToolOption("xhs-downloader", ""),),
-             links=("xiaohongshu.com/explore/…", "rednote.com/discovery/item/…"),
+             links=("xiaohongshu.com/explore/…", "xiaohongshu.com/discovery/item/…",
+                    "rednote.com/discovery/item/…", "xhslink.com/…"),
              links_note=N("On rednote.com, only links with /discovery/item/ work.")),
     # f2 was listed first here until 2026-09-26, and never ran once: with
     # the user's Weibo cookies, through its own config file, it saved only
@@ -174,7 +175,8 @@ PLATFORMS: tuple[Platform, ...] = (
     Platform("facebook", N("Facebook"),
              ("facebook.com", "fb.watch", "fb.com"),
              _only_ytdlp(N("Private videos need your log-in")),
-             links=("facebook.com/…/videos/…", "facebook.com/watch/?v=…", "facebook.com/reel/…")),
+             links=("facebook.com/…/videos/…", "facebook.com/watch/?v=…", "facebook.com/reel/…",
+                    "facebook.com/share/…", "fb.watch/…")),
     Platform("reddit", N("Reddit"),
              ("reddit.com", "redd.it"),
              (ToolOption("yt-dlp", N("Videos")),
@@ -190,7 +192,7 @@ PLATFORMS: tuple[Platform, ...] = (
              (*_PINTEREST, "pin.it"),
              (ToolOption("gallery-dl", N("Boards and pins")),
               ToolOption("yt-dlp", N("Video pins"))),
-             links=("pinterest.com/pin/…",)),
+             links=("pinterest.com/pin/…", "pin.it/…")),
     Platform("vimeo", N("Vimeo"), ("vimeo.com",), _only_ytdlp(),
              links=("vimeo.com/…",)),
     Platform("dailymotion", N("Dailymotion"), ("dailymotion.com", "dai.ly"), _only_ytdlp(),
@@ -200,7 +202,7 @@ PLATFORMS: tuple[Platform, ...] = (
     Platform("odysee", N("Odysee"), ("odysee.com",), _only_ytdlp(),
              links=("odysee.com/@…/…",)),
     Platform("soundcloud", N("SoundCloud"), ("soundcloud.com",), _only_ytdlp(),
-             links=("soundcloud.com/…/…",)),
+             links=("soundcloud.com/…/…", "on.soundcloud.com/…")),
     Platform("bandcamp", N("Bandcamp"), ("bandcamp.com",), _only_ytdlp(),
              links=("….bandcamp.com/track/…",)),
     Platform("mixcloud", N("Mixcloud"), ("mixcloud.com",), _only_ytdlp(),
@@ -219,7 +221,7 @@ PLATFORMS: tuple[Platform, ...] = (
     Platform("bluesky", N("Bluesky"), ("bsky.app",), _only_ytdlp(),
              links=("bsky.app/profile/…/post/…",)),
     Platform("linkedin", N("LinkedIn"), ("linkedin.com",), _only_ytdlp(),
-             links=("linkedin.com/posts/…",)),
+             links=("linkedin.com/posts/…", "linkedin.com/feed/update/…")),
     Platform("huya", N("Huya"), ("huya.com",), _only_ytdlp(),
              links=("huya.com/video/play/…",)),
     Platform("zhihu", N("Zhihu"), ("zhihu.com",), _only_ytdlp(),
@@ -256,6 +258,85 @@ STREAM = Platform(
      ToolOption("n-m3u8dl-re", N("Faster, reads more kinds of streams"))),
     links=("….m3u8", "….mpd"),
 )
+
+
+@dataclass(frozen=True)
+class Guide:
+    """How to copy one site's link, for the help page (the user, 2026-12-23:
+    "every platform has its own guide"). [[ ]] marks the part of an example
+    that finds the video. The numbers are public test videos; the codes of
+    the share links are made up."""
+
+    bar: str                        # what the browser's address bar shows
+    must: tuple[str, ...]           # what the address must have, one of them
+    open: str = N("Open the video.")
+    share: str = ""                 # what the app copies; "" = never seen read
+    app: bool = True                # the site has an app with a Share button
+    avoid: str = N("The home page of the site.")
+    all_of_it: bool = False         # the end of the link matters too
+
+
+_TRACK, _POST = N("Open the track."), N("Open the post.")
+
+# Every long form was read on 2026-12-23 (docs/BELIEFS.md), and so was every
+# kind of share link written here; Kuaishou's could not be (a log-in).
+GUIDES: dict[str, Guide] = {
+    "youtube": Guide("https://www.youtube.com/[[watch?v=jNQXAC9IVRw]]&list=RDjNQXAC9IVRw&start_radio=1&t=5s",
+                     ("watch?v=…", "/shorts/…", "/live/…", "playlist?list=…"), share="[[https://youtu.be/jNQXAC9IVRw]]?si=AbCdEfGhIjKl"),
+    "bilibili": Guide("https://www.bilibili.com/[[video/BV1bK411W797]]/?spm_id_from=333.1387.homepage.video_card.click",
+                      ("/video/…",), share="【…-哔哩哔哩】 [[https://b23.tv/AbCdEf1]]"),
+    "instagram": Guide("https://www.instagram.com/[[reel/Chunk8-jurw]]/?utm_source=ig_web_copy_link",
+                       ("/reel/…", "/reels/…", "/p/…"), share="[[https://www.instagram.com/reel/Chunk8-jurw/]]?igsh=AbCdEfGh"),
+    "tiktok": Guide("https://www.tiktok.com/@name/[[video/7698991728593833230]]?is_from_webapp=1&sender_device=pc",
+                    ("/video/…",), share="[[https://vm.tiktok.com/AbCdEf123/]]",
+                    avoid=N("A photo post (/photo/…), with TikTokDownloader.")),
+    "douyin": Guide("https://www.douyin.com/user/MS4wLjABAAAA?from_tab_name=main&[[modal_id=6961737553342991651]]&showTab=post",
+                    ("modal_id=…", "/video/…"), share="7.43 复制打开抖音，看看… [[https://v.douyin.com/AbCdEf12/]] 10/15",
+                    avoid=N("A profile with no video open, or a photo post (/note/…).")),
+    "kuaishou": Guide("https://www.kuaishou.com/[[short-video/3xbfsf6nje489hy]]?authorId=3xvn79e97k5ss4q&streamSource=find",
+                      ("/short-video/…",)),
+    "xiaohongshu": Guide("https://www.xiaohongshu.com/[[explore/6ae9e253000000001b01cd75?xsec_token=AbCdEfGh…]]&xsec_source=pc_feed",
+                         ("/explore/…", "/discovery/item/…"), open=_POST, all_of_it=True,
+                         share="98 … 😆 [[http://xhslink.com/o/AbCdEf]]，复制本条信息…",
+                         avoid=N("A profile: open one of its posts first.")),
+    "weibo": Guide("https://[[weibo.com/7827771738/N4xlMvjhI]]?refer_flag=1001030103_&type=comment",
+                   ("weibo.com/…/…", "/tv/show/…"), open=_POST),
+    "twitter": Guide("https://x.com/name/[[status/719944021058060289]]/video/1",
+                     ("/status/…",), open=_POST, share="[[https://x.com/name/status/719944021058060289]]?s=46"),
+    "facebook": Guide("https://www.facebook.com/[[watch/?v=10155529876156509]]&ref=sharing",
+                      ("watch/?v=…", "/videos/…", "/reel/…"), share="[[https://www.facebook.com/share/r/AbCdEf1234/]]"),
+    "reddit": Guide("https://www.reddit.com/r/videos/[[comments/6rrwyj]]/that_small_heart_attack/?utm_source=share",
+                    ("/comments/…",), open=_POST),
+    "twitch": Guide("https://www.twitch.tv/[[videos/635475444]]?filter=archives&sort=time",
+                    ("twitch.tv/…",), open=N("Open the video, the clip or the channel."),
+                    share="[[https://clips.twitch.tv/AbCdEfGhIjKl]]"),
+    "pinterest": Guide("https://www.pinterest.com/[[pin/664281013778109217]]/sent/?invite_code=0123456789",
+                       ("/pin/…",), open=N("Open the pin."), share="[[https://pin.it/AbCdEfGhI]]"),
+    "vimeo": Guide("https://[[vimeo.com/73445910]]?share=copy&fl=sv&fe=ci", ("vimeo.com/…",)),
+    "dailymotion": Guide("https://www.dailymotion.com/[[video/x5kesuj]]?playlist=x5zhzj", ("/video/…",),
+                         share="[[https://dai.ly/x5kesuj]]"),
+    "rumble": Guide("https://[[rumble.com/vdmum1]]-moose-the-dog-helps-girls-dig-a-snow-fort.html", ("rumble.com/v…",)),
+    "odysee": Guide("https://odysee.com/[[@BrodieRobertson:5/apple-is-tracking-everything-you-do-on:e]]?r=AbCdEfGhIjKl",
+                    ("/@…/…",)),
+    "soundcloud": Guide("https://[[soundcloud.com/giovannisarani/mezzo-valzer]]?si=0123456789abcdef&utm_source=clipboard",
+                        ("soundcloud.com/…/…",), open=_TRACK, share="[[https://on.soundcloud.com/AbCdEfGhIjKl]]"),
+    "bandcamp": Guide("https://[[relapsealumni.bandcamp.com/track/hail-to-fire]]?from=search&search_item_id=123456",
+                      ("/track/…",), open=_TRACK),
+    "mixcloud": Guide("https://www.[[mixcloud.com/dholbach/cryptkeeper]]/?utm_source=widget", ("mixcloud.com/…/…",), open=_TRACK),
+    "niconico": Guide("https://www.nicovideo.jp/[[watch/sm8628149]]?ref=garage_share_other&rf=nvpc", ("/watch/…",)),
+    "archive": Guide("https://archive.org/[[details/Cops1922]]/Cops-v2.mp4?start=12.5", ("/details/…",), app=False),
+    "ted": Guide("https://www.ted.com/[[talks/candace_parker_how_to_break_down_barriers_and_not_accept_limits]]?subtitle=en",
+                 ("/talks/…",)),
+    "bluesky": Guide("https://bsky.app/[[profile/bsky.app/post/3l3vgf77uco2g]]", ("/post/…",), open=_POST,
+                     share="[[https://bsky.app/profile/bsky.app/post/3l3vgf77uco2g]]"),
+    "linkedin": Guide("https://www.linkedin.com/[[feed/update/urn:li:activity:7151241570371948544]]/?originTrackingId=AbCdEfGh",
+                      ("/posts/…", "/feed/update/…"), open=_POST,
+                      share="[[https://www.linkedin.com/posts/name_activity-7151241570371948544-4Gu7]]?utm_source=share",
+                      avoid=N("Links with lnkd.in. Open them in your browser, then copy the address from there.")),
+    "huya": Guide("https://www.huya.com/[[video/play/1002412640]].html?from=vplay_recommend", ("/video/play/…",)),
+    "zhihu": Guide("https://www.zhihu.com/[[zvideo/1342930761977176064]]?utm_source=wechat_session", ("/zvideo/…",)),
+    "snapchat": Guide("https://www.snapchat.com/[[spotlight/W7_EDlXWTBiXAEEniNoMPwAAYYWtidGhudGZp]]", ("/spotlight/…",)),
+}
 
 # Nothing matched. yt-dlp still knows more than 1,700 sites, so we try it.
 # No exact number on screen: it moves with each version (1752 on 2026-09-20,
