@@ -105,6 +105,9 @@ def _line(section: str, entry) -> str:
     for field, limit in (("next", MAX_TEXT), ("who", 60), ("version", 80)):
         if field in entry and not _text(entry[field], limit):
             return f"a bad '{field}'"
+    for field in ("since",):                # the first day it failed
+        if field in entry and not (isinstance(entry[field], str) and _DATE.fullmatch(entry[field])):
+            return f"a bad '{field}'"
     # A codec part is checked whenever it is there: a warning beside it (the
     # Bilibili line since 2026-12-07) returned before these checks, and any
     # "prefer" text from GitHub reached yt-dlp's command line (round 30, probed).

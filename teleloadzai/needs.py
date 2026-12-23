@@ -20,11 +20,12 @@ import json
 import os
 import threading
 import time
+from datetime import date
 
 from . import signs
 from .config import APP_NAME
 from .paths import DATA_DIR
-from .texts import tr
+from .texts import N, day, tr
 
 FILE = DATA_DIR / "needs.json"
 KINDS = ("visit", "none", "account")
@@ -40,7 +41,7 @@ KINDS = ("visit", "none", "account")
 def quality_note(site: str, program: str) -> str:
     """The card's line under Quality for this site and program, or ""."""
     seen = signs.get("quality", site, program)
-    return tr("{note} (checked {date})", note=tr(seen["text"]), date=seen["seen"]) if seen else ""
+    return tr("{note} (checked {date})", note=tr(seen["text"]), date=day(seen["seen"])) if seen else ""
 
 
 # What the quality check's DOWNLOAD TEST saw failing (dev/quality_check.py,
@@ -106,6 +107,22 @@ def ytdlp_prefer(site: str, mode: str, quality: str) -> str:
     return ""
 
 
+# The next step under a warning the quality check writes by itself: here, so
+# that its translation is always in the app, even on a day no warning uses it.
+FAILS_NEXT = N("An update may fix it: see the Programs page.")
+
+SHORT_DAYS = 3              # a failure younger than this "may be a short problem"
+
+
+def _days(first: str, last: str) -> int:
+    """Whole days between two dates of the list; 0 for one that is not real
+    ("2026-02-31" passes the list's shape, not the calendar)."""
+    try:
+        return (date.fromisoformat(last) - date.fromisoformat(first)).days
+    except ValueError:
+        return 0
+
+
 def fails_note(site: str, program: str) -> str:
     """The sentence behind the program's warning sign, or "" -- the reviewed
     download test said this program fails on this site. A warning, never a
@@ -115,11 +132,16 @@ def fails_note(site: str, program: str) -> str:
         return ""
     from .platforms import tool_name
     who = entry.get("who") or tool_name(program)
+    since = entry.get("since") or entry["seen"]
     return " ".join(filter(None, [
-        # The warning can be wrong: one failure, re-checked minutes later, makes it
-        # (the user, 2026-12-13) -- said to the user, in the same sentence (decision 44).
+        # The first days the warning can be wrong: one failure, re-checked minutes
+        # later, makes it (the user, 2026-12-13) -- said in the same sentence
+        # (decision 44). After that it is no "short problem": since when, and
+        # the last check, whose date the daily check moves (the user, 2026-12-23).
         tr("{tool} failed on this site in our last check ({date}), but it may be a short problem.",
-           tool=who, date=entry["seen"]),
+           tool=who, date=day(entry["seen"])) if _days(since, entry["seen"]) < SHORT_DAYS else
+        tr("{tool} has failed on this site since {since}. Last check: {date}.",
+           tool=who, since=day(since), date=day(entry["seen"])),
         tr(entry["next"]) if entry.get("next") else ""]))
 
 

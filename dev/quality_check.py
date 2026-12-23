@@ -2526,6 +2526,8 @@ def signs_to_review(new: dict, new_programs: dict, today: str,
             "the user refuses: \"declined\": true on its line in proposals.json, and it stays refused. "
             "A failure refused by Claude's review only (\"declined_by\": \"Claude's review ...\") comes back "
             "to the user when it is seen again on a later day.", "",
+            "Before a yes to a warning, open its test links in a browser: a post that is gone is no "
+            "failure of the program (Xiaohongshu, 13 days of a false warning, 2026-12-23).", "",
             "The risk, said simply: a site that refuses everybody for an hour can fail both checks, and every user then sees a wrong warning until the next daily check. A warning never blocks Download.", ""]
     for key, line, now in waiting:
         kind, _, pair = key.partition("|")
@@ -2808,7 +2810,7 @@ def _why_text(line: dict, by: str) -> str:
 
 # The way out under a warning the script writes (decision 15): advice, said
 # as advice (decision 38) -- the reviewed lines have their own sentence.
-FAILS_NEXT = "An update may fix it: see the Programs page."
+FAILS_NEXT = needs.FAILS_NEXT
 # Which parts of the list each kind of sign may change: anything else
 # changed is refused (the doubt review: one pair's other lines were free).
 _TOUCHES = {"fails": ("download_fails",), "codec": ("download_fails",),
@@ -2831,6 +2833,7 @@ def sign_change(key: str, line: dict, data: dict, by: str) -> str:
     kind, _, pair = key.partition("|")
     site, _, program = pair.partition("|")
     value, seen, why = line.get("value"), line.get("last") or time.strftime("%Y-%m-%d"), _why_text(line, by)
+    since = line.get("first") if isinstance(line.get("first"), str) else seen
     if not isinstance(data, dict):
         return "the sign list is damaged"
     parts = {s: data.get(s) for s in signs.SECTIONS}
@@ -2847,7 +2850,7 @@ def sign_change(key: str, line: dict, data: dict, by: str) -> str:
                 # app reads "fails" and "prefer" apart, and Bilibili's H.264
                 # rule must stay (2026-12-06, the user's yes). The codec's own
                 # date and evidence are kept beside it, put back by "works".
-                fails[pair] = {**entry, "fails": True, "seen": seen, "next": FAILS_NEXT, "why": why,
+                fails[pair] = {**entry, "fails": True, "since": since, "seen": seen, "next": FAILS_NEXT, "why": why,
                                "codec_seen": entry.get("seen"), "codec_why": entry.get("why")}
                 return ""
             new_version = line.get("version")
@@ -2861,12 +2864,14 @@ def sign_change(key: str, line: dict, data: dict, by: str) -> str:
                 # "who" goes, it named the old version.
                 codec = {k: v for k, v in entry.items()
                          if k in ("avoid", "prefer", "height", "codec_seen", "codec_why")}
-                fails[pair] = {**codec, "fails": True, "seen": seen, "next": FAILS_NEXT, "why": why,
+                # "since" is the new version's first failure: the program may
+                # have worked for weeks between the two (tier A, probed).
+                fails[pair] = {**codec, "fails": True, "since": since, "seen": seen, "next": FAILS_NEXT, "why": why,
                                "version": new_version}
                 return ""
             if entry is not None:
                 return "a line for this program is already there (another version, or a codec with one)"
-            fails[pair] = {"fails": True, "seen": seen, "next": FAILS_NEXT, "why": why,
+            fails[pair] = {"fails": True, "since": since, "seen": seen, "next": FAILS_NEXT, "why": why,
                            **({"version": line["version"]} if isinstance(line.get("version"), str) else {})}
             return ""
         if value == "works":
@@ -2875,7 +2880,7 @@ def sign_change(key: str, line: dict, data: dict, by: str) -> str:
             if entry.get("prefer"):
                 # Only the warning goes: the codec line stays as it was.
                 kept = {k: v for k, v in entry.items()
-                        if k not in ("fails", "next", "codec_seen", "codec_why", "seen", "why")}
+                        if k not in ("fails", "next", "since", "codec_seen", "codec_why", "seen", "why")}
                 fails[pair] = {**kept, "seen": entry.get("codec_seen") or entry["seen"],
                                **({"why": entry["codec_why"]} if entry.get("codec_why") else {})}
                 return ""
@@ -3194,12 +3199,23 @@ def publish_accepted(today: str) -> tuple[list[tuple[str, str]], str]:
         due = {k: l for k, l in due.items() if not held_already(k, l)}
     if not due:
         return [], _signs_not_on_github()
-    held = "accepted signs were not published"
+    return _publish(today, data, due, {})
+
+
+def _publish(today: str, data: dict, due: dict, dates: dict[tuple[str, str], bool]) -> tuple[list[tuple[str, str]], str]:
+    """The one way to GitHub, with all its guards: the accepted signs `due`,
+    or the `dates` of seen_again (publish_dates). Same answer as
+    publish_accepted; the dates come back as one line with the key "dates"."""
+    held = "accepted signs were not published" if due else "the dates of the last check were not published"
     left = _hard_left()
     if left is not None and left < 12 * 60:
         # Up to a dozen git steps of 2 minutes each must end before Windows'
         # kill: a push cut in the middle said nothing (round 2 of the hunt).
         return [], f"{held}: no time left today (the next daily run does it)"
+    # A test runs main() with its own results folder: it must never push the
+    # real project (2026-12-23: the older tests replaced publish_accepted only).
+    if ROOT == Path(__file__).resolve().parents[1] and OUT_DIR != ROOT / "data" / "quality-check":
+        return [], f"{held}: this run's results are not the real ones (a test)"
     if not shutil.which("git"):
         return [], f"{held}: git is not on this PC's PATH"
     # Where a push really goes (a pushurl may differ from the fetch address),
@@ -3259,7 +3275,7 @@ def publish_accepted(today: str) -> tuple[list[tuple[str, str]], str]:
             _save_lines(data, [k for k, _, _ in not_made], lambda line: line.pop("accepted", None))
         except OSError:
             pass                    # tried again tomorrow, and said again
-    if not made:
+    if not made and not dates:
         return [], f"{held}, they wait for you: " + "; ".join(skipped)
     try:
         new["updated"] = _next_stamp(str(old.get("updated", "")))
@@ -3268,6 +3284,16 @@ def publish_accepted(today: str) -> tuple[list[tuple[str, str]], str]:
     why = _verify(old, new, made)   # once more with the new date
     if why:
         return [], f"{held}: {why}"
+    if dates:
+        dated, why = _move_dates(new, dates, today)
+        if why:
+            return [], f"{held}: {why}"
+        if not dated:
+            return [], ""
+        made = [("dates", {"value": today, "accepted_by": ""})]
+        summary = "last check: " + ", ".join(dated)
+    else:
+        summary = "; ".join(said_of(k, l) for k, l in made)
     temp = SIGNS_FILE.with_name(SIGNS_FILE.name + ".tmp")
     new_bytes = _dump_signs(new).encode("utf-8")    # LF as the file has it (write_text gives CRLF)
     try:
@@ -3306,8 +3332,9 @@ def publish_accepted(today: str) -> tuple[list[tuple[str, str]], str]:
         code, words = _git("reset", "-q", "--soft", "HEAD~1")
         return f"; ⚠️ the local commit {sha[:7]} could not be undone ({words[-60:]})" if code else put_back()
 
-    summary = "; ".join(said_of(k, l) for k, l in made)
-    message = (f"Sign list: {summary}\n\nPublished by the quality check (dev/quality_check.py), "
+    message = (f"Sign list: {summary}\n\nThe same results were seen again: only the dates moved, by the "
+               "quality check (dev/quality_check.py, decision 43)." if dates else
+               f"Sign list: {summary}\n\nPublished by the quality check (dev/quality_check.py), "
                f"accepted by {made[0][1].get('accepted_by') or 'Claude'} and not declined "
                f"by the developer (decision 43).")
     code, said = _git("commit", "-q", "-m", message, "--", SIGNS_PATH)
@@ -3331,7 +3358,7 @@ def publish_accepted(today: str) -> tuple[list[tuple[str, str]], str]:
         return [], f"{held}: another commit was made during the check, nothing was pushed" + undo(sha)
     code, said = _git("push", "-q", "origin", f"{sha}:refs/heads/main")
     if code:
-        unknown = (f"⚠️ accepted signs: the push to GitHub did not answer clearly ({said[-80:]}); "
+        unknown = (f"⚠️ {'the dates of the last check' if dates else 'accepted signs'}: the push to GitHub did not answer clearly ({said[-80:]}); "
                    f"it may have reached GitHub. Nothing was undone: commit {sha[:7]} is kept, "
                    f"run 'git fetch' and 'git status' to see")
         if code == 124:             # a git child may still be pushing
@@ -3343,6 +3370,8 @@ def publish_accepted(today: str) -> tuple[list[tuple[str, str]], str]:
         _, there = _git("rev-parse", "origin/main", wash=False)
         if there != sha:
             return [], f"{held}: git could not push to GitHub ({said[-100:]})" + undo(sha)
+    if dates:
+        return [("dates", summary)], ""
     # Published: no longer "accepted" (round 10: still marked, a second log-on
     # the same day published it again).
     def published(line: dict) -> None:
@@ -3357,6 +3386,115 @@ def publish_accepted(today: str) -> tuple[list[tuple[str, str]], str]:
         not_saved = f"published, but the review list could not be saved: {problem.strerror or problem}"
     waits = f"accepted signs not published, they wait for you: {'; '.join(skipped)}" if skipped else ""
     return [(k, said_of(k, l)) for k, l in made], "; ".join(t for t in (waits, not_saved) if t)
+
+
+def _downloaded_today(key: str, now: dict) -> bool:
+    """Did this run really download this site ("youtube") or pair
+    ("reddit|gallery-dl") whole, with no cookies?"""
+    if "|" in key:
+        return bool(now.get("link")) and bool((now.get("no_cookies") or {}).get("ok"))
+    d = (now.get("no_cookies") or {}).get("download") or {}
+    return bool(d.get("ok")) and not (now.get("broken") or d.get("from") or d.get("skipped") or d.get("same"))
+
+
+def seen_again(new: dict, new_programs: dict, old: dict, old_programs: dict) -> dict[tuple[str, str], bool]:
+    """(part of the list, "site|program") -> did it work since the date the
+    list has: the lines whose date users read, and which this run REALLY saw the same way
+    today. A line not tested, or broken on our side, keeps its date (the
+    user, 2026-12-23: a warning tested each day still said 2026-11-21)."""
+    listed, _ = signs.shipped()
+    if not listed:
+        return {}
+    seen, again = _observe(new, new_programs, listed), {}
+    for pair, entry in listed.get("download_fails", {}).items():
+        site, _, program = pair.partition("|")
+        if not entry.get("fails") or not needs.applies(entry, program):
+            continue
+        if program == "yt-dlp":
+            failed = seen.get(f"fails|{pair}", ("", ""))[0] == "fails"
+            before = old.get(site)
+        else:
+            # Its own result, not _observe's: a block page ("blocked by network
+            # security") makes no NEW warning, but this one is there already.
+            now = new_programs.get(pair) or {}
+            failed = _program_result(now) == "fails" and not any(
+                (f.get("no_cookies") or {}).get("check_broken") for f in now.get("failed_links") or [])
+            before = old_programs.get(pair)
+        if failed:
+            # "worked_on", never the last result kept: a failed read keeps the
+            # last good one beside it, and "since" was today at every run (tier A).
+            again["download_fails", pair] = str((before or {}).get("worked_on", "")) >= entry["seen"]
+    if again and not _online():
+        again = {}                  # no internet: every program "failed"
+    for pair, entry in listed.get("sites_page", {}).items():
+        site, _, program = pair.partition("|")
+        # "A visit is enough" is seen again only with a visit's cookies: a run
+        # with an account says nothing about it (tier A, probed).
+        state = (new.get(site) if program == "yt-dlp" else new_programs.get(pair)) or {}
+        if entry.get("need") == "visit" and state.get("sign") != "visited":
+            continue
+        value = seen.get(f"needs|{pair}", ("", ""))[0]
+        if value and _agrees("needs", value, _sign_now("needs", site, program, listed)):
+            again["sites_page", pair] = False
+    try:
+        written = json.loads(SIGNS_FILE.read_text(encoding="utf-8")).get("quality") or {}
+    except (OSError, ValueError, AttributeError):       # said by publish_dates, which reads it next
+        written = {}
+    for pair in listed.get("quality", {}):
+        why = str((written.get(pair) or {}).get("why") or "")
+        # The same quality missing, not any other one (tier A, probed): its
+        # name is in the line's evidence, which `signs.clean` takes out.
+        state = new.get(pair.partition("|")[0]) or {}
+        gaps = [str(m.get("names")) for part in ("no_cookies", "your_cookies")
+                for m in (state.get(part) or {}).get("missing") or [] if isinstance(m, dict)]
+        if (seen.get(f"quality|{pair}", ("", ""))[0] == "set"
+                and any(name and name in why for name in gaps)):
+            again["quality", pair] = False
+    return again
+
+
+def _move_dates(new: dict, dates: dict[tuple[str, str], bool], today: str) -> tuple[list[str], str]:
+    """Today's date on these lines of `new` (the raw list, changed in place):
+    (what moved, for people), "" or why the list must not be published."""
+    names = {p.id: p.name for p in PLATFORMS}
+    before, moved = json.loads(json.dumps(new)), {}
+    for (part, pair), worked in dates.items():
+        entry = (new.get(part) or {}).get(pair)
+        if not isinstance(entry, dict) or not isinstance(entry.get("seen"), str) or entry["seen"] >= today:
+            continue
+        if part == "download_fails":
+            if entry.get("fails") is not True:
+                continue
+            # It worked in between: it fails since today, not since the first time.
+            entry["since"] = today if worked else entry.get("since") or entry["seen"]
+        entry["seen"] = today
+        site, _, program = pair.partition("|")
+        moved[part, pair] = f"{names.get(site, site)} · {tool_name(program)}"
+    # Nothing but these dates: the rest must be word for word what it was.
+    bare = lambda data: {part: {k: {f: v for f, v in e.items() if (part, k) not in moved or f not in ("seen", "since")}
+                                if isinstance(e, dict) else e for k, e in lines.items()}
+                         if isinstance(lines, dict) else lines for part, lines in data.items()}
+    if bare(before) != bare(new):
+        return [], "more than the dates would have changed"
+    was, old_problems = signs.clean(before)
+    cleaned, problems = signs.clean(new)
+    if was is None or cleaned is None or [p for p in problems if p not in old_problems]:
+        return [], "the list with its new dates would not pass its own check"
+    return sorted(set(moved.values())), ""
+
+
+def publish_dates(today: str, dates: dict[tuple[str, str], bool]) -> tuple[str, str]:
+    """(what was published, why nothing was), "" for each when there is
+    nothing to say. Dates ONLY, without the user's yes (theirs, 2026-12-23,
+    decision 43): a warning or a need added, changed or removed still waits
+    for it. The daily run only."""
+    listed, _ = signs._file(SIGNS_FILE)
+    due = {(part, pair): worked for (part, pair), worked in dates.items()
+           if str(((listed or {}).get(part, {}).get(pair) or {}).get("seen", today)) < today}
+    if not due:
+        return "", ""
+    published, problem = _publish(today, {}, {}, due)
+    return (published[0][1] if published else ""), problem
 
 
 def publish_now() -> int:
@@ -3763,6 +3901,13 @@ def main() -> int:
                 else f"not judged: {now.get('check_broken')}"}}     # the text names its side (round 27)
         else:
             programs_kept[key] = _keep_good_cookie_state(now, before)
+    # The last day each one was downloaded whole, kept through failures: a
+    # warning's "since" starts again after it (seen_again).
+    for kept, results, was in ((merged, new, old), (programs_kept, new_programs, old_programs)):
+        for key, now in results.items():
+            last = time.strftime("%Y-%m-%d") if _downloaded_today(key, now) else (was.get(key) or {}).get("worked_on")
+            if last:
+                kept[key] = {**kept[key], "worked_on": last}
     # A release's site not tested today (out of time, broken on our side)
     # keeps its reason on its own line, "release_pending" (round 2 rewound the
     # notes for all instead: a slow site named by one release was retested
@@ -4011,6 +4156,22 @@ def main() -> int:
         header.append("- **Published to every user's app:** " + "; ".join(s for _, s in published))
         waiting = [w for w in waiting if w[0] not in {k for k, _ in published}]
         fresh = [w for w in fresh if w[0] not in {k for k, _ in published}]
+    # The dates users read under a warning or a need: said in the log and the
+    # report only -- no Windows message each day, and no reason to run the day
+    # again (tomorrow's run moves them).
+    if args.due and not partial and counted:
+        try:
+            dated, not_dated = publish_dates(time.strftime("%Y-%m-%d"), seen_again(new, new_programs, old, old_programs))
+        except Exception as problem:    # said; the day's results below are worth more than the dates
+            dated, not_dated = "", f"⚠️ the dates of the last check: {type(problem).__name__}: {str(problem)[:120]}"
+        if "⚠️" in not_dated:           # something left behind on this PC or unknown on GitHub: a real problem
+            problems.append(not_dated)
+        elif dated:
+            log_run(f"DATES moved for every user's app · {dated}")
+            header.append(f"- Dates moved for every user's app · {dated}")
+        elif not_dated:
+            log_run(f"DATES NOT moved: {not_dated}")
+            header.append(f"- ℹ️ {not_dated}")
     if waiting:
         header.append(f"- **Signs to review: {len(waiting)}** — {REVIEW_FILE.name} (say \"review\" to Claude)")
     header += [f"- ⚠️ {p}" for p in problems] + [f"- ℹ️ {n}" for n in notes]

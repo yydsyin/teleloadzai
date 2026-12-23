@@ -334,7 +334,8 @@ KNOWN: tuple[Known, ...] = (
         tools=("xhs-downloader",),
         title=N("XHS-Downloader found no Xiaohongshu note in this link."),
         retry=False,
-        next_step=N("Check that the link opens a note on xiaohongshu.com."),
+        next_step=N("Check that the link opens a post. "
+                    "On rednote.com, only links with /discovery/item/ work."),
         seen=("https://example.com/: '提取小红书作品链接失败' (could not "
               "extract a Xiaohongshu link), exit code 0."),
     ),

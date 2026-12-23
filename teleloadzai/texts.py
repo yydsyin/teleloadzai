@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import date
 from functools import cache
 from pathlib import Path
 
@@ -160,6 +161,26 @@ def in_every_language(text: str) -> tuple[str, ...]:
         if isinstance(other, str) and other:
             said.append(other)
     return tuple(said)
+
+
+_MONTHS = {"en": ("January", "February", "March", "April", "May", "June", "July", "August",
+                  "September", "October", "November", "December"),
+           "fr": ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+                  "septembre", "octobre", "novembre", "décembre")}
+
+
+def day(iso: str) -> str:
+    """"2026-11-16" as a reader writes it: "16 November", "16 novembre",
+    "11月16日"; with its year when that is not this year. Not a date: as it is."""
+    try:
+        then = date.fromisoformat(iso)
+    except ValueError:
+        return iso
+    other_year = then.year != date.today().year
+    if _language == "zh":
+        return (f"{then.year}年" if other_year else "") + f"{then.month}月{then.day}日"
+    number = "1er" if _language == "fr" and then.day == 1 else str(then.day)
+    return f"{number} {_MONTHS.get(_language, _MONTHS['en'])[then.month - 1]}" + (f" {then.year}" if other_year else "")
 
 
 def page_table() -> dict:

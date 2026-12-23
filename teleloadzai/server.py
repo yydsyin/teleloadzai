@@ -964,6 +964,15 @@ _READ_BY_TOOL = ("douyin", "kuaishou")
 # said "no preview" there. Xiaohongshu, 2026-09-26, the user's own note: title
 # read in 6.8 s, while XHS-Downloader downloaded it (198 MB, 1280p).
 _READ_BY_YTDLP = ("xiaohongshu",)
+# Except on this address: yt-dlp gets the log-in page there ("Unsupported
+# URL", 2026-12-23), and the card said "nothing it can download" beside a
+# Download that works. No title is read; the file has the post's own name.
+_NO_TITLE_HOSTS = ("rednote.com",)
+
+
+def _no_title(url: str) -> bool:
+    host = (urlsplit(url).hostname or "").lower()
+    return any(host == h or host.endswith("." + h) for h in _NO_TITLE_HOSTS)
 
 
 _read_numbers = itertools.count(1)
@@ -1088,7 +1097,8 @@ def detection_json(result: Detection) -> dict:
         # site's tools, the site's own tool on Douyin and Kuaishou, nobody
         # elsewhere (Xiaohongshu: not tested).
         "read_by": ({"id": "yt-dlp", "name": "yt-dlp"}
-                    if any(o.tool_id == "yt-dlp" for o in offered) or platform.id in _READ_BY_YTDLP
+                    if any(o.tool_id == "yt-dlp" for o in offered)
+                    or (platform.id in _READ_BY_YTDLP and not _no_title(result.final_url))
                     else {"id": offered[0].tool_id, "name": tool_name(offered[0].tool_id)}
                     if offered and platform.id in _READ_BY_TOOL else None),
         "final_url": result.final_url,

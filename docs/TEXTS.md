@@ -932,23 +932,23 @@
 | 326 | There is no live stream at this link right now. |
 | 327 | The channel may be offline, or its name wrong. |
 | 335 | XHS-Downloader found no Xiaohongshu note in this link. |
-| 337 | Check that the link opens a note on xiaohongshu.com. |
-| 344 | XHS-Downloader could not get this note. |
-| 345 | Check the link and your internet connection. |
-| 353 | The server says this stream does not exist (error 404). |
-| 355 | Check the link: it may be mistyped, or no longer there. |
-| 362 | N_m3u8DL-RE cannot read this link. |
-| 364 | It reads links ending in .m3u8 or .mpd. |
-| 370 | The connection was refused (Windows code 10061). |
-| 383 | This folder's path is too long for Windows. |
-| 385 | Choose a folder with a shorter path in Settings → Download folder, then paste the link again. |
-| 396 | The name chosen in “Save as” is too long for Windows. |
-| 398 | Paste the link again and choose a shorter name, or a folder with a shorter path. |
-| 409 | TikTokDownloader could not reach the internet through this PC's proxy. |
-| 422 | yutto cannot read this Bilibili link. |
-| 424 | Remove the language part (…/zh-Hans/…) so the link reads bilibili.com/video/BV…, then paste it again. |
-| 437 | yutto lost its connection to Bilibili's server, and gave up. |
-| 439 | Press Retry: it usually works the next time. |
+| 337 | Check that the link opens a post. On rednote.com, only links with /discovery/item/ work. |
+| 345 | XHS-Downloader could not get this note. |
+| 346 | Check the link and your internet connection. |
+| 354 | The server says this stream does not exist (error 404). |
+| 356 | Check the link: it may be mistyped, or no longer there. |
+| 363 | N_m3u8DL-RE cannot read this link. |
+| 365 | It reads links ending in .m3u8 or .mpd. |
+| 371 | The connection was refused (Windows code 10061). |
+| 384 | This folder's path is too long for Windows. |
+| 386 | Choose a folder with a shorter path in Settings → Download folder, then paste the link again. |
+| 397 | The name chosen in “Save as” is too long for Windows. |
+| 399 | Paste the link again and choose a shorter name, or a folder with a shorter path. |
+| 410 | TikTokDownloader could not reach the internet through this PC's proxy. |
+| 423 | yutto cannot read this Bilibili link. |
+| 425 | Remove the language part (…/zh-Hans/…) so the link reads bilibili.com/video/BV…, then paste it again. |
+| 438 | yutto lost its connection to Bilibili's server, and gave up. |
+| 440 | Press Retry: it usually works the next time. |
 
 ## `jobs.py` (35)
 
@@ -1012,20 +1012,22 @@
 | 445 | {app}: {file} is damaged and could not be set aside ({why}): the Sites page does not show how you logged in, and new log-ins are not noted in it. |
 | 450 | {app}: {file} was damaged. It was kept as {kept}; the Sites page forgets how you logged in. |
 
-## `needs.py` (10)
+## `needs.py` (12)
 
 | Line | Text |
 |---|---|
-| 43 | {note} (checked {date}) |
-| 150 | not a table |
-| 121 | {tool} failed on this site in our last check ({date}), but it may be a short problem. |
-| 169 | {file} was damaged. It was kept as {kept}; the Sites page starts again from what {app} knew before. |
-| 162 | needs (unreadable {…}).json |
-| 174 | {file} could not be read ({why}): this download's result is not kept on the Sites page. |
-| 223 | {file} could not be written ({why}): this download's result is not kept on the Sites page. |
-| 157 | {file} is damaged: the Sites page shows only what {app} knew before. It is set aside at the next download. |
-| 166 | {file} is damaged and could not be set aside: what each site needs is not updated. |
-| 178 | {file} could not be read ({why}): the Sites page shows only what {app} knew before. |
+| 112 | An update may fix it: see the Programs page. |
+| 44 | {note} (checked {date}) |
+| 172 | not a table |
+| 191 | {file} was damaged. It was kept as {kept}; the Sites page starts again from what {app} knew before. |
+| 141 | {tool} failed on this site in our last check ({date}), but it may be a short problem. |
+| 143 | {tool} has failed on this site since {since}. Last check: {date}. |
+| 184 | needs (unreadable {…}).json |
+| 196 | {file} could not be read ({why}): this download's result is not kept on the Sites page. |
+| 245 | {file} could not be written ({why}): this download's result is not kept on the Sites page. |
+| 179 | {file} is damaged: the Sites page shows only what {app} knew before. It is set aside at the next download. |
+| 188 | {file} is damaged and could not be set aside: what each site needs is not updated. |
+| 200 | {file} could not be read ({why}): the Sites page shows only what {app} knew before. |
 
 ## `notify.py` (12)
 
@@ -1056,21 +1058,21 @@
 | Line | Text |
 |---|---|
 | 86 | This site protects its videos and music against copying (DRM). {app} does not download protected content. |
-| 205 | Direct stream link |
-| 215 | Unknown site: yt-dlp may still work |
-| 147 | Private videos need your log-in |
-| 188 | WeChat videos cannot be downloaded from a link. A separate program does it from inside the WeChat PC app: github.com/ltaoo/wx_channels_download. It needs administrator rights, so {app} does not run it for you. |
-| 206 | Works most of the time |
-| 207 | Faster, reads more kinds of streams |
+| 209 | Direct stream link |
+| 219 | Unknown site: yt-dlp may still work |
+| 151 | Private videos need your log-in |
+| 192 | WeChat videos cannot be downloaded from a link. A separate program does it from inside the WeChat PC app: github.com/ltaoo/wx_channels_download. It needs administrator rights, so {app} does not run it for you. |
+| 210 | Works most of the time |
+| 211 | Faster, reads more kinds of streams |
 | 105 | 1080p, no log-in needed |
 | 106 | 1080p with your log-in, 480p without |
 | 109 | Photos, videos and stories |
-| 139 | Videos and photos, as posted |
-| 140 | Videos, or MP3 |
-| 144 | Images and threads |
-| 151 | Images and galleries |
-| 155 | Past videos and clips |
-| 158 | Boards and pins |
+| 143 | Videos and photos, as posted |
+| 144 | Videos, or MP3 |
+| 148 | Images and threads |
+| 155 | Images and galleries |
+| 159 | Past videos and clips |
+| 162 | Boards and pins |
 
 ## `runners.py` (61)
 
@@ -1144,7 +1146,7 @@
 |---|---|
 | 522 | “Use my log-ins” is now on: your saved log-ins are used for downloads. |
 | 540 | The cookies are saved, but “Use my log-ins” could not be switched on ({why}). Go to the Sites page to switch it on. |
-| 1058 | Above {size}p, {tool} needs your {site} log-in. Log in on the Sites page. |
+| 1067 | Above {size}p, {tool} needs your {site} log-in. Log in on the Sites page. |
 | 75 | Your settings file was damaged, so {app} went back to its usual settings. The old file was kept as {file}. |
 | 370 | Your settings could not be saved ({why}). Try again. |
 | 565 | The folder “{old}” no longer exists, so this download goes to {new}. |
@@ -1152,7 +1154,7 @@
 | 941 | Waiting for {n} download to finish. Then {app} closes and opens again. |
 | 942 | Waiting for {n} downloads to finish. Then {app} closes and opens again. |
 | 947 | Waiting for the Console's command to finish. Then {app} closes and opens again. |
-| 1056 | Above {size}p, {tool} needs your log-in: turn on “Use my log-ins” on the Sites page. |
+| 1065 | Above {size}p, {tool} needs your log-in: turn on “Use my log-ins” on the Sites page. |
 | 61 | settings (unreadable {…}).json |
 | 69 | Your settings file is damaged and could not be set aside ({why}): {app} uses its usual settings, and changes are not saved until the file can be moved. |
 | 280 | another program is using the clipboard |
@@ -1162,8 +1164,8 @@
 | 727 | {tool} cannot use your choice of {quality}. The download starts without it. |
 | 733 | {tool} gives the original files, so no cover or artist is added. |
 | 945 | Waiting for a program's install to finish. Then {app} closes and opens again. |
-| 994 | Choose the cover picture |
-| 1689 | This program is being updated. Run the command when it is done. |
+| 1003 | Choose the cover picture |
+| 1699 | This program is being updated. Run the command when it is done. |
 | 121 | not a table |
 | 289 | the copied text could not be read just now |
 | 633 | no runner for |
@@ -1176,28 +1178,28 @@
 | 730 | {tool} makes no subtitles. The download starts without them. |
 | 735 | {tool} gives the original files, so no cover is added. |
 | 737 | {tool} gives the original files, so no artist is added. |
-| 979 | No title in the answer. |
+| 988 | No title in the answer. |
 | 135 | Your settings file could not be read ({why}): {app} uses the settings it read last, and changes are not saved until it can be read. |
 | 137 | Your settings file could not be read ({why}): {app} uses its usual settings, and changes are not saved until it can be read. |
 | 714 | Another download in the list is already saving to “{name}”. Choose another name. |
 | 717 | This video is already downloading to this folder. Wait for it to end, or choose another folder. |
 | 913 | {tool} installed: {version}. |
-| 1882 | Choose your cookies.txt |
-| 2027 | Choose your picture |
+| 1892 | Choose your cookies.txt |
+| 2037 | Choose your picture |
 | 915 | {tool} was updated, but its version number could not be saved. The same update may be offered again. |
-| 1542 | The list of warnings changed while you looked: here is the new one. |
-| 1544 | Not saved: {why}. |
-| 1692 | This command is too long (8,000 characters at most). |
-| 1731 | the Console is empty, so there is nothing to save |
-| 1780 | that download no longer exists |
-| 1817 | The file is no longer where it was saved: it may have been moved or deleted. |
-| 1928 | {app}: the list of past log-ins could not be cleared ({why}); it is cleared at the next Forget. |
-| 2024 | You have {n} pictures already. Remove one first. |
+| 1552 | The list of warnings changed while you looked: here is the new one. |
+| 1554 | Not saved: {why}. |
+| 1702 | This command is too long (8,000 characters at most). |
+| 1741 | the Console is empty, so there is nothing to save |
+| 1790 | that download no longer exists |
+| 1827 | The file is no longer where it was saved: it may have been moved or deleted. |
+| 1938 | {app}: the list of past log-ins could not be cleared ({why}); it is cleared at the next Forget. |
+| 2034 | You have {n} pictures already. Remove one first. |
 | 917 | Updated: {before} → {after}. |
-| 1209 | {app} hit an unexpected problem ({kind}: {words}). |
-| 1676 | The clipboard could not be read: {why}. |
-| 1917 | Your log-ins could not be forgotten ({why}). Close any download that uses them, then try again. |
-| 2095 | Type the whole path of the folder, for example {example}, or press Browse…. |
+| 1219 | {app} hit an unexpected problem ({kind}: {words}). |
+| 1686 | The clipboard could not be read: {why}. |
+| 1927 | Your log-ins could not be forgotten ({why}). Close any download that uses them, then try again. |
+| 2105 | Type the whole path of the folder, for example {example}, or press Browse…. |
 | 885 | waits for {n} download to finish |
 | 885 | waits for {n} downloads to finish |
 | 886 | waits for the Console's command to finish |
@@ -1216,66 +1218,66 @@
 | Line | Text |
 |---|---|
 | 18 | Bilibili keeps “1080p high bitrate” for its premium members: a normal log-in did not unlock it. |
-| 29 | yt-dlp cannot read Snapchat at the moment. Its authors know (yt-dlp issue 18052); Teleloadzai updates yt-dlp when a fix comes out. |
-| 30 | Reddit blocked it in our last check. It may work on another network, or after an update. |
-| 31 | An update may fix it: see the Programs page. |
+| 29 | Its authors know (yt-dlp issue 18052): a new version may fix it. |
+| 30 | Its authors know (gallery-dl issue 8838): a new version may fix it. |
+| 31 | Its authors know (yt-dlp issue 17496): a new version may fix it. |
 
 ## `signs.py` (45)
 
 | Line | Text |
 |---|---|
-| 124 | neither a warning nor a codec from the list |
-| 324 | Now needs your log-in. |
-| 324 | Now needs one visit of the site, no log-in. |
-| 325 | Now asks for an account. |
+| 127 | neither a warning nor a codec from the list |
+| 327 | Now needs your log-in. |
+| 327 | Now needs one visit of the site, no log-in. |
+| 328 | Now asks for an account. |
 | 71 | fetched from GitHub |
 | 71 | shipped with the app |
 | 90 | not a set of fields |
 | 93 | its evidence is not a short text |
-| 118 | a bad 'codec_why' |
-| 123 | a bad height |
+| 121 | a bad 'codec_why' |
+| 126 | a bad height |
 | 95 | an unknown need |
 | 101 | no short text |
 | 103 | an unknown link fix |
 | 107 | a bad '{…}' |
-| 414 | the list of warnings is not loaded |
-| 450 | the answer is too big to be a list of warnings |
-| 453 | the list was not used ({why}) |
-| 459 | GitHub gave an older list than the one kept |
-| 149 | the part '{…}' is missing |
-| 157 | {…}: not a list |
-| 189 | the list of warnings {where} is too big to be one ({size} bytes): not used. |
-| 193 | the list of warnings {where} is not used ({why}). |
-| 196 | a line of the list of warnings {where} was left out ({why}). |
-| 263 | it is too big |
-| 350 | not a snapshot |
-| 448 | GitHub could not be reached ({why}) |
-| 471 | the list could not be saved ({why}) |
-| 502 | the list of warnings was not updated: {why}. The last one stays. |
-| 131 | not a list of warnings |
-| 136 | no date of update |
-| 164 | an unknown site |
-| 186 | the list of warnings {where} could not be read ({why}). |
-| 262 | it could not be read ({…}) |
-| 360 | {file} could not be read ({why}): what changed in the list of warnings is shown when it can be read again. |
-| 367 | {file} could not be read ({why}): the warnings in use are taken as seen. |
-| 442 | the answer came from another address |
-| 495 | an error in {app} ({why}) |
-| 134 | an unknown format |
-| 165 | an unknown program |
-| 183 | the list of warnings {where} is missing: no warning about sites or programs is shown. |
-| 208 | it is damaged |
-| 354 | what changed in the list of warnings cannot be followed: {file} could not be written ({why}). |
-| 387 | Works again: its warning is removed. |
-| 394 | No longer asks for a log-in. |
-| 385 | Now warned: it failed in our last check ({…}). |
+| 417 | the list of warnings is not loaded |
+| 453 | the answer is too big to be a list of warnings |
+| 456 | the list was not used ({why}) |
+| 462 | GitHub gave an older list than the one kept |
+| 152 | the part '{…}' is missing |
+| 160 | {…}: not a list |
+| 192 | the list of warnings {where} is too big to be one ({size} bytes): not used. |
+| 196 | the list of warnings {where} is not used ({why}). |
+| 199 | a line of the list of warnings {where} was left out ({why}). |
+| 266 | it is too big |
+| 353 | not a snapshot |
+| 451 | GitHub could not be reached ({why}) |
+| 474 | the list could not be saved ({why}) |
+| 505 | the list of warnings was not updated: {why}. The last one stays. |
+| 134 | not a list of warnings |
+| 139 | no date of update |
+| 167 | an unknown site |
+| 189 | the list of warnings {where} could not be read ({why}). |
+| 265 | it could not be read ({…}) |
+| 363 | {file} could not be read ({why}): what changed in the list of warnings is shown when it can be read again. |
+| 370 | {file} could not be read ({why}): the warnings in use are taken as seen. |
+| 445 | the answer came from another address |
+| 498 | an error in {app} ({why}) |
+| 137 | an unknown format |
+| 168 | an unknown program |
+| 186 | the list of warnings {where} is missing: no warning about sites or programs is shown. |
+| 211 | it is damaged |
+| 357 | what changed in the list of warnings cannot be followed: {file} could not be written ({why}). |
+| 390 | Works again: its warning is removed. |
+| 397 | No longer asks for a log-in. |
+| 388 | Now warned: it failed in our last check ({…}). |
 
 ## `texts.py` (2)
 
 | Line | Text |
 |---|---|
-| 76 | The {…} texts could not be read ({…}). English is used. |
-| 73 | not a table |
+| 77 | The {…} texts could not be read ({…}). English is used. |
+| 74 | not a table |
 
 ## `themes.py` (3)
 

@@ -96,8 +96,8 @@
  },
  "a line of the list of warnings {where} was left out ({why}).": {
   "where": [
-   "signs.py:196",
-   "signs.py:473"
+   "signs.py:199",
+   "signs.py:476"
   ]
  },
  "a log-in window is already open. Finish that one first": {
@@ -170,12 +170,12 @@
  },
  "Above {size}p, {tool} needs your log-in: turn on “Use my log-ins” on the Sites page.": {
   "where": [
-   "server.py:1056"
+   "server.py:1065"
   ]
  },
  "Above {size}p, {tool} needs your {site} log-in. Log in on the Sites page.": {
   "where": [
-   "server.py:1058"
+   "server.py:1067"
   ]
  },
  "Added to Downloads.": {
@@ -253,7 +253,7 @@
  },
  "an error in {app} ({why})": {
   "where": [
-   "signs.py:495"
+   "signs.py:498"
   ]
  },
  "An example video": {
@@ -275,12 +275,12 @@
  },
  "an unknown format": {
   "where": [
-   "signs.py:134"
+   "signs.py:137"
   ]
  },
  "An update may fix it: see the Programs page.": {
   "where": [
-   "signs.json:download_fails"
+   "needs.py:112"
   ]
  },
  "Another download in the list is already saving to “{name}”. Choose another name.": {
@@ -295,7 +295,7 @@
  },
  "Archive.org": {
   "where": [
-   "platforms.py:168"
+   "platforms.py:172"
   ]
  },
  "Artist": {
@@ -342,7 +342,7 @@
  },
  "Bandcamp": {
   "where": [
-   "platforms.py:165"
+   "platforms.py:169"
   ]
  },
  "Basic commands": {
@@ -407,12 +407,12 @@
  },
  "Bluesky": {
   "where": [
-   "platforms.py:175"
+   "platforms.py:179"
   ]
  },
  "Boards and pins": {
   "where": [
-   "platforms.py:158"
+   "platforms.py:162"
   ]
  },
  "Browse…": {
@@ -480,14 +480,14 @@
    "index.html:2163"
   ]
  },
- "Check that the link opens a note on xiaohongshu.com.": {
+ "Check that the link opens a post. On rednote.com, only links with /discovery/item/ work.": {
   "where": [
    "explain.py:337"
   ]
  },
  "Check the link and your internet connection.": {
   "where": [
-   "explain.py:345"
+   "explain.py:346"
   ]
  },
  "Check the link, log in to the site on the Sites page, or try another video.": {
@@ -497,7 +497,7 @@
  },
  "Check the link: it may be mistyped, or no longer there.": {
   "where": [
-   "explain.py:355"
+   "explain.py:356"
   ]
  },
  "Check the link: it may be mistyped, or the site removed the page.": {
@@ -547,7 +547,7 @@
  },
  "Choose a folder with a shorter path in Settings → Download folder, then paste the link again.": {
   "where": [
-   "explain.py:385"
+   "explain.py:386"
   ]
  },
  "Choose a folder: {tool} names the file…": {
@@ -594,7 +594,7 @@
  },
  "Choose the cover picture": {
   "where": [
-   "server.py:994"
+   "server.py:1003"
   ]
  },
  "Choose the cover picture…": {
@@ -634,7 +634,7 @@
  },
  "Choose your cookies.txt": {
   "where": [
-   "server.py:1882"
+   "server.py:1892"
   ]
  },
  "Choose your cookies.txt in the window that opens…": {
@@ -644,7 +644,7 @@
  },
  "Choose your picture": {
   "where": [
-   "server.py:2027"
+   "server.py:2037"
   ]
  },
  "Choose your theme": {
@@ -811,9 +811,9 @@
  },
  "Could not read the title: {why}": {
   "where": [
-   "server.py:976",
-   "server.py:1465",
-   "server.py:1470"
+   "server.py:985",
+   "server.py:1475",
+   "server.py:1480"
   ]
  },
  "Could not save this choice: {why}": {
@@ -848,7 +848,7 @@
  },
  "Dailymotion": {
   "where": [
-   "platforms.py:161"
+   "platforms.py:165"
   ]
  },
  "Dark": {
@@ -878,12 +878,12 @@
  },
  "Direct stream link": {
   "where": [
-   "platforms.py:205"
+   "platforms.py:209"
   ]
  },
  "Disney+": {
   "where": [
-   "platforms.py:198"
+   "platforms.py:202"
   ]
  },
  "done": {
@@ -1128,7 +1128,7 @@
  },
  "Facebook": {
   "where": [
-   "platforms.py:145"
+   "platforms.py:149"
   ]
  },
  "Failed": {
@@ -1153,7 +1153,7 @@
  },
  "Faster, reads more kinds of streams": {
   "where": [
-   "platforms.py:207"
+   "platforms.py:211"
   ]
  },
  "fetched from GitHub": {
@@ -1321,17 +1321,17 @@
  },
  "GitHub answered {code}": {
   "where": [
-   "signs.py:446"
+   "signs.py:449"
   ]
  },
  "GitHub could not be reached ({why})": {
   "where": [
-   "signs.py:448"
+   "signs.py:451"
   ]
  },
  "GitHub gave an older list than the one kept": {
   "where": [
-   "signs.py:459"
+   "signs.py:462"
   ]
  },
  "GitHub gives no setup file with a fingerprint for this version": {
@@ -1396,7 +1396,7 @@
  },
  "Huya": {
   "where": [
-   "platforms.py:177"
+   "platforms.py:181"
   ]
  },
  "I have logged in": {
@@ -1439,8 +1439,8 @@
  "If you use a VPN or a proxy program, check that it is running.": {
   "where": [
    "explain.py:254",
-   "explain.py:371",
-   "explain.py:410"
+   "explain.py:372",
+   "explain.py:411"
   ]
  },
  "If {tool} can download it, it names the file itself.": {
@@ -1450,12 +1450,12 @@
  },
  "Images and galleries": {
   "where": [
-   "platforms.py:151"
+   "platforms.py:155"
   ]
  },
  "Images and threads": {
   "where": [
-   "platforms.py:144"
+   "platforms.py:148"
   ]
  },
  "Import a cookie file": {
@@ -1621,7 +1621,7 @@
  },
  "it is damaged": {
   "where": [
-   "signs.py:208"
+   "signs.py:211"
   ]
  },
  "It may be deleted or private. If it is private, logging in to YouTube may help.": {
@@ -1637,7 +1637,7 @@
  },
  "it needs a newer {app}": {
   "where": [
-   "signs.py:134"
+   "signs.py:137"
   ]
  },
  "It ran without your log-in, so {tool} gives {size}p at most.": {
@@ -1647,12 +1647,27 @@
  },
  "It reads links ending in .m3u8 or .mpd.": {
   "where": [
-   "explain.py:364"
+   "explain.py:365"
   ]
  },
  "Its arguments": {
   "where": [
    "index.html:2027"
+  ]
+ },
+ "Its authors know (gallery-dl issue 8838): a new version may fix it.": {
+  "where": [
+   "signs.json:download_fails"
+  ]
+ },
+ "Its authors know (yt-dlp issue 17496): a new version may fix it.": {
+  "where": [
+   "signs.json:download_fails"
+  ]
+ },
+ "Its authors know (yt-dlp issue 18052): a new version may fix it.": {
+  "where": [
+   "signs.json:download_fails"
   ]
  },
  "Its last line: {line}": {
@@ -1753,7 +1768,7 @@
  },
  "LinkedIn": {
   "where": [
-   "platforms.py:176"
+   "platforms.py:180"
   ]
  },
  "List a live stream's qualities": {
@@ -1778,7 +1793,7 @@
  },
  "Live streams": {
   "where": [
-   "platforms.py:154"
+   "platforms.py:158"
   ]
  },
  "Loading…": {
@@ -1937,7 +1952,7 @@
  },
  "Mixcloud": {
   "where": [
-   "platforms.py:166"
+   "platforms.py:170"
   ]
  },
  "More: the whole list": {
@@ -1974,7 +1989,7 @@
  },
  "N_m3u8DL-RE cannot read this link.": {
   "where": [
-   "explain.py:362"
+   "explain.py:363"
   ]
  },
  "N_m3u8DL-RE only takes a cookie inside a command-line header, where another program on this PC could read it": {
@@ -1994,7 +2009,7 @@
  },
  "Netflix": {
   "where": [
-   "platforms.py:197"
+   "platforms.py:201"
   ]
  },
  "Never": {
@@ -2024,7 +2039,7 @@
  },
  "Niconico": {
   "where": [
-   "platforms.py:167"
+   "platforms.py:171"
   ]
  },
  "no answer about this post": {
@@ -2049,7 +2064,7 @@
  },
  "no date of update": {
   "where": [
-   "signs.py:136"
+   "signs.py:139"
   ]
  },
  "No download running": {
@@ -2138,8 +2153,8 @@
  },
  "No title in the answer.": {
   "where": [
-   "server.py:979",
-   "server.py:1476"
+   "server.py:988",
+   "server.py:1486"
   ]
  },
  "No video number in that link. {app} downloads only video links (…/video/<number>) with TikTokDownloader.": {
@@ -2181,7 +2196,7 @@
  },
  "not a list of warnings": {
   "where": [
-   "signs.py:131"
+   "signs.py:134"
   ]
  },
  "Not added (Cancel pressed): {list}": {
@@ -2248,7 +2263,7 @@
  },
  "Not saved: {why}.": {
   "where": [
-   "server.py:1544"
+   "server.py:1554"
   ]
  },
  "Not started: {list}": {
@@ -2304,7 +2319,7 @@
  },
  "Odysee": {
   "where": [
-   "platforms.py:163"
+   "platforms.py:167"
   ]
  },
  "Off": {
@@ -2460,7 +2475,7 @@
  },
  "Past videos and clips": {
   "where": [
-   "platforms.py:155"
+   "platforms.py:159"
   ]
  },
  "Paste": {
@@ -2487,7 +2502,7 @@
  },
  "Paste the link again and choose a shorter name, or a folder with a shorter path.": {
   "where": [
-   "explain.py:398"
+   "explain.py:399"
   ]
  },
  "Paste the link of the video itself, not a home page or a profile.": {
@@ -2520,7 +2535,7 @@
  },
  "Pinterest": {
   "where": [
-   "platforms.py:156"
+   "platforms.py:160"
   ]
  },
  "pip failed": {
@@ -2572,7 +2587,7 @@
  },
  "Press Retry: it usually works the next time.": {
   "where": [
-   "explain.py:439"
+   "explain.py:440"
   ]
  },
  "Preview": {
@@ -2587,12 +2602,12 @@
  },
  "Prime Video": {
   "where": [
-   "platforms.py:199"
+   "platforms.py:203"
   ]
  },
  "Private videos need your log-in": {
   "where": [
-   "platforms.py:147"
+   "platforms.py:151"
   ]
  },
  "Program": {
@@ -2776,8 +2791,8 @@
  },
  "Reading the title · {tool} · {link}": {
   "where": [
-   "server.py:1449",
-   "server.py:1444"
+   "server.py:1459",
+   "server.py:1454"
   ]
  },
  "reading the titles… {done} of {total}": {
@@ -2858,12 +2873,7 @@
  },
  "Reddit": {
   "where": [
-   "platforms.py:148"
-  ]
- },
- "Reddit blocked it in our last check. It may work on another network, or after an update.": {
-  "where": [
-   "signs.json:download_fails"
+   "platforms.py:152"
   ]
  },
  "Reddit shows this video only to a logged-in account.": {
@@ -2900,7 +2910,7 @@
  },
  "Remove the language part (…/zh-Hans/…) so the link reads bilibili.com/video/BV…, then paste it again.": {
   "where": [
-   "explain.py:424"
+   "explain.py:425"
   ]
  },
  "Remove {name}": {
@@ -2994,7 +3004,7 @@
  },
  "Rumble": {
   "where": [
-   "platforms.py:162"
+   "platforms.py:166"
   ]
  },
  "Run": {
@@ -3332,7 +3342,7 @@
  },
  "Snapchat": {
   "where": [
-   "platforms.py:181"
+   "platforms.py:185"
   ]
  },
  "Some files of downloads cut off last time could not be moved (still in use?). They stay in {folders}. {app} tries again at the next start.": {
@@ -3353,12 +3363,12 @@
  },
  "SoundCloud": {
   "where": [
-   "platforms.py:164"
+   "platforms.py:168"
   ]
  },
  "Spotify": {
   "where": [
-   "platforms.py:200"
+   "platforms.py:204"
   ]
  },
  "Stable (recommended)": {
@@ -3533,7 +3543,7 @@
  },
  "TED": {
   "where": [
-   "platforms.py:169"
+   "platforms.py:173"
   ]
  },
  "Tencent Androws (it runs Android apps on Windows)": {
@@ -3553,8 +3563,8 @@
  },
  "that download no longer exists": {
   "where": [
-   "server.py:1780",
-   "server.py:1840"
+   "server.py:1790",
+   "server.py:1850"
   ]
  },
  "That file could not be read: {why}": {
@@ -3594,12 +3604,12 @@
  },
  "the answer came from another address": {
   "where": [
-   "signs.py:442"
+   "signs.py:445"
   ]
  },
  "the answer is too big to be a list of warnings": {
   "where": [
-   "signs.py:450"
+   "signs.py:453"
   ]
  },
  "The best video up to 720p, with its sound": {
@@ -3619,7 +3629,7 @@
  },
  "The clipboard could not be read: {why}.": {
   "where": [
-   "server.py:1676"
+   "server.py:1686"
   ]
  },
  "The connection was lost during the download ({why}). Nothing was kept: try again.": {
@@ -3630,12 +3640,12 @@
  },
  "The connection was refused (Windows code 10061).": {
   "where": [
-   "explain.py:370"
+   "explain.py:371"
   ]
  },
  "the Console is empty, so there is nothing to save": {
   "where": [
-   "server.py:1731"
+   "server.py:1741"
   ]
  },
  "The Console runs one program, with no shell: “{word}” is not supported.": {
@@ -3777,7 +3787,7 @@
  },
  "The file is no longer where it was saved: it may have been moved or deleted.": {
   "where": [
-   "server.py:1817"
+   "server.py:1827"
   ]
  },
  "The file was already in this folder and was not downloaded again, but yt-dlp still added the subtitles into it.": {
@@ -3859,7 +3869,7 @@
  },
  "the list could not be saved ({why})": {
   "where": [
-   "signs.py:471"
+   "signs.py:474"
   ]
  },
  "The list of sites could not be read. Each program is installed when a link needs it.": {
@@ -3869,7 +3879,7 @@
  },
  "The list of warnings changed while you looked: here is the new one.": {
   "where": [
-   "server.py:1542"
+   "server.py:1552"
   ]
  },
  "The list of warnings could not be updated ({why}). The last one is used, from {date}.": {
@@ -3884,32 +3894,32 @@
  },
  "the list of warnings is not loaded": {
   "where": [
-   "signs.py:414"
+   "signs.py:417"
   ]
  },
  "the list of warnings was not updated: {why}. The last one stays.": {
   "where": [
-   "signs.py:502"
+   "signs.py:505"
   ]
  },
  "the list of warnings {where} could not be read ({why}).": {
   "where": [
-   "signs.py:186"
+   "signs.py:189"
   ]
  },
  "the list of warnings {where} is missing: no warning about sites or programs is shown.": {
   "where": [
-   "signs.py:183"
+   "signs.py:186"
   ]
  },
  "the list of warnings {where} is not used ({why}).": {
   "where": [
-   "signs.py:193"
+   "signs.py:196"
   ]
  },
  "the list of warnings {where} is too big to be one ({size} bytes): not used.": {
   "where": [
-   "signs.py:189"
+   "signs.py:192"
   ]
  },
  "The list of your downloads could not be saved ({why}). Downloads go on, but after a restart the list may be older.": {
@@ -3929,7 +3939,7 @@
  },
  "the list was not used ({why})": {
   "where": [
-   "signs.py:453"
+   "signs.py:456"
   ]
  },
  "The live recording reached its time limit, but its file could not be renamed. Look for a .part file in the folder.": {
@@ -3944,7 +3954,7 @@
  },
  "The log-in window could not be read: {why}": {
   "where": [
-   "server.py:1970"
+   "server.py:1980"
   ]
  },
  "The log-in window could not open: {why}": {
@@ -3979,7 +3989,7 @@
  },
  "The name chosen in “Save as” is too long for Windows.": {
   "where": [
-   "explain.py:396"
+   "explain.py:397"
   ]
  },
  "The name chosen in “Save as” is too long for Windows. Choose a shorter name or folder.": {
@@ -4107,7 +4117,7 @@
  },
  "The server says this stream does not exist (error 404).": {
   "where": [
-   "explain.py:353"
+   "explain.py:354"
   ]
  },
  "The settings could not be read: {why}": {
@@ -4309,7 +4319,7 @@
  },
  "This command is too long (8,000 characters at most).": {
   "where": [
-   "server.py:1692"
+   "server.py:1702"
   ]
  },
  "This file could not be read as a picture.": {
@@ -4334,7 +4344,7 @@
  },
  "This folder's path is too long for Windows.": {
   "where": [
-   "explain.py:383"
+   "explain.py:384"
   ]
  },
  "This language could not be read: {app} is in English.": {
@@ -4390,7 +4400,7 @@
  },
  "This program is being updated. Run the command when it is done.": {
   "where": [
-   "server.py:1689"
+   "server.py:1699"
   ]
  },
  "This program needs Python: see Programs.": {
@@ -4462,7 +4472,7 @@
  },
  "TikTokDownloader could not reach the internet through this PC's proxy.": {
   "where": [
-   "explain.py:409"
+   "explain.py:410"
   ]
  },
  "TikTokDownloader could not read this video.": {
@@ -4498,8 +4508,8 @@
  },
  "Title: {title}": {
   "where": [
-   "server.py:978",
-   "server.py:1475"
+   "server.py:987",
+   "server.py:1485"
   ]
  },
  "To install: {names}.": {
@@ -4540,7 +4550,7 @@
  },
  "Twitch": {
   "where": [
-   "platforms.py:152"
+   "platforms.py:156"
   ]
  },
  "Two ways to add a log-in": {
@@ -4550,7 +4560,7 @@
  },
  "Type the whole path of the folder, for example {example}, or press Browse….": {
   "where": [
-   "server.py:2095"
+   "server.py:2105"
   ]
  },
  "Unknown": {
@@ -4566,12 +4576,12 @@
  },
  "Unknown site": {
   "where": [
-   "platforms.py:214"
+   "platforms.py:218"
   ]
  },
  "Unknown site: yt-dlp may still work": {
   "where": [
-   "platforms.py:215"
+   "platforms.py:219"
   ]
  },
  "Unknown title · {link}": {
@@ -4744,7 +4754,7 @@
  },
  "Video pins": {
   "where": [
-   "platforms.py:159"
+   "platforms.py:163"
   ]
  },
  "Video {n}": {
@@ -4760,13 +4770,13 @@
  },
  "Videos": {
   "where": [
-   "platforms.py:143",
-   "platforms.py:150"
+   "platforms.py:147",
+   "platforms.py:154"
   ]
  },
  "Videos and photos, as posted": {
   "where": [
-   "platforms.py:139"
+   "platforms.py:143"
   ]
  },
  "Videos not read yet come at their best size, without subtitles.": {
@@ -4796,12 +4806,12 @@
  },
  "Videos, or MP3": {
   "where": [
-   "platforms.py:140"
+   "platforms.py:144"
   ]
  },
  "Vimeo": {
   "where": [
-   "platforms.py:160"
+   "platforms.py:164"
   ]
  },
  "Vimeo shows this video only to a logged-in account.": {
@@ -4890,17 +4900,17 @@
  },
  "WeChat Channels": {
   "where": [
-   "platforms.py:182"
+   "platforms.py:186"
   ]
  },
  "WeChat videos cannot be downloaded from a link. A separate program does it from inside the WeChat PC app: github.com/ltaoo/wx_channels_download. It needs administrator rights, so {app} does not run it for you.": {
   "where": [
-   "platforms.py:188"
+   "platforms.py:192"
   ]
  },
  "Weibo": {
   "where": [
-   "platforms.py:137"
+   "platforms.py:141"
   ]
  },
  "Welcome to {app}": {
@@ -4920,7 +4930,7 @@
  },
  "what changed in the list of warnings cannot be followed: {file} could not be written ({why}).": {
   "where": [
-   "signs.py:354"
+   "signs.py:357"
   ]
  },
  "What is a cookie?": {
@@ -5007,7 +5017,7 @@
  },
  "Windows could not open it: {why}": {
   "where": [
-   "server.py:1830"
+   "server.py:1840"
   ]
  },
  "Windows could not start the setup ({why})": {
@@ -5017,7 +5027,7 @@
  },
  "Windows could not write the file: {why}": {
   "where": [
-   "server.py:1747"
+   "server.py:1757"
   ]
  },
  "Windows did not let {app} show its message when a download ends. The list still shows how each download ended.": {
@@ -5068,7 +5078,7 @@
  },
  "Works most of the time": {
   "where": [
-   "platforms.py:206"
+   "platforms.py:210"
   ]
  },
  "Works with {sites} and {n} other site.": {
@@ -5094,7 +5104,7 @@
  },
  "X (Twitter)": {
   "where": [
-   "platforms.py:141"
+   "platforms.py:145"
   ]
  },
  "XHS-Downloader already downloaded this note once. Press “Download again” to get it here.": {
@@ -5109,7 +5119,7 @@
  },
  "XHS-Downloader could not get this note.": {
   "where": [
-   "explain.py:344"
+   "explain.py:345"
   ]
  },
  "XHS-Downloader found no Xiaohongshu note in this link.": {
@@ -5124,7 +5134,7 @@
  },
  "Xiaohongshu": {
   "where": [
-   "platforms.py:129"
+   "platforms.py:133"
   ]
  },
  "Xiaohongshu, video and photos.": {
@@ -5179,8 +5189,8 @@
  },
  "You have {n} pictures already. Remove one first.": {
   "where": [
-   "server.py:2024",
-   "server.py:2049"
+   "server.py:2034",
+   "server.py:2059"
   ]
  },
  "You now have {app} {version}.": {
@@ -5231,7 +5241,7 @@
  },
  "Your log-ins could not be forgotten ({why}). Close any download that uses them, then try again.": {
   "where": [
-   "server.py:1917"
+   "server.py:1927"
   ]
  },
  "Your log-ins from the last run could not be forgotten ({why}). They are still saved: forget them on the Sites page.": {
@@ -5370,11 +5380,6 @@
    "explain.py:109"
   ]
  },
- "yt-dlp cannot read Snapchat at the moment. Its authors know (yt-dlp issue 18052); Teleloadzai updates yt-dlp when a fix comes out.": {
-  "where": [
-   "signs.json:download_fails"
-  ]
- },
  "yt-dlp did not answer within {seconds} seconds.": {
   "where": [
    "ytdlp.py:527"
@@ -5402,12 +5407,12 @@
  },
  "yutto cannot read this Bilibili link.": {
   "where": [
-   "explain.py:422"
+   "explain.py:423"
   ]
  },
  "yutto lost its connection to Bilibili's server, and gave up.": {
   "where": [
-   "explain.py:437"
+   "explain.py:438"
   ]
  },
  "yutto said it had no Bilibili log-in, so this video is {size}p at most.": {
@@ -5417,7 +5422,7 @@
  },
  "Zhihu": {
   "where": [
-   "platforms.py:178"
+   "platforms.py:182"
   ]
  },
  "{action}: {name}": {
@@ -5462,7 +5467,7 @@
  },
  "{app} console": {
   "where": [
-   "server.py:1734"
+   "server.py:1744"
   ]
  },
  "{app} could not check for a newer {tool}.": {
@@ -5555,8 +5560,8 @@
  },
  "{app} hit an unexpected problem ({kind}: {words}).": {
   "where": [
-   "server.py:1209",
-   "server.py:1409"
+   "server.py:1219",
+   "server.py:1419"
   ]
  },
  "{app} installs only the programs these sites need. You can add more later.": {
@@ -5715,7 +5720,7 @@
  },
  "{app}: the list of past log-ins could not be cleared ({why}); it is cleared at the next Forget.": {
   "where": [
-   "server.py:1928"
+   "server.py:1938"
   ]
  },
  "{app}: the log-in is saved, but {file} could not be written ({why}): the Sites page will not show when it was made.": {
@@ -5812,37 +5817,37 @@
  },
  "{file} could not be read ({why}): the Sites page shows only what {app} knew before.": {
   "where": [
-   "needs.py:178"
+   "needs.py:200"
   ]
  },
  "{file} could not be read ({why}): the warnings in use are taken as seen.": {
   "where": [
-   "signs.py:367"
+   "signs.py:370"
   ]
  },
  "{file} could not be read ({why}): this download's result is not kept on the Sites page.": {
   "where": [
-   "needs.py:174"
+   "needs.py:196"
   ]
  },
  "{file} could not be read ({why}): what changed in the list of warnings is shown when it can be read again.": {
   "where": [
-   "signs.py:360"
+   "signs.py:363"
   ]
  },
  "{file} could not be written ({why}): this download's result is not kept on the Sites page.": {
   "where": [
-   "needs.py:223"
+   "needs.py:245"
   ]
  },
  "{file} is damaged and could not be set aside: what each site needs is not updated.": {
   "where": [
-   "needs.py:166"
+   "needs.py:188"
   ]
  },
  "{file} is damaged: the Sites page shows only what {app} knew before. It is set aside at the next download.": {
   "where": [
-   "needs.py:157"
+   "needs.py:179"
   ]
  },
  "{file} is in use by another program": {
@@ -5857,7 +5862,7 @@
  },
  "{file} was damaged. It was kept as {kept}; the Sites page starts again from what {app} knew before.": {
   "where": [
-   "needs.py:169"
+   "needs.py:191"
   ]
  },
  "{file} was in the downloaded archive but is not on the disk after unpacking (something on this PC removed it); the installed {tool} was kept": {
@@ -5944,7 +5949,7 @@
  },
  "{note} (checked {date})": {
   "where": [
-   "needs.py:43"
+   "needs.py:44"
   ]
  },
  "{n} already in your folder": {
@@ -6451,7 +6456,7 @@
  },
  "{tool} failed on this site in our last check ({date}), but it may be a short problem.": {
   "where": [
-   "needs.py:121"
+   "needs.py:141"
   ]
  },
  "{tool} finished without downloading anything, and gave no reason.": {
@@ -6477,6 +6482,11 @@
  "{tool} gives {size}p at most without your log-in to this site. Choose {size}p or less, or log in on the Sites page.": {
   "where": [
    "server.py:651"
+  ]
+ },
+ "{tool} has failed on this site since {since}. Last check: {date}.": {
+  "where": [
+   "needs.py:143"
   ]
  },
  "{tool} installed.": {
@@ -6689,8 +6699,8 @@
  },
  "“{name}” cannot be a cover: {why}": {
   "where": [
-   "server.py:1003",
-   "server.py:1005"
+   "server.py:1012",
+   "server.py:1014"
   ]
  },
  "“{name}” is already in this folder.": {

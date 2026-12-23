@@ -126,8 +126,12 @@ PLATFORMS: tuple[Platform, ...] = (
     Platform("kuaishou", N("Kuaishou"),
              ("kuaishou.com", "gifshow.com"),
              (ToolOption("ks-downloader", ""),)),
+    # rednote.com: the same site outside China. From France every
+    # xiaohongshu.com page goes there (seen 2026-12-23), so its links are the
+    # ones people copy; XHS-Downloader 2.9 reads them in the form
+    # /discovery/item/..., not /explore/... (both tried that day).
     Platform("xiaohongshu", N("Xiaohongshu"),
-             ("xiaohongshu.com", "xhslink.com"),
+             ("xiaohongshu.com", "rednote.com", "xhslink.com"),
              (ToolOption("xhs-downloader", ""),)),
     # f2 was listed first here until 2026-09-26, and never ran once: with
     # the user's Weibo cookies, through its own config file, it saved only
