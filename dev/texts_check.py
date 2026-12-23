@@ -46,7 +46,7 @@ ON_PURPOSE = {
         "(prefers-color-scheme: dark)": CODE,
         "Joshua Strang, US Air Force": "a photographer's name, as the photo's licence asks",
         "Alchemist-hp, Free Art License": "a photographer's name and the licence's own name",
-        "Umberto Salvagnin, CC BY 2.0": "a photographer's name and the licence's own name",
+        "Ivan Radic, CC BY 2.0": "a photographer's name and the licence's own name",
         "tip-icon icon-warn": CODE,
         '<option value="${v}" disabled>\\u{1F512}︎ ${qualityLabel(v)}</option>': CODE,
         '<option value="${v}">${qualityLabel(v)}</option>': CODE,

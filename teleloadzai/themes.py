@@ -11,13 +11,14 @@ from __future__ import annotations
 import re
 import secrets
 import shutil
+import time
 from pathlib import Path
 
 from .paths import DATA_DIR
 from .texts import tr
 
 THEMES = ("auto", "light", "dark", "picture")
-PICTURES = ("lights", "lake", "clover", "own")
+PICTURES = ("lights", "lake", "clover")      # or one of the user's own files
 
 # web/pictures/: an allow-list of exact names, as the programs' logos.
 FILES = {
@@ -32,6 +33,7 @@ COLOURS = ("bg", "card", "ink", "soft", "line", "line-strong", "accent",
 _COLOUR = re.compile(r"#[0-9a-f]{6}")
 _OWN = re.compile(r"my-picture-[0-9a-f]{8}\.(jpg|png|webp|bmp)")
 MOST_BYTES = 40 * 1024 * 1024
+MOST_OWN = 12           # the user's own pictures kept at once
 
 
 class PictureError(Exception):
@@ -58,7 +60,27 @@ def clean_own(value: object) -> dict | None:
     colours = {name: value["colours"].get(name) for name in COLOURS}
     if not all(isinstance(c, str) and _COLOUR.fullmatch(c) for c in colours.values()):
         return None
-    return {"file": value["file"], "dark": bool(value.get("dark")), "colours": colours}
+    made = value.get("made")
+    return {"file": value["file"], "dark": bool(value.get("dark")), "colours": colours,
+            "name": str(value.get("name") or "")[:80], "made": made if type(made) is int else 0}
+
+
+def own_list(stored: dict) -> list[dict]:
+    """The user's own pictures, a damaged one left out. One picture only was
+    kept until the evening of 2026-12-23 ("own_picture")."""
+    kept = stored.get("own_pictures")
+    if not isinstance(kept, list):
+        kept = [stored.get("own_picture")]
+    found = {own["file"]: own for own in map(clean_own, kept) if own}
+    return list(found.values())[:MOST_OWN]
+
+
+def chosen(stored: dict, own: list[dict]) -> str:
+    """The picture in use: one of ours, or the file of one of the user's."""
+    picture = stored.get("picture")
+    if picture == "own" and own:                # the settings of that same day
+        return own[0]["file"]
+    return picture if picture in PICTURES or picture in [o["file"] for o in own] else "lights"
 
 
 def take(source: Path) -> str:
@@ -104,10 +126,17 @@ def drop(name: str) -> None:
             pass                    # held for a moment: the next picture's keep_only takes it
 
 
-def keep_only(name: str) -> None:
-    """The copies of the pictures before this one go."""
+def there(name: str) -> bool:
+    return bool(_OWN.fullmatch(name)) and (DATA_DIR / name).is_file()
+
+
+def keep_only(names: list[str]) -> None:
+    """The copies no setting names go (a choice cut half way, one held when
+    it was removed). A fresh one stays: it may be on its way in, its colours
+    not read yet."""
     try:
-        others = [f.name for f in DATA_DIR.glob("my-picture-*") if f.name != name]
+        others = [f.name for f in DATA_DIR.glob("my-picture-*")
+                  if f.name not in names and time.time() - f.stat().st_mtime > 600]
     except OSError:
         return
     for other in others:
@@ -116,4 +145,5 @@ def keep_only(name: str) -> None:
 
 def at_start(settings: dict) -> dict:
     """What the page needs before it draws anything."""
-    return {"theme": settings["theme"], "picture": settings["picture"], "own": settings["own_picture"]}
+    own = next((o for o in settings["own_pictures"] if o["file"] == settings["picture"]), None)
+    return {"theme": settings["theme"], "picture": settings["picture"], "own": own}

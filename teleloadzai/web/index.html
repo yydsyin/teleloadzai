@@ -486,6 +486,12 @@
   .theme-more > span { display: block; margin-bottom: 8px; font-size: 13px; color: var(--soft); }
   .theme-image { display: grid; place-items: center; height: 84px; border: 2px solid transparent; border-radius: 9px;
     background: var(--bg) center / cover; background-origin: border-box; }
+  .theme-own { position: relative; min-width: 0; }
+  .theme-own b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .theme-own .theme-drop { position: absolute; top: 6px; right: 6px; min-height: 26px; min-width: 26px; padding: 0 7px; font-size: 13px;
+    border-radius: 7px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); opacity: 0; }
+  .theme-own:is(:hover, :focus-within) .theme-drop, .theme-drop.danger { opacity: 1; }
+  .theme-own .theme-drop.danger { color: var(--bad); border-color: var(--bad); }
   button.theme-photo { padding: 0; border: 0; background: none; color: var(--ink); text-align: left; min-height: 0; font-weight: 400; }
   button.theme-photo .theme-image { border: 2px dashed var(--line-strong); background: none; color: var(--soft); font-size: 26px; }
   .theme-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-height: 30px; margin-top: 10px; font-size: 13px; color: var(--soft); }
@@ -503,8 +509,13 @@
     padding: 7px 12px; border-radius: 9px; background: color-mix(in srgb, var(--card) 94%, transparent); }
   :root.pic :is(.con-where, .setup-sub, #settings-problem, #login-blocked, #cookies-error, #url-error) { width: fit-content; }
   :root.pic .wrap:has(:is(#result, #unsupported, #batch):not(.hidden)) #read { background: var(--card); }
-  :root.pic #jobs-empty { flex: none; margin: auto auto 8vh; padding: 20px 40px; border-radius: 16px; background: color-mix(in srgb, var(--card) 93%, transparent); }
+  /* In the middle of the free space (the user, 2026-12-23: lower, it "seems
+     weird"): a panel, not words on a page. */
+  :root.pic #jobs-empty { flex: none; margin: auto; padding: 20px 40px; border-radius: 16px; background: color-mix(in srgb, var(--card) 93%, transparent); }
   :root.pic #jobs-empty svg { display: none; }
+  /* Links and Download can be two colours of the picture: an icon and its
+     square stay in one. */
+  :root.pic .opt-icon { background: color-mix(in srgb, var(--accent) 20%, var(--card)); }
 
   .setup-head { display: flex; align-items: center; gap: 10px; }
   .setup-sub { color: var(--soft); margin: 4px 0 16px; }
@@ -1252,20 +1263,22 @@
 // The theme, before anything is drawn: set later, a dark app flashed white
 // at each start. No sentence here: the page's texts come with its script.
 (() => {
-  // Ours: colours chosen by hand on each picture, 4.5:1 at least for every
-  // text on a card (data/tests/theme_contrast_test.js).
+  // Ours: what paletteOf reads in each photo, the same rule as the user's own
+  // (the user, 2026-12-23: "I don't want the background predefined"); written
+  // here so the window opens in them. Kept true by data/tests/theme_ours_test.py.
   const OURS = {
-    lights: { dark: true, image: "/pictures/lights.jpg", colours: { bg: "#11122b", card: "#1a1c3a", ink: "#f0f2fb", soft: "#b4b9d6",
-      line: "#2e3157", "line-strong": "#4a4f80", accent: "#7fe3b4", "accent-fill": "#f0f2fb", "on-fill": "#1a1c3a",
-      go: "#6fe0ab", "go-hover": "#5fcb99", "go-ink": "#0d1f1a" } },
-    lake: { dark: true, image: "/pictures/lake.jpg", colours: { bg: "#141a19", card: "#1d2524", ink: "#eef3f1", soft: "#b0bcb8",
-      line: "#303b39", "line-strong": "#4b5a57", accent: "#9fd0c0", "accent-fill": "#eef3f1", "on-fill": "#1d2524",
-      go: "#e6c27a", "go-hover": "#d5b067", "go-ink": "#201a0e" } },
-    clover: { dark: true, image: "/pictures/clover.jpg", colours: { bg: "#101a15", card: "#17221c", ink: "#e9f0e8", soft: "#a5b5a9",
-      line: "#2a3a31", "line-strong": "#41574a", accent: "#dcbb62", "accent-fill": "#e9f0e8", "on-fill": "#17221c",
-      go: "#e3bb4f", "go-hover": "#d0a93f", "go-ink": "#1b1a12" } },
+    lights: { dark: true, image: "/pictures/lights.jpg", colours: { bg: "#070f24", card: "#131c32", ink: "#eff2f8", soft: "#9eabc8",
+      line: "#28324a", "line-strong": "#4a556f", accent: "#6c87d2", "accent-fill": "#eff2f8", "on-fill": "#131c32",
+      go: "#70cfb3", "go-hover": "#7fdec1", "go-ink": "#06120e" } },
+    lake: { dark: true, image: "/pictures/lake.jpg", colours: { bg: "#0b1307", card: "#172013", ink: "#f0f3ef", soft: "#a3af9e",
+      line: "#2c3628", "line-strong": "#4e594a", accent: "#af8240", "accent-fill": "#f0f3ef", "on-fill": "#172013",
+      go: "#427640", "go-hover": "#356934", "go-ink": "#ffffff" } },
+    clover: { dark: true, image: "/pictures/clover.jpg", colours: { bg: "#061502", card: "#12220c", ink: "#eff3ed", soft: "#9eb296",
+      line: "#283821", "line-strong": "#4a5b43", accent: "#729552", "accent-fill": "#eff3ed", "on-fill": "#12220c",
+      go: "#6a8c49", "go-hover": "#779a56", "go-ink": "#0c1108" } },
   };
   const NAMES = Object.keys(OURS.lights.colours);
+  window.ourTheme = (name) => OURS[name] || OURS.lights;
   const root = document.documentElement;
   const windowsDark = matchMedia("(prefers-color-scheme: dark)");
   // The update's card is a small window of its own: the colours, no picture.
@@ -1287,11 +1300,11 @@
     return url;
   };
 
-  /** Draw a theme: {theme, picture, own}. False when its picture is gone. */
+  /** Draw a theme: {theme, picture, own}; own is the user's picture in use,
+   *  or null. False when it is gone. */
   window.paintTheme = async (theme) => {
     now = theme;
-    const mine = theme.picture === "own" ? theme.own : null;
-    const pic = theme.theme === "picture" ? mine || OURS[theme.picture] || OURS.lights : null;
+    const pic = theme.theme === "picture" ? theme.own || OURS[theme.picture] || OURS.lights : null;
     root.classList.toggle("dark", pic ? !!pic.dark : theme.theme === "dark" || (theme.theme !== "light" && windowsDark.matches));
     root.classList.toggle("pic", !!pic && !card);
     for (const name of NAMES) {
@@ -7667,10 +7680,11 @@ const PHOTOS = [
     page: COMMONS + "Aurora_borealis_over_Eielson_Air_Force_Base,_Alaska.jpg" },
   { id: "lake", name: N("Lake Bondhus"), small: "/pictures/lake-small.jpg", by: "Alchemist-hp, Free Art License",
     page: COMMONS + "Lake_Bondhus_Norway_2862.jpg" },
-  { id: "clover", name: N("Clover"), small: "/pictures/clover-small.jpg", by: "Umberto Salvagnin, CC BY 2.0",
-    page: COMMONS + "Luck_is..._(explored).jpg" },
+  { id: "clover", name: N("Clover"), small: "/pictures/clover-small.jpg", by: "Ivan Radic, CC BY 2.0",
+    page: COMMONS + "Big_clover_leaves_up_close._Deep_green_color_(51147366547).jpg" },
 ];
 let themeNow = window.THEME_AT_START || { theme: "auto", picture: "lights", own: null };
+let ownPictures = [];                   // the user's own, in the order added
 const themeBoxes = [];
 
 function buildThemes(box, group) {
@@ -7708,16 +7722,14 @@ function buildThemes(box, group) {
   photos.className = "theme-photos";
   photos.setAttribute("role", "radiogroup");
   photos.setAttribute("aria-label", tr("Choose a picture"));
-  // The own picture: a choice like the others once there is one, until then
-  // a button that opens Windows' window.
-  const own = photo("own", tr("Your own picture"), "");
+  // The user's own come after ours, then always the "+" (the user, 2026-12-23).
   const add = document.createElement("button");
   add.type = "button";
   add.className = "theme-photo";
   add.innerHTML = '<span class="theme-image" aria-hidden="true">+</span><b></b>';
   add.querySelector("b").textContent = tr("Your own picture…");
   add.addEventListener("click", pickPicture);
-  photos.append(...PHOTOS.map((p) => photo(p.id, tr(p.name), p.small)), own, add);
+  photos.append(...PHOTOS.map((p) => photo(p.id, tr(p.name), p.small)), add);
   const foot = document.createElement("div");
   foot.className = "theme-foot";
   const says = document.createElement("span");
@@ -7725,59 +7737,120 @@ function buildThemes(box, group) {
   page.target = "_blank";
   page.rel = "noopener noreferrer";
   page.textContent = tr("See the photo");
-  const change = document.createElement("button");
-  change.type = "button";
-  change.className = "ghost tiny";
-  change.textContent = tr("Choose another picture…");
-  change.addEventListener("click", pickPicture);
-  foot.append(says, page, change);
+  foot.append(says, page);
   more.append(title, photos, foot);
   box.replaceChildren(tiles, more);
-  themeBoxes.push({ tiles, more, photos, own, add, says, page, change });
+  themeBoxes.push({ tiles, more, photos, photo, add, says, page });
+}
+
+/** The user's own pictures in one box: only what changed is drawn again. */
+function drawOwn(box) {
+  const files = ownPictures.map((own) => own.file).join();
+  if (box.files === files) return;
+  box.files = files;
+  for (const old of box.photos.querySelectorAll(".theme-own")) old.remove();
+  for (const own of ownPictures) {
+    const name = own.name || tr("Your picture");
+    const cell = document.createElement("div");
+    cell.className = "theme-own";
+    const label = box.photo(own.file, name, "");
+    label.title = name;
+    const drop = document.createElement("button");
+    drop.type = "button";
+    drop.className = "theme-drop";
+    drop.textContent = "✕";
+    drop.setAttribute("aria-label", tr("Remove {name}", { name }));
+    drop.addEventListener("click", () => twoClicks(drop, tr("Remove? Click again"), () => dropPicture(own.file)));
+    cell.append(label, drop);
+    box.photos.insertBefore(cell, box.add);
+    smallPicture(own.file).then((url) => { if (url) label.querySelector(".theme-image").style.backgroundImage = `url("${url}")`; else box.files = ""; });   // drawn again next time
+  }
+}
+
+async function dropPicture(file) {
+  await saveTheme("/api/theme/remove", { file });
+}
+
+/** A small copy of an own picture for its tile, made once: a dozen whole
+ *  4K pictures on one page would be heavy. */
+const smallOnes = new Map();
+function smallPicture(file) {
+  if (!smallOnes.has(file)) {
+    const made = ownBlob(file).then(async (blob) => {
+      if (!blob) return "";
+      const image = await createImageBitmap(blob, { resizeWidth: 480, resizeQuality: "high" });
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width; canvas.height = image.height;
+      canvas.getContext("2d").drawImage(image, 0, 0);
+      return URL.createObjectURL(await new Promise((done) => canvas.toBlob(done, "image/jpeg", .85)));
+    }).catch(() => "");
+    smallOnes.set(file, made);
+    made.then((url) => { if (!url) smallOnes.delete(file); });     // asked again next time
+  }
+  return smallOnes.get(file);
+}
+async function ownBlob(file) {
+  const answer = await fetch("/api/theme/picture?file=" + encodeURIComponent(file), { headers: { "X-App-Token": TOKEN } });
+  return answer.ok ? answer.blob() : null;
 }
 
 function showThemes() {
   const { theme, picture, own } = themeNow;
   const photo = PHOTOS.find((p) => p.id === picture);
   for (const box of themeBoxes) {
+    drawOwn(box);
     for (const input of box.tiles.querySelectorAll("input")) input.checked = input.value === theme;
     for (const input of box.photos.querySelectorAll("input")) input.checked = theme === "picture" && input.value === picture;
     box.more.classList.toggle("hidden", theme !== "picture");
-    box.own.classList.toggle("hidden", !own);
-    box.add.classList.toggle("hidden", !!own);
-    box.says.textContent = picture === "own" ? tr("Your picture stays on this PC.")
+    box.says.textContent = own ? tr("Your pictures stay on this PC.")
       : tr("Photo: {who}", { who: (photo || PHOTOS[0]).by });
     box.page.classList.toggle("hidden", !(photo && photo.page));
     if (photo && photo.page) box.page.href = photo.page;
-    box.change.classList.toggle("hidden", picture !== "own");
     // The Picture tile is a small drawing of what it gives.
     const mini = box.tiles.querySelector(".theme-mini.photo");
-    const colours = picture === "own" && own ? own.colours : { lights: { card: "#1a1c3a", go: "#6fe0ab" }, lake: { card: "#1d2524", go: "#e6c27a" },
-      clover: { card: "#17221c", go: "#e3bb4f" } }[picture];
+    const colours = own ? own.colours : window.ourTheme(picture).colours;
     if (mini && colours) { mini.style.setProperty("--m-card", colours.card); mini.style.setProperty("--m-go", colours.go); }
     if (mini && photo) mini.style.backgroundImage = `url("${photo.small}")`;
-    if (own) window.ownPicture(own.file).then((url) => {
-      if (!url || themeNow.own !== own) return;
-      box.own.querySelector(".theme-image").style.backgroundImage = `url("${url}")`;
-      if (mini && themeNow.picture === "own") mini.style.backgroundImage = `url("${url}")`;
-    });
+    if (mini && own) smallPicture(own.file).then((url) => { if (url && themeNow.picture === own.file) mini.style.backgroundImage = `url("${url}")`; });
   }
 }
 
 /** The theme the server holds, shown and drawn. */
 function themeFrom(settings) {
   if (!settings || !settings.theme || !window.paintTheme) return;
-  const held = { theme: settings.theme, picture: settings.picture, own: settings.own_picture || null };
+  ownPictures = settings.own_pictures || [];
+  const held = { theme: settings.theme, picture: settings.picture, own: ownPictures.find((own) => own.file === settings.picture) || null };
   if (JSON.stringify(held) !== JSON.stringify(themeNow)) { themeNow = held; window.paintTheme(held); }
   showThemes();
+  freshColours();
+}
+
+/** Colours read by an older version of paletteOf are read again, once. */
+const PALETTE_MADE = 2;
+const freshTried = new Set();
+async function freshColours() {
+  const own = themeNow.theme === "picture" ? themeNow.own : null;
+  if (!own || own.made === PALETTE_MADE || freshTried.has(own.file)) return;
+  freshTried.add(own.file);
+  const found = await picturePalette(own.file).catch(() => null);
+  if (found) await saveTheme("/api/theme/own", { file: own.file, again: true, ...found });
 }
 
 // One save at a time, in the order pressed: two quick choices could reach
 // the server the other way round, and the older one stayed saved.
-let themeSaves = Promise.resolve();
+// Only the newest one's answer is drawn: an older answer put back the theme
+// before the last press (tier A check, 2026-12-23).
+let themeSaves = Promise.resolve(), themeTurn = 0;
 function saveTheme(path, change) {
+  const turn = ++themeTurn;
   const sent = themeSaves.then(() => api(path, change)).then((answer) => {
     if (answer && answer.error) { setStatus(answer.error); throw new Error(answer.error); }
+    if (turn === themeTurn) {
+      themeFrom(answer);
+      // Dropped: it says no theme, and an older answer was not drawn.
+      if (answer && answer.dropped) api("/api/settings").then(themeFrom, () => {});
+    }
+    else if (answer && answer.own_pictures) { ownPictures = answer.own_pictures; showThemes(); }
     return answer;
   });
   themeSaves = sent.catch(() => {});
@@ -7786,8 +7859,10 @@ function saveTheme(path, change) {
 
 async function chooseTheme(change) {
   const before = themeNow;
-  const wanted = themeNow = { ...themeNow, ...change };
+  const picture = change.picture || themeNow.picture;
+  const wanted = themeNow = { ...themeNow, ...change, own: ownPictures.find((own) => own.file === picture) || null };
   showThemes();
+  freshColours();
   window.paintTheme(wanted).then((there) => { if (!there && themeNow === wanted) sayPictureGone(); });
   try {
     await saveTheme("/api/settings", change);
@@ -7819,8 +7894,8 @@ async function pickPicture() {
       setStatus(tr("This picture could not be opened. Choose another one."));
       return;
     }
-    themeFrom(await saveTheme("/api/theme/own", { file: answer.file, ...found }));
-    setStatus("");
+    const kept = await saveTheme("/api/theme/own", { file: answer.file, name: answer.name, ...found });
+    setStatus(kept.dropped ? tr("This picture could not be kept. Choose it again.") : "");
   } finally {
     pickingPicture = false;
   }
@@ -7828,9 +7903,9 @@ async function pickPicture() {
 
 /** A picture's colours, read on a small copy of it. */
 async function picturePalette(file) {
-  const answer = await fetch("/api/theme/picture?file=" + encodeURIComponent(file), { headers: { "X-App-Token": TOKEN } });
-  if (!answer.ok) return null;
-  const url = URL.createObjectURL(await answer.blob());
+  const blob = await ownBlob(file);
+  if (!blob) return null;
+  const url = URL.createObjectURL(blob);
   try {
     const image = new Image();
     image.src = url;
@@ -7845,61 +7920,96 @@ async function picturePalette(file) {
   }
 }
 
-const lightOf = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
-  .map((c) => (c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4)).reduce((sum, c, i) => sum + c * [.2126, .7152, .0722][i], 0);
+// Colours as the eye sees them (OKLab, Björn Ottosson): lightness, strength, hue.
+const linear = (c) => (c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+const lightOf = (hex) => [1, 3, 5].map((at) => linear(parseInt(hex.slice(at, at + 2), 16) / 255))
+  .reduce((sum, c, i) => sum + c * [.2126, .7152, .0722][i], 0);
 /** How well a text reads on a colour (WCAG): 4.5 at least for ours. */
 const contrast = (one, two) => {
   const [low, high] = [lightOf(one), lightOf(two)].sort((x, y) => x - y);
   return (high + .05) / (low + .05);
 };
-function hsl(h, s, l) {
-  const part = (n) => {
-    const k = (n + h / 30) % 12;
-    return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0");
-  };
-  return "#" + part(0) + part(8) + part(4);
+function eyeOf(r, g, b) {
+  const [x, y, z] = [linear(r / 255), linear(g / 255), linear(b / 255)];
+  const l = Math.cbrt(.4122214708 * x + .5363325363 * y + .0514459929 * z), m = Math.cbrt(.2119034982 * x + .6806995451 * y + .1073969566 * z),
+    s = Math.cbrt(.0883024619 * x + .2817188376 * y + .6299787005 * z);
+  const a = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, c = .0259040371 * l + .7827717662 * m - .808675766 * s;
+  return { l: .2104542553 * l + .793617785 * m - .0040720468 * s, c: Math.hypot(a, c), h: (Math.atan2(c, a) * 180 / Math.PI + 360) % 360 };
 }
-/** The colour moved lighter or darker until it reads on every ground. */
-function readable(h, s, l, step, grounds, least = 4.5) {
-  let colour = hsl(h, s, l);
-  while (l > .02 && l < .98 && grounds.some((g) => contrast(colour, g) < least)) colour = hsl(h, s, l += step);
-  return colour;
+/** The screen's colour for a lightness, a strength and a hue: weaker when
+ *  the screen has none so strong. */
+function screenOf(l, c, h) {
+  for (; ; c -= .004) {
+    const a = c * Math.cos(h * Math.PI / 180), b = c * Math.sin(h * Math.PI / 180);
+    const [x, y, z] = [(l + .3963377774 * a + .2158037573 * b) ** 3, (l - .1055613458 * a - .0638541728 * b) ** 3, (l - .0894841775 * a - 1.291485548 * b) ** 3];
+    const parts = [4.0767416621 * x - 3.3077115913 * y + .2309699292 * z, -1.2684380046 * x + 2.6097574011 * y - .3413193965 * z, -.0041960863 * x - .7034186147 * y + 1.707614701 * z];
+    if (c > 0 && parts.some((p) => p < -.0005 || p > 1.0005)) continue;
+    return "#" + parts.map((p) => { p = Math.min(1, Math.max(0, p)); return Math.round(255 * (p <= .0031308 ? 12.92 * p : 1.055 * p ** (1 / 2.4) - .055)).toString(16).padStart(2, "0"); }).join("");
+  }
+}
+/** The colour with the lightness nearest to its own that passes. */
+function nearest(l, c, h, passes) {
+  for (let away = 0; away < 1; away += .01) for (const at of [l + away, l - away]) {
+    if (at < .05 || at > .98) continue;
+    const colour = screenOf(at, c, h);
+    if (passes(colour)) return colour;
+  }
+  return screenOf(l > .5 ? .98 : .05, 0, h);
 }
 
-/** The app's colours from a picture's points (RGBA). A dark picture gives
- *  dark cards, a light one light cards: the commonest hue tints them, the
- *  most vivid one is Download's. */
+/** The app's colours from a picture's points (RGBA): its own, moved only as
+ *  far as the texts need. A dark picture gives dark cards, a light one light
+ *  cards, tinted as its dark (or light) parts are. Download has the colour
+ *  that stands out most; the links have the second one, when there is one. */
 function paletteOf(points) {
-  const tint = new Array(24).fill(0), vivid = new Array(24).fill(0);
-  let light = 0, seen = 0;
-  for (let i = 0; i < points.length; i += 4) {
-    if (points[i + 3] < 128) continue;      // a see-through part shows no colour
-    const [r, g, b] = [points[i] / 255, points[i + 1] / 255, points[i + 2] / 255];
-    const most = Math.max(r, g, b), chroma = most - Math.min(r, g, b);
-    seen++;
-    light += .2126 * r + .7152 * g + .0722 * b;
-    if (chroma < .04) continue;             // a grey has no hue
-    const hue = 60 * (most === r ? ((g - b) / chroma + 6) % 6 : most === g ? (b - r) / chroma + 2 : (r - g) / chroma + 4);
-    const bin = Math.floor(hue / 15) % 24;
-    tint[bin] += chroma;
-    vivid[bin] += chroma ** 3;
-  }
-  const dark = !seen || light / seen < .5;
-  const best = (bins) => bins.indexOf(Math.max(...bins)) * 15 + 7.5;
-  const grey = tint.reduce((sum, v) => sum + v, 0) < seen * .02;    // black and white: the app's own yellow
-  const h = grey ? 40 : best(tint), a = grey ? 45 : best(vivid), s = grey ? .05 : .24;
+  const seen = [];
+  for (let i = 0; i < points.length; i += 4) if (points[i + 3] >= 128) seen.push(eyeOf(points[i], points[i + 1], points[i + 2]));
+  const away = (one, two) => Math.abs((one - two + 540) % 360 - 180);
+  const mean = (list, of, weight) => { let sum = 0, all = 0; for (const p of list) { sum += of(p) * weight(p); all += weight(p); } return all ? sum / all : 0; };
+  /** The hue most of these points share, by their weight. */
+  const hueOf = (list, weight) => {
+    const bins = new Array(72).fill(0);
+    for (const p of list) bins[Math.floor(p.h / 5) % 72] += weight(p);
+    const near = bins.map((_, i) => [-3, -2, -1, 0, 1, 2, 3].reduce((sum, d) => sum + bins[(i + d + 72) % 72] * (4 - Math.abs(d)), 0));
+    const top = Math.max(...near), at = near.indexOf(top) * 5 + 2.5;
+    return { h: (at + mean(list.filter((p) => away(p.h, at) < 18), (p) => (p.h - at + 540) % 360 - 180, weight) + 360) % 360, top };
+  };
+  const dark = !seen.length || mean(seen, (p) => p.l, () => 1) < .6;
+  const side = seen.filter((p) => (dark ? p.l < .45 : p.l > .7));
+  const h = hueOf(side.length ? side : seen, (p) => p.c).h;
+  const tint = Math.min(dark ? .045 : .022, 1.3 * mean(side, (p) => p.c, () => 1));
+  const at = (l, c = tint) => screenOf(l, c, h);
   const colours = dark
-    ? { bg: hsl(h, s, .08), card: hsl(h, s, .125), ink: hsl(h, s / 2, .95), line: hsl(h, s, .21), "line-strong": hsl(h, s * .8, .34) }
-    : { bg: hsl(h, s, .89), card: hsl(h, s, .985), ink: hsl(h, s, .13), line: hsl(h, s, .82), "line-strong": hsl(h, s * .8, .7) };
-  const step = dark ? .02 : -.02, grounds = [colours.card, colours.bg];
-  colours.soft = readable(h, s / 2, dark ? .68 : .38, step, grounds, 5);
-  colours.accent = readable(a, .7, dark ? .64 : .34, step, grounds, 5);
+    ? { bg: at(.175), card: at(.23), ink: at(.96, tint / 5), line: at(.32), "line-strong": at(.45) }
+    : { bg: at(.92), card: at(.985, tint / 3), ink: at(.25), line: at(.87), "line-strong": at(.77) };
+  const { bg, card } = colours, reads = (least) => (colour) => contrast(colour, card) >= least && contrast(colour, bg) >= least;
+  colours.soft = nearest(dark ? .74 : .5, tint, h, reads(5));
+
+  // What stands out: a strong colour, far from the picture's average one. By
+  // strength and size alone, a yellow flower in the grass gave green (compared
+  // on twelve pictures, 2026-12-23).
+  const flat = (p) => [p.l, 2 * p.c * Math.cos(p.h * Math.PI / 180), 2 * p.c * Math.sin(p.h * Math.PI / 180)];
+  const middle = [0, 1, 2].map((i) => mean(seen, (p) => flat(p)[i], () => 1));
+  const strong = seen.filter((p) => p.c > .045 && p.l > .2);
+  const stand = (p) => p.c ** 2 * Math.hypot(...flat(p).map((x, i) => x - middle[i])) ** 3;
+  const enough = strong.length > seen.length * .004;                 // black and white: the app's own yellow
+  const real = (list, hue) => {
+    const same = list.filter((p) => away(p.h, hue) < 20).sort((x, y) => y.c - x.c).slice(0, Math.max(1, Math.round(list.length * .08)));
+    return { l: mean(same, (p) => p.l, stand), c: Math.max(.1, mean(same, (p) => p.c, stand)), h: hue };
+  };
+  const first = enough ? hueOf(strong, stand) : null;
+  const go = first ? real(strong, first.h) : { l: .84, c: .172, h: 90 };
+  const others = strong.filter((p) => away(p.h, go.h) > 50), second = others.length ? hueOf(others, stand) : null;
+  const link = second && second.top > first.top * .12 ? real(others, second.h) : go;
+  const inks = [screenOf(.17, .02, go.h), "#ffffff"], inkOn = (colour) => (contrast(inks[0], colour) >= contrast(inks[1], colour) ? inks[0] : inks[1]);
+  colours.accent = nearest(link.l, link.c, link.h, reads(4.8));
   colours["accent-fill"] = colours.ink;
-  colours["on-fill"] = colours.card;
-  colours["go-ink"] = hsl(a, .45, .09);
-  colours.go = readable(a, .78, .6, .02, [colours["go-ink"], ...(dark ? grounds : [])], 6);
-  colours["go-hover"] = readable(a, .7, .54, .02, [colours["go-ink"]], 5);
-  return { dark, colours };
+  colours["on-fill"] = card;
+  colours.go = nearest(go.l, go.c, go.h, (colour) => contrast(colour, card) >= (dark ? 3 : 1.4) && contrast(inkOn(colour), colour) >= 4.8);
+  colours["go-ink"] = inkOn(colours.go);
+  const l = eyeOf(...[1, 3, 5].map((n) => parseInt(colours.go.slice(n, n + 2), 16))).l;
+  colours["go-hover"] = nearest(l + (colours["go-ink"] === "#ffffff" ? -.045 : l > .9 ? -.05 : .045), go.c, go.h, (colour) => contrast(colours["go-ink"], colour) >= 4.5);
+  return { dark, colours, made: PALETTE_MADE };
 }
 
 buildThemes($("theme-settings"), "settings");

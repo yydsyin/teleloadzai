@@ -154,7 +154,7 @@ def load_settings() -> dict:
     parallel = MAX_PARALLEL_DEFAULT if parallel is None else parallel
     choices = stored.get("tool_choice")
     folder = stored.get("download_folder")
-    own_picture = themes.clean_own(stored.get("own_picture"))
+    own_pictures = themes.own_list(stored)
     return {
         "download_folder": folder if isinstance(folder, str) and folder else str(DEFAULT_DOWNLOAD_DIR),
         "max_parallel": parallel,
@@ -221,9 +221,8 @@ def load_settings() -> dict:
         # The look (the user, 2026-12-23): as Windows by default. The own
         # picture is a copy in data/, with the colours the page read in it.
         "theme": stored.get("theme") if stored.get("theme") in themes.THEMES else "auto",
-        "picture": stored.get("picture") if stored.get("picture") in themes.PICTURES
-                   and (own_picture or stored.get("picture") != "own") else "lights",
-        "own_picture": own_picture,
+        "picture": themes.chosen(stored, own_pictures),
+        "own_pictures": own_pictures,
     }
 
 
@@ -443,7 +442,7 @@ def _apply_settings(settings: dict, body: dict) -> None:
         settings["subs_mode"] = body["subs_mode"]
     if body.get("theme") in themes.THEMES:
         settings["theme"] = body["theme"]
-    if body.get("picture") in themes.PICTURES:
+    if "picture" in body and body["picture"] in [*themes.PICTURES, *(own["file"] for own in settings["own_pictures"])]:
         settings["picture"] = body["picture"]
     if "notify_done" in body:        # False is a real value, not "missing"
         settings["notify_done"] = bool(body["notify_done"])
@@ -2000,31 +1999,64 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/theme/pick":
             # Copied into data/ at once; the page then reads it (its colours)
             # and answers with /api/theme/own.
+            if len(load_settings()["own_pictures"]) >= themes.MOST_OWN:
+                self._json({"error": tr("You have {n} pictures already. Remove one first.", n=themes.MOST_OWN)})
+                return
             try:
                 chosen = dialogs.open_file(tr("Choose your picture"), _pictures_start(), "picture")
-                self._json({"cancelled": True} if chosen is None else {"file": themes.take(chosen)})
+                self._json({"cancelled": True} if chosen is None else {"file": themes.take(chosen), "name": chosen.stem})
             except (dialogs.DialogError, themes.PictureError) as problem:
                 self._json({"error": str(problem)})
             return
 
         if path == "/api/theme/own":
-            # Kept with its colours, or dropped when the page could not read it.
+            # Added with its colours and chosen, or dropped when the page could
+            # not read it. One of the list already: only its colours change.
             own, refused = themes.clean_own(body), None
-            if own is None:
-                themes.drop(str(body.get("file") or ""))
-                self._json({"dropped": True})
-                return
             with _settings_change:
-                settings = {**load_settings(), "theme": "picture", "picture": "own", "own_picture": own}
+                settings = load_settings()
+                kept = settings["own_pictures"]
+                known = own is not None and any(o["file"] == own["file"] for o in kept)
+                # "again": colours read again for one that was removed meanwhile.
+                if own is None or not themes.there(own["file"]) or (body.get("again") and not known):
+                    if not any(o["file"] == body.get("file") for o in kept):
+                        themes.drop(str(body.get("file") or ""))
+                    self._json({"dropped": True})
+                    return
+                if not known and len(kept) >= themes.MOST_OWN:      # added in another window
+                    themes.drop(own["file"])
+                    self._json({"error": tr("You have {n} pictures already. Remove one first.", n=themes.MOST_OWN)})
+                    return
+                if known:
+                    settings["own_pictures"] = [{**own, "name": o["name"]} if o["file"] == own["file"] else o for o in kept]
+                else:
+                    settings.update(theme="picture", picture=own["file"], own_pictures=[*kept, own])
                 try:
                     written = save_settings(settings)
                 except OSError as problem:      # Windows refused the write
                     written, refused = False, problem
-                # Under the lock: the file kept is the one the settings name.
-                if written:
-                    themes.keep_only(own["file"])
-                else:
+                # Under the lock: the files kept are the ones the settings name.
+                # After a damaged settings file, none goes: it named them.
+                if written and not settings_problem:
+                    themes.keep_only([o["file"] for o in settings["own_pictures"]])
+                elif not written and not known:
                     themes.drop(own["file"])
+            self._json(settings if written else _not_saved(refused), 200 if written else 409)
+            return
+
+        if path == "/api/theme/remove":
+            # Our copy only: the user's own file stays where it is.
+            file, refused = str(body.get("file") or ""), None
+            with _settings_change:
+                settings = load_settings()
+                settings["own_pictures"] = [o for o in settings["own_pictures"] if o["file"] != file]
+                settings["picture"] = themes.chosen(settings, settings["own_pictures"])
+                try:
+                    written = save_settings(settings)
+                except OSError as problem:      # Windows refused the write
+                    written, refused = False, problem
+                if written:
+                    themes.drop(file)
             self._json(settings if written else _not_saved(refused), 200 if written else 409)
             return
 
