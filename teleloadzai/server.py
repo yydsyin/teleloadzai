@@ -213,11 +213,10 @@ def load_settings() -> dict:
         # (Teleloadzai closes), "never", or that many days after each one
         # ended. Failed and unfinished ones always stay; no file is deleted.
         "list_clear": stored.get("list_clear") if stored.get("list_clear") in LIST_CLEAR else "close",
-        # The app's language (the roadmap's step 1, 2026-12-09): English
-        # only until a second table exists; "pseudo" is the test language,
-        # set by hand in settings.json, never offered.
+        # The app's language: Windows' own ("auto") until the user chooses
+        # one; "pseudo" is the test language, set by hand, never offered.
         "language": stored.get("language") if stored.get("language")
-                    in (*texts.LANGUAGES, texts.TEST_LANGUAGE) else "en",
+                    in (*texts.LANGUAGES, texts.TEST_LANGUAGE) else texts.AUTO,
         # The look (the user, 2026-12-23): Picture with Lake Bondhus by default. The own
         # picture is a copy in data/, with the colours the page read in it.
         "theme": stored.get("theme") if stored.get("theme") in themes.THEMES else "picture",
@@ -420,6 +419,8 @@ def _apply_settings(settings: dict, body: dict) -> None:
         settings["record_minutes"] = _number(body["record_minutes"], 0, 24 * 60)
     if body.get("list_clear") in LIST_CLEAR:
         settings["list_clear"] = body["list_clear"]
+    if body.get("language") in (texts.AUTO, *texts.LANGUAGES):
+        settings["language"] = body["language"]     # shown at the next page load
     if body.get("update_mode") in ("ask", "auto", "manual"):
         settings["update_mode"] = body["update_mode"]
     if "app_skip" in body:

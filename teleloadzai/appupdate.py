@@ -43,7 +43,7 @@ from typing import Callable
 from . import console, cookies, notify, tools
 from .config import APP_NAME, APP_REPO, APP_VERSION
 from .paths import DATA_DIR
-from .texts import tr
+from .texts import language, tr
 
 API = f"https://api.github.com/repos/{APP_REPO}/releases/latest"
 FILES = f"https://github.com/{APP_REPO}/releases/download/"      # the only place a setup is taken from
@@ -353,6 +353,10 @@ def _wait_for_quiet(busy: Callable[[], str]) -> None:
         time.sleep(0.5)
 
 
+# The app's language -> the setup's own name for it (dev/installer.iss, [Languages]).
+_SETUP_LANGUAGES = {"en": "english", "fr": "french", "zh": "chinesesimplified"}
+
+
 def _card_place() -> list[str]:
     """Where the card is, for the setup's small window to take its place;
     nothing when it is closed: the setup then opens in the middle."""
@@ -395,7 +399,9 @@ def _start_setup(setup: Path, version: str) -> subprocess.Popen:
             # /SILENT, not /VERYSILENT: its small window is the only sign of
             # life while Teleloadzai is closed (dev/installer.iss, InitializeWizard).
             [str(setup), "/SILENT", "/NOCANCEL", "/SUPPRESSMSGBOXES", "/NORESTART",
-             f"/RELAUNCH={sys.executable}", f"/LOG={log}", *_card_place()],
+             f"/RELAUNCH={sys.executable}", f"/LOG={log}",
+             # The language chosen in the app, not Windows'.
+             f"/LANG={_SETUP_LANGUAGES.get(language(), 'english')}", *_card_place()],
             cwd=str(FOLDER), env=env, close_fds=True,
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             creationflags=0x00000008 | 0x00000200)       # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP

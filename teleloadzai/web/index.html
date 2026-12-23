@@ -72,6 +72,8 @@
     padding: 10px 0 8px; border: 0; border-radius: 10px; background: transparent;
     color: var(--soft); font-size: 13px; font-weight: 500; cursor: pointer;
   }
+  /* "Programmes" was 3 px wider than its button (seen 2026-12-23). */
+  :lang(fr) .side button { font-size: 12px; }
   .side button .nav-icon { width: 22px; height: 22px; }
   .side button:not([aria-current="page"]):hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
   .side button[aria-current="page"] { color: var(--ink); font-weight: 600; background: color-mix(in srgb, var(--go) 24%, var(--card)); }
@@ -881,6 +883,9 @@
   .opt-row:has(> .opt-control.hidden) { display: none; }
   #result.dead-end #row-format, #result.dead-end #row-quality { display: none; }
   .opt-name { flex: 1; font-weight: 600; }
+  /* Chinese can break after any letter: beside a long folder, "Folder" was
+     drawn one letter under the other (seen 2026-12-23). */
+  :lang(zh) .opt-name { white-space: nowrap; }
   /* What the chosen program gives, under its switch: in the card's header
      it sat 160 px above the switch it explains (first review of the
      redesign, 2026-10-23). Lined up with the row's name. */
@@ -1010,6 +1015,7 @@
   .icon-list-x { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 12h8M4 18h8M16 13l5 5M21 13l-5 5'/%3E%3C/svg%3E"); }
   .icon-stack { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 3 8l9 5 9-5zM3 13l9 5 9-5'/%3E%3C/svg%3E"); }
   .icon-live { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Cpath d='M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5'/%3E%3C/svg%3E"); }
+  .icon-language { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6'/%3E%3C/svg%3E"); }
   .icon-refresh { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 0 0-14.9-3M4 5v3h3M4 13a8 8 0 0 0 14.9 3M20 19v-3h-3'/%3E%3C/svg%3E"); }
   .icon-branch { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='2'/%3E%3Ccircle cx='6' cy='18' r='2'/%3E%3Ccircle cx='18' cy='8' r='2'/%3E%3Cpath d='M6 8v8M18 10a6 6 0 0 1-6 6H8'/%3E%3C/svg%3E"); }
   .icon-key { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='15' r='4'/%3E%3Cpath d='m10.8 12.2 9.2-9.2M17 6l3 3M14 9l2 2'/%3E%3C/svg%3E"); }
@@ -1753,6 +1759,20 @@
         <div id="theme-settings"></div>
       </div>
       <div class="set-group">
+        <!-- First, with its sign: found by somebody who cannot read the rest
+             (the user, 2026-12-23). Each language in its own words. -->
+        <div class="set-row">
+          <span class="opt-icon icon-language" aria-hidden="true"></span>
+          <span class="set-main"><label class="set-name" for="language" data-t>Language</label></span>
+          <span class="set-control">
+            <select id="language">
+              <option value="auto" data-t>Same as Windows</option>
+              <option value="en" lang="en">English</option>
+              <option value="fr" lang="fr">Français</option>
+              <option value="zh" lang="zh-CN">简体中文</option>
+            </select>
+          </span>
+        </div>
         <div class="set-row set-row-wide">
           <span class="opt-icon icon-folder" aria-hidden="true"></span>
           <div class="set-main">
@@ -2185,8 +2205,18 @@ const pseudo = (text) => {
   const letters = (text.match(/\p{L}/gu) || []).length;
   return `[${out}${"·".repeat(Math.max(1, Math.round(letters * 0.4)))}]`;
 };
-const fillTexts = (text, values) => text.replace(/\{([a-z_]+)\}/g,
-  (whole, name) => name in values ? String(values[name]) : name === "app" ? APP_NAME : whole);
+// In Chinese, no space between two Chinese words ("登录抖音"), one beside a
+// Latin name ("登录 YouTube"): the same rule as texts.py's _fill.
+const isChinese = (letter) => letter >= "\u4e00" && letter <= "\u9fff";
+const fillTexts = (text, values) => text.replace(/( ?)\{([a-z_]+)\}( ?)/g, (whole, before, name, after, at) => {
+  if (!(name in values) && name !== "app") return whole;
+  const value = name in values ? String(values[name]) : APP_NAME;
+  if (LANG === "zh" && value) {
+    if (isChinese(value[0]) && isChinese(text[at - 1] || "")) before = "";
+    if (isChinese(value[value.length - 1]) && isChinese(text[at + whole.length] || "")) after = "";
+  }
+  return before + value + after;
+});
 const tr = (text, values = {}) => {
   if (LANG === "pseudo") return fillTexts(pseudo(text), values);
   const found = TEXTS.texts[text];
@@ -2212,6 +2242,8 @@ const escapeHtml = (text) => String(text).replace(/[&<>"']/g,
 // data-t-bold: the word shown bold ("Netscape", the same in every language),
 // or "first" for the sentence's start up to its colon.
 const markupKeys = new WeakMap();
+// Windows picks the letters' shapes by it, and a screen reader its voice.
+document.documentElement.lang = LANG === "zh" ? "zh-CN" : LANG === "pseudo" ? "en" : LANG;
 const translateMarkup = (root = document) => {
   for (const el of root.querySelectorAll("[data-t], [data-t-attr]")) {
     const keys = markupKeys.get(el) || {};
@@ -2237,7 +2269,13 @@ const $ =(id) => document.getElementById(id);
 // message itself goes to the Console through api(), and is refused too.
 let tokenRefused = false;
 let lostSaid = "";              // the "stopped answering" sentence on screen, if any
+let postsRunning = 0;          // requests that change or read something, not answered yet
 async function api(path, body) {
+  if (!body) return askServer(path);
+  postsRunning += 1;
+  try { return await askServer(path, body); } finally { postsRunning -= 1; }
+}
+async function askServer(path, body) {
   const options = { method: body ? "POST" : "GET", headers: { "X-App-Token": TOKEN } };
   if (body) {
     options.headers["Content-Type"] = "application/json";
@@ -2464,7 +2502,7 @@ function updateGoLabel() {
     // The next step once: not under the title when the box above Download
     // already says it (Instagram said the gallery-dl advice twice).
     $("meta").textContent = hopeless ? ($("tool-need").classList.contains("hidden") ? probeExplain.next_step || "" : "")
-      : (reason ? reason + (/[.!?]$/.test(reason) ? " " : ". ") : "")
+      : (reason ? endDot(reason) + " " : "")
         // What to do, not only what will not help: advice, not a cause
         // (decision 38; loop round 3).
         + (newest ? tr("{tool} is up to date. Try again in a few days.", { tool: reader.name }) + " " : "")
@@ -3146,7 +3184,7 @@ function flashWarn(sign, flashes, toolId, delay) {
 
 /** A program button's sentence: what it gives, then its warning. */
 function toolTip(tool) {
-  return [tool.why ? `${tool.why}.` : "", tool.fails_note || ""].filter(Boolean).join(" ");
+  return [tool.why ? endDot(tool.why) : "", tool.fails_note || ""].filter(Boolean).join(" ");
 }
 
 function qualityLabel(value) {
@@ -5347,6 +5385,13 @@ function noDot(text) {
   return String(text).trim().replace(/[.。]+$/, "");
 }
 
+/** The text with a full stop at its end, the Chinese one after Chinese
+ *  ("。." was shown, 2026-12-23). */
+function endDot(text) {
+  if (/[.!?。！？…]$/.test(text)) return text;
+  return text + (/[\u3000-\u9fff\uff00-\uffef]$/.test(text) ? "。" : ".");
+}
+
 /** What an update really did: "updated" only when the version changed. */
 function installSentence(id, p) {
   const name = toolName(id);
@@ -5597,7 +5642,7 @@ function appWords(news) {
   if (news.state === "closing") return [tr("{app} closes now"), tr("A small window shows the install. Then {app} opens again.")];
   if (news.state === "waiting") return [tr("The update is downloaded"), news.words];
   if (news.state === "downloading") return [tr("Downloading the update"), tr("Then {app} closes for a moment and opens again by itself.")];
-  if (news.state === "error") return [tr("{app} was not updated"), `${news.error.slice(0, 1).toUpperCase()}${noDot(news.error).slice(1)}.`];
+  if (news.state === "error") return [tr("{app} was not updated"), endDot(news.error.slice(0, 1).toUpperCase() + noDot(news.error).slice(1))];
   if (news.result && news.result.ok === true) return [tr("Update finished"), tr("You now have {app} {version}.", { version: news.result.version })];
   if (news.result && news.result.ok === false) return [tr("The update was not finished"), tr("You still have {app} {here}.", { here })];
   return news.newer ? [tr("{app} {version} is ready", { version: news.latest }), tr("You have {here}. The update closes {app} and opens it again.", { here })] : null;
@@ -5653,7 +5698,7 @@ function renderAppNews() {
   $("app-card-later").textContent = running ? tr("Cancel") : offered ? tr("Later") : tr("Close");
   // About: always, whatever the switch, and after "Later" or "Skip this version" too.
   $("about-new").classList.toggle("hidden", !words && !news.looks);
-  const about = words ? [`${title}.`, measure || line, offered && news.skipped ? tr("You skipped this version.") : ""].filter(Boolean).join(" ")
+  const about = words ? [endDot(title), measure || line, offered && news.skipped ? tr("You skipped this version.") : ""].filter(Boolean).join(" ")
     : news.looks ? appCheckWords(news) : "";
   // Read aloud when it changes, but not at every percent.
   $("about-new-text").setAttribute("aria-live", running ? "off" : "polite");
@@ -7159,7 +7204,7 @@ async function readMany(links) {
   $("read").disabled = false;
   setReadLabel();
   renderBatch();
-  $("announce").textContent = $("batch-title").textContent + ". " + $("batch-sites").textContent;
+  $("announce").textContent = endDot($("batch-title").textContent) + " " + $("batch-sites").textContent;
   // The titles, under "Same for all" too: the card showed only addresses,
   // and nobody could tell which video was which (the beginner's walk,
   // 2026-11-06). Download is never held for them.
@@ -7509,8 +7554,8 @@ function restoreLeftOut(back) {
   // splits on any space.
   $("url").value = back.join(" ");
   setReadLabel();
-  return " " + tr_n(back.length, "{n} link left out is back in the box: press Read to add it.",
-    "{n} links left out are back in the box: press Read to add them.");
+  return " " + tr_n(back.length, "{n} link left out is back in the box: press Continue to add it.",
+    "{n} links left out are back in the box: press Continue to add them.");
 }
 
 /** "Choose for each": each row with its own Format, Quality and program --
@@ -8060,6 +8105,39 @@ $("list-clear").addEventListener("change", async () => {
     : tr_n(Number(now), "Saved: finished downloads leave the list after {n} day.",
            "Saved: finished downloads leave the list after {n} days."));
 });
+
+/** The page is made in one language: a new one is a new page. Not while a
+ *  request runs (several links being added, a "Save as" window open, a log-in):
+ *  the rest of it would be lost. What is typed comes back (`afterLanguage`). */
+$("language").addEventListener("change", async () => {
+  const now = $("language").value;
+  await api("/api/settings", { language: now });
+  for (let quiet = 0, waited = 0; quiet < 3; waited += 1) {
+    if (waited === 8) notify(tr("Saved: the language changes in a moment."));
+    await new Promise((go) => setTimeout(go, 100));
+    quiet = postsRunning ? 0 : quiet + 1;
+  }
+  if ($("language").value !== now) return;       // changed again: that one reloads
+  // The links past BATCH_MAX only when the box no longer holds them.
+  const typed = $("url").value, there = new Set(typed.split(/\s+/));
+  sessionStorage.setItem("after-language", JSON.stringify({ chosen: now,
+    links: [typed, ...batchLeftOut.filter((link) => !there.has(link))].join(" ").trim() }));
+  location.reload();
+});
+
+/** Back on Settings after that reload, with what was typed. */
+function afterLanguage() {
+  const kept = sessionStorage.getItem("after-language");
+  if (!kept) return;
+  sessionStorage.removeItem("after-language");
+  const { chosen, links } = JSON.parse(kept);
+  if (links) $("url").value = links;
+  setReadLabel();
+  showView("settings");
+  $("language").focus({ preventScroll: true });
+  if (chosen !== "auto" && chosen !== LANG) setStatus(tr("This language could not be read: {app} is in English."));
+  else notify(tr("Saved: {app} is in {language}.", { language: { fr: "français", zh: "简体中文" }[LANG] || "English" }));
+}
 
 $("app-tell").addEventListener("change", async () => {
   const on = $("app-tell").checked;
@@ -8860,6 +8938,7 @@ function showSettings(settings, start = true) {
   $("parallel").value = String(settings.max_parallel || 2);
   $("record-minutes").value = String(settings.record_minutes ?? 60);
   $("list-clear").value = settings.list_clear || "close";
+  $("language").value = settings.language || "auto";
   themeFrom(settings);
   updateMode = ["ask", "auto", "manual"].includes(settings.update_mode) ? settings.update_mode : "ask";
   $("update-mode").value = updateMode;
@@ -9225,6 +9304,7 @@ $("setup-done").addEventListener("click", setupFinish);
   refresh().then(() => { lookClipboard(); setInterval(lookClipboard, 1000); });
   $("url").focus();
   setReadLabel();
+  if (!setupAlone) afterLanguage();
 })();
 </script>
 </body>

@@ -22,7 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .dialogs import NAME_TOO_LONG, TOO_LONG
-from .texts import N, tr
+from .texts import N, in_every_language, tr
 
 
 @dataclass(frozen=True)
@@ -474,8 +474,8 @@ def explain(error: str, tool: str) -> dict:
     if not low:
         return {"known": False}
     for entry in KNOWN:
-        # The English too: a row saved before the language changed.
-        found = (any(said.lower() in low for said in (entry.ours, tr(entry.ours))) if entry.ours
+        # In every language: a row saved before the language was changed.
+        found = (any(said.lower() in low for said in (*in_every_language(entry.ours), tr(entry.ours))) if entry.ours
                  else all(w in low for w in entry.words))
         if tool in entry.tools and found:
             return {"known": True, "title": tr(entry.title),

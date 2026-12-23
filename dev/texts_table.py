@@ -12,6 +12,10 @@ It also lists every tr() / tr_n() whose sentence is not written in the call
 (tr(label), tr(ITEM_WORDS[x])): those keys must come from an N("...") or a
 Python N("...") somewhere, or the table misses them.
 
+A language is also compared with it (2026-12-23): a sentence missing, a
+{value} that differs or a count form missing is said, and --check fails.
+The app would show that sentence in English, with no word.
+
     python dev/texts_table.py            # writes the table, prints counts
     python dev/texts_table.py --check    # writes nothing; exit 1 if it would change
 """
@@ -24,6 +28,7 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
+sys.stdout.reconfigure(errors="replace")     # a Windows console may not know a letter
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "teleloadzai"
 PAGE = APP / "web" / "index.html"
@@ -135,7 +140,8 @@ Markup().feed(page[:script_at])
 
 # ---- The markup's sentences nobody marked: they would stay in English
 # (2026-12-10: a mark put in the closing tag left "About" untranslated).
-SHOWN_AS_IT_IS = {"MP3", "MP4", "-F https://…"}        # the same in every language
+SHOWN_AS_IT_IS = {"MP3", "MP4", "-F https://…",       # the same in every language
+                  "English", "Français", "简体中文"}     # each in its own words
 unmarked: list[str] = []
 
 
@@ -170,13 +176,34 @@ Unmarked().feed(page[:script_at])
 for text in unmarked:
     print("NOT MARKED for translation:", text)
 
+# ---- Each language against the table
+def values(text: str) -> list[str]:
+    return sorted(re.findall(r"\{(\w+)\}", text))
+
+
+wrong: list[str] = []
+for path in sorted(p for p in OUT.parent.glob("*.json") if p != OUT):
+    words = json.loads(path.read_text(encoding="utf-8"))
+    for key, entry in table.items():
+        given = words.get(key)
+        forms = given if isinstance(given, dict) else {"": given}
+        needed = ({"other"} if path.stem == "zh" else {"one", "other"}) if "other" in entry else {""}
+        if set(forms) != needed or not all(isinstance(v, str) and v.strip() for v in forms.values()):
+            wrong.append(f"{path.stem}: missing: {key[:90]}")
+        # A "1 link" may drop its {n}: the other values must all be there.
+        elif any(set(values(v)) - {"n"} != set(values(entry.get("other", key))) - {"n"} for v in forms.values()):
+            wrong.append(f"{path.stem}: other {{values}}: {key[:90]}")
+    wrong += [f"{path.stem}: no longer used: {key[:90]}" for key in words if key not in table]
+for text in wrong:
+    print("LANGUAGE", text)
+
 new = json.dumps(dict(sorted(table.items(), key=lambda kv: kv[0].lower())), ensure_ascii=False, indent=1) + "\n"
 old = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
 counts = f"{len(table)} sentences ({sum('other' in e for e in table.values())} with a count form)"
 if "--check" in sys.argv:
     print(counts, "· table", "up to date" if new == old else "STALE: run dev/texts_table.py")
     print(f"{len(dynamic)} tr() calls with no written sentence:", ", ".join(dynamic[:40]))
-    sys.exit(0 if new == old and not unmarked else 1)
+    sys.exit(0 if new == old and not unmarked and not wrong else 1)
 OUT.parent.mkdir(exist_ok=True)
 tmp = OUT.with_suffix(".tmp")
 tmp.write_text(new, encoding="utf-8")

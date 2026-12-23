@@ -26,14 +26,16 @@ from __future__ import annotations
 
 import json
 import re
+from functools import cache
 from pathlib import Path
 
 from .config import APP_NAME
 
 TABLES = Path(__file__).resolve().parent / "texts"
-# The languages a user can choose. The switch is shown at step 4, when a
-# second language exists (decision 40: a control does something real).
-LANGUAGES = ("en",)
+# The languages a user can choose. AUTO, the usual one: Windows' own language
+# when the app has it, else English.
+LANGUAGES = ("en", "fr", "zh")
+AUTO = "auto"
 TEST_LANGUAGE = "pseudo"
 
 # Is the count's "one" form used? Each language has its own rule.
@@ -42,13 +44,26 @@ _ONE = {"en": lambda n: n == 1, "fr": lambda n: n in (0, 1), "zh": lambda n: Fal
 
 _language = "en"
 _table: dict = {}
-_VALUE = re.compile(r"\{([a-z_]+)\}")
+_VALUE = re.compile(r"( ?)\{([a-z_]+)\}( ?)")
+
+
+def windows_language() -> str:
+    """The language Windows shows its own menus in, "en" when the app has no
+    table for it (or outside Windows). Any Chinese gives ours, Simplified."""
+    try:
+        import ctypes
+        primary = ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF
+    except (AttributeError, OSError):
+        return "en"
+    return {0x0C: "fr", 0x04: "zh"}.get(primary, "en")
 
 
 def set_language(code: str) -> str:
     """Use this language from now on; "" or the problem in words (the
     English stays then). Called at start and when the setting changes."""
     global _language, _table
+    if code == AUTO:
+        code = windows_language()
     if code in ("en", TEST_LANGUAGE) or not isinstance(code, str):
         _language, _table = (code if code == TEST_LANGUAGE else "en"), {}
         return ""
@@ -67,9 +82,27 @@ def language() -> str:
     return _language
 
 
+def _chinese(letter: str) -> bool:
+    return "\u4e00" <= letter <= "\u9fff"
+
+
 def _fill(text: str, values: dict) -> str:
+    """The {names} filled. In Chinese a space stands between a Latin name and
+    the text around it, never between two Chinese words: "登录 YouTube", but
+    "登录抖音" (the page's fillTexts does the same)."""
     values = {"app": APP_NAME, **values}
-    return _VALUE.sub(lambda m: str(values[m.group(1)]) if m.group(1) in values else m.group(0), text)
+
+    def one(m: re.Match) -> str:
+        if m.group(2) not in values:
+            return m.group(0)
+        value, before, after = str(values[m.group(2)]), m.group(1), m.group(3)
+        if _language == "zh" and value:
+            if _chinese(value[0]) and _chinese(text[m.start() - 1:m.start()]):
+                before = ""
+            if _chinese(value[-1]) and _chinese(text[m.end():m.end() + 1]):
+                after = ""
+        return before + value + after
+    return _VALUE.sub(one, text)
 
 
 def tr(text: str, **values) -> str:
@@ -112,6 +145,21 @@ def pseudo(text: str) -> str:
     out = "".join(p if i % 2 else p.translate(_ACCENTS) for i, p in enumerate(parts))
     letters = sum(c.isalpha() for c in text)
     return f"[{out}{'·' * max(1, round(letters * 0.4))}]"
+
+
+@cache
+def in_every_language(text: str) -> tuple[str, ...]:
+    """One of our sentences in each language, to know it again in a row saved
+    before the language was changed (a language that cannot be read is left out)."""
+    said = [text]
+    for code in LANGUAGES[1:]:
+        try:
+            other = json.loads((TABLES / f"{code}.json").read_text(encoding="utf-8")).get(text)
+        except (OSError, ValueError, AttributeError):
+            continue
+        if isinstance(other, str) and other:
+            said.append(other)
+    return tuple(said)
 
 
 def page_table() -> dict:

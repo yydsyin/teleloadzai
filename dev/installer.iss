@@ -1,7 +1,9 @@
 ; Teleloadzai's installer (roadmap step 6). Built by dev/build.py, never by hand:
 ; it passes AppName, AppVersion, AppRepo, SrcDir, OutDir, IconFile, SmallImage.
-; Inno Setup 7 (jrsoftware.org). English only for now; French and Chinese
-; come at the string freeze, with the app (Phase 2, step 4).
+; Inno Setup 7 (jrsoftware.org). English, French and Simplified Chinese: it
+; speaks Windows' language when it is one of them, else English (the first
+; line of [Languages]), as the app does. Its words follow the app's own
+; (teleloadzai/texts/fr.json, zh.json).
 ;
 ; Decisions it follows (CLAUDE.md): 5 + 17 the app's setup window (--setup,
 ; 2026-12-14) asks the sites and installs only the programs they need, never
@@ -40,6 +42,9 @@ UninstallDisplayName={#AppName}
 ; Tells Windows to redraw icons when the setup ends: without it, the desktop
 ; shortcut kept an older icon from Windows' icon cache (the user, 2026-12-14).
 ChangesAssociations=yes
+; Windows' language, never a question: the app follows Windows too, and a
+; language chosen here would not reach it (Settings has the choice).
+ShowLanguageDialog=no
 WizardStyle=modern
 WizardSmallImageFile={#SmallImage}
 Compression=lzma2/max
@@ -50,11 +55,17 @@ MinVersion=10.0
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"
+Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 
 ; Inno's own words, and where the app may be (it can be hidden, 2026-12-22).
 [Messages]
-SetupAppRunningError=Setup has detected that %1 is currently running.%n%nPlease close it now (it may be hidden: look for its icon near the clock), then click OK to continue, or Cancel to exit.
-UninstallAppRunningError=Uninstall has detected that %1 is currently running.%n%nPlease close it now (it may be hidden: look for its icon near the clock), then click OK to continue, or Cancel to exit.
+english.SetupAppRunningError=Setup has detected that %1 is currently running.%n%nPlease close it now (it may be hidden: look for its icon near the clock), then click OK to continue, or Cancel to exit.
+english.UninstallAppRunningError=Uninstall has detected that %1 is currently running.%n%nPlease close it now (it may be hidden: look for its icon near the clock), then click OK to continue, or Cancel to exit.
+french.SetupAppRunningError=%1 est ouvert.%n%nFermez-le (il est peut-être caché : cherchez son icône près de l'horloge), puis cliquez sur OK pour continuer, ou sur Annuler pour quitter.
+french.UninstallAppRunningError=%1 est ouvert.%n%nFermez-le (il est peut-être caché : cherchez son icône près de l'horloge), puis cliquez sur OK pour continuer, ou sur Annuler pour quitter.
+chinesesimplified.SetupAppRunningError=%1 正在运行。%n%n请先关闭它（可能已隐藏：请在时钟旁边找到它的图标），然后点击“确定”继续，或点击“取消”退出。
+chinesesimplified.UninstallAppRunningError=%1 正在运行。%n%n请先关闭它（可能已隐藏：请在时钟旁边找到它的图标），然后点击“确定”继续，或点击“取消”退出。
 
 [CustomMessages]
 english.ToolsTitle=Installing the programs for your sites
@@ -73,6 +84,40 @@ english.UpdateTitle=Updating {#AppName} to {#AppVersion}
 english.UpdateNow=Installing the update
 english.UpdateStep={#AppName} opens again by itself.
 english.UpdateOpening=Opening {#AppName}…
+
+french.ToolsTitle=Installation des programmes pour vos sites
+french.ToolsTop=Internet est nécessaire. Cela peut prendre quelques minutes.
+french.ToolsStarting=Démarrage…
+french.ToolsOf=Programme %1 sur %2
+french.ToolsDied={#AppName} a cessé de répondre pendant l'installation des programmes.
+french.ToolsFailed=Certains programmes n'ont pas pu être installés :
+french.ToolsRetry=Réessayer ?%nSi vous répondez Non, vous pourrez les installer plus tard depuis la page Programmes.
+french.WebViewTitle=Installation de Microsoft WebView2
+french.WebViewTop={#AppName} affiche sa fenêtre avec WebView2, un composant de Windows fait par Microsoft.
+french.WebViewFailed={#AppName} a besoin de Microsoft WebView2 pour afficher sa fenêtre, et son installation a échoué (%1).%n%nTéléchargez-le chez Microsoft : https://developer.microsoft.com/microsoft-edge/webview2/
+french.KeepData=Supprimer aussi vos paramètres, vos comptes enregistrés et votre liste de téléchargements ?%n%nOui : ils sont supprimés, et une nouvelle installation repart de zéro.%nNon : ils restent dans %1, et une nouvelle installation les retrouve.%n%nVos vidéos et musiques téléchargées ne sont pas touchées.
+french.OpenApp=Ouvrir {#AppName}
+french.UpdateTitle=Mise à jour de {#AppName} vers {#AppVersion}
+french.UpdateNow=Installation de la mise à jour
+french.UpdateStep={#AppName} se rouvre tout seul.
+french.UpdateOpening=Ouverture de {#AppName}…
+
+chinesesimplified.ToolsTitle=正在为所选网站安装程序
+chinesesimplified.ToolsTop=需要联网，可能需要几分钟。
+chinesesimplified.ToolsStarting=正在启动…
+chinesesimplified.ToolsOf=程序 %1/%2
+chinesesimplified.ToolsDied={#AppName} 在安装程序时停止响应。
+chinesesimplified.ToolsFailed=以下程序未能安装：
+chinesesimplified.ToolsRetry=要重试吗？%n如果选“否”，之后可以在“程序”页面安装。
+chinesesimplified.WebViewTitle=正在安装 Microsoft WebView2
+chinesesimplified.WebViewTop={#AppName} 使用 WebView2 显示窗口，它是微软提供的 Windows 组件。
+chinesesimplified.WebViewFailed={#AppName} 需要 Microsoft WebView2 才能显示窗口，但安装失败（%1）。%n%n请从微软官网下载：https://developer.microsoft.com/microsoft-edge/webview2/
+chinesesimplified.KeepData=是否同时删除设置、已登录的账号和下载列表？%n%n是：全部删除，重新安装后从头开始。%n否：保留在 %1，重新安装后可继续使用。%n%n已下载的视频和音乐不受影响。
+chinesesimplified.OpenApp=打开 {#AppName}
+chinesesimplified.UpdateTitle=正在将 {#AppName} 更新到 {#AppVersion}
+chinesesimplified.UpdateNow=正在安装更新
+chinesesimplified.UpdateStep={#AppName} 会自动重新打开。
+chinesesimplified.UpdateOpening=正在打开 {#AppName}…
 
 
 [Files]
@@ -234,7 +279,10 @@ begin
   WizardForm.CancelButton.Top := ScaleY(2000);
   Place := ExpandConstant('{param:CARD|}');
   X := NextNumber(Place); Y := NextNumber(Place); W := NextNumber(Place); H := NextNumber(Place);
-  if (W > 200) and (W < 3000) and (H > 200) and (H < 3000) then begin
+  { Smaller than its words need on this screen (a card on a screen with
+    another zoom): its own size, or the logo and the title were cut (the
+    user's picture, 2026-12-23). }
+  if (W >= ScaleX(240)) and (W < 3000) and (H >= ScaleY(170)) and (H < 3000) then begin
     WizardForm.Position := poDesigned;
     WizardForm.SetBounds(X, Y, W, H);
   end else begin
