@@ -537,7 +537,7 @@ def _switch_cookies_on() -> str:
         except OSError as problem:
             reason = problem.strerror or str(problem)
     return tr("The cookies are saved, but “Use my log-ins” could not be switched on "
-              "({why}). Switch it on on the Sites page.", why=reason)
+              "({why}). Go to the Sites page to switch it on.", why=reason)
 
 
 login.on_saved = _login_saved
@@ -720,13 +720,13 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
     answer = job.as_dict()
     # Whole sentences, not pieces put together: a translation needs each whole.
     if lost_quality and lost_subs:
-        answer["note"] = tr("{tool} cannot take the {quality} you chose and subtitles: "
-                            "this download goes without.", tool=tool_name(tool), quality=lost_quality)
+        answer["note"] = tr("{tool} cannot use your choice of {quality}, and it makes no subtitles. "
+                            "The download starts without them.", tool=tool_name(tool), quality=lost_quality)
     elif lost_quality:
-        answer["note"] = tr("{tool} cannot take the {quality} you chose: this download goes without.",
+        answer["note"] = tr("{tool} cannot use your choice of {quality}. The download starts without it.",
                             tool=tool_name(tool), quality=lost_quality)
     elif lost_subs:
-        answer["note"] = tr("{tool} makes no subtitles: this download goes without.", tool=tool_name(tool))
+        answer["note"] = tr("{tool} makes no subtitles. The download starts without them.", tool=tool_name(tool))
     if lost_cover or lost_artist:
         # A typed artist left out was never said (audit of 2026-12-22).
         said = (tr("{tool} gives the original files, so no cover or artist is added.", tool=tool_name(tool))
@@ -936,12 +936,14 @@ def app_busy() -> str:
     """What must end before Teleloadzai closes to update itself, or ""."""
     downloads = QUEUE.unfinished()
     if downloads:
-        return tr_n(downloads, "waits for {n} download to finish", "waits for {n} downloads to finish")
+        # Whole sentences: "It {wait}. Then..." cannot be translated well.
+        return tr_n(downloads, "Waiting for {n} download to finish. Then {app} closes and opens again.",
+                    "Waiting for {n} downloads to finish. Then {app} closes and opens again.")
     with _installs_lock:
         if any(install.get("state") == "running" for install in _installs.values()):
-            return tr("waits for a program's install to finish")
+            return tr("Waiting for a program's install to finish. Then {app} closes and opens again.")
     if commands.state()["running"]:
-        return tr("waits for the Console's command to finish")
+        return tr("Waiting for the Console's command to finish. Then {app} closes and opens again.")
     return ""
 
 
@@ -1536,7 +1538,7 @@ class Handler(BaseHTTPRequestHandler):
             why = signs.mark_seen(shown if isinstance(shown, str) else None)
             if why == "changed":        # a newer list arrived while the box was up (round 17)
                 self._json({"ok": False, "changed": True,
-                            "error": tr("The sign list changed while you looked: here is the new one.")})
+                            "error": tr("The list of warnings changed while you looked: here is the new one.")})
                 return
             self._json({"ok": not why, "error": tr("Not saved: {why}.", why=why) if why else ""})
             return

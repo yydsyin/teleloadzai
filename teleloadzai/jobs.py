@@ -406,7 +406,7 @@ def _rescue_recording(job: "Job") -> None:
     kept = _keep_recording([Path(p) for p in job.live_parts])
     if kept:
         job.files += [str(k) for k in kept if str(k) not in job.files]
-        job.note = tr("What was recorded before {app} closed was kept as .ts.")
+        job.note = tr("What was recorded before {app} closed was kept as a .ts file. It plays in VLC.")
         job.error, job.recording_held, job.live_parts = "", False, []
         return
     away = [p for p in job.live_parts if not Path(p).parent.is_dir()]
@@ -711,7 +711,7 @@ class Queue:
                     # Its time limit was reached and its MP3 was being made:
                     # the recording is whole (audit of 2026-12-22).
                     if job.files[0].endswith(".ts") and not job.note:
-                        job.note = tr("What was recorded before {app} closed was kept as .ts.")
+                        job.note = tr("What was recorded before {app} closed was kept as a .ts file. It plays in VLC.")
                     job.live_parts = []
                 elif job.interrupted and job.live and job.live_parts and (killed or job.recording_held):
                     # Killed while recording: Continue reused the same "Save as"
@@ -741,9 +741,8 @@ class Queue:
                 # Not set aside: then it must not be written over either.
                 self._store_blocked = True
                 self.load_problem = tr("The list of your last downloads could not be read "
-                                       "({why}), nor set aside ({why_not}). "
-                                       "It is left as it is in {folder}, and this "
-                                       "session's downloads are not kept in it.",
+                                       "({why}) or moved ({why_not}). It stays in {folder}. "
+                                       "New downloads will not be kept in it.",
                                        why=type(problem).__name__, why_not=moved.strerror,
                                        folder=self._store.parent)
                 return

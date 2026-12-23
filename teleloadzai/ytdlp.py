@@ -1448,16 +1448,16 @@ def _untag(files: list[Path], tail: list[str], out_path: Path | None,
                     # His file is free: the held one is our new copy (round 25).
                     failure = DownloadFailed(tr(
                         "The new MP3 is held by another program, so it could not replace "
-                        "\"{old}\". It is in the folder as \"{new}\". Try again in a moment.",
+                        "“{old}”. It is in the folder as “{new}”. Try again in a moment.",
                         old=target.name, new=path.name))
                 else:
                     # The old MP3 held or read-only (round 7 of the hunt).
                     failure = DownloadFailed(held_sentence(target) + " " + tr(
-                        "The new one is in the folder as \"{new}\".", new=path.name))
+                        "The new one is in the folder as “{new}”.", new=path.name))
             else:
                 failure = DownloadFailed(tr(
-                    "\"{old}\" was made, but could not be given its name: {why}. "
-                    "It is in the folder as \"{new}\".",
+                    "“{old}” was made, but could not be given its name: {why}. "
+                    "It is in the folder as “{new}”.",
                     old=target.name, why=problem.strerror or problem, new=path.name))
             # What is really in the folder now: those already renamed, this
             # one under its tagged name, those not reached -- the row listed
@@ -1472,7 +1472,7 @@ def _untag(files: list[Path], tail: list[str], out_path: Path | None,
         return DownloadResult(final, tail, already, skip_kind="here_but", skip_reason=tr(
             "The MP3 was already in this folder and was not replaced, but the new copy could not "
             "be removed (another program holds it): it is in the folder as {names}.",
-            names=", ".join(f"\"{p.name}\"" for p in stray)))
+            names=", ".join(f"“{p.name}”" for p in stray)))
     return DownloadResult(final, tail, already)
 
 
@@ -1503,7 +1503,7 @@ def held_sentence(target: Path) -> str:
     """A file of the user's that Windows will not let us replace: open in a
     player most often, or read-only -- the same refusal (rounds 6-7 of the
     hunt, 2026-11-22). Shared with runners.py."""
-    return tr("\"{name}\" is open in another program (a video or music player?) or is "
+    return tr("“{name}” is open in another program (a video or music player?) or is "
               "read-only, so it could not be replaced. Close it, or allow changes to it, then try again.",
               name=target.name)
 

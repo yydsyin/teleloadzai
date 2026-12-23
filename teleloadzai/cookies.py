@@ -444,7 +444,7 @@ def _read_lines(path: Path) -> list[str]:
     size = path.stat().st_size
     if size == 0:
         raise CookieFileError(tr(
-            "That file is empty. Export your cookies again. The extension may "
+            "That file is empty. Export your cookies again. The add-on may "
             "have saved nothing."
         ))
     if size > _MAX_BYTES:
@@ -550,8 +550,8 @@ def inspect(path: Path) -> dict:
         if any("{" in line for line in lines[:5]):
             raise CookieFileError(tr(
                 "That file is JSON, not the format the download programs read. In "
-                "your cookie extension, choose the export called "
-                "\"Netscape\" or \"cookies.txt\"."
+                "your cookie add-on, choose the export called "
+                "“Netscape” or “cookies.txt”."
             ))
         raise CookieFileError(tr(
             "No cookies were found in that file. It should start with "

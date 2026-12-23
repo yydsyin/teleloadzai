@@ -128,7 +128,7 @@ def clean(data) -> tuple[dict | None, list[str]]:
     """The file's good lines, and why the others were left out. None when the
     file itself cannot be used (its shape, its format, its date)."""
     if not isinstance(data, dict):
-        return None, [tr("not a list of signs")]
+        return None, [tr("not a list of warnings")]
     if data.get("format") != FORMAT:
         newer = isinstance(data.get("format"), int) and data["format"] > FORMAT
         return None, [tr("it needs a newer {app}") if newer else tr("an unknown format")]
@@ -180,20 +180,20 @@ def _load(path: Path, where: str) -> dict | None:
         # No fetched copy yet is normal; no shipped one is a broken install,
         # and every sign would vanish without a word (hunt round 2).
         if path == BUNDLED:
-            _say(tr("the sign list {where} is missing: no sign about sites or programs is shown.", where=tr(where)))
+            _say(tr("the list of warnings {where} is missing: no warning about sites or programs is shown.", where=tr(where)))
         return None
     except OSError as problem:
-        _say(tr("the sign list {where} could not be read ({why}).", where=tr(where), why=problem.strerror or problem))
+        _say(tr("the list of warnings {where} could not be read ({why}).", where=tr(where), why=problem.strerror or problem))
         return None
     if len(raw) > MAX_BYTES:
-        _say(tr("the sign list {where} is too big to be one ({size} bytes): not used.", where=tr(where), size=len(raw)))
+        _say(tr("the list of warnings {where} is too big to be one ({size} bytes): not used.", where=tr(where), size=len(raw)))
         return None
     signs, problems = read_text(raw)
     if signs is None:
-        _say(tr("the sign list {where} is not used — {why}.", where=tr(where), why=problems[0]))
+        _say(tr("the list of warnings {where} is not used ({why}).", where=tr(where), why=problems[0]))
         return None
     for problem in problems:
-        _say(tr("a line of the sign list {where} was left out — {why}.", where=tr(where), why=problem))
+        _say(tr("a line of the list of warnings {where} was left out ({why}).", where=tr(where), why=problem))
     _state.setdefault("left_out", {})[where] = signs.pop("_left_out", {})
     return signs
 
@@ -351,20 +351,20 @@ def changes() -> dict:
     except FileNotFoundError:
         why = _save_seen(signs)
         if why:
-            _say(tr("what changed in the sign list cannot be followed: {file} could not be written ({why}).",
+            _say(tr("what changed in the list of warnings cannot be followed: {file} could not be written ({why}).",
                     file=SEEN.name, why=why))
         return {"changes": [], "date": signs["updated"]}
     except OSError as problem:
         # Held for a moment (an antivirus): said, and the file KEPT -- saved
         # over, the changes not yet seen were lost, never shown (round 28).
         _say(tr("{file} could not be read ({why}): "
-                "what changed in the sign list is shown when it can be read again.",
+                "what changed in the list of warnings is shown when it can be read again.",
                 file=SEEN.name, why=problem.strerror or problem))
         return {"changes": [], "date": signs["updated"]}
     except (ValueError, RecursionError) as problem:
         # Damaged: said, and started again from the list in use (nothing
         # here is the user's work -- it only marks what was seen).
-        _say(tr("{file} could not be read ({why}): the signs in use are taken as seen.",
+        _say(tr("{file} could not be read ({why}): the warnings in use are taken as seen.",
                 file=SEEN.name, why=getattr(problem, "strerror", None) or problem))
         _save_seen(signs)
         return {"changes": [], "date": signs["updated"]}
@@ -411,7 +411,7 @@ def mark_seen(shown: str | None = None) -> str:
     "changed" then, and the page shows the new list."""
     signs = current()
     if not signs:       # an empty snapshot would show every sign as "new" later
-        return tr("the sign list is not loaded")
+        return tr("the list of warnings is not loaded")
     if shown is not None and shown != signs.get("updated", ""):
         return "changed"
     return _save_seen(signs)
@@ -447,10 +447,10 @@ def refresh() -> str:
     except Exception as problem:
         return tr("GitHub could not be reached ({why})", why=type(problem).__name__)
     if len(raw) > MAX_BYTES:
-        return tr("the answer is too big to be a sign list")
+        return tr("the answer is too big to be a list of warnings")
     signs, problems = read_text(raw)
     if signs is None:
-        return tr("the list was not used — {why}", why=problems[0])
+        return tr("the list was not used ({why})", why=problems[0])
     with _lock:
         kept = _load(CACHE, _FETCHED)
     if kept and kept["updated"] > signs["updated"]:
@@ -470,7 +470,7 @@ def refresh() -> str:
             pass
         return tr("the list could not be saved ({why})", why=problem.strerror or problem)
     for problem in problems:
-        _say(tr("a line of the sign list {where} was left out — {why}.", where=tr(_FETCHED), why=problem))
+        _say(tr("a line of the list of warnings {where} was left out ({why}).", where=tr(_FETCHED), why=problem))
     _state["generation"] += 1
     _state["signs"] = None                  # read again, the newer of the two
     # A failure after this success is said again (it was said once already).
@@ -499,7 +499,7 @@ def refresh_soon() -> None:
         # showed a week-old list with no word (round 17 of the hunt).
         _state["problem"] = why
         if why:
-            said = tr("the sign list was not updated: {why}. The last one stays.", why=why)
+            said = tr("the list of warnings was not updated: {why}. The last one stays.", why=why)
             _state["fetch_said"].add(said)
             _say(said)
 

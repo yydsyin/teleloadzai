@@ -482,7 +482,7 @@ def _xhs_skipped(tail: list[str]) -> str:
     """
     if any("存在下载记录" in line for line in tail):
         return tr("XHS-Downloader already downloaded this note once. Press "
-                  "\"Download again\" to get it here.")
+                  "“Download again” to get it here.")
     return ""
 
 
@@ -811,7 +811,7 @@ def _already_there(target: Path, request: Request) -> str:
     """
     if request.force or request.out_name or not target.exists():
         return ""
-    return tr("\"{name}\" is already in this folder.", name=target.name)
+    return tr("“{name}” is already in this folder.", name=target.name)
 
 
 def _cover(address: object, beside: Path, site: str) -> Path | None:
@@ -1014,7 +1014,7 @@ def _tagged(path: Path, facts: dict, cover: str, picture: bytes | None, labels: 
         new = _facts(partial)
         if (abs(new["length"] - facts["length"]) > max(1.0, facts["length"] * 0.02)
                 or new["tracks"] != facts["tracks"]):
-            raise RunnerError(tr("the new file was not whole"))
+            raise RunnerError(tr("the new file was not complete"))
         for wait in (0.3, 1.0, 2.0, None):      # an antivirus reads a new file
             try:
                 partial.replace(path)
@@ -1103,7 +1103,7 @@ def own_tags(files: list[Path], cover: str, cover_file: str, artist: str | None,
             why = getattr(problem, "strerror", "") or str(problem)
             failed.append(cookies.redact(why))
     if cut:
-        return tr("The file is whole, but its cover and artist were not written.")
+        return tr("The file is fine, but its cover and artist were not written.")
     if bare == 1 and len(ours) == 1:
         notes.append(tr("Saved without a cover picture."))
     elif bare:
@@ -1111,14 +1111,14 @@ def own_tags(files: list[Path], cover: str, cover_file: str, artist: str | None,
                           "{n} of {total} videos were saved without a cover picture.", total=len(ours)))
     if failed and mode == "mp4":
         notes.append(tr_n(len(failed), "The cover and the artist could not be written ({why}). "
-                          "The video itself is whole.",
+                          "The video itself is fine.",
                           "The cover and the artist could not be written on {n} videos ({why}). "
-                          "The videos themselves are whole.", why=failed[0][:160]))
+                          "The videos themselves are fine.", why=failed[0][:160]))
     elif failed:
         notes.append(tr_n(len(failed), "The cover and the artist you chose could not be written ({why}). "
-                          "The MP3 itself is whole.",
+                          "The MP3 itself is fine.",
                           "The cover and the artist you chose could not be written on {n} MP3s ({why}). "
-                          "The MP3s themselves are whole.", why=failed[0][:160]))
+                          "The MP3s themselves are fine.", why=failed[0][:160]))
     return " ".join(notes)
 
 
@@ -1548,7 +1548,7 @@ def _move_out(pairs: list[tuple[Path, str]], request: Request,
                 except OSError:
                     pass
                 failure = RunnerError(tr(
-                    "\"{name}\" was downloaded, but could not be put in the folder: "
+                    "“{name}” was downloaded, but could not be put in the folder: "
                     "{why}. It is moved there at the next start.",
                     name=name, why=problem.strerror or problem))
                 failure.moves_later = True  # jobs.Job.moves_later
@@ -1724,7 +1724,7 @@ def _fetch(address: str, target: Path, site: str,
                 "The download was cut off at {done} MB of {total} MB. Nothing was kept: try again.",
                 done=f"{done / 1048576:.1f}", total=f"{total / 1048576:.1f}"))
         if keep_theirs and target.exists():
-            raise RunnerError(tr("\"{name}\" appeared in this folder during the download. "
+            raise RunnerError(tr("“{name}” appeared in this folder during the download. "
                                  "It was kept, and nothing was saved over it. To replace it, press "
                                  "Retry, then Download again.", name=target.name))
         try:
@@ -1843,7 +1843,7 @@ def unavailable_reason(tool_id: str) -> str | None:
     if tool_id in NOT_READY:
         return NOT_READY[tool_id]
     if not can_run(tool_id):
-        return tr("{app} does not know how to drive this program yet")
+        return tr("{app} cannot use this program yet")
     return None
 
 
@@ -2167,7 +2167,7 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
         stayed_ts = (recipe.after is _repackage_to_mp4 and request.mode != "mp3"
                      and _ts_alone(moved))
         return RunResult(moved, tail, note=" ".join(filter(None, [holes, tr(
-            "The recording could not be turned into an MP4, so it was kept as .ts. It plays in VLC.")
+            "The recording could not be turned into an MP4, so it was kept as a .ts file. It plays in VLC.")
             if stayed_ts else mp3_problem])))
 
     if code != 0:
@@ -2207,7 +2207,7 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
         if said:
             raise explain.from_tool(RunnerError(said))      # its words (decision 38)
         raise RunnerError(tr("{tool} finished without downloading anything, "
-                             "and said nothing about why.", tool=tool_id))
+                             "and gave no reason.", tool=tool_id))
 
     missing = recipe.partial(tail) if recipe.partial else ""
     if missing:
@@ -2262,21 +2262,21 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
     moved, already = _move_out(pairs, request, own_names)
     if not moved:
         return RunResult([], tail, skip_kind="here", skip_reason=tr(
-            "\"{name}\" is already in this folder.", name=already[0]))
+            "“{name}” is already in this folder.", name=already[0]))
     note = (tr("yutto said it had no Bilibili log-in, so this video is {size}p at most.",
                size=TOP_WITHOUT_LOGIN["yutto"]) if no_login else "")
     if already:
         # Some of the post was already there: said, not dropped -- the row
         # showed 5 files of 8 as a plain success (silent-failure hunt, 2026-11-22).
-        kept = tr_n(len(already), "{n} file was already in this folder and not downloaded again (\"{name}\").",
-                    "{n} files were already in this folder and not downloaded again (\"{name}\", …).",
+        kept = tr_n(len(already), "{n} file was already in this folder and not downloaded again (“{name}”).",
+                    "{n} files were already in this folder and not downloaded again (“{name}”, …).",
                     name=already[0])
         note = f"{note} {kept}".strip()
     if recipe.after is _repackage_to_mp4 and _ts_alone(moved):
         # The MP4 could not be made (FFmpeg missing or failed): the .ts was
         # kept with no word (round 4 of the hunt, 2026-11-22).
         note = " ".join(filter(None, [note, tr(
-            "The recording could not be turned into an MP4, so it was kept as .ts. It plays in VLC.")]))
+            "The recording could not be turned into an MP4, so it was kept as a .ts file. It plays in VLC.")]))
     return RunResult(moved, tail, note=" ".join(filter(None, [holes, note])))
 
 

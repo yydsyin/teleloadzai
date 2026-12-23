@@ -204,7 +204,7 @@ PLATFORMS: tuple[Platform, ...] = (
 STREAM = Platform(
     "stream", N("Direct stream link"), (),
     (ToolOption("yt-dlp", N("Works most of the time")),
-     ToolOption("n-m3u8dl-re", N("Faster, opens locked streams"))),
+     ToolOption("n-m3u8dl-re", N("Faster, reads more kinds of streams"))),
 )
 
 # Nothing matched. yt-dlp still knows more than 1,700 sites, so we try it.

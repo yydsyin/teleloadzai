@@ -191,7 +191,7 @@ NAME_ENDING = 40
 MIN_NAME = 20
 TOO_LONG = N("This folder's path is too long for Windows to save a file in it. "
              "Choose a folder with a shorter path in Settings.")
-NAME_TOO_LONG = N("The name chosen in \"Save as\" is too long for Windows. "
+NAME_TOO_LONG = N("The name chosen in “Save as” is too long for Windows. "
                   "Choose a shorter name or folder.")
 
 

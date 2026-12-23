@@ -5,7 +5,7 @@
 > It is made by reading the code, so a line may still be a word nobody sees: check before translating.
 > `{…}` or `${…}` marks a value put in by the program (a name, a number).
 
-## `index.html` (729)
+## `index.html` (726)
 
 | Line | Text |
 |---|---|
@@ -96,7 +96,7 @@
 | 1917 | A cookies.txt from your browser |
 | 1918 | Choose my cookies.txt… |
 | 1925 | How to get a cookies.txt file |
-| 1927 | Install a "cookies.txt" add-on in your browser and export your cookies |
+| 1927 | Install a “cookies.txt” add-on in your browser and export your cookies |
 | 1928 | (choose Netscape if it asks). Your file is never changed. |
 | 1930 | {app} keeps only the sites it downloads from. The rest is thrown away. |
 | 1939 | Forget them |
@@ -154,11 +154,11 @@
 | 2460 | No title found |
 | 2470 | {tool} is up to date. Try again in a few days. |
 | 2492 | You'll choose a folder: {tool} names the file. |
-| 2495 | The "Save as" window will suggest the name "{name}". |
-| 2497 | The file will be named "{name}". |
-| 2499 | {tool} names the file from the post's text, or "{name}" if it has none. |
+| 2495 | The “Save as” window will suggest the name “{name}”. |
+| 2497 | The file will be named “{name}”. |
+| 2499 | {tool} names the file from the post's text, or “{name}” if it has none. |
 | 2502 | If {tool} can download it, it names the file itself. |
-| 2548 | More than the site's own sound only makes a bigger file. |
+| 2548 | A number above the site's own sound makes a bigger file, not a better one. |
 | 2560 | Best · {tool} has no size choice |
 | 2624 | {name} (automatic) |
 | 2679 | Each video's own |
@@ -171,15 +171,15 @@
 | 2830 | Or choose {tool} above: it works without a log-in. |
 | 2837 | Your visit to {site} is saved, but log-ins are switched off. |
 | 2838 | Your {site} log-in is saved, but log-ins are switched off. |
-| 2839 | Turn them on in the Sites page. |
+| 2839 | Go to the Sites page to turn them on. |
 | 2845 | Tip: if {tool} is refused, open {site} once. No log-in needed. |
 | 2846 | Tip: if {tool} is refused, open {site} once with the button below. No log-in needed. |
 | 2858 | Logging in may let you download it. |
 | 2860 | {site} asks for an account. Logging in may help. |
 | 2862 | {tool} needs you to be logged in to {site}. |
 | 2873 | Videos work without a log-in. Photos and stories need gallery-dl and your Instagram log-in. |
-| 2887 | Using {chosen}: {usual}, the usual program for {site}, needs you to be logged in to {site}, and log-ins are switched off in the Sites page. |
-| 2888 | Using {chosen}: {usual}, the usual program for {site}, needs you to be logged in to {site}. |
+| 2887 | Using {chosen}. The usual program, {usual}, needs your {site} log-in, and log-ins are switched off on the Sites page. |
+| 2888 | Using {chosen}. The usual program, {usual}, needs your {site} log-in. |
 | 2937 | Chosen for the MP3: {tool} makes none. |
 | 2938 | Chosen for the subtitles: {tool} makes none. |
 | 2939 | {tool} makes no MP3. |
@@ -211,14 +211,14 @@
 | 3524 | {tool} is reading the post. This takes about 20 seconds… |
 | 3525 | Reading the site… |
 | 3525 | Reading {site}… |
-| 3566 | Your saved {site} log-in has passed its date: logging in again may help. |
+| 3566 | Your {site} log-in has expired. Logging in again may help. |
 | 3568 | {app} got no answer while reading the title. |
 | 3569 | {tool} could not read this link. |
 | 3667 | {tool} is already the newest version. |
 | 3672 | {app} could not check for a newer {tool}. |
 | 3683 | Or try {tool}. |
 | 3693 | <b>${escapeHtml(tr("{app} does not know this error."))}</b> |
-| 3697 | {tool} is up to date. Its test version may help. |
+| 3697 | {tool} is up to date. Its Preview version may help. |
 | 3699 | Try updating {tool} first. |
 | 3700 | If this link needs an account, logging in may help. |
 | 3785 | <button class="ghost tiny" data-reread="${job.id}">${tr("Read the link again")}</button> |
@@ -387,12 +387,12 @@
 | 5417 | Not updated: {list}. |
 | 5441 | [data-update], [data-preview] |
 | 5442 | Update failed. Try again |
-| 5455 | The update of {tool} could not be followed. Look at Programs. |
+| 5455 | {app} does not know how the {tool} update ended. Look at Programs. |
 | 5464 | The update of {tool} gave no answer after 30 minutes. |
 | 5472 | Retrying… |
-| 5516 | Try a newer test version |
+| 5516 | Try the Preview version |
 | 5525 | Switching yt-dlp to its Preview version… To go back later, open Programs. |
-| 5532 | <div class="hint fail-note">${escapeHtml(tr("TikTokDownloader's author no longer maintains the part that signs Douyin's requests (its own README, 2026). If Douyin changed it, an update will not fix this."))}</div> |
+| 5532 | <div class="hint fail-note">${escapeHtml(tr("TikTokDownloader's author no longer updates the part that Douyin needs. If Douyin changed something, an update may not fix it."))}</div> |
 | 5537 | A newer version is offered; nothing changes without you. |
 | 5538 | Programs update when {app} starts; a failed download updates its program and tries once more. |
 | 5539 | {app} only shows which programs have a newer version. |
@@ -402,7 +402,6 @@
 | 5597 | {app} closes now |
 | 5597 | A small window shows the install. Then {app} opens again. |
 | 5598 | The update is downloaded |
-| 5598 | It {wait}. Then {app} closes and opens again. |
 | 5599 | Downloading the update |
 | 5599 | Then {app} closes for a moment and opens again by itself. |
 | 5600 | {app} was not updated |
@@ -411,7 +410,7 @@
 | 5601 | You now have {app} {version}. |
 | 5602 | The update was not finished |
 | 5602 | You still have {app} {here}. |
-| 5603 | {app} {version} is here |
+| 5603 | {app} {version} is ready |
 | 5603 | You have {here}. The update closes {app} and opens it again. |
 | 5608 | Asking GitHub… |
 | 5609 | Looking for a new version… |
@@ -592,7 +591,7 @@
 | 8088 | Saved: a link you copy goes into the box. |
 | 8089 | Saved: copied links are left alone. |
 | 8099 | Saved: Windows will ask where to save each file. |
-| 8100 | Saved: files go to your Download folder without asking. |
+| 8100 | Saved: files go to your download folder without asking. |
 | 8119 | Import a cookie file… |
 | 8141 | None saved |
 | 8142 | Not usable: import a new file |
@@ -609,10 +608,10 @@
 | 8170 | {cookies}, for {n} sites. |
 | 8172 | <b>${escapeHtml(tr_n(state.total, "{n} cookie", "{n} cookies"))}</b> |
 | 8191 | Cannot log in here: {why}. |
-| 8220 | The sign list could not be renewed ({why}). The last one is used, from {date}. |
-| 8221 | The sign list could not be renewed ({why}). The last one is used. |
-| 8299 | {n} sign changed |
-| 8299 | {n} signs changed |
+| 8220 | The list of warnings could not be updated ({why}). The last one is used, from {date}. |
+| 8221 | The list of warnings could not be updated ({why}). The last one is used. |
+| 8299 | {n} change to see |
+| 8299 | {n} changes to see |
 | 8314 | M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z |
 | 8314 | M4.977 3.561a1.31 1.31 0 111.818-1.884l2.828 2.728c.08.078.149.163.205.254h4.277a1.32 1.32 0 01.205-.254l2.828-2.728a1.31 1.31 0 011.818 1.884L17.82 4.66h.848A5.333 5.333 0 0124 9.992v7.34a5.333 5.333 0 01-5.333 5.334H5.333A5.333 5.333 0 010 17.333V9.992a5.333 5.333 0 015.333-5.333h.781L4.977 3.56zm.356 3.67a2.667 2.667 0 00-2.666 2.667v7.529a2.667 2.667 0 002.666 2.666h13.334a2.667 2.667 0 002.666-2.666v-7.53a2.667 2.667 0 00-2.666-2.666H5.333zm1.334 5.192a1.333 1.333 0 112.666 0v1.192a1.333 1.333 0 11-2.666 0v-1.192zM16 11.09c-.736 0-1.333.597-1.333 1.333v1.192a1.333 1.333 0 102.666 0v-1.192c0-.736-.597-1.333-1.333-1.333z |
 | 8314 | M18.315 12.264c2.33 0 4.218 1.88 4.218 4.2V19.8c0 2.32-1.888 4.2-4.218 4.2h-6.202a4.218 4.218 0 0 1-4.023-2.938l-3.676 1.833a2.04 2.04 0 0 1-2.731-.903 2.015 2.015 0 0 1-.216-.907v-5.94a2.03 2.03 0 0 1 2.035-2.024 2.044 2.044 0 0 1 .919.218l3.673 1.85a4.218 4.218 0 0 1 4.02-2.925zm-.062 2.162h-6.078c-1.153 0-2.09.921-2.108 2.065v3.247c0 1.148.925 2.081 2.073 2.1h6.113c1.153 0 2.09-.922 2.109-2.065v-3.247a2.104 2.104 0 0 0-2.074-2.1zM4.18 15.72a.554.554 0 0 0-.555.542v3.734a.556.556 0 0 0 .798.496l.01-.004 3.463-1.756V17.51l-3.467-1.73a.557.557 0 0 0-.249-.06zM9.28 0a5.667 5.667 0 0 1 4.98 2.965 4.921 4.921 0 0 1 3.36-1.317c2.714 0 4.913 2.177 4.913 4.863 0 2.686-2.2 4.863-4.912 4.863a4.921 4.921 0 0 1-3.996-2.034 5.651 5.651 0 0 1-4.345 2.034c-3.131 0-5.67-2.546-5.67-5.687C3.61 2.546 6.149 0 9.28 0Zm8.34 3.926c-1.441 0-2.61 1.157-2.61 2.585s1.169 2.585 2.61 2.585c1.443 0 2.612-1.157 2.612-2.585s-1.169-2.585-2.611-2.585zM9.28 2.287a3.395 3.395 0 0 0-3.39 3.4c0 1.877 1.518 3.4 3.39 3.4a3.395 3.395 0 0 0 3.39-3.4c0-1.878-1.518-3.4-3.39-3.4z |
@@ -674,21 +673,19 @@
 | 8591 | A window has opened on {site}. Log in there. It closes by itself once you are in. |
 | 8597 | Log in with an e-mail or a phone number: a Facebook or Google log-in would open in your browser, where {app} cannot see it. |
 | 8615 | {app} stopped answering while the log-in window was open. Reload the page (F5) to see whether the log-in worked. |
-| 8665 | The log-in window closed when {site} left its log-in page: {n} cookie saved. {app} cannot check the log-in yet: if a download failed for a log-in, press Retry on it. |
-| 8666 | The log-in window closed when {site} left its log-in page: {n} cookies saved. {app} cannot check the log-in yet: if a download failed for a log-in, press Retry on it. |
-| 8671 | {n} cookie saved. {app} cannot check the log-in to {site} yet: if a download failed for a log-in, press Retry on it. |
-| 8672 | {n} cookies saved. {app} cannot check the log-in to {site} yet: if a download failed for a log-in, press Retry on it. |
+| 8665 | {n} cookie saved from {site}. {app} cannot tell yet if you are logged in. If a download failed because of a log-in, press Retry on it. |
+| 8666 | {n} cookies saved from {site}. {app} cannot tell yet if you are logged in. If a download failed because of a log-in, press Retry on it. |
 | 8677 | {n} cookie saved from the log-in. |
 | 8677 | {n} cookies saved from the log-in. |
 | 8680 | {n} cookie saved, but {app} saw no log-in to {site}. If a download needs an account, open the window again and log in. |
 | 8681 | {n} cookies saved, but {app} saw no log-in to {site}. If a download needs an account, open the window again and log in. |
-| 8684 | Window closed: {n} cookie saved, but no log-in was seen: Sites shows {site} as Visited. If a download needs an account, open the window again and log in. |
-| 8685 | Window closed: {n} cookies saved, but no log-in was seen: Sites shows {site} as Visited. If a download needs an account, open the window again and log in. |
+| 8684 | Window closed. {n} cookie saved, but no log-in was seen. If a download needs an account, open the window again and log in. |
+| 8685 | Window closed. {n} cookies saved, but no log-in was seen. If a download needs an account, open the window again and log in. |
 | 8688 | Logged in to {site}: {n} cookie saved. If a download failed, press Retry on it. |
 | 8689 | Logged in to {site}: {n} cookies saved. If a download failed, press Retry on it. |
 | 8690 | Window closed: {n} cookie saved. If a download failed, press Retry on it. |
 | 8691 | Window closed: {n} cookies saved. If a download failed, press Retry on it. |
-| 8696 | The log-in window closed by itself when the site left its log-in page, but no {site} cookies were found. Nothing was saved. Try again. |
+| 8696 | The log-in window closed, but no {site} cookies were found. Nothing was saved. Try again. |
 | 8702 | You closed the window before {app} could take anything from {site}. Nothing was saved. Try again, and close it only once you are logged in. |
 | 8707 | Taking the cookies… |
 | 8716 | No cookies came back: the log-in may not have finished. Try again. |
@@ -851,13 +848,13 @@
 | 242 | XHS-Downloader only takes a cookie typed on the command line, where another program on this PC could read it |
 | 245 | N_m3u8DL-RE only takes a cookie inside a command-line header, where another program on this PC could read it |
 | 948 | {app} cannot give cookies to {tool} yet |
-| 447 | That file is empty. Export your cookies again. The extension may have saved nothing. |
+| 447 | That file is empty. Export your cookies again. The add-on may have saved nothing. |
 | 452 | That file is {size} MB, far too big for a cookie export. Check you picked the right file. |
 | 557 | No cookies were found in that file. It should start with "# Netscape HTTP Cookie File" and have one cookie per line. |
 | 599 | Every usable cookie in that file has expired. Log in to the site again in your browser, then export a fresh file. |
 | 673 | That file no longer exists. Choose it again. |
 | 132 | Your log-ins were forgotten after this download was added. Press Retry to download without them. |
-| 552 | That file is JSON, not the format the download programs read. In your cookie extension, choose the export called "Netscape" or "cookies.txt". |
+| 552 | That file is JSON, not the format the download programs read. In your cookie add-on, choose the export called “Netscape” or “cookies.txt”. |
 | 331 | {app}: the copy of your Bilibili log-in given to yutto could not be deleted yet; it is deleted at the next start. |
 | 689 | Your saved log-ins could not be read ({why}), so nothing was imported. They were not changed. |
 | 179 | {app}: the copy of your log-ins given to this download could not be deleted yet; it is deleted at the next start. |
@@ -883,7 +880,7 @@
 | 102 | Add-Type -AssemblyName System.Windows.Forms $dialog = New-Object System.Windows.Forms.SaveFileDialog $dialog.InitialDirectory = $env:TLZ_START $dialog.FileName = $env:TLZ_NAME $dialog.Filter = $env:TLZ_FILTER $dialog.OverwritePrompt = $true $dialog.AddExtension = $true $parent = New-Object System.Windows.Forms.Form $parent.TopMost = $true if ($dialog.ShowDialog($parent) -eq 'OK') {{ Write-Output $dialog.FileName }} $parent.Dispose() |
 | 118 | Add-Type -AssemblyName System.Windows.Forms $dialog = New-Object System.Windows.Forms.OpenFileDialog $dialog.InitialDirectory = $env:TLZ_START $dialog.Filter = $env:TLZ_FILTER $dialog.CheckFileExists = $true $dialog.Multiselect = $false $dialog.Title = $env:TLZ_TITLE $parent = New-Object System.Windows.Forms.Form $parent.TopMost = $true if ($dialog.ShowDialog($parent) -eq 'OK') {{ Write-Output $dialog.FileName }} $parent.Dispose() |
 | 192 | This folder's path is too long for Windows to save a file in it. Choose a folder with a shorter path in Settings. |
-| 194 | The name chosen in "Save as" is too long for Windows. Choose a shorter name or folder. |
+| 194 | The name chosen in “Save as” is too long for Windows. Choose a shorter name or folder. |
 | 304 | This window only exists on Windows. |
 | 348 | Choose the download folder |
 | 319 | The file window stayed open for five minutes with no answer, so it was closed. Try again. |
@@ -943,7 +940,7 @@
 | 370 | The connection was refused (Windows code 10061). |
 | 383 | This folder's path is too long for Windows. |
 | 385 | Choose a folder with a shorter path in Settings → Download folder, then paste the link again. |
-| 396 | The name chosen in "Save as" is too long for Windows. |
+| 396 | The name chosen in “Save as” is too long for Windows. |
 | 398 | Paste the link again and choose a shorter name, or a folder with a shorter path. |
 | 409 | TikTokDownloader could not reach the internet through this PC's proxy. |
 | 422 | yutto cannot read this Bilibili link. |
@@ -956,40 +953,40 @@
 | Line | Text |
 |---|---|
 | 154 | [download] Finished downloading playlist |
-| 409 | What was recorded before {app} closed was kept as .ts. |
+| 409 | What was recorded before {app} closed was kept as a .ts file. It plays in VLC. |
 | 419 | What was recorded before {app} closed is still in the folder as {name}: Windows did not let {app} rename it. |
 | 444 | The recording is still in the folder as {name}: Windows did not let {app} rename it. It plays in VLC. |
 | 423 | What was recorded before {app} closed is in {folder}, which cannot be opened now. Connect the drive, then start {app} again. |
 | 334 | The MP3 could not be made ({why}): the recording was kept as it was ({ending}). |
-| 750 | The list of your last downloads could not be read ({why}). It was kept as {file}. |
-| 1118 | Saved as “{name}”: the name “{plain}” was already used in this folder. |
-| 1570 | reading the link |
+| 749 | The list of your last downloads could not be read ({why}). It was kept as {file}. |
+| 1117 | Saved as “{name}”: the name “{plain}” was already used in this folder. |
+| 1569 | reading the link |
 | 698 | already in this folder |
 | 702 | at the next start |
 | 704 | still in the folder as |
-| 834 | The list of your downloads could not be saved ({why}). Downloads go on, but after a restart the list may be older. |
-| 886 | {app} closed during this download: only what came before is saved. |
-| 888 | Saved from the download cut off last time. |
-| 1079 | This video is already downloading to this folder. Wait for it to end, or choose another folder. |
-| 1273 | “Use my log-ins” was switched off |
+| 833 | The list of your downloads could not be saved ({why}). Downloads go on, but after a restart the list may be older. |
+| 885 | {app} closed during this download: only what came before is saved. |
+| 887 | Saved from the download cut off last time. |
+| 1078 | This video is already downloading to this folder. Wait for it to end, or choose another folder. |
+| 1272 | “Use my log-ins” was switched off |
 | 737 | jobs (unreadable {…}).json |
-| 743 | The list of your last downloads could not be read ({why}), nor set aside ({why_not}). It is left as it is in {folder}, and this session's downloads are not kept in it. |
-| 890 | The MP3 was not made. |
-| 1806 | The file was already in this folder and was not downloaded again, but yt-dlp still added the subtitles into it. |
-| 1817 | It ran without your log-in, so {tool} gives {size}p at most. |
-| 1924 | making the MP3 |
-| 1932 | The cover picture {name} could not be deleted: another program holds it. It is in {folder}. |
-| 1956 | {n} unfinished piece ({name}) could not be deleted: Windows refused. It is in {folder}. |
-| 1958 | {n} unfinished pieces ({name}, …) could not be deleted: Windows refused. They are in {folder}. |
-| 2016 | Already there: nothing was downloaded. |
-| 810 | {app}: the list keeps {rows} rows: {n} old failed or cut-off download left it. |
-| 811 | {app}: the list keeps {rows} rows: {n} old failed or cut-off downloads left it. |
-| 1860 | The live recording reached its time limit, but its file could not be renamed. Look for a .part file in the folder. |
-| 873 | Put in the folder at this start. |
-| 1739 | Saved with sound only: this link gave no picture. |
-| 1731 | The video was already in this folder: only its subtitle file was written. |
-| 1732 | {n} videos were already in this folder: only their subtitle files were written. |
-| 1759 | The title was too long for Windows: the file name was shortened. |
+| 743 | The list of your last downloads could not be read ({why}) or moved ({why_not}). It stays in {folder}. New downloads will not be kept in it. |
+| 889 | The MP3 was not made. |
+| 1805 | The file was already in this folder and was not downloaded again, but yt-dlp still added the subtitles into it. |
+| 1816 | It ran without your log-in, so {tool} gives {size}p at most. |
+| 1923 | making the MP3 |
+| 1931 | The cover picture {name} could not be deleted: another program holds it. It is in {folder}. |
+| 1955 | {n} unfinished piece ({name}) could not be deleted: Windows refused. It is in {folder}. |
+| 1957 | {n} unfinished pieces ({name}, …) could not be deleted: Windows refused. They are in {folder}. |
+| 2015 | Already there: nothing was downloaded. |
+| 809 | {app}: the list keeps {rows} rows: {n} old failed or cut-off download left it. |
+| 810 | {app}: the list keeps {rows} rows: {n} old failed or cut-off downloads left it. |
+| 1859 | The live recording reached its time limit, but its file could not be renamed. Look for a .part file in the folder. |
+| 872 | Put in the folder at this start. |
+| 1738 | Saved with sound only: this link gave no picture. |
+| 1730 | The video was already in this folder: only its subtitle file was written. |
+| 1731 | {n} videos were already in this folder: only their subtitle files were written. |
+| 1758 | The title was too long for Windows: the file name was shortened. |
 
 ## `login.py` (17)
 
@@ -1062,7 +1059,7 @@
 | 147 | Private videos need your log-in |
 | 188 | WeChat videos cannot be downloaded from a link. A separate program does it from inside the WeChat PC app: github.com/ltaoo/wx_channels_download. It needs administrator rights, so {app} does not run it for you. |
 | 206 | Works most of the time |
-| 207 | Faster, opens locked streams |
+| 207 | Faster, reads more kinds of streams |
 | 105 | 1080p, no log-in needed |
 | 106 | 1080p with your log-in, 480p without |
 | 109 | Photos, videos and stories |
@@ -1078,22 +1075,22 @@
 | Line | Text |
 |---|---|
 | 787 | {tool} is not installed. Install it on the Programs page, then press Retry. |
-| 814 | "{name}" is already in this folder. |
+| 814 | “{name}” is already in this folder. |
 | 917 | This file could not be read as a picture. |
 | 1259 | The MP3 could not be made. {why} The recording was kept as it was. |
 | 1275 | The picture and the sound could not be joined: they are in separate files. |
 | 470 | The file is already in this folder, so gallery-dl did not download it again. |
-| 484 | XHS-Downloader already downloaded this note once. Press "Download again" to get it here. |
+| 484 | XHS-Downloader already downloaded this note once. Press “Download again” to get it here. |
 | 495 | XHS-Downloader could not download every file of this post. |
 | 511 | Live stream found |
-| 1106 | The file is whole, but its cover and artist were not written. |
+| 1106 | The file is fine, but its cover and artist were not written. |
 | 1256 | The MP3 could not be made. The recording was kept as it was. |
-| 1846 | {app} does not know how to drive this program yet |
+| 1846 | {app} cannot use this program yet |
 | 2120 | {n} piece of the video did not come: a short part is missing. |
 | 2121 | {n} pieces of the video did not come: parts of it are missing. |
 | 2266 | yutto said it had no Bilibili log-in, so this video is {size}p at most. |
-| 2271 | {n} file was already in this folder and not downloaded again ("{name}"). |
-| 2272 | {n} files were already in this folder and not downloaded again ("{name}", …). |
+| 2271 | {n} file was already in this folder and not downloaded again (“{name}”). |
+| 2272 | {n} files were already in this folder and not downloaded again (“{name}”, …). |
 | 2323 | cannot import yt-dlp |
 | 605 | reading the post |
 | 623 | TikTokDownloader's answer had no video file for this post. |
@@ -1105,28 +1102,28 @@
 | 906 | This picture is over 50 MB. Choose a smaller one. |
 | 1053 | The cover and the artist were not written: only an MP4 file can hold them, and this one is {ending}. |
 | 1108 | Saved without a cover picture. |
-| 1113 | The cover and the artist could not be written ({why}). The video itself is whole. |
-| 1115 | The cover and the artist could not be written on {n} videos ({why}). The videos themselves are whole. |
+| 1113 | The cover and the artist could not be written ({why}). The video itself is fine. |
+| 1115 | The cover and the artist could not be written on {n} videos ({why}). The videos themselves are fine. |
 | 1150 | The video was downloaded ({name}), but FFmpeg is not installed, so it could not be turned into an MP3. |
 | 1199 | The video was downloaded ({name}), but turning it into an MP3 failed. The video is kept. |
 | 1216 | {app}: the MP3 is made, but {name} could not be deleted (Windows still holds it). It is in {folder}. |
 | 1323 | The program downloaded no video or sound file, so there is no MP3 to make. |
 | 1330 | The program downloaded a video with no sound, so there is no MP3 to make. |
 | 1941 | no recipe for |
-| 2209 | {tool} finished without downloading anything, and said nothing about why. |
+| 2209 | {tool} finished without downloading anything, and gave no reason. |
 | 2317 | Traceback (most recent call last) |
 | 891 | FFmpeg took too long. |
-| 1017 | the new file was not whole |
+| 1017 | the new file was not complete |
 | 1110 | {n} of {total} videos was saved without a cover picture. |
 | 1111 | {n} of {total} videos were saved without a cover picture. |
-| 1118 | The cover and the artist you chose could not be written ({why}). The MP3 itself is whole. |
-| 1120 | The cover and the artist you chose could not be written on {n} MP3s ({why}). The MP3s themselves are whole. |
+| 1118 | The cover and the artist you chose could not be written ({why}). The MP3 itself is fine. |
+| 1120 | The cover and the artist you chose could not be written on {n} MP3s ({why}). The MP3s themselves are fine. |
 | 1179 | The video was downloaded ({name}), but FFmpeg could not be started ({why}), so it could not be turned into an MP3. The video is kept. |
 | 1390 | Could not note the work folder {…} in {…}. |
 | 1413 | {app} could not write in {folder}. Choose another folder. (Windows says: {why}) |
 | 1716 | The download came back empty. |
 | 1724 | The download was cut off at {done} MB of {total} MB. Nothing was kept: try again. |
-| 1727 | "{name}" appeared in this folder during the download. It was kept, and nothing was saved over it. To replace it, press Retry, then Download again. |
+| 1727 | “{name}” appeared in this folder during the download. It was kept, and nothing was saved over it. To replace it, press Retry, then Download again. |
 | 1740 | The video could not be downloaded: the server answered HTTP {code} ({why}). |
 | 1751 | The connection was lost during the download ({why}). Nothing was kept: try again. |
 | 1768 | The video could not be saved in the folder ({why}). Check that the folder can be written to and the disk has room. |
@@ -1135,36 +1132,36 @@
 | 1064 | Your picture was moved or deleted, so it is not on the file. |
 | 1087 | writing the cover and the artist |
 | 1699 | The site sent a web page instead of the file. Nothing was saved: try again. |
-| 2279 | The recording could not be turned into an MP4, so it was kept as .ts. It plays in VLC. |
+| 2279 | The recording could not be turned into an MP4, so it was kept as a .ts file. It plays in VLC. |
 | 2304 | \bERROR ?: Failed\s*$ |
-| 1551 | "{name}" was downloaded, but could not be put in the folder: {why}. It is moved there at the next start. |
+| 1551 | “{name}” was downloaded, but could not be put in the folder: {why}. It is moved there at the next start. |
 
-## `server.py` (59)
+## `server.py` (62)
 
 | Line | Text |
 |---|---|
 | 521 | “Use my log-ins” is now on: your saved log-ins are used for downloads. |
-| 539 | The cookies are saved, but “Use my log-ins” could not be switched on ({why}). Switch it on on the Sites page. |
-| 1055 | Above {size}p, {tool} needs your {site} log-in. Log in on the Sites page. |
+| 539 | The cookies are saved, but “Use my log-ins” could not be switched on ({why}). Go to the Sites page to switch it on. |
+| 1057 | Above {size}p, {tool} needs your {site} log-in. Log in on the Sites page. |
 | 75 | Your settings file was damaged, so {app} went back to its usual settings. The old file was kept as {file}. |
 | 371 | Your settings could not be saved ({why}). Try again. |
 | 564 | The folder “{old}” no longer exists, so this download goes to {new}. |
-| 723 | {tool} cannot take the {quality} you chose and subtitles: this download goes without. |
-| 939 | waits for {n} download to finish |
-| 939 | waits for {n} downloads to finish |
-| 944 | waits for the Console's command to finish |
-| 1053 | Above {size}p, {tool} needs your log-in: turn on “Use my log-ins” on the Sites page. |
+| 723 | {tool} cannot use your choice of {quality}, and it makes no subtitles. The download starts without them. |
+| 940 | Waiting for {n} download to finish. Then {app} closes and opens again. |
+| 941 | Waiting for {n} downloads to finish. Then {app} closes and opens again. |
+| 946 | Waiting for the Console's command to finish. Then {app} closes and opens again. |
+| 1055 | Above {size}p, {tool} needs your log-in: turn on “Use my log-ins” on the Sites page. |
 | 61 | settings (unreadable {…}).json |
 | 69 | Your settings file is damaged and could not be set aside ({why}): {app} uses its usual settings, and changes are not saved until the file can be moved. |
 | 281 | another program is using the clipboard |
 | 372 | Your settings could not be saved. |
 | 536 | your settings cannot be saved now |
 | 629 | bad mode or quality |
-| 726 | {tool} cannot take the {quality} you chose: this download goes without. |
+| 726 | {tool} cannot use your choice of {quality}. The download starts without it. |
 | 732 | {tool} gives the original files, so no cover or artist is added. |
-| 942 | waits for a program's install to finish |
-| 991 | Choose the cover picture |
-| 1686 | This program is being updated. Run the command when it is done. |
+| 944 | Waiting for a program's install to finish. Then {app} closes and opens again. |
+| 993 | Choose the cover picture |
+| 1688 | This program is being updated. Run the command when it is done. |
 | 121 | not a table |
 | 290 | the copied text could not be read just now |
 | 632 | no runner for |
@@ -1174,31 +1171,34 @@
 | 659 | {tool} is not installed. Install it on the Programs page, then try again. |
 | 688 | The folder {folder} does not exist. If it was on a drive that was removed, plug it back in; otherwise choose another folder. |
 | 719 | that download is still running, or no longer exists |
-| 729 | {tool} makes no subtitles: this download goes without. |
+| 729 | {tool} makes no subtitles. The download starts without them. |
 | 734 | {tool} gives the original files, so no cover is added. |
 | 736 | {tool} gives the original files, so no artist is added. |
-| 976 | No title in the answer. |
+| 978 | No title in the answer. |
 | 135 | Your settings file could not be read ({why}): {app} uses the settings it read last, and changes are not saved until it can be read. |
 | 137 | Your settings file could not be read ({why}): {app} uses its usual settings, and changes are not saved until it can be read. |
 | 713 | Another download in the list is already saving to “{name}”. Choose another name. |
 | 716 | This video is already downloading to this folder. Wait for it to end, or choose another folder. |
 | 912 | {tool} installed: {version}. |
-| 1879 | Choose your cookies.txt |
-| 2024 | Choose your picture |
+| 1881 | Choose your cookies.txt |
+| 2026 | Choose your picture |
 | 914 | {tool} was updated, but its version number could not be saved. The same update may be offered again. |
-| 1539 | The sign list changed while you looked: here is the new one. |
-| 1541 | Not saved: {why}. |
-| 1689 | This command is too long (8,000 characters at most). |
-| 1728 | the Console is empty, so there is nothing to save |
-| 1777 | that download no longer exists |
-| 1814 | The file is no longer where it was saved: it may have been moved or deleted. |
-| 1925 | {app}: the list of past log-ins could not be cleared ({why}); it is cleared at the next Forget. |
-| 2021 | You have {n} pictures already. Remove one first. |
+| 1541 | The list of warnings changed while you looked: here is the new one. |
+| 1543 | Not saved: {why}. |
+| 1691 | This command is too long (8,000 characters at most). |
+| 1730 | the Console is empty, so there is nothing to save |
+| 1779 | that download no longer exists |
+| 1816 | The file is no longer where it was saved: it may have been moved or deleted. |
+| 1927 | {app}: the list of past log-ins could not be cleared ({why}); it is cleared at the next Forget. |
+| 2023 | You have {n} pictures already. Remove one first. |
 | 916 | Updated: {before} → {after}. |
-| 1206 | {app} hit an unexpected problem ({kind}: {words}). |
-| 1673 | The clipboard could not be read: {why}. |
-| 1914 | Your log-ins could not be forgotten ({why}). Close any download that uses them, then try again. |
-| 2092 | Type the whole path of the folder, for example {example}, or press Browse…. |
+| 1208 | {app} hit an unexpected problem ({kind}: {words}). |
+| 1675 | The clipboard could not be read: {why}. |
+| 1916 | Your log-ins could not be forgotten ({why}). Close any download that uses them, then try again. |
+| 2094 | Type the whole path of the folder, for example {example}, or press Browse…. |
+| 884 | waits for {n} download to finish |
+| 884 | waits for {n} downloads to finish |
+| 885 | waits for the Console's command to finish |
 | 921 | The update did not change {tool}: {version} is kept. |
 | 917 | Switched to the Preview version: {version}. |
 | 919 | Switched to the Stable version: {version}. |
@@ -1218,7 +1218,7 @@
 | 30 | Reddit blocked it in our last check. It may work on another network, or after an update. |
 | 31 | An update may fix it: see the Programs page. |
 
-## `signs.py` (44)
+## `signs.py` (45)
 
 | Line | Text |
 |---|---|
@@ -1236,33 +1236,34 @@
 | 101 | no short text |
 | 103 | an unknown link fix |
 | 107 | a bad '{…}' |
-| 414 | the sign list is not loaded |
-| 450 | the answer is too big to be a sign list |
+| 414 | the list of warnings is not loaded |
+| 450 | the answer is too big to be a list of warnings |
+| 453 | the list was not used ({why}) |
 | 459 | GitHub gave an older list than the one kept |
 | 149 | the part '{…}' is missing |
 | 157 | {…}: not a list |
-| 189 | the sign list {where} is too big to be one ({size} bytes): not used. |
-| 193 | the sign list {where} is not used — {why}. |
-| 196 | a line of the sign list {where} was left out — {why}. |
+| 189 | the list of warnings {where} is too big to be one ({size} bytes): not used. |
+| 193 | the list of warnings {where} is not used ({why}). |
+| 196 | a line of the list of warnings {where} was left out ({why}). |
 | 263 | it is too big |
 | 350 | not a snapshot |
 | 448 | GitHub could not be reached ({why}) |
 | 471 | the list could not be saved ({why}) |
-| 502 | the sign list was not updated: {why}. The last one stays. |
-| 131 | not a list of signs |
+| 502 | the list of warnings was not updated: {why}. The last one stays. |
+| 131 | not a list of warnings |
 | 136 | no date of update |
 | 164 | an unknown site |
-| 186 | the sign list {where} could not be read ({why}). |
+| 186 | the list of warnings {where} could not be read ({why}). |
 | 262 | it could not be read ({…}) |
-| 360 | {file} could not be read ({why}): what changed in the sign list is shown when it can be read again. |
-| 367 | {file} could not be read ({why}): the signs in use are taken as seen. |
+| 360 | {file} could not be read ({why}): what changed in the list of warnings is shown when it can be read again. |
+| 367 | {file} could not be read ({why}): the warnings in use are taken as seen. |
 | 442 | the answer came from another address |
 | 495 | an error in {app} ({why}) |
 | 134 | an unknown format |
 | 165 | an unknown program |
-| 183 | the sign list {where} is missing: no sign about sites or programs is shown. |
+| 183 | the list of warnings {where} is missing: no warning about sites or programs is shown. |
 | 208 | it is damaged |
-| 354 | what changed in the sign list cannot be followed: {file} could not be written ({why}). |
+| 354 | what changed in the list of warnings cannot be followed: {file} could not be written ({why}). |
 | 387 | Works again: its warning is removed. |
 | 394 | No longer asks for a log-in. |
 | 385 | Now warned: it failed in our last check ({…}). |
@@ -1395,7 +1396,7 @@
 | 559 | HTTP Error (403\|404\|410) |
 | 427 | {n} of {total} MP3s was saved without a cover picture. |
 | 428 | {n} of {total} MP3s were saved without a cover picture. |
-| 1506 | "{name}" is open in another program (a video or music player?) or is read-only, so it could not be replaced. Close it, or allow changes to it, then try again. |
+| 1506 | “{name}” is open in another program (a video or music player?) or is read-only, so it could not be replaced. Close it, or allow changes to it, then try again. |
 | 75 | joining picture and sound |
 | 76 | making the MP3 |
 | 79 | adding the subtitles |
@@ -1418,7 +1419,7 @@
 | 1535 | yt-dlp stopped without saying why. |
 | 1346 | {app}: the card's reading had expired; reading the link again. |
 | 1056 | {app}: the card's reading could not be used ({why}); reading the link again. |
-| 1459 | "{old}" was made, but could not be given its name: {why}. It is in the folder as "{new}". |
-| 1450 | The new MP3 is held by another program, so it could not replace "{old}". It is in the folder as "{new}". Try again in a moment. |
-| 1456 | The new one is in the folder as "{new}". |
+| 1459 | “{old}” was made, but could not be given its name: {why}. It is in the folder as “{new}”. |
+| 1450 | The new MP3 is held by another program, so it could not replace “{old}”. It is in the folder as “{new}”. Try again in a moment. |
+| 1456 | The new one is in the folder as “{new}”. |
 | 1282 | [download] Downloading item |

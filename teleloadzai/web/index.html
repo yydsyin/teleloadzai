@@ -1924,7 +1924,7 @@
           <details class="more set-main" style="margin:0">
             <summary data-t>How to get a cookies.txt file</summary>
             <div class="hint" style="margin-top:8px; line-height:1.6">
-              <span data-t data-t-bold="Netscape">Install a "cookies.txt" add-on in your browser and export your cookies
+              <span data-t data-t-bold="Netscape">Install a “cookies.txt” add-on in your browser and export your cookies
               (choose Netscape if it asks). Your file is never changed.</span>
               <br>
               <span data-t>{app} keeps only the sites it downloads from. The rest is thrown away.</span>
@@ -2000,7 +2000,7 @@
     </div>
     <div class="con-body" id="con-body">
       <div class="con-main">
-        <div class="con-box" id="con-box" role="log" aria-label="What the programs say" data-empty="Nothing yet. Title reads, downloads, updates and your commands write here." data-t-attr="aria-label data-empty" tabindex="0"></div>
+        <div class="con-box" id="con-box" role="log" aria-label="What the programs say" data-empty="Nothing yet. Downloads, updates and your commands appear here." data-t-attr="aria-label data-empty" tabindex="0"></div>
         <form class="con-bar" id="con-bar" autocomplete="off">
           <label class="sr-only" for="con-tool" data-t>Program</label>
           <select id="con-tool"></select>
@@ -2492,11 +2492,11 @@ function unknownNameText(tool) {
     return tr("You'll choose a folder: {tool} names the file.", { tool: tool.name });
   }
   // "unknown" is the file's real name (runners._file_name): never translated.
-  if (askWhere) return tr('The "Save as" window will suggest the name "{name}".', { name: "unknown" });
+  if (askWhere) return tr('The “Save as” window will suggest the name “{name}”.', { name: "unknown" });
   const id = tool && tool.id;
-  if (id === "streamlink" || id === "n-m3u8dl-re") return tr('The file will be named "{name}".', { name: "unknown" });
+  if (id === "streamlink" || id === "n-m3u8dl-re") return tr('The file will be named “{name}”.', { name: "unknown" });
   if (id === "tiktokdownloader" || id === "ks-downloader") {
-    return tr(`{tool} names the file from the post's text, or "{name}" if it has none.`, { tool: tool.name, name: "unknown" });
+    return tr(`{tool} names the file from the post's text, or “{name}” if it has none.`, { tool: tool.name, name: "unknown" });
   }
   // yt-dlp, gallery-dl, XHS-Downloader write their own name, from the post.
   return tool ? tr("If {tool} can download it, it names the file itself.", { tool: tool.name }) : "";
@@ -2545,7 +2545,7 @@ function applyChoices(tool) {
   // An MP3 is made from the site's own sound: asking more gives a bigger
   // file, never better sound.
   $("quality").title = mode === "mp3"
-    ? tr("More than the site's own sound only makes a bigger file.")
+    ? tr("A number above the site's own sound makes a bigger file, not a better one.")
     : "";
   $("quality").classList.toggle("hidden", !hasQuality);
   $("quality-label").classList.toggle("hidden", !hasQuality);
@@ -2836,7 +2836,7 @@ function needText(tool) {
   if (!n.cookies_on && (n.logged_in || savedVisit)) {
     return (savedVisit && !n.logged_in ? tr("Your visit to {site} is saved, but log-ins are switched off.", { site })
       : tr("Your {site} log-in is saved, but log-ins are switched off.", { site }))
-      + " " + tr("Turn them on in the Sites page.") + orFree;
+      + " " + tr("Go to the Sites page to turn them on.") + orFree;
   }
   if (n.kind === "visit") {
     // A reminder, not a refusal: TikTokDownloader often works without it.
@@ -2884,8 +2884,8 @@ function steppedText(chosen, usual) {
   }
   const names = { chosen: chosen.name, usual: usual.name, site };
   return usual.need.logged_in
-    ? tr("Using {chosen}: {usual}, the usual program for {site}, needs you to be logged in to {site}, and log-ins are switched off in the Sites page.", names)
-    : tr("Using {chosen}: {usual}, the usual program for {site}, needs you to be logged in to {site}.", names);
+    ? tr("Using {chosen}. The usual program, {usual}, needs your {site} log-in, and log-ins are switched off on the Sites page.", names)
+    : tr("Using {chosen}. The usual program, {usual}, needs your {site} log-in.", names);
 }
 
 /** The chosen tool decides the tag, and whether we must install first. */
@@ -3563,7 +3563,7 @@ async function readLink(url, mine) {
     const lp = loginPlatforms.find((x) => x.id === currentPlatformId);
     const expired = !ex.known && !probeNoAnswer && lp && lp.state === "expired"
       && $("cookies-switch").checked
-      ? " " + tr("Your saved {site} log-in has passed its date: logging in again may help.", { site: lp.name || currentPlatform }) : "";
+      ? " " + tr("Your {site} log-in has expired. Logging in again may help.", { site: lp.name || currentPlatform }) : "";
     probeReason = ex.known ? ex.title
       : probeNoAnswer ? tr("{app} got no answer while reading the title.")
       : tr("{tool} could not read this link.", { tool: readBy.name }) + expired;
@@ -3694,7 +3694,7 @@ function errorExplanation(job) {
     // One sentence, not "newest. Updating will not help." (loop round 2).
     // With another program offered too, the failed check is still said: an
     // update is what could help an unknown error (round 16 of the hunt).
-    + (other ? other + unchecked : (previewOffer(job, false) ? " " + escapeHtml(tr("{tool} is up to date. Its test version may help.", { tool: name }))
+    + (other ? other + unchecked : (previewOffer(job, false) ? " " + escapeHtml(tr("{tool} is up to date. Its Preview version may help.", { tool: name }))
       : newest ? " " + escapeHtml(tr("{tool} is up to date. Try again in a few days.", { tool: name }))
       : updateReady(job.tool) ? " " + escapeHtml(tr("Try updating {tool} first.", { tool: name })) : unchecked))
     + (loginOffer(job) && !loggedIn(job.platform) ? " " + escapeHtml(tr("If this link needs an account, logging in may help.")) : "");
@@ -3764,7 +3764,7 @@ function failButtons(job) {
       : canUpdate && `data-update="${job.tool}">${escapeHtml(tr("Update {tool} and retry", { tool: job.tool_name || job.tool }))}`],
     // yt-dlp already the newest stable, and the error not known: its
     // preview builds get fixes days earlier -- the next way out.
-    ["preview", previewOffer(job, hopeless) && `data-preview="${job.id}">${tr("Try a newer test version")}`],
+    ["preview", previewOffer(job, hopeless) && `data-preview="${job.id}">${tr("Try the Preview version")}`],
     ["retry", !hopeless && `data-retry="${job.id}">${tr("Retry")}`],
   ].filter(([, inner]) => inner);
   // Model D (2026-10-25): ONE button on the row -- the way out the case
@@ -5452,7 +5452,7 @@ async function updateAndRetry(job, button) {
     // (round 2 of the hunt, 2026-11-22).
     rowUpdates.delete(job.tool);
     failed();
-    if (!problem.said) setStatus(tr("The update of {tool} could not be followed. Look at Programs.", { tool: name }));
+    if (!problem.said) setStatus(tr("{app} does not know how the {tool} update ended. Look at Programs.", { tool: name }));
     return;
   } finally {
     rowUpdates.delete(job.tool);
@@ -5513,7 +5513,7 @@ async function tryPreview(job, button) {
     // Not saved (said by api): the button comes back, never stuck on
     // "switching…" (hunt of 2026-11-08).
     button.disabled = false;
-    button.textContent = tr("Try a newer test version");
+    button.textContent = tr("Try the Preview version");
     throw problem;
   }
   $("ytdlp-channel").value = "preview";
@@ -5529,7 +5529,7 @@ async function tryPreview(job, button) {
 /** Douyin's signing is no longer fixed upstream: an update may not help. */
 function douyinNote(job) {
   if (job.tool !== "tiktokdownloader" || job.platform !== "douyin" || (job.explain || {}).known) return "";
-  return `<div class="hint fail-note">${escapeHtml(tr("TikTokDownloader's author no longer maintains the part that signs Douyin's requests (its own README, 2026). If Douyin changed it, an update will not fix this."))}</div>`;
+  return `<div class="hint fail-note">${escapeHtml(tr("TikTokDownloader's author no longer updates the part that Douyin needs. If Douyin changed something, an update may not fix it."))}</div>`;
 }
 
 /** Decision 19's three modes, in one line each. */
@@ -5595,12 +5595,12 @@ async function loadAppNews() {
 function appWords(news) {
   const here = news.here;
   if (news.state === "closing") return [tr("{app} closes now"), tr("A small window shows the install. Then {app} opens again.")];
-  if (news.state === "waiting") return [tr("The update is downloaded"), tr("It {wait}. Then {app} closes and opens again.", { wait: news.words })];
+  if (news.state === "waiting") return [tr("The update is downloaded"), news.words];
   if (news.state === "downloading") return [tr("Downloading the update"), tr("Then {app} closes for a moment and opens again by itself.")];
   if (news.state === "error") return [tr("{app} was not updated"), `${news.error.slice(0, 1).toUpperCase()}${noDot(news.error).slice(1)}.`];
   if (news.result && news.result.ok === true) return [tr("Update finished"), tr("You now have {app} {version}.", { version: news.result.version })];
   if (news.result && news.result.ok === false) return [tr("The update was not finished"), tr("You still have {app} {here}.", { here })];
-  return news.newer ? [tr("{app} {version} is here", { version: news.latest }), tr("You have {here}. The update closes {app} and opens it again.", { here })] : null;
+  return news.newer ? [tr("{app} {version} is ready", { version: news.latest }), tr("You have {here}. The update closes {app} and opens it again.", { here })] : null;
 }
 
 /** About, with nothing new to say: the last check, or the one running. */
@@ -8097,7 +8097,7 @@ $("ask-where").addEventListener("change", async () => {
   if (batch.length) renderBatch();
   await api("/api/settings", { ask_where: askWhere });
   notify(askWhere ? tr("Saved: Windows will ask where to save each file.")
-                  : tr("Saved: files go to your Download folder without asking."));
+                  : tr("Saved: files go to your download folder without asking."));
 });
 
 // ---- log-in cookies -------------------------------------------------------
@@ -8217,8 +8217,8 @@ function sayOldSignList() {
   if (signProblemSaid === signProblem) return;
   signProblemSaid = signProblem;
   setStatus(signNewsDate
-    ? tr("The sign list could not be renewed ({why}). The last one is used, from {date}.", { why: signProblem, date: signNewsDate })
-    : tr("The sign list could not be renewed ({why}). The last one is used.", { why: signProblem }));
+    ? tr("The list of warnings could not be updated ({why}). The last one is used, from {date}.", { why: signProblem, date: signNewsDate })
+    : tr("The list of warnings could not be updated ({why}). The last one is used.", { why: signProblem }));
 }
 async function loadSignNews() {
   const data = await api("/api/signs");
@@ -8296,7 +8296,7 @@ function signFlashFor(siteId) {
 
 function renderSignNews(date) {
   const count = signNews.length;
-  const words = count ? tr_n(count, "{n} sign changed", "{n} signs changed") : "";
+  const words = count ? tr_n(count, "{n} change to see", "{n} changes to see") : "";
   $("sites-badge").classList.toggle("hidden", !count);
   $("sites-badge").classList.toggle("good", count > 0 && signNews.every((c) => !c.added));
   $("sites-badge-words").textContent = words ? `, ${words}` : "";
@@ -8662,14 +8662,14 @@ function loginMessage(result, name) {
     // address proved nothing -- the logo or "Forgot password" closed it too
     // (round 20 of the hunt; the user's choice: blue until proven).
     if (result.how === "auto" && result.signed !== "logged_in") {
-      return tr_n(n, "The log-in window closed when {site} left its log-in page: {n} cookie saved. {app} cannot check the log-in yet: if a download failed for a log-in, press Retry on it.",
-        "The log-in window closed when {site} left its log-in page: {n} cookies saved. {app} cannot check the log-in yet: if a download failed for a log-in, press Retry on it.", { site: name });
+      return tr_n(n, "{n} cookie saved from {site}. {app} cannot tell yet if you are logged in. If a download failed because of a log-in, press Retry on it.",
+        "{n} cookies saved from {site}. {app} cannot tell yet if you are logged in. If a download failed because of a log-in, press Retry on it.", { site: name });
     }
     // The app does not know this site's log-in cookie: "no log-in seen" was
     // said after a real one, each time (audit of 2026-12-22, round 6).
     if (result.how !== "auto" && result.signed === "visited" && result.knows === false) {
-      return tr_n(n, "{n} cookie saved. {app} cannot check the log-in to {site} yet: if a download failed for a log-in, press Retry on it.",
-        "{n} cookies saved. {app} cannot check the log-in to {site} yet: if a download failed for a log-in, press Retry on it.", { site: name });
+      return tr_n(n, "{n} cookie saved from {site}. {app} cannot tell yet if you are logged in. If a download failed because of a log-in, press Retry on it.",
+        "{n} cookies saved from {site}. {app} cannot tell yet if you are logged in. If a download failed because of a log-in, press Retry on it.", { site: name });
     }
     // Closed by hand, and no log-in seen: "press Retry" only failed again
     // (round 43 of the hunt). Said as the sign says it.
@@ -8681,8 +8681,8 @@ function loginMessage(result, name) {
         "{n} cookies saved, but {app} saw no log-in to {site}. If a download needs an account, open the window again and log in.", { site: name });
     }
     if (result.how !== "auto" && result.signed === "visited") {
-      return tr_n(n, "Window closed: {n} cookie saved, but no log-in was seen: Sites shows {site} as Visited. If a download needs an account, open the window again and log in.",
-        "Window closed: {n} cookies saved, but no log-in was seen: Sites shows {site} as Visited. If a download needs an account, open the window again and log in.", { site: name });
+      return tr_n(n, "Window closed. {n} cookie saved, but no log-in was seen. If a download needs an account, open the window again and log in.",
+        "Window closed. {n} cookies saved, but no log-in was seen. If a download needs an account, open the window again and log in.");
     }
     return result.how === "auto"
       ? tr_n(n, "Logged in to {site}: {n} cookie saved. If a download failed, press Retry on it.",
@@ -8693,7 +8693,7 @@ function loginMessage(result, name) {
   // The window closed BY ITSELF (the site left its log-in page) and found
   // nothing: the user did not close it (round 2 of the hunt, 2026-11-22).
   if (result.how === "auto") {
-    return tr("The log-in window closed by itself when the site left its log-in page, but no {site} cookies were found. Nothing was saved. Try again.", { site: name });
+    return tr("The log-in window closed, but no {site} cookies were found. Nothing was saved. Try again.", { site: name });
   }
   // Closed before a single copy was taken: another site's page (Google for
   // YouTube), or the site's own page still loading. Which one is not known

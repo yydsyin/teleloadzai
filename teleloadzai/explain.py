@@ -393,7 +393,7 @@ KNOWN: tuple[Known, ...] = (
         words=(), ours=NAME_TOO_LONG,
         tools=("yt-dlp", "streamlink", "n-m3u8dl-re", "tiktokdownloader", "ks-downloader",
                "yutto"),
-        title=N("The name chosen in \"Save as\" is too long for Windows."),
+        title=N("The name chosen in “Save as” is too long for Windows."),
         retry=False,
         next_step=(N("Paste the link again and choose a shorter name, or a folder "
                    "with a shorter path.")),

@@ -1,30 +1,4 @@
 {
- "\"{name}\" appeared in this folder during the download. It was kept, and nothing was saved over it. To replace it, press Retry, then Download again.": {
-  "where": [
-   "runners.py:1727"
-  ]
- },
- "\"{name}\" is already in this folder.": {
-  "where": [
-   "runners.py:814",
-   "runners.py:2264"
-  ]
- },
- "\"{name}\" is open in another program (a video or music player?) or is read-only, so it could not be replaced. Close it, or allow changes to it, then try again.": {
-  "where": [
-   "ytdlp.py:1506"
-  ]
- },
- "\"{name}\" was downloaded, but could not be put in the folder: {why}. It is moved there at the next start.": {
-  "where": [
-   "runners.py:1550"
-  ]
- },
- "\"{old}\" was made, but could not be given its name: {why}. It is in the folder as \"{new}\".": {
-  "where": [
-   "ytdlp.py:1458"
-  ]
- },
  "(no title)": {
   "where": [
    "ytdlp.py:708",
@@ -120,7 +94,7 @@
    "index.html:8850"
   ]
  },
- "a line of the sign list {where} was left out — {why}.": {
+ "a line of the list of warnings {where} was left out ({why}).": {
   "where": [
    "signs.py:196",
    "signs.py:473"
@@ -139,6 +113,11 @@
  "A newer version is offered; nothing changes without you.": {
   "where": [
    "index.html:5537"
+  ]
+ },
+ "A number above the site's own sound makes a bigger file, not a better one.": {
+  "where": [
+   "index.html:2548"
   ]
  },
  "A piece of this video did not come, so the video was not saved.": {
@@ -191,12 +170,12 @@
  },
  "Above {size}p, {tool} needs your log-in: turn on “Use my log-ins” on the Sites page.": {
   "where": [
-   "server.py:1053"
+   "server.py:1055"
   ]
  },
  "Above {size}p, {tool} needs your {site} log-in. Log in on the Sites page.": {
   "where": [
-   "server.py:1055"
+   "server.py:1057"
   ]
  },
  "Added to Downloads.": {
@@ -264,7 +243,7 @@
  },
  "Already there: nothing was downloaded.": {
   "where": [
-   "jobs.py:2016"
+   "jobs.py:2015"
   ]
  },
  "always needed": {
@@ -615,7 +594,7 @@
  },
  "Choose the cover picture": {
   "where": [
-   "server.py:991"
+   "server.py:993"
   ]
  },
  "Choose the cover picture…": {
@@ -655,7 +634,7 @@
  },
  "Choose your cookies.txt": {
   "where": [
-   "server.py:1879"
+   "server.py:1881"
   ]
  },
  "Choose your cookies.txt in the window that opens…": {
@@ -665,7 +644,7 @@
  },
  "Choose your picture": {
   "where": [
-   "server.py:2024"
+   "server.py:2026"
   ]
  },
  "Choose your theme": {
@@ -832,9 +811,9 @@
  },
  "Could not read the title: {why}": {
   "where": [
-   "server.py:973",
-   "server.py:1462",
-   "server.py:1467"
+   "server.py:975",
+   "server.py:1464",
+   "server.py:1469"
   ]
  },
  "Could not save this choice: {why}": {
@@ -925,7 +904,7 @@
  },
  "Done.": {
   "where": [
-   "jobs.py:2015"
+   "jobs.py:2014"
   ]
  },
  "Done. This window closes now.": {
@@ -1166,13 +1145,13 @@
  },
  "Failed: {why}": {
   "where": [
-   "jobs.py:2017",
+   "jobs.py:2016",
    "server.py:925",
    "server.py:928",
    "index.html:9038"
   ]
  },
- "Faster, opens locked streams": {
+ "Faster, reads more kinds of streams": {
   "where": [
    "platforms.py:207"
   ]
@@ -1375,6 +1354,11 @@
    "tools.py:726"
   ]
  },
+ "Go to the Sites page to turn them on.": {
+  "where": [
+   "index.html:2839"
+  ]
+ },
  "Gone · moved or deleted": {
   "where": [
    "index.html:4191"
@@ -1527,15 +1511,15 @@
   ],
   "other": "Install {n} programs"
  },
- "Install a \"cookies.txt\" add-on in your browser and export your cookies (choose Netscape if it asks). Your file is never changed.": {
-  "where": [
-   "index.html:1927"
-  ]
- },
  "Install a program on Programs first.": {
   "where": [
    "index.html:6072",
    "index.html:6134"
+  ]
+ },
+ "Install a “cookies.txt” add-on in your browser and export your cookies (choose Netscape if it asks). Your file is never changed.": {
+  "where": [
+   "index.html:1927"
   ]
  },
  "Install and continue": {
@@ -1658,17 +1642,12 @@
  },
  "It ran without your log-in, so {tool} gives {size}p at most.": {
   "where": [
-   "jobs.py:1817"
+   "jobs.py:1816"
   ]
  },
  "It reads links ending in .m3u8 or .mpd.": {
   "where": [
    "explain.py:364"
-  ]
- },
- "It {wait}. Then {app} closes and opens again.": {
-  "where": [
-   "index.html:5598"
   ]
  },
  "Its arguments": {
@@ -1703,7 +1682,7 @@
  },
  "Its version could not be read: {why}": {
   "where": [
-   "jobs.py:1895"
+   "jobs.py:1894"
   ]
  },
  "joining picture and sound": {
@@ -1932,8 +1911,8 @@
  },
  "making the MP3": {
   "where": [
-   "jobs.py:1924",
-   "jobs.py:1850",
+   "jobs.py:1923",
+   "jobs.py:1849",
    "runners.py:724",
    "runners.py:1153",
    "ytdlp.py:76"
@@ -1954,11 +1933,6 @@
  "Mixcloud": {
   "where": [
    "platforms.py:166"
-  ]
- },
- "More than the site's own sound only makes a bigger file.": {
-  "where": [
-   "index.html:2548"
   ]
  },
  "More: the whole list": {
@@ -2159,8 +2133,8 @@
  },
  "No title in the answer.": {
   "where": [
-   "server.py:976",
-   "server.py:1473"
+   "server.py:978",
+   "server.py:1475"
   ]
  },
  "No video number in that link. {app} downloads only video links (…/video/<number>) with TikTokDownloader.": {
@@ -2200,7 +2174,7 @@
    "index.html:7702"
   ]
  },
- "not a list of signs": {
+ "not a list of warnings": {
   "where": [
    "signs.py:131"
   ]
@@ -2269,7 +2243,7 @@
  },
  "Not saved: {why}.": {
   "where": [
-   "server.py:1541"
+   "server.py:1543"
   ]
  },
  "Not started: {list}": {
@@ -2318,7 +2292,7 @@
    "index.html:6169"
   ]
  },
- "Nothing yet. Title reads, downloads, updates and your commands write here.": {
+ "Nothing yet. Downloads, updates and your commands appear here.": {
   "where": [
    "index.html:2003"
   ]
@@ -2578,7 +2552,7 @@
  },
  "Post": {
   "where": [
-   "jobs.py:1131"
+   "jobs.py:1130"
   ]
  },
  "PowerShell stopped with code {code}": {
@@ -2670,7 +2644,7 @@
  },
  "Put in the folder at this start.": {
   "where": [
-   "jobs.py:873"
+   "jobs.py:872"
   ]
  },
  "Put {command} in the box": {
@@ -2766,7 +2740,7 @@
  },
  "reading the link": {
   "where": [
-   "jobs.py:1570"
+   "jobs.py:1569"
   ]
  },
  "Reading the links… {done} of {total}": {
@@ -2797,8 +2771,8 @@
  },
  "Reading the title · {tool} · {link}": {
   "where": [
-   "server.py:1446",
-   "server.py:1441"
+   "server.py:1448",
+   "server.py:1443"
   ]
  },
  "reading the titles… {done} of {total}": {
@@ -3061,7 +3035,7 @@
  },
  "Saved as “{name}”: the name “{plain}” was already used in this folder.": {
   "where": [
-   "jobs.py:1118"
+   "jobs.py:1117"
   ]
  },
  "Saved at {real} kbps, not {asked}: the site's own MP3, kept as it is.": {
@@ -3091,12 +3065,12 @@
  },
  "Saved from the download cut off last time.": {
   "where": [
-   "jobs.py:888"
+   "jobs.py:887"
   ]
  },
  "Saved with sound only: this link gave no picture.": {
   "where": [
-   "jobs.py:1739"
+   "jobs.py:1738"
   ]
  },
  "Saved without a cover picture.": {
@@ -3145,7 +3119,7 @@
    "index.html:8058"
   ]
  },
- "Saved: files go to your Download folder without asking.": {
+ "Saved: files go to your download folder without asking.": {
   "where": [
    "index.html:8100"
   ]
@@ -3446,7 +3420,7 @@
  },
  "Stopped.": {
   "where": [
-   "jobs.py:2017"
+   "jobs.py:2016"
   ]
  },
  "Stopped. {step}…": {
@@ -3563,8 +3537,8 @@
  },
  "that download no longer exists": {
   "where": [
-   "server.py:1777",
-   "server.py:1837"
+   "server.py:1779",
+   "server.py:1839"
   ]
  },
  "That file could not be read: {why}": {
@@ -3577,12 +3551,12 @@
    "cookies.py:592"
   ]
  },
- "That file is empty. Export your cookies again. The extension may have saved nothing.": {
+ "That file is empty. Export your cookies again. The add-on may have saved nothing.": {
   "where": [
    "cookies.py:446"
   ]
  },
- "That file is JSON, not the format the download programs read. In your cookie extension, choose the export called \"Netscape\" or \"cookies.txt\".": {
+ "That file is JSON, not the format the download programs read. In your cookie add-on, choose the export called “Netscape” or “cookies.txt”.": {
   "where": [
    "cookies.py:551"
   ]
@@ -3602,17 +3576,12 @@
    "index.html:3340"
   ]
  },
- "The \"Save as\" window will suggest the name \"{name}\".": {
-  "where": [
-   "index.html:2495"
-  ]
- },
  "the answer came from another address": {
   "where": [
    "signs.py:442"
   ]
  },
- "the answer is too big to be a sign list": {
+ "the answer is too big to be a list of warnings": {
   "where": [
    "signs.py:450"
   ]
@@ -3634,7 +3603,7 @@
  },
  "The clipboard could not be read: {why}.": {
   "where": [
-   "server.py:1673"
+   "server.py:1675"
   ]
  },
  "The connection was lost during the download ({why}). Nothing was kept: try again.": {
@@ -3650,7 +3619,7 @@
  },
  "the Console is empty, so there is nothing to save": {
   "where": [
-   "server.py:1728"
+   "server.py:1730"
   ]
  },
  "The Console runs one program, with no shell: “{word}” is not supported.": {
@@ -3673,7 +3642,7 @@
    "login.py:768"
   ]
  },
- "The cookies are saved, but “Use my log-ins” could not be switched on ({why}). Switch it on on the Sites page.": {
+ "The cookies are saved, but “Use my log-ins” could not be switched on ({why}). Go to the Sites page to switch it on.": {
   "where": [
    "server.py:539"
   ]
@@ -3703,26 +3672,26 @@
    "server.py:290"
   ]
  },
- "The cover and the artist could not be written ({why}). The video itself is whole.": {
+ "The cover and the artist could not be written ({why}). The video itself is fine.": {
   "where": [
    "runners.py:1113"
   ],
-  "other": "The cover and the artist could not be written on {n} videos ({why}). The videos themselves are whole."
+  "other": "The cover and the artist could not be written on {n} videos ({why}). The videos themselves are fine."
  },
  "The cover and the artist were not written: only an MP4 file can hold them, and this one is {ending}.": {
   "where": [
    "runners.py:1053"
   ]
  },
- "The cover and the artist you chose could not be written ({why}). The MP3 itself is whole.": {
+ "The cover and the artist you chose could not be written ({why}). The MP3 itself is fine.": {
   "where": [
    "runners.py:1118"
   ],
-  "other": "The cover and the artist you chose could not be written on {n} MP3s ({why}). The MP3s themselves are whole."
+  "other": "The cover and the artist you chose could not be written on {n} MP3s ({why}). The MP3s themselves are fine."
  },
  "The cover picture {name} could not be deleted: another program holds it. It is in {folder}.": {
   "where": [
-   "jobs.py:1932"
+   "jobs.py:1931"
   ]
  },
  "The details are in {file}.": {
@@ -3785,22 +3754,22 @@
    "runners.py:470"
   ]
  },
- "The file is no longer where it was saved: it may have been moved or deleted.": {
-  "where": [
-   "server.py:1814"
-  ]
- },
- "The file is whole, but its cover and artist were not written.": {
+ "The file is fine, but its cover and artist were not written.": {
   "where": [
    "runners.py:1106"
   ]
  },
- "The file was already in this folder and was not downloaded again, but yt-dlp still added the subtitles into it.": {
+ "The file is no longer where it was saved: it may have been moved or deleted.": {
   "where": [
-   "jobs.py:1806"
+   "server.py:1816"
   ]
  },
- "The file will be named \"{name}\".": {
+ "The file was already in this folder and was not downloaded again, but yt-dlp still added the subtitles into it.": {
+  "where": [
+   "jobs.py:1805"
+  ]
+ },
+ "The file will be named “{name}”.": {
   "where": [
    "index.html:2497"
   ]
@@ -3882,45 +3851,84 @@
    "index.html:8981"
   ]
  },
- "The list of your downloads could not be saved ({why}). Downloads go on, but after a restart the list may be older.": {
+ "The list of warnings changed while you looked: here is the new one.": {
   "where": [
-   "jobs.py:834"
+   "server.py:1541"
   ]
  },
- "The list of your last downloads could not be read ({why}), nor set aside ({why_not}). It is left as it is in {folder}, and this session's downloads are not kept in it.": {
+ "The list of warnings could not be updated ({why}). The last one is used, from {date}.": {
+  "where": [
+   "index.html:8220"
+  ]
+ },
+ "The list of warnings could not be updated ({why}). The last one is used.": {
+  "where": [
+   "index.html:8221"
+  ]
+ },
+ "the list of warnings is not loaded": {
+  "where": [
+   "signs.py:414"
+  ]
+ },
+ "the list of warnings was not updated: {why}. The last one stays.": {
+  "where": [
+   "signs.py:502"
+  ]
+ },
+ "the list of warnings {where} could not be read ({why}).": {
+  "where": [
+   "signs.py:186"
+  ]
+ },
+ "the list of warnings {where} is missing: no warning about sites or programs is shown.": {
+  "where": [
+   "signs.py:183"
+  ]
+ },
+ "the list of warnings {where} is not used ({why}).": {
+  "where": [
+   "signs.py:193"
+  ]
+ },
+ "the list of warnings {where} is too big to be one ({size} bytes): not used.": {
+  "where": [
+   "signs.py:189"
+  ]
+ },
+ "The list of your downloads could not be saved ({why}). Downloads go on, but after a restart the list may be older.": {
+  "where": [
+   "jobs.py:833"
+  ]
+ },
+ "The list of your last downloads could not be read ({why}) or moved ({why_not}). It stays in {folder}. New downloads will not be kept in it.": {
   "where": [
    "jobs.py:743"
   ]
  },
  "The list of your last downloads could not be read ({why}). It was kept as {file}.": {
   "where": [
-   "jobs.py:750"
+   "jobs.py:749"
   ]
  },
- "the list was not used — {why}": {
+ "the list was not used ({why})": {
   "where": [
    "signs.py:453"
   ]
  },
  "The live recording reached its time limit, but its file could not be renamed. Look for a .part file in the folder.": {
   "where": [
-   "jobs.py:1860"
+   "jobs.py:1859"
   ]
  },
- "The log-in window closed by itself when the site left its log-in page, but no {site} cookies were found. Nothing was saved. Try again.": {
+ "The log-in window closed, but no {site} cookies were found. Nothing was saved. Try again.": {
   "where": [
    "index.html:8696"
   ]
  },
- "The log-in window closed when {site} left its log-in page: {n} cookie saved. {app} cannot check the log-in yet: if a download failed for a log-in, press Retry on it.": {
-  "where": [
-   "index.html:8665"
-  ],
-  "other": "The log-in window closed when {site} left its log-in page: {n} cookies saved. {app} cannot check the log-in yet: if a download failed for a log-in, press Retry on it."
- },
  "The log-in window could not be read: {why}": {
   "where": [
-   "server.py:1967"
+   "server.py:1969"
   ]
  },
  "The log-in window could not open: {why}": {
@@ -3950,30 +3958,30 @@
  },
  "The MP3 was not made.": {
   "where": [
-   "jobs.py:890"
+   "jobs.py:889"
   ]
  },
- "The name chosen in \"Save as\" is too long for Windows.": {
+ "The name chosen in “Save as” is too long for Windows.": {
   "where": [
    "explain.py:396"
   ]
  },
- "The name chosen in \"Save as\" is too long for Windows. Choose a shorter name or folder.": {
+ "The name chosen in “Save as” is too long for Windows. Choose a shorter name or folder.": {
   "where": [
    "dialogs.py:194"
   ]
  },
- "the new file was not whole": {
+ "the new file was not complete": {
   "where": [
    "runners.py:1017"
   ]
  },
- "The new MP3 is held by another program, so it could not replace \"{old}\". It is in the folder as \"{new}\". Try again in a moment.": {
+ "The new MP3 is held by another program, so it could not replace “{old}”. It is in the folder as “{new}”. Try again in a moment.": {
   "where": [
    "ytdlp.py:1449"
   ]
  },
- "The new one is in the folder as \"{new}\".": {
+ "The new one is in the folder as “{new}”.": {
   "where": [
    "ytdlp.py:1455"
   ]
@@ -4070,7 +4078,7 @@
    "index.html:2146"
   ]
  },
- "The recording could not be turned into an MP4, so it was kept as .ts. It plays in VLC.": {
+ "The recording could not be turned into an MP4, so it was kept as a .ts file. It plays in VLC.": {
   "where": [
    "runners.py:2278",
    "runners.py:2169"
@@ -4094,51 +4102,6 @@
  "the setup was stopped as soon as it started (by an antivirus, for example)": {
   "where": [
    "appupdate.py:415"
-  ]
- },
- "The sign list changed while you looked: here is the new one.": {
-  "where": [
-   "server.py:1539"
-  ]
- },
- "The sign list could not be renewed ({why}). The last one is used, from {date}.": {
-  "where": [
-   "index.html:8220"
-  ]
- },
- "The sign list could not be renewed ({why}). The last one is used.": {
-  "where": [
-   "index.html:8221"
-  ]
- },
- "the sign list is not loaded": {
-  "where": [
-   "signs.py:414"
-  ]
- },
- "the sign list was not updated: {why}. The last one stays.": {
-  "where": [
-   "signs.py:502"
-  ]
- },
- "the sign list {where} could not be read ({why}).": {
-  "where": [
-   "signs.py:186"
-  ]
- },
- "the sign list {where} is missing: no sign about sites or programs is shown.": {
-  "where": [
-   "signs.py:183"
-  ]
- },
- "the sign list {where} is not used — {why}.": {
-  "where": [
-   "signs.py:193"
-  ]
- },
- "the sign list {where} is too big to be one ({size} bytes): not used.": {
-  "where": [
-   "signs.py:189"
   ]
  },
  "The site refused the download.": {
@@ -4173,7 +4136,7 @@
  },
  "The title was too long for Windows: the file name was shortened.": {
   "where": [
-   "jobs.py:1759"
+   "jobs.py:1758"
   ]
  },
  "The unfinished downloads of last time could not be cleaned up ({why}). {app} tries again at the next start.": {
@@ -4207,11 +4170,6 @@
  "The update is downloaded": {
   "where": [
    "index.html:5598"
-  ]
- },
- "The update of {tool} could not be followed. Look at Programs.": {
-  "where": [
-   "index.html:5455"
   ]
  },
  "The update of {tool} did not finish: {why}.": {
@@ -4257,7 +4215,7 @@
  },
  "The video was already in this folder: only its subtitle file was written.": {
   "where": [
-   "jobs.py:1730"
+   "jobs.py:1729"
   ],
   "other": "{n} videos were already in this folder: only their subtitle files were written."
  },
@@ -4291,6 +4249,11 @@
    "index.html:7641"
   ],
   "other": "The {n} downloads already in the list keep the old folder."
+ },
+ "The “Save as” window will suggest the name “{name}”.": {
+  "where": [
+   "index.html:2495"
+  ]
  },
  "Theme": {
   "where": [
@@ -4330,7 +4293,7 @@
  },
  "This command is too long (8,000 characters at most).": {
   "where": [
-   "server.py:1689"
+   "server.py:1691"
   ]
  },
  "This file could not be read as a picture.": {
@@ -4406,7 +4369,7 @@
  },
  "This program is being updated. Run the command when it is done.": {
   "where": [
-   "server.py:1686"
+   "server.py:1688"
   ]
  },
  "This program needs Python: see Programs.": {
@@ -4437,7 +4400,7 @@
  },
  "This video is already downloading to this folder. Wait for it to end, or choose another folder.": {
   "where": [
-   "jobs.py:1078",
+   "jobs.py:1077",
    "server.py:716"
   ]
  },
@@ -4491,7 +4454,7 @@
    "runners.py:623"
   ]
  },
- "TikTokDownloader's author no longer maintains the part that signs Douyin's requests (its own README, 2026). If Douyin changed it, an update will not fix this.": {
+ "TikTokDownloader's author no longer updates the part that Douyin needs. If Douyin changed something, an update may not fix it.": {
   "where": [
    "index.html:5532"
   ]
@@ -4514,8 +4477,8 @@
  },
  "Title: {title}": {
   "where": [
-   "server.py:975",
-   "server.py:1472"
+   "server.py:977",
+   "server.py:1474"
   ]
  },
  "To install: {names}.": {
@@ -4528,12 +4491,6 @@
    "index.html:2952"
   ]
  },
- "Try a newer test version": {
-  "where": [
-   "index.html:3767",
-   "index.html:5516"
-  ]
- },
  "Try again": {
   "where": [
    "index.html:5630"
@@ -4544,6 +4501,12 @@
    "index.html:2421"
   ]
  },
+ "Try the Preview version": {
+  "where": [
+   "index.html:3767",
+   "index.html:5516"
+  ]
+ },
  "Try updating {tool} first.": {
   "where": [
    "index.html:3699"
@@ -4552,11 +4515,6 @@
  "Try with {tool}": {
   "where": [
    "index.html:3760"
-  ]
- },
- "Turn them on in the Sites page.": {
-  "where": [
-   "index.html:2839"
   ]
  },
  "Twitch": {
@@ -4571,7 +4529,7 @@
  },
  "Type the whole path of the folder, for example {example}, or press Browse….": {
   "where": [
-   "server.py:2092"
+   "server.py:2094"
   ]
  },
  "Unknown": {
@@ -4722,12 +4680,12 @@
   ],
   "other": "Using the {n} links you copied."
  },
- "Using {chosen}: {usual}, the usual program for {site}, needs you to be logged in to {site}, and log-ins are switched off in the Sites page.": {
+ "Using {chosen}. The usual program, {usual}, needs your {site} log-in, and log-ins are switched off on the Sites page.": {
   "where": [
    "index.html:2887"
   ]
  },
- "Using {chosen}: {usual}, the usual program for {site}, needs you to be logged in to {site}.": {
+ "Using {chosen}. The usual program, {usual}, needs your {site} log-in.": {
   "where": [
    "index.html:2888"
   ]
@@ -4847,6 +4805,11 @@
    "index.html:4724"
   ]
  },
+ "Waiting for a program's install to finish. Then {app} closes and opens again.": {
+  "where": [
+   "server.py:944"
+  ]
+ },
  "waiting for another program's pip install to finish": {
   "where": [
    "tools.py:1311"
@@ -4862,6 +4825,11 @@
    "tools.py:382"
   ]
  },
+ "Waiting for the Console's command to finish. Then {app} closes and opens again.": {
+  "where": [
+   "server.py:946"
+  ]
+ },
  "Waiting for the title…": {
   "where": [
    "index.html:6563"
@@ -4872,25 +4840,24 @@
    "index.html:1958"
   ]
  },
+ "Waiting for {n} download to finish. Then {app} closes and opens again.": {
+  "where": [
+   "server.py:940"
+  ],
+  "other": "Waiting for {n} downloads to finish. Then {app} closes and opens again."
+ },
  "Waiting: its program updates first": {
   "where": [
    "index.html:3916"
   ]
  },
- "waits for a program's install to finish": {
-  "where": [
-   "server.py:942"
-  ]
- },
  "waits for the Console's command to finish": {
   "where": [
-   "server.py:944",
    "server.py:885"
   ]
  },
  "waits for {n} download to finish": {
   "where": [
-   "server.py:939",
    "server.py:883"
   ],
   "other": "waits for {n} downloads to finish"
@@ -4930,7 +4897,7 @@
    "index.html:1893"
   ]
  },
- "what changed in the sign list cannot be followed: {file} could not be written ({why}).": {
+ "what changed in the list of warnings cannot be followed: {file} could not be written ({why}).": {
   "where": [
    "signs.py:354"
   ]
@@ -4960,7 +4927,7 @@
    "jobs.py:419"
   ]
  },
- "What was recorded before {app} closed was kept as .ts.": {
+ "What was recorded before {app} closed was kept as a .ts file. It plays in VLC.": {
   "where": [
    "jobs.py:409",
    "jobs.py:714"
@@ -5005,11 +4972,11 @@
    "commands.py:81"
   ]
  },
- "Window closed: {n} cookie saved, but no log-in was seen: Sites shows {site} as Visited. If a download needs an account, open the window again and log in.": {
+ "Window closed. {n} cookie saved, but no log-in was seen. If a download needs an account, open the window again and log in.": {
   "where": [
    "index.html:8684"
   ],
-  "other": "Window closed: {n} cookies saved, but no log-in was seen: Sites shows {site} as Visited. If a download needs an account, open the window again and log in."
+  "other": "Window closed. {n} cookies saved, but no log-in was seen. If a download needs an account, open the window again and log in."
  },
  "Window closed: {n} cookie saved. If a download failed, press Retry on it.": {
   "where": [
@@ -5019,7 +4986,7 @@
  },
  "Windows could not open it: {why}": {
   "where": [
-   "server.py:1827"
+   "server.py:1829"
   ]
  },
  "Windows could not start the setup ({why})": {
@@ -5029,7 +4996,7 @@
  },
  "Windows could not write the file: {why}": {
   "where": [
-   "server.py:1744"
+   "server.py:1746"
   ]
  },
  "Windows did not let {app} show its message when a download ends. The list still shows how each download ended.": {
@@ -5109,7 +5076,7 @@
    "platforms.py:141"
   ]
  },
- "XHS-Downloader already downloaded this note once. Press \"Download again\" to get it here.": {
+ "XHS-Downloader already downloaded this note once. Press “Download again” to get it here.": {
   "where": [
    "runners.py:484"
   ]
@@ -5191,8 +5158,8 @@
  },
  "You have {n} pictures already. Remove one first.": {
   "where": [
-   "server.py:2021",
-   "server.py:2046"
+   "server.py:2023",
+   "server.py:2048"
   ]
  },
  "You now have {app} {version}.": {
@@ -5243,7 +5210,7 @@
  },
  "Your log-ins could not be forgotten ({why}). Close any download that uses them, then try again.": {
   "where": [
-   "server.py:1914"
+   "server.py:1916"
   ]
  },
  "Your log-ins from the last run could not be forgotten ({why}). They are still saved: forget them on the Sites page.": {
@@ -5297,11 +5264,6 @@
    "cookies.py:688"
   ]
  },
- "Your saved {site} log-in has passed its date: logging in again may help.": {
-  "where": [
-   "index.html:3566"
-  ]
- },
  "your settings cannot be saved now": {
   "where": [
    "server.py:536"
@@ -5350,6 +5312,11 @@
  "Your visit to {site} is saved, but log-ins are switched off.": {
   "where": [
    "index.html:2837"
+  ]
+ },
+ "Your {site} log-in has expired. Logging in again may help.": {
+  "where": [
+   "index.html:3566"
   ]
  },
  "Your {site} log-in is saved, but log-ins are switched off.": {
@@ -5457,9 +5424,14 @@
    "__main__.py:84"
   ]
  },
+ "{app} cannot use this program yet": {
+  "where": [
+   "runners.py:1846"
+  ]
+ },
  "{app} closed during this download: only what came before is saved.": {
   "where": [
-   "jobs.py:886"
+   "jobs.py:885"
   ]
  },
  "{app} closes now": {
@@ -5469,7 +5441,7 @@
  },
  "{app} console": {
   "where": [
-   "server.py:1731"
+   "server.py:1733"
   ]
  },
  "{app} could not check for a newer {tool}.": {
@@ -5535,9 +5507,9 @@
    "index.html:7185"
   ]
  },
- "{app} does not know how to drive this program yet": {
+ "{app} does not know how the {tool} update ended. Look at Programs.": {
   "where": [
-   "runners.py:1846"
+   "index.html:5455"
   ]
  },
  "{app} does not know this error.": {
@@ -5562,8 +5534,8 @@
  },
  "{app} hit an unexpected problem ({kind}: {words}).": {
   "where": [
-   "server.py:1206",
-   "server.py:1406"
+   "server.py:1208",
+   "server.py:1408"
   ]
  },
  "{app} installs only the programs these sites need. You can add more later.": {
@@ -5668,7 +5640,7 @@
    "index.html:5600"
   ]
  },
- "{app} {version} is here": {
+ "{app} {version} is ready": {
   "where": [
    "index.html:5603"
   ]
@@ -5716,13 +5688,13 @@
  },
  "{app}: the list keeps {rows} rows: {n} old failed or cut-off download left it.": {
   "where": [
-   "jobs.py:809"
+   "jobs.py:808"
   ],
   "other": "{app}: the list keeps {rows} rows: {n} old failed or cut-off downloads left it."
  },
  "{app}: the list of past log-ins could not be cleared ({why}); it is cleared at the next Forget.": {
   "where": [
-   "server.py:1925"
+   "server.py:1927"
   ]
  },
  "{app}: the log-in is saved, but {file} could not be written ({why}): the Sites page will not show when it was made.": {
@@ -5817,14 +5789,14 @@
   ],
   "other": "{files} were updated, but {why}. Update {tool} again in a moment."
  },
- "{file} could not be read ({why}): the signs in use are taken as seen.": {
-  "where": [
-   "signs.py:367"
-  ]
- },
  "{file} could not be read ({why}): the Sites page shows only what {app} knew before.": {
   "where": [
    "needs.py:178"
+  ]
+ },
+ "{file} could not be read ({why}): the warnings in use are taken as seen.": {
+  "where": [
+   "signs.py:367"
   ]
  },
  "{file} could not be read ({why}): this download's result is not kept on the Sites page.": {
@@ -5832,7 +5804,7 @@
    "needs.py:174"
   ]
  },
- "{file} could not be read ({why}): what changed in the sign list is shown when it can be read again.": {
+ "{file} could not be read ({why}): what changed in the list of warnings is shown when it can be read again.": {
   "where": [
    "signs.py:360"
   ]
@@ -5960,6 +5932,12 @@
   ],
   "other": "{n} already in your folder"
  },
+ "{n} change to see": {
+  "where": [
+   "index.html:8299"
+  ],
+  "other": "{n} changes to see"
+ },
  "{n} cookie": {
   "where": [
    "index.html:8143",
@@ -5991,17 +5969,18 @@
   ],
   "other": "{n} cookies saved from the log-in."
  },
+ "{n} cookie saved from {site}. {app} cannot tell yet if you are logged in. If a download failed because of a log-in, press Retry on it.": {
+  "where": [
+   "index.html:8665",
+   "index.html:8671"
+  ],
+  "other": "{n} cookies saved from {site}. {app} cannot tell yet if you are logged in. If a download failed because of a log-in, press Retry on it."
+ },
  "{n} cookie saved, but {app} saw no log-in to {site}. If a download needs an account, open the window again and log in.": {
   "where": [
    "index.html:8680"
   ],
   "other": "{n} cookies saved, but {app} saw no log-in to {site}. If a download needs an account, open the window again and log in."
- },
- "{n} cookie saved. {app} cannot check the log-in to {site} yet: if a download failed for a log-in, press Retry on it.": {
-  "where": [
-   "index.html:8671"
-  ],
-  "other": "{n} cookies saved. {app} cannot check the log-in to {site} yet: if a download failed for a log-in, press Retry on it."
  },
  "{n} damaged line was skipped: export the file again if a log-in is missing.": {
   "where": [
@@ -6084,11 +6063,11 @@
   ],
   "other": "{n} files so far"
  },
- "{n} file was already in this folder and not downloaded again (\"{name}\").": {
+ "{n} file was already in this folder and not downloaded again (“{name}”).": {
   "where": [
    "runners.py:2271"
   ],
-  "other": "{n} files were already in this folder and not downloaded again (\"{name}\", …)."
+  "other": "{n} files were already in this folder and not downloaded again (“{name}”, …)."
  },
  "{n} h ago": {
   "where": [
@@ -6202,12 +6181,6 @@
   ],
   "other": "{n} pieces of the video did not come: parts of it are missing."
  },
- "{n} sign changed": {
-  "where": [
-   "index.html:8299"
-  ],
-  "other": "{n} signs changed"
- },
  "{n} site": {
   "where": [
    "index.html:8144"
@@ -6216,7 +6189,7 @@
  },
  "{n} unfinished piece ({name}) could not be deleted: Windows refused. It is in {folder}.": {
   "where": [
-   "jobs.py:1955"
+   "jobs.py:1954"
   ],
   "other": "{n} unfinished pieces ({name}, …) could not be deleted: Windows refused. They are in {folder}."
  },
@@ -6394,12 +6367,12 @@
    "server.py:654"
   ]
  },
- "{tool} cannot take the {quality} you chose and subtitles: this download goes without.": {
+ "{tool} cannot use your choice of {quality}, and it makes no subtitles. The download starts without them.": {
   "where": [
    "server.py:723"
   ]
  },
- "{tool} cannot take the {quality} you chose: this download goes without.": {
+ "{tool} cannot use your choice of {quality}. The download starts without it.": {
   "where": [
    "server.py:726"
   ]
@@ -6460,7 +6433,7 @@
    "needs.py:121"
   ]
  },
- "{tool} finished without downloading anything, and said nothing about why.": {
+ "{tool} finished without downloading anything, and gave no reason.": {
   "where": [
    "runners.py:2209"
   ]
@@ -6564,7 +6537,7 @@
    "index.html:5026"
   ]
  },
- "{tool} is up to date. Its test version may help.": {
+ "{tool} is up to date. Its Preview version may help.": {
   "where": [
    "index.html:3697"
   ]
@@ -6586,12 +6559,12 @@
    "index.html:2939"
   ]
  },
- "{tool} makes no subtitles: this download goes without.": {
+ "{tool} makes no subtitles. The download starts without them.": {
   "where": [
    "server.py:729"
   ]
  },
- "{tool} names the file from the post's text, or \"{name}\" if it has none.": {
+ "{tool} names the file from the post's text, or “{name}” if it has none.": {
   "where": [
    "index.html:2499"
   ]
@@ -6685,13 +6658,39 @@
  },
  "“Use my log-ins” was switched off": {
   "where": [
-   "jobs.py:1273"
+   "jobs.py:1272"
+  ]
+ },
+ "“{name}” appeared in this folder during the download. It was kept, and nothing was saved over it. To replace it, press Retry, then Download again.": {
+  "where": [
+   "runners.py:1727"
   ]
  },
  "“{name}” cannot be a cover: {why}": {
   "where": [
-   "server.py:1000",
-   "server.py:1002"
+   "server.py:1002",
+   "server.py:1004"
+  ]
+ },
+ "“{name}” is already in this folder.": {
+  "where": [
+   "runners.py:814",
+   "runners.py:2264"
+  ]
+ },
+ "“{name}” is open in another program (a video or music player?) or is read-only, so it could not be replaced. Close it, or allow changes to it, then try again.": {
+  "where": [
+   "ytdlp.py:1506"
+  ]
+ },
+ "“{name}” was downloaded, but could not be put in the folder: {why}. It is moved there at the next start.": {
+  "where": [
+   "runners.py:1550"
+  ]
+ },
+ "“{old}” was made, but could not be given its name: {why}. It is in the folder as “{new}”.": {
+  "where": [
+   "ytdlp.py:1458"
   ]
  },
  "“{text}”: not a link.": {
