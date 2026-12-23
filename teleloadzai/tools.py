@@ -494,7 +494,9 @@ def installed_path(tool_id: str) -> Path | None:
                                      -p.stat().st_size))
             return exes[0]
 
-    system = shutil.which(tool.exe_name or tool.id)
+    # "main.exe" is any program's name: one on the PATH was shown as
+    # KS-Downloader, installed (audit of 2026-12-22).
+    system = None if tool.exe_name == "main.exe" else shutil.which(tool.exe_name or tool.id)
     return Path(system) if system else None
 
 
@@ -644,7 +646,7 @@ def _set_aside(problem: Exception) -> dict:
     return {}
 
 
-def _save_cache(cache: dict) -> None:
+def _save_cache(cache: dict) -> bool:
     """To a temporary file first, then put in place: a reader never meets
     half a file (it read {} and the next save wrote over every record --
     `installed_from` is the only version TikTokDownloader and KS-Downloader
@@ -660,7 +662,7 @@ def _save_cache(cache: dict) -> None:
         try:
             temp.write_text(json.dumps(cache, indent=2), encoding="utf-8")
             os.replace(temp, CACHE_FILE)
-            return
+            return True
         except OSError as refused:
             problem = refused
             time.sleep(0.2)
@@ -672,9 +674,14 @@ def _save_cache(cache: dict) -> None:
     console.add("app", f"{APP_NAME}: " + tr(
         "data/{file} could not be saved ({why}); a version record was not kept this time.",
         file=CACHE_FILE.name, why=problem.strerror or problem), "err")
+    return False
 
 
-def _change_cache(change: Callable[[dict], None]) -> None:
+# Programs just installed whose version could not be written down.
+unrecorded: set[str] = set()
+
+
+def _change_cache(change: Callable[[dict], None]) -> bool:
     """Read, change and write the cache as one step: "Update all" installs
     in parallel, and two of them could each write over the other's record."""
     with _cache_lock:
@@ -687,9 +694,9 @@ def _change_cache(change: Callable[[dict], None]) -> None:
             console.add("app", f"{APP_NAME}: " + tr(
                 "data/{file} is held by another program; a version record was not saved this time.",
                 file=CACHE_FILE.name), "err")
-            return
+            return False
         change(cache)
-        _save_cache(cache)
+        return _save_cache(cache)
 
 
 def _is_fresh(entry: dict, hours: float = CACHE_HOURS) -> bool:
@@ -911,6 +918,11 @@ def _download(url: str, target: Path, on_progress: ProgressFn | None, label: str
                 target.unlink(missing_ok=True)
             except OSError:
                 pass
+            # The disk, not the connection: "Check the internet connection"
+            # was said of a full disk (audit of 2026-12-22).
+            if getattr(exc, "errno", None) == errno.ENOSPC or getattr(exc, "winerror", None) in (39, 112):
+                raise InstallError(tr("there is not enough space on the disk. "
+                                      "Free some space and try again.")) from exc
             if attempt < DOWNLOAD_TRIES:
                 if on_progress:
                     on_progress(tr("{step} · connection lost, trying again ({this} of {total})",
@@ -921,6 +933,11 @@ def _download(url: str, target: Path, on_progress: ProgressFn | None, label: str
     # error [WinError 10054] ...>" reached the row, round 9 of the hunt).
     reason = getattr(last_error, "reason", last_error)
     why = getattr(reason, "strerror", None) or str(reason) or type(last_error).__name__
+    # Only opening the file here gives an error with a file name.
+    if isinstance(last_error, OSError) and not isinstance(last_error, urllib.error.URLError) \
+            and last_error.filename:
+        raise InstallError(tr("Windows did not let {app} write {file} ({why}). "
+                              "Try again in a moment.", app=APP_NAME, file=target.name, why=why))
     raise InstallError(tr("the download broke off {times} times ({why}). "
                           "Check the internet connection and try again",
                           times=DOWNLOAD_TRIES, why=why))
@@ -979,9 +996,13 @@ def _install(tool_id: str, on_progress: ProgressFn | None = None) -> str:
                                           "installed: {why}", why=problem)) from problem
 
     release: dict = {}
+    chosen = ""
     if tool.kind == "pip":
         _install_pip(tool, on_progress)
     else:
+        # Read once, here: Stable chosen in Settings while the Preview file came
+        # was recorded as Stable, with no way back offered (audit of 2026-12-22).
+        chosen = channel(tool_id)
         release = latest_release(tool_id, force=True)
         if release.get("error"):
             raise InstallError(release["error"])
@@ -994,8 +1015,11 @@ def _install(tool_id: str, on_progress: ProgressFn | None = None) -> str:
     # Which release and channel is now here. TikTokDownloader and
     # KS-Downloader print no version, so this is the only way to know an
     # update worked -- and whether yt-dlp is the stable or the preview build.
-    _change_cache(lambda cache: cache.setdefault(tool_id, {}).__setitem__(
-        "installed_from", {"channel": channel(tool_id), "release": release.get("version", "")}))
+    if _change_cache(lambda cache: cache.setdefault(tool_id, {}).__setitem__(
+            "installed_from", {"channel": chosen or channel(tool_id), "release": release.get("version", "")})):
+        unrecorded.discard(tool_id)
+    else:
+        unrecorded.add(tool_id)
 
     if on_progress:
         on_progress(tr("done"), 100)
@@ -1657,13 +1681,25 @@ def remove(tool_id: str) -> bool:
         # answered False (seen 2026-09-26).
         return installed_path(tool_id) is None
 
+    # Running now (a title being read, the daily check): nothing is touched.
+    # Deleted file by file, it lost all but its exe and still said "installed"
+    # (audit of 2026-12-22). Windows refuses to open a running program for
+    # writing -- but not to rename its folder (seen that day).
+    folder = BIN_DIR / tool.id
+    ours = [BIN_DIR / name for name in (tool.exe_name, *tool.extract_only) if name]
+    for program in [*ours, *(folder.rglob(tool.exe_name) if tool.exe_name and folder.is_dir() else ())]:
+        try:
+            if program.is_file():
+                with open(program, "r+b"):
+                    pass
+        except OSError:
+            return False
     for name in (tool.exe_name, *tool.extract_only):
         try:
             if name:
                 (BIN_DIR / name).unlink(missing_ok=True)
         except OSError:
             pass                # still running: said below, never a crash
-    folder = BIN_DIR / tool.id
     if folder.is_dir():
         shutil.rmtree(folder, ignore_errors=True)
     # An update's older copy too: left, the next install put a removed
@@ -1672,8 +1708,7 @@ def remove(tool_id: str) -> bool:
     # What is left in OUR folder decides -- `ignore_errors` hides a folder
     # Windows keeps locked. Not `installed_path`: it also looks at the PATH,
     # and a copy installed elsewhere on the PC is not ours to remove.
-    ours = [BIN_DIR / name for name in (tool.exe_name, *tool.extract_only) if name] + [folder]
-    return not any(path.exists() for path in ours)
+    return not any(path.exists() for path in [*ours, folder])
 
 
 # --------------------------------------------------------------------------

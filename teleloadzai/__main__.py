@@ -165,7 +165,7 @@ def _hidden_words() -> str:
     """The hidden app's icon, on hover."""
     left = QUEUE.unfinished()
     return (tr_n(left, "{app}: 1 download running", "{app}: {n} downloads not finished") if left
-            else tr("{app}: nothing is running"))
+            else tr("{app}: no download running"))
 
 
 def open_window(port: int, httpd=None, setup_only: bool = False) -> int:

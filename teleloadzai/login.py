@@ -367,6 +367,12 @@ def _alive(entry: dict, now: float) -> bool:
     return not latest or latest > now
 
 
+def knows(platform_id: str) -> bool:
+    """Is this site's log-in cookie known? Else its sign stays "visited"
+    after a real log-in too, until a download proves it (decision 36)."""
+    return platform_id in _BADGES
+
+
 def _sign(platform, dates: dict, seen: dict, now: float) -> tuple[str, float]:
     """One site's log-in state -- "logged_in", "expired", "visited" or "none" -- and the
     latest end date it rests on. ONE rule for the Settings sign and the
@@ -773,7 +779,7 @@ def _report(platform_id: str, kept: int, how: str, error: str = "") -> None:
     _result_number += 1
     _result = dict(number=_result_number, platform=platform_id, kept=kept,
                    how=how, error=error, switch_problem=problem,
-                   signed=signed)   # one step: never half a result
+                   signed=signed, knows=knows(platform_id))   # one step: never half a result
 
 
 def state() -> dict:

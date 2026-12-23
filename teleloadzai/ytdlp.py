@@ -10,6 +10,7 @@ functions raise ``ToolMissing`` and the caller decides what to tell the user.
 
 from __future__ import annotations
 
+import glob
 import hashlib
 import json
 import os
@@ -142,6 +143,8 @@ def _printed_title(printed: str) -> str:
 # them: `[ExtractAudio] Destination: <path>`, and `[Merger] Merging formats
 # into "<path>"`, which writes `<name>.temp.<ext>` first.
 _CONVERTING = "[ExtractAudio] Destination: "
+_THERE = re.compile(r"^\[download\] (.+) has already been downloaded$")
+_RESUMING = re.compile(r"^\[download\] Resuming download at byte (\d+)")
 _MERGING = re.compile(r'^\[Merger\] Merging formats into "(.+)"$')
 # yt-dlp's repairs after a download ("[FixupM3u8] Fixing MPEG-TS in MP4
 # container of "<path>"") write `<name>.temp.<ext>` the same way.
@@ -294,6 +297,9 @@ class MediaInfo:
     # The parts list could not be read: said on the card, never swallowed
     # (decision 34); the part read stays downloadable.
     parts_problem: str = ""
+    # The names the download gives its files, before the ending: the title, or
+    # "title 1", "title 2"… for a post of several items (_output_arguments).
+    names: tuple[str, ...] = ()
 
 
 # Not subtitles: YouTube lists a live's chat replay among them (json only).
@@ -490,7 +496,8 @@ def _ffmpeg_arguments() -> list[str]:
     return ["--ffmpeg-location", str(ffmpeg.parent)]
 
 
-def _run(command: list[str], timeout: float) -> subprocess.CompletedProcess[str]:
+def _run(command: list[str], timeout: float,
+         on_start: Callable[[subprocess.Popen], None] | None = None) -> subprocess.CompletedProcess[str]:
     """Run yt-dlp for a title read: tied to the app, and ended whole.
 
     Started loose, a read still running when the app closed outlived it and
@@ -510,6 +517,8 @@ def _run(command: list[str], timeout: float) -> subprocess.CompletedProcess[str]
         creationflags=_NO_WINDOW,
     )
     children.bind(process)
+    if on_start:
+        on_start(process)
     try:
         out, err = process.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
@@ -567,8 +576,53 @@ def _take_read(url: str, key: tuple) -> str | None:
     return None
 
 
+def kept_name(url: str, key: tuple) -> tuple[str, str]:
+    """(yt-dlp's own title, the video's id on its site) in the reading the
+    download will reuse; "" when there is none (a Bilibili language part taken
+    out, as `download` does). The id tells one video behind two links (a new
+    "Share" link each time). None for a page yt-dlp has no reader for: its id
+    is only the file's name there, "video" for many."""
+    from .detect import for_program
+    with _reads_lock:
+        kept = _reads.get(for_program(url, "yt-dlp"))
+    if not kept or kept[1] != key or time.monotonic() - kept[0] >= READ_KEEP:
+        return "", ""
+    try:
+        data = json.loads(kept[2])
+        reader, number = str(data.get("extractor_key") or ""), str(data.get("id") or "")
+        known = reader and number and not reader.lower().startswith(("generic", "html5"))
+        return str(data.get("title") or ""), f"{reader}:{number}" if known else ""
+    except (ValueError, AttributeError):
+        return "", ""
+
+
+def file_stem(title: str, room: int | None = None) -> str:
+    """The name yt-dlp will give the file of this title (its own rule for
+    Windows, `sanitize_filename`): "Intro: part 1?" -> "Intro： part 1". Ours
+    ("_", dialogs.safe_filename) named a file that never existed, and "Download
+    again" on a second video of the title replaced the first (audit of
+    2026-12-22). ``room``: where the title is cut (%(title).NB), before."""
+    title = re.sub(MEDIA_ENDING, "", title or "")
+    if room is not None:
+        title = title.encode("utf-8")[:room].decode("utf-8", "ignore")
+
+    def allowed(char: str) -> str:
+        if char == "\n":
+            return "\0 "
+        if char in '"*:<>?|/\\':
+            return {"/": "\u29f8", "\\": "\u29f9"}.get(char, chr(ord(char) + 0xFEE0))
+        return "" if ord(char) < 32 or ord(char) == 127 else char
+
+    title = re.sub(r"[0-9]+(?::[0-9]+)+", lambda time_: time_.group(0).replace(":", "_"), title)
+    name = "".join(map(allowed, title))
+    name = re.sub(r"(\0.)(?:(?=\1)..)+", r"\1", name)
+    strip = r"(?:\0.|[ _-])*"
+    return re.sub(f"^\0.{strip}|{strip}\0.$", "", name).replace("\0", "") or "_"
+
+
 def probe(url: str, timeout: float = 60.0, cookie_file: Path | None = None,
-          keep_key: tuple | None = None, list_parts: bool = True) -> MediaInfo:
+          keep_key: tuple | None = None, list_parts: bool = True,
+          on_start: Callable[[subprocess.Popen], None] | None = None) -> MediaInfo:
     """Read the title, duration and thumbnail of a link. Downloads nothing.
 
     The cookies matter here too: without them a private post has no title to
@@ -601,7 +655,7 @@ def probe(url: str, timeout: float = 60.0, cookie_file: Path | None = None,
         *_cookie_arguments(cookie_file),
         url,
     ]
-    finished = _run(command, timeout)
+    finished = _run(command, timeout, on_start)
     if finished.returncode != 0:
         raise _tool_said(finished.stderr)
 
@@ -633,7 +687,9 @@ def probe(url: str, timeout: float = 60.0, cookie_file: Path | None = None,
                     is_playlist=True, entries=len(links),
                     items=tuple((link, "", None) for link in links))
             part_of = (int(part.group(1)), len(links))
-    if keep_key is not None and not is_playlist:
+    # Not a live's: yt-dlp adds the date to a live's title at each reading,
+    # so a reused one gave the date twice in the file's name (2026-12-22).
+    if keep_key is not None and not is_playlist and not data.get("is_live"):
         _keep_read(url, keep_key, finished.stdout)
     # Heights of the formats that carry a picture (seen 2026-09-26: YouTube
     # "Me at the zoo" 144/240, TikTok 576/720, Bilibili up to 1080).
@@ -665,6 +721,9 @@ def probe(url: str, timeout: float = 60.0, cookie_file: Path | None = None,
         language=data.get("language") or "",
         part_of=part_of,
         parts_problem=parts_problem,
+        names=tuple(f"{e['title']} {n}" for n, e in enumerate(entries, 1)
+                    if isinstance(e, dict) and e.get("title")) if is_playlist
+        else (data["title"],) if data.get("title") else (),
     )
 
 
@@ -744,7 +803,7 @@ def untagged(name: str, tag: str = "") -> str:
 
 def _output_arguments(
     mode: str, out_dir: Path, quality: str = "best", out_path: Path | None = None,
-    tag: str = "", prefer: str = "",
+    tag: str = "", prefer: str = "", copy: int = 1,
 ) -> list[str]:
     """Build the yt-dlp options for the chosen format and quality.
 
@@ -776,7 +835,9 @@ def _output_arguments(
         # Not yt-dlp's --trim-filenames: with a dot in the title ("Mr. Smith
         # v1.2 …") it left a 54-character name whole.
         room = name_room(out_dir)
-        target = str(Path(folder) / f"%(title).{room}B{number}{tag}.%(ext)s")
+        # "name (2)": another link's video already has the name (jobs).
+        again = f" ({copy})" if copy > 1 else ""
+        target = str(Path(folder) / f"%(title).{room}B{number}{again}{tag}.%(ext)s")
         # yt-dlp names the file from the title: "… VIDEO.mp4" came out
         # "… VIDEO.mp4.mp4". Its own option drops that ending first.
         tidy = ["--replace-in-metadata", "title", MEDIA_ENDING, ""]
@@ -880,6 +941,7 @@ def _subtitle_arguments(mode: str, subs: str, lang: str) -> list[str]:
 # "[info] Writing video subtitles to: C:\...\name.en.vtt" -- written BEFORE
 # the video (probed 2026-10-25): a Stop then must know its name to remove it.
 _SUBTITLE_FILE = "[info] Writing video subtitles to: "
+_SUBTITLES = (".vtt", ".srt", ".ass", ".ssa", ".ttml", ".dfxp", ".srv1", ".srv2", ".srv3", ".json3", ".lrc")
 
 
 def _only_chosen_name(out_path: Path | None) -> bool:
@@ -936,6 +998,11 @@ def download(
     job_id: str = "",
     prefer_codec: str = "",
     reuse_key: tuple | None = None,
+    copy: int = 1,
+    on_made: Callable[[Path], None] | None = None,
+    on_total: Callable[[str, int], None] | None = None,
+    totals: dict[str, int] | None = None,
+    restarted: bool = False,
 ) -> DownloadResult:
     """Download one link as MP3 or MP4, reporting progress line by line.
 
@@ -946,6 +1013,9 @@ def download(
     already asked the user about replacing it, so we force the overwrite --
     otherwise yt-dlp would silently skip and we would report a success that
     did not happen.
+
+    ``totals``: the size each file announced at an earlier try. Another size
+    now is another file: half of one would be glued to half of the other.
     """
     asked = dict(locals())                  # to start again from the link (_EXPIRED)
     from .detect import for_program
@@ -968,11 +1038,13 @@ def download(
     # of 2026-10-31).
     seed = hashlib.sha1(job_id.encode()).hexdigest() if job_id else uuid.uuid4().hex
     tag = f".tlz{seed[:6]}" if mode == "mp3" else ""
+    if tag and job_id:
+        _drop_half_mp3s(out_dir, tag)
     # The arguments that can fail (FFmpeg missing, a name too long) come
     # BEFORE the reading is written: after, that file -- cookies maybe --
     # stayed behind (silent-failure hunt, 2026-11-22).
     ffmpeg_arguments = _ffmpeg_arguments()
-    output_arguments = _output_arguments(mode, out_dir, quality, out_path, tag, prefer_codec)
+    output_arguments = _output_arguments(mode, out_dir, quality, out_path, tag, prefer_codec, copy)
     info_file = None
     if saved:
         info_file = cookies.RUN_DIR / f"{uuid.uuid4().hex}.json"
@@ -1025,12 +1097,17 @@ def download(
         # measured 2026-11-21; YouTube and Bilibili send one file -- no
         # change there (the same run, both ways).
         "--concurrent-fragments", "4",
+        # A piece that never comes: yt-dlp's own choice is to go on without it
+        # and leave an .mp4 with a hole under its final name; Retry then said
+        # "already there" (audit of 2026-12-22, seen). A live stream is not
+        # concerned: FFmpeg records it.
+        "--abort-on-unavailable-fragments",
         *(["--load-info-json", str(info_file)] if info_file else [url]),
     ]
     try:
         return _run_download(command, asked, info_file, mode, tag, out_path, force, subs, sub_lang,
                              on_progress, on_start, on_step, on_destination, on_writing, on_final,
-                             on_live, on_title, on_line)
+                             on_live, on_title, on_line, on_made, on_total, totals or {})
     finally:
         if info_file is not None:
             try:
@@ -1039,9 +1116,77 @@ def download(
                 pass                        # cookies.RUN_DIR is emptied at start and close
 
 
+def _drop_half_mp3s(folder: Path, tag: str) -> None:
+    """The MP3 this same row was making when it was cut off: yt-dlp takes an
+    .mp3 that is there for a finished one, and 440 s of 2400 were "Done"
+    (audit of 2026-12-22, round 6). Half made = its source is still beside it
+    (yt-dlp removes the source after); only names with this row's own tag."""
+    try:
+        names = [p for p in folder.glob(f"*{tag}*") if p.is_file()]
+        for mp3 in names:
+            if mp3.name.endswith(f"{tag}.mp3") and any(
+                    p.stem == mp3.stem and p.suffix.lower() in _SOUND_SOURCES for p in names):
+                mp3.unlink()
+    except OSError as problem:
+        raise DownloadFailed(tr(
+            "The unfinished pieces of the last try could not be removed ({why}): {name}. "
+            "Try again in a moment.", why=problem.strerror or problem, name=folder.name)) from problem
+
+
+_SOUND_SOURCES = (".mp4", ".m4a", ".webm", ".mkv", ".opus", ".ogg", ".aac", ".flac", ".wav", ".flv",
+                  ".ts", ".mov", ".3gp", ".mka", ".m4v", ".avi", ".ac3", ".eac3", ".unknown_video")
+
+
+def drop_cut_pieces(destinations: list[Path]) -> None:
+    """Remove what a cut-off run left of a video that comes in PIECES (HLS,
+    DASH: yt-dlp keeps "<name>.ytdl" beside the ".part"), so that the next run
+    starts it from zero. Only names yt-dlp announced for this same download.
+
+    Seen 2026-12-22, yt-dlp 2026.12.18 alone, on 127.0.0.1: taken up again, 14
+    of 40 lost pieces and yt-dlp still ended well (4 pieces at once: the number
+    it writes down is of pieces finished, not of pieces in the file); with
+    --force-overwrites ("Save as"), 40 of 40 had the new video added after the
+    old half. The row said "Done". One-file downloads resume well: not touched."""
+    for dest in destinations:
+        note = dest.with_name(dest.name + ".ytdl")
+        try:
+            if not note.is_file():
+                continue
+            # The note last: refused before it, the next try finds it again.
+            for piece in (*dest.parent.glob(glob.escape(dest.name) + ".part-Frag*"),
+                          dest.with_name(dest.name + ".part"), note):
+                piece.unlink(missing_ok=True)
+        except OSError as problem:
+            raise DownloadFailed(tr(
+                "The unfinished pieces of the last try could not be removed ({why}): {name}. "
+                "Try again in a moment.", why=problem.strerror or problem, name=dest.name)) from problem
+
+
+def _drop_other_file(folder: Path, names: dict[str, int], size: int, since: float) -> None:
+    """The half file of an earlier try, once the site gives another file under
+    the same address (yt-dlp takes it up without a word): the ".part" whose
+    size it announced, among the names this row wrote -- or the file itself,
+    ended by this run before it could be stopped (`since`)."""
+    for name in names:
+        part = folder / f"{name}.part"
+        if not part.is_file() and (folder / name).is_file() and (folder / name).stat().st_mtime >= since:
+            part = folder / name
+        for wait in (0.3, 1.0, 2.0, None):      # the stopped program lets go of it
+            try:
+                if part.is_file() and part.stat().st_size >= size:
+                    part.unlink()
+                break
+            except OSError as problem:
+                if wait is None:
+                    raise DownloadFailed(tr(
+                        "The unfinished pieces of the last try could not be removed ({why}): {name}. "
+                        "Try again in a moment.", why=problem.strerror or problem, name=name)) from problem
+                time.sleep(wait)
+
+
 def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, sub_lang,
                   on_progress, on_start, on_step, on_destination, on_writing, on_final,
-                  on_live, on_title, on_line) -> DownloadResult:
+                  on_live, on_title, on_line, on_made=None, on_total=None, totals={}) -> DownloadResult:
     files: list[Path] = []
     tail: list[str] = []
     # Anything whose date is older than this was NOT written by this run.
@@ -1062,13 +1207,31 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
 
     sizes: list[tuple[str, int, bool]] = []   # this video's two parts, if known
     about: dict[Path, About] = {}
+    there: dict[Path, float] = {}       # left alone by yt-dlp: its date then
+    begun: list[Path] = []              # every file this run started to write
+    joined: set[Path] = set()           # made by this run from two files
+    resumed, noted, changed = 0, set(), False       # see `totals`
+    # Subtitles that did not come are not a failed video: yt-dlp goes on, saves
+    # the video whole and ends with code 1 -- the row said "Failed" (audit of
+    # 2026-12-22). `lost`: an error while a subtitle file was being written;
+    # `open_`: its video is not finished yet; `other`: any other error.
+    lost = open_ = other = False
     this_video = About()
     assert process.stdout is not None
     for line in process.stdout:
         line = line.rstrip("\n")
         if line.startswith(_PROGRESS_TAG):
+            now = _progress(line.split("\t"))
+            if begun and now.total and not now.estimated and begun[-1] not in noted:
+                noted.add(begun[-1])
+                if resumed and now.done >= resumed and (totals.get(begun[-1].name) or now.total) != now.total:
+                    changed = True
+                    children.stop_tree(process)
+                    break
+                if on_total:
+                    on_total(begun[-1].name, now.total)
             if on_progress:
-                on_progress(_whole(_progress(line.split("\t")), sizes))
+                on_progress(_whole(now, sizes))
         elif line.startswith(_SIZES_TAG):
             sizes = _part_sizes(line.split("\t"))
         elif line.startswith(_ABOUT_TAG):
@@ -1082,6 +1245,7 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
                 on_title(title)
         elif line.startswith(_FILE_TAG):
             finished = Path(line.split("\t", 1)[1].strip())
+            open_ = False
             files.append(finished)
             about[finished] = this_video
             # Finished: no longer a piece a Stop may remove. Claimed while it
@@ -1089,20 +1253,43 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
             # video 2 deleted it (hunt of 2026-11-08).
             if on_final:
                 on_final(finished)
+            if on_made and finished not in there:
+                on_made(finished)
         elif line.strip():
             # The Console page (2026-10-25): every line but our own progress,
             # title and file lines -- the row already shows those.
             if on_line:
                 on_line(line)
+            old = _THERE.match(line.strip())
+            if old:
+                try:
+                    there[Path(old.group(1))] = Path(old.group(1)).stat().st_mtime
+                except OSError:
+                    pass                # gone since: judged by its date below
             # "[download] Destination: C:\...\name.f137.mp4" -- the one place
             # yt-dlp names the files it is writing. A stopped job uses these,
             # and only these, to remove what it leaves half-written.
+            again = _RESUMING.match(line)
+            if again:
+                resumed = int(again[1])
+            elif line.startswith(_DESTINATION):
+                begun.append(Path(line[len(_DESTINATION):].strip()))
+            elif line.startswith("ERROR:"):
+                if subs and begun and begun[-1].suffix.lower() in _SUBTITLES:
+                    lost = open_ = True
+                else:
+                    other = True
+            elif line.startswith("[download] Downloading item ") and open_:
+                other = True            # the video before never came
             if on_destination and line.startswith(_DESTINATION):
                 on_destination(Path(line[len(_DESTINATION):].strip()))
                 # An MP3 run's download is only its step file, tagged as
                 # ours: after a Stop it goes too, finished or not.
                 if tag and on_writing:
                     on_writing(Path(line[len(_DESTINATION):].strip()))
+            made = _MERGING.match(line.strip())
+            if made:
+                joined.add(Path(made[1]))
             if on_writing:
                 merging = (_MERGING.match(line.strip()) or _FIXING.match(line.strip())
                            or _TAGGING.match(line.strip()) or _EMBEDDING.match(line.strip()))
@@ -1133,13 +1320,31 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
             tail.append(line)
             del tail[:-40]          # keep only the last 40 lines
 
-    if process.wait() != 0:
+    code = process.wait()
+    # The rest asked of a file now shorter than what we have ("416"): every
+    # Retry got the same refusal. The half file is of no use either way.
+    # Once only: a site that refuses again gets no third request.
+    if changed or (code != 0 and resumed and "HTTP Error 416" in "\n".join(tail) and not asked["restarted"]):
+        if on_line:
+            on_line(tr("{app}: the site now gives another file than last time: starting again from zero."))
+        _drop_other_file(out_path.parent if out_path else asked["out_dir"],
+                         {begun[-1].name: 0} if changed else totals, resumed, started_at)
+        return download(**{**asked, "reuse_key": None, "totals": {}, "restarted": True})
+    if code != 0 and lost and files and not open_ and not other:
+        code = 0
+        try:                            # the subtitles' own cut pieces
+            drop_cut_pieces([path for path in begun if path.suffix.lower() in _SUBTITLES])
+        except DownloadFailed as held:
+            if on_line:
+                on_line(f"{APP_NAME}: {held}")
+    if code != 0:
         # Started from the card's reading and refused by the site before any
         # file: its links had expired -- the link is read again, once. Only
         # on the site's refusal, never after a Stop (no HTTP error then).
         if info_file is not None and not files and _EXPIRED.search("\n".join(tail)):
             if on_line:
                 on_line(tr("{app}: the card's reading had expired; reading the link again."))
+            drop_cut_pieces(begun)
             return download(**{**asked, "reuse_key": None})
         problem = _tool_said("\n".join(tail))
         # An MP3 run that failed on its 2nd item had finished the others
@@ -1177,9 +1382,14 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
     if tag:
         return _untag(files, tail, out_path, force, tag)
 
-    # yt-dlp leaves an existing file alone and says nothing useful about it.
-    # The only reliable proof is the file's own date.
-    skipped = [f for f in files if f.exists() and f.stat().st_mtime < started_at]
+    # A file yt-dlp left alone: older than this run, or named by yt-dlp as
+    # already there and not touched since -- a file finished less than 2 s
+    # before the run was taken for its own, and the row said "Done" for a
+    # video that never came (audit of 2026-12-22).
+    # Not what this run joined or wrote: yt-dlp gives a joined file the date
+    # of its older half, from before Continue (round 6 of the same audit).
+    skipped = [f for f in files if f.exists() and f not in joined and f not in begun
+               and (f.stat().st_mtime < started_at or there.get(f) == f.stat().st_mtime)]
     # "Separate file": the .srt yt-dlp wrote beside each video is one of the
     # job's files -- its row counts it, Show in folder can point at it. Only
     # one written by THIS run (an old one of the user's is not claimed).

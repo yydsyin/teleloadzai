@@ -258,13 +258,49 @@ KNOWN: tuple[Known, ...] = (
               "'no internet' was not reproduced, so nothing here claims it."),
     ),
     Known(
-        words=("notfounderror",),
+        # With its space: "FileNotFoundError" is this PC's folder, not the
+        # site's answer (audit of 2026-12-22).
+        words=(" notfounderror",),
         tools=("gallery-dl",),
         title=N("The site says it cannot find this item."),
         retry=False,
         next_step=N("The link may be wrong, or the item was deleted."),
         seen=("Pinterest pin 999999999999999999, which does not exist: "
               "'NotFoundError: Requested pin could not be found'."),
+    ),
+    Known(
+        words=("not found, unable to continue",),
+        tools=("yt-dlp",),
+        title=N("A piece of this video did not come, so the video was not saved."),
+        retry=True,
+        next_step=N("Check your internet connection, then try again."),
+        seen=("yt-dlp 2026.12.18 with --abort-on-unavailable-fragments, "
+              "2026-12-22, one piece of ten answering 503 on 127.0.0.1: "
+              "'ERROR: fragment 5 not found, unable to continue'. The piece "
+              "back, Retry saved the whole video."),
+    ),
+    # The same, said another way when 4 pieces come at once.
+    Known(
+        words=("unable to download video", "no such file or directory", ".part-frag"),
+        tools=("yt-dlp",),
+        title=N("A piece of this video did not come, so the video was not saved."),
+        retry=True,
+        next_step=N("Check your internet connection, then try again."),
+        seen=("yt-dlp 2026.12.18, 2026-12-22, one piece of ten answering 404 "
+              "on 127.0.0.1: 6 runs of 8 ended with 'Unable to download video: "
+              "[Errno 2] No such file or directory: …v.mp4.part-Frag10'."),
+    ),
+    Known(
+        words=("cannot import yt-dlp",),
+        tools=("gallery-dl",),
+        title=N("gallery-dl cannot download this kind of video."),
+        retry=False,
+        next_step=N("Choose yt-dlp for this link."),
+        seen=("gallery-dl 1.32.22 in our own Python, 2026-12-22, on a \"ytdl:\" "
+              "address, as its source gives for a Pinterest pin that is only a "
+              "stream: 'Cannot import yt-dlp or youtube-dl', then 'Failed to "
+              "download pin_video.mp4'. That address needs yt-dlp's Python "
+              "module, which gallery-dl's install does not bring."),
     ),
     Known(
         words=("http redirect to login page",),

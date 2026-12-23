@@ -111,7 +111,7 @@ ON_PURPOSE = {
                   "The icon near the clock could not do it:": PRINTED},
     "runners.py": {
         "Live stream found": THEIRS, "no recipe for": "a developer's error",
-        "Traceback (most recent call last)": THEIRS,
+        "Traceback (most recent call last)": THEIRS, "cannot import yt-dlp": THEIRS, "\\bERROR ?: Failed\\s*$": THEIRS,
         "Could not note the work folder {…} in {…}.": PRINTED,
     },
     "server.py": {
@@ -143,7 +143,8 @@ ON_PURPOSE = {
         "from importlib.metadata import version; print(version('{…}'))": CODE,
     },
     "toolservers.py": {"please select language": THEIRS},
-    "ytdlp.py": {"[info] Writing video subtitles to:": THEIRS, "HTTP Error (403|404|410)": THEIRS},
+    "ytdlp.py": {
+        "[download] Downloading item": THEIRS, "HTTP Error 416": THEIRS,"[info] Writing video subtitles to:": THEIRS, "HTTP Error (403|404|410)": THEIRS},
     "dialogs.py": {},           # its PowerShell scripts: see CODE_FILES_START
 }
 # Texts that start like a script are code, whatever follows.

@@ -2273,6 +2273,7 @@ function updateGoLabel() {
   const updateFirst = doubtful && !probeKnown && !probeNoAnswer && updateReady(reader.id);
   $("probe-update").classList.toggle("hidden", !updateFirst);
   $("probe-update").textContent = tr("Update {tool}", { tool: reader.name });
+  $("probe-update").disabled = false;     // a new card: not the last one's grey
   $("probe-update").dataset.tool = reader.id;
   $("go").style.marginLeft = updateFirst ? "0" : "auto";
   // The preview is yt-dlp's; when another tool downloads, its failure is
@@ -2416,7 +2417,7 @@ function applyChoices(tool) {
   $("quality-info").dataset.tip = note;
   $("quality-info").classList.toggle("hidden", !note);
   paintSubs(tool);
-  oneTags.paint(mode === "mp3" ? "mp3" in can : Boolean(can.tags), mode, mode === "mp3" || can.picture);
+  oneTags.paint(mode === "mp3" ? "mp3" in can : Boolean(can.tags), mode === "mp3" || can.picture);
 }
 
 // ---- Subtitles (Phase 2 item 7, drawn and chosen 2026-10-25) --------------
@@ -2502,24 +2503,16 @@ function paintSubs(tool) {
 function coverAndArtist(pre) {
   const el = (id) => $(pre + id);
   const several = pre !== "";
-  // `chosen`: null until a button is pressed -- then an MP3 has the video's
-  // picture ("") and an MP4 none, as each always was. `format` is the card's;
-  // `picture`: this program gives the video's own picture.
-  let chosen = null, mine = null, typed = false, card = 0, video = "", format = "", picture = true;
-  const usual = () => (format === "mp4" ? "none" : "");
-  const picked = () => (chosen === null || (chosen === "" && !picture) ? usual() : chosen);
-  function paint(shown, newFormat, newPicture) {
+  // `chosen`: null until a button is pressed -- the video's picture ("") then,
+  // on an MP3 and an MP4 (the user, 2026-12-22: "I prefer to have cover").
+  // `picture`: this program gives the video's own picture; else none.
+  let chosen = null, mine = null, typed = false, card = 0, video = "", picture = true;
+  const picked = () => (chosen || (picture ? "" : "none"));
+  function paint(shown, newPicture) {
     if (shown !== undefined) {
       el("cover-control").classList.toggle("hidden", !shown);
       el("artist-control").classList.toggle("hidden", !shown);
       picture = Boolean(newPicture);
-      if (newFormat !== format) {
-        format = newFormat;
-        // The usual choice first: None for an MP4. The other two move, never
-        // None itself, so the keyboard's place is not lost on a button moved.
-        const [none, ...rest] = ["none", "", "mine"].map((c) => el("cover-pick").querySelector(`[data-cover="${c}"]`));
-        for (const b of rest) el("cover-pick").insertBefore(b, format === "mp4" ? null : none);
-      }
       el("cover-pick").querySelector('[data-cover=""]').classList.toggle("hidden", !picture);
     }
     const pick = picked();
@@ -2562,11 +2555,15 @@ function coverAndArtist(pre) {
       paint();
     },
     /** What Download sends for a file of this format (a card of several may
-     *  mix both). null = the program's own artist. An MP3 already has the
-     *  video's picture (""), an MP4 must be given it ("video"). */
+     *  mix both). null = the program's own artist. The video's picture is ""
+     *  by itself, "video" on an MP4 when pressed: then a program that cannot
+     *  add it says so. */
     request(fmt) {
-      const artist = el("artist").value.trim(), pick = picked();
-      return { cover: pick === "" && fmt === "mp4" ? "video" : pick, cover_file: pick === "mine" ? mine.path : "",
+      // The box hidden (this program adds no artist): only a name the user
+      // typed is sent, so nothing is said of a choice never made.
+      const unseen = !typed && el("artist-control").classList.contains("hidden");
+      const artist = unseen ? "" : el("artist").value.trim(), pick = picked();
+      return { cover: chosen === "" && pick === "" && fmt === "mp4" ? "video" : pick, cover_file: pick === "mine" ? mine.path : "",
         artist: artist || (typed && !several ? "" : null) };
     },
   };
@@ -2856,6 +2853,11 @@ function showChosenTool() {
         + (ffmpeg ? " " + tr("{tool} comes with it.", { tool: sized("FFmpeg", ffmpegSize) }) : "") + python
       : tr("{tool} is not installed yet. Every download needs it.", { tool: sized("FFmpeg", ffmpegSize) });
     $("need-tool-install").dataset.tool = missing.installed ? "ffmpeg" : missing.id;
+    // Grey only while THIS card's install runs: the next card kept the grey
+    // button of the one before (audit of 2026-12-22, round 6).
+    const mine = cardInstall && cardInstall.read === readNumber;
+    $("need-tool-install").disabled = Boolean(mine);
+    if (mine) $("need-tool-text").textContent = tr("Installing… this can take a moment.");
     $("need-tool-install").textContent = names.length === 2
       ? tr("Install {first} and {second} and continue", { first: names[0], second: names[1] })
       : tr("Install {first} and continue", { first: names[0] });
@@ -3176,6 +3178,10 @@ async function read() {
     $("result").classList.add("hidden");
     $("unsupported").classList.add("hidden");
     stopWaiting();
+    // That read gives its button back no more: grey on "Reading…" for good
+    // (audit of 2026-12-22).
+    $("read").disabled = false;
+    setReadLabel();
     $("url-error").textContent =
       tr("That is not a link. Paste a video address (https://…).");
     $("url-error").classList.remove("hidden");
@@ -3192,6 +3198,7 @@ async function read() {
   $("batch").classList.add("hidden");
   batch = [];
   batchPlaylist = null;
+  forgetBatch();
   eachRead++;
   $("result").classList.add("hidden");
   $("unsupported").classList.add("hidden");
@@ -3599,7 +3606,8 @@ function failButtons(job) {
     ["switch", job.other_tool && `data-switch="${job.id}" data-tool="${job.other_tool.id}">${escapeHtml(tr("Try with {tool}", { tool: job.other_tool.name }))}`],
     // Update, then the retry by itself: "updated — press Retry" made the
     // user do the obvious second half (update system, 2026-10-21).
-    ["update", canUpdate && `data-update="${job.tool}">${escapeHtml(tr("Update {tool} and retry", { tool: job.tool_name || job.tool }))}`],
+    ["update", canUpdate && rowUpdates.has(job.tool) ? `disabled>${tr("updating…")}`
+      : canUpdate && `data-update="${job.tool}">${escapeHtml(tr("Update {tool} and retry", { tool: job.tool_name || job.tool }))}`],
     // yt-dlp already the newest stable, and the error not known: its
     // preview builds get fixes days earlier -- the next way out.
     ["preview", previewOffer(job, hopeless) && `data-preview="${job.id}">${tr("Try a newer test version")}`],
@@ -4799,7 +4807,9 @@ function toolRow(tool, progress) {
         : tr("Update {tool}", { tool: tool.name }))}">${
       escapeHtml(tool.channel_change ? (tool.channel === "preview" ? tr("Switch to Preview") : tr("Switch to Stable"))
         : tr("Update"))}</button>`;
-    if (!tool.essential) buttons += `<button class="ghost tiny" data-remove="${tool.id}" aria-label="${escapeHtml(tr("Remove {tool}", { tool: tool.name }))}">${escapeHtml(tr("Remove"))}</button>`;
+    // One installed elsewhere is not ours to remove: the button did nothing,
+    // with no word (audit of 2026-12-22).
+    if (!tool.essential && !tool.outside) buttons += `<button class="ghost tiny" data-remove="${tool.id}" aria-label="${escapeHtml(tr("Remove {tool}", { tool: tool.name }))}">${escapeHtml(tr("Remove"))}</button>`;
   }
 
   const size = tool.size ? " · " + tr("{size} MB", { size: Math.round(tool.size / 1048576) }) : "";
@@ -4830,12 +4840,17 @@ function toolRow(tool, progress) {
   return row;
 }
 
+let pythonSaid = false;       // "Installing…" is said beside Install Python
 function renderTools() {
   // One list, in Settings → Tools. The first-launch copy of it went on
   // 2026-09-26 (decision 17 changed: tools are chosen in the installer).
   for (const id of ["tools-list"]) {
     const list = document.getElementById(id);
     if (!list) continue;
+    // The list is drawn again every 0.8 s while a program installs: a Remove
+    // already pressed once keeps its question (audit of 2026-12-22).
+    const armed = list.querySelector('[data-remove][data-armed="yes"]');
+    const focused = armed && document.activeElement === armed;
     list.textContent = "";
     for (const tool of toolsData.tools) {
       list.appendChild(toolRow(tool, (toolsData.progress || {})[tool.id]));
@@ -4858,11 +4873,19 @@ function renderTools() {
             ? tr("{tool} is being installed or updated, so it was not removed. Remove it when that ends.", { tool: name })
             : tr("{tool} is downloading now, so it was not removed. Remove it when its downloads end.", { tool: name }));
         } else if (!answer.removed) {
-          setStatus(tr("{tool} could not be removed completely. Close any download that uses it, then try again.", { tool: name }));
+          setStatus(tr("{tool} could not be removed: something still uses it. Try again in a moment.", { tool: name }));
         }
         loadTools();
       }));
+      if (armed && armed.dataset.remove === button.dataset.remove) {
+        button.replaceWith(armed);
+        if (focused) armed.focus();
+      }
     }
+  }
+  if (pythonSaid && !Object.values(toolsData.progress || {}).some((p) => p.state === "running")) {
+    pythonSaid = false;       // ended: each row says how
+    $("python-help-status").textContent = "";
   }
 
   // An installed Python program whose Python is gone (removed by hand, or
@@ -5176,6 +5199,7 @@ function installSentence(id, p) {
   const why = p.error || tr("unknown error");
   if (p.state === "error") return p.updating ? tr("The update of {tool} did not finish: {why}.", { tool: name, why: noDot(why) })
     : tr("The install of {tool} did not finish: {why}.", { tool: name, why: noDot(why) });
+  if (p.unrecorded) return tr("{tool} was updated, but its version number could not be saved. The same update may be offered again.", { tool: name });
   if (!p.changed) return tr("The update did not change {tool}: {version} is kept.", { tool: name, version: shortVersion(p.after || "") });
   if (!p.before) return p.after ? tr("{tool} installed: {version}.", { tool: name, version: shortVersion(p.after) })
     : tr("{tool} installed.", { tool: name });
@@ -5253,6 +5277,15 @@ async function updateAndRetry(job, button) {
   const name = job.tool_name || toolName(job.tool);
   if (button) { button.disabled = true; button.textContent = tr("updating…"); }
   rowUpdates.add(job.tool);
+  // The rows are drawn again meanwhile: the button to write on is the one
+  // on the screen now (audit of 2026-12-22: the update looked refused, and a
+  // second press ended on "that download no longer exists").
+  const failed = () => {
+    redrawFailedRows();
+    const row = jobRows.get(job.id);
+    const now = button && ((row && row.querySelector("[data-update], [data-preview]")) || button);
+    if (now) { now.disabled = false; now.textContent = tr("Update failed. Try again"); }
+  };
   let result;
   try {
     await api("/api/tools/install", { id: job.tool });
@@ -5262,7 +5295,8 @@ async function updateAndRetry(job, button) {
     // A failed call left the program in `rowUpdates` for good: its later
     // updates were never said, and the button stayed on "updating…"
     // (round 2 of the hunt, 2026-11-22).
-    if (button) { button.disabled = false; button.textContent = tr("Update failed. Try again"); }
+    rowUpdates.delete(job.tool);
+    failed();
     if (!problem.said) setStatus(tr("The update of {tool} could not be followed. Look at Programs.", { tool: name }));
     return;
   } finally {
@@ -5276,9 +5310,10 @@ async function updateAndRetry(job, button) {
     // Nothing changed: the row's buttons follow the versions, not "Try again"
     // for an update that may not exist. A real failure can be tried again.
     if (result && result.state !== "error") { await loadTools(); return; }
-    if (button) { button.disabled = false; button.textContent = tr("Update failed. Try again"); }
+    failed();
     return;
   }
+  redrawFailedRows();         // the tool's other failed rows: no longer "updating…"
   notify(installSentence(job.tool, result) + " " + tr("Retrying…"));
   await retryRow(job.id);
   refresh();
@@ -5707,6 +5742,8 @@ $("python-install").addEventListener("click", async () => {
   $("python-help-status").textContent = tr("Installing… Each program's row shows how far it is.");
   try {
     for (const tool of toolsData.tools.filter((t) => t.blocked)) await installTool(tool.id);
+    pythonSaid = true;
+    renderTools();            // ended already: its words go
   } catch {
     $("python-help-status").textContent = tr("The install could not be started. Try again.");
   } finally {
@@ -5909,6 +5946,13 @@ function showCommand(state) {
 }
 
 $("con-tool").addEventListener("change", renderGuide);
+// Enter runs a command, only the button stops one: Enter on the next command
+// ended the one running (audit of 2026-12-22).
+$("con-args").addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || !commandRunning) return;
+  event.preventDefault();
+  setStatus(tr("A command is still running. Press Stop, or wait for its end."));
+});
 $("con-bar").addEventListener("submit", async (event) => {
   event.preventDefault();
   // No answer at all (Teleloadzai stopped): said, never a button that does
@@ -6023,7 +6067,7 @@ function closeCard(keepLink = false) {
   $("batch").classList.add("hidden");
   batch = [];
   batchPlaylist = null;
-  batchFolder = "";           // Change… was for that card only
+  forgetBatch();
   eachRead++;                 // its videos still being read are dropped
   $("read").disabled = false;
   currentUrl = "";
@@ -6052,14 +6096,35 @@ $("batch-close").addEventListener("click", () => { closeCard(); userClosedAt = r
 
 // "Update yt-dlp" on a card whose title the tool could not read: update,
 // then read the link again -- said on the button while it works.
+/** An install or an update started from a card: is that card still the one
+ *  on the screen, its link still the one in the box? */
+let cardInstall = null;
+function sameCard(on) {
+  return on.read === readNumber && userClosedAt !== on.read && $("url").value === on.box;
+}
+/** The card changed meanwhile: the result is said on the status line, with
+ *  the program's name -- it was written under the next card, or read a link
+ *  only half typed (audit of 2026-12-22, round 6). */
+function installedElsewhere(id, result) {
+  setStatus(result ? installSentence(id, result)
+    : tr("The update of {tool} gave no answer after 30 minutes.", { tool: toolName(id) }));
+  if (currentUrl && !$("result").classList.contains("hidden")) showChosenTool();
+}
+
 $("probe-update").addEventListener("click", async () => {
   const id = $("probe-update").dataset.tool;
+  const on = { read: readNumber, box: $("url").value };
   $("probe-update").disabled = true;
   $("probe-update").textContent = tr("Updating…");
   // A lost answer (said by api) left it grey on "Updating…" (round 26).
   try { await installTool(id); }
   catch { $("probe-update").disabled = false; $("probe-update").textContent = tr("Update failed. Try again"); return; }
   const result = await waitForInstall(id);
+  if (!sameCard(on)) {
+    if (on.read === readNumber) $("probe-update").disabled = false;
+    installedElsewhere(id, result);
+    return;
+  }
   $("probe-update").disabled = false;
   if (!result || result.state === "error") {
     $("probe-update").textContent = tr("Update failed. Try again");
@@ -6072,15 +6137,20 @@ $("probe-update").addEventListener("click", async () => {
 
 $("need-tool-install").addEventListener("click", async () => {
   const id = $("need-tool-install").dataset.tool;
+  const on = cardInstall = { read: readNumber, box: $("url").value };
   $("need-tool-install").disabled = true;
   $("need-tool-text").textContent = tr("Installing… this can take a moment.");
   try { await installTool(id); }
   catch {                                     // said by api; not left grey (round 26)
+    if (cardInstall === on) cardInstall = null;
+    if (!sameCard(on)) return;
     $("need-tool-install").disabled = false;
     $("need-tool-text").textContent = tr("The install could not be started. Try again.");
     return;
   }
   const result = await waitForInstall(id);
+  if (cardInstall === on) cardInstall = null;
+  if (!sameCard(on)) { installedElsewhere(id, result); return; }
   $("need-tool-install").disabled = false;
   if (result && result.state === "error") {
     $("need-tool-text").textContent = tr("Install failed: {why}", { why: result.error });
@@ -6308,12 +6378,25 @@ async function goPressed(mine) {
       return;
     }
   }
+  // Everything as it is at the press: the app stays live behind the "Save as"
+  // window, and a link pasted there went under this one's file name (audit
+  // of 2026-12-22).
   const title = currentTitle;
+  const tool = chosenTool();
+  const pressed = { read: readNumber, box: $("url").value };
+  const asked = {
+    url: currentUrl, mode, title,
+    // A hidden list is a choice the tool never receives: say so, send "best".
+    quality: $("quality").classList.contains("hidden") ? "best" : $("quality").value,
+    tool: (tool || {}).id || "yt-dlp",
+    platform: currentPlatformId,
+    ...subsRequest(),
+    ...oneTags.request(mode),
+  };
   let target = "";
   let folder = "";
-  const tool = chosenTool();
 
-  if (askWhere && namesItself(tool, mode)) {
+  if (askWhere && namesItself(tool, asked.mode)) {
     // gallery-dl, XHS-Downloader: a typed name was thrown away -- only the
     // folder is ever used, so only the folder is asked (2026-10-24).
     setStatus(tr("Choose a folder: {tool} names the file…", { tool: tool.name }));
@@ -6323,39 +6406,39 @@ async function goPressed(mine) {
     folder = chosen.folder;
   } else if (askWhere) {
     setStatus(tr("Choose where to save it…"));
-    const chosen = await api("/api/save-as", { suggested: title, mode });
+    const chosen = await api("/api/save-as", { suggested: title, mode: asked.mode });
     if (chosen.error) { setStatus(tr("Error: {error}", { error: chosen.error })); return; }
     if (chosen.cancelled || !chosen.path) { setStatus(tr("Cancelled.")); return; }
     target = chosen.path;
   }
 
   const job = await api("/api/download", {
-    url: currentUrl, mode, title, target, folder,
-    // A hidden list is a choice the tool never receives: say so, send "best".
-    quality: $("quality").classList.contains("hidden") ? "best" : $("quality").value,
-    tool: (chosenTool() || {}).id || "yt-dlp",
-    platform: currentPlatformId,
+    ...asked, target, folder,
     // Opened by "Read the link again": the failed row's place, for this
     // same link only (another link pasted since gets a row of its own).
     // And only while that row is still there and failed: removed since, the
     // 409 came back at every press; retried and finished, it was replaced in
     // silence (round 36 of the hunt).
-    replace: rereadFor && rereadFor.url === currentUrl
+    replace: rereadFor && rereadFor.url === asked.url
       && lastJobs.some((j) => j.id === rereadFor.id && j.state === "error") ? rereadFor.id : "",
-    ...subsRequest(),
-    ...oneTags.request(mode),
   });
   if (job.error) { setStatus(tr("Error: {error}", { error: job.error })); return; }
-  rereadFor = null;
+  if (rereadFor && rereadFor.url === asked.url) rereadFor = null;
   // The card goes: it stayed with a bright Download for the SAME video,
   // beside an empty link box -- an invitation to download it twice
   // (review of 2026-09-27). The row in Downloads is where it lives now.
-  $("result").classList.add("hidden");
-  currentUrl = "";
-  notify(tr("Added to Downloads."));
-  $("url").value = "";
-  $("url").focus();
-  setReadLabel();
+  // Never another link's card, nor a link pasted meanwhile.
+  if (readNumber === pressed.read) {
+    $("result").classList.add("hidden");
+    currentUrl = "";
+    if ($("url").value === pressed.box) $("url").value = "";
+    $("url").focus();
+    setReadLabel();
+  }
+  // What this program leaves out of it (the cover chosen before the program
+  // was changed): the answer said it, the card never did (audit of 2026-12-22).
+  if (job.note) setStatus(tr("Added to Downloads.") + " " + job.note);
+  else notify(tr("Added to Downloads."));
   refresh();
 }
 
@@ -6392,6 +6475,14 @@ let batchMode = "mp4";
 // video -- the user's own pick, kept in Settings (asked 2026-10-24).
 let severalMode = "same";
 let batchFolder = "";       // chosen with Change…, for this card only; else the Settings folder
+/** What belonged to the card before: a playlist opened after it showed its
+ *  "Not added" lines and went to its folder (audit of 2026-12-22). */
+function forgetBatch() {
+  batchFolder = "";
+  batchDupes = [];
+  batchStray = [];
+  eachSubs = null;
+}
 // The card is a playlist: {url, title, count, found}. Its videos are the rows
 // (50 at most); "Same for all" downloads the whole list as one job.
 let batchPlaylist = null;
@@ -6399,6 +6490,13 @@ let batchPlaylist = null;
 let batchRestPicked = true;
 // Download held while the links are read or FFmpeg is missing (renderBatch).
 let batchBlocked = false;
+// The cards (their `batch`) whose downloads are being added: Download stays
+// held, whatever a title read meanwhile repaints (audit of 2026-12-22).
+const adding = new Set();
+/** Download's words while adding -- never on a newer card's button. */
+function sayAdding(card, text) {
+  if (batch === card) $("batch-go").textContent = text;
+}
 let eachRead = 0;           // reads of the "each" rows: a newer card drops an older one
 
 /** The programs a row may use: the site's, installed. */
@@ -6464,6 +6562,7 @@ function paintPicks() {
   $("batch-all").checked = whole > 0 && n === whole;
   $("batch-all").indeterminate = n > 0 && n < whole;
   $("batch-all-text").textContent = tr("All · {done} of {total} ticked", { done: n, total: whole });
+  if (adding.has(batch)) return;
   const go = $("batch-go");
   go.textContent = n ? tr("Download {n}", { n }) : tr("Download");
   // None ticked: nothing to add, and the count beside "All" says why.
@@ -6646,12 +6745,12 @@ function eachRow(item) {
 
 /** The card's Cover and Artist: shown as soon as one row can take them (not
  *  "Original files"); what the card shows goes on every such row, MP3 and
- *  MP4 alike. Again at each row's change: its format decides the usual one. */
+ *  MP4 alike. Again at each row's change. */
 function paintBatchTags() {
   const each = severalMode === "each";
   const mp3 = each ? batch.some((i) => i.tool && i.fmt === "mp3") : batchMode === "mp3";
   const takers = batch.filter((i) => i.tool).map((i) => ((each ? rowTool(i) : i.tool) || {}).choices || {});
-  batchTags.paint(mp3 || takers.some((c) => c.tags), mp3 ? "mp3" : "mp4", mp3 || takers.some((c) => c.picture));
+  batchTags.paint(mp3 || takers.some((c) => c.tags), mp3 || takers.some((c) => c.picture));
 }
 
 function redrawRow(item) {
@@ -6839,11 +6938,13 @@ async function readMany(links) {
         if (problem && problem.said) gone = tr("not read: {app} stopped answering");
         item.found = { error: gone || String(problem) };
       }
-      if (mine === readNumber) renderBatch();
+      if (batch === items) renderBatch();
     }
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
-  if (mine !== readNumber) return;
+  // This card gone, not only a newer read number: a word typed meanwhile
+  // leaves the card up, and it stayed on "Reading the links… 0 of 2".
+  if (batch !== items) return;
   $("read").disabled = false;
   setReadLabel();
   renderBatch();
@@ -7086,11 +7187,13 @@ for (const b of document.querySelectorAll(".bchoice")) {
 // that). Cancel leaves the row as it was.
 $("batch-folder-change").addEventListener("click", async () => {
   const button = $("batch-folder-change");
+  const asked = batch;
   button.disabled = true;
   setStatus(tr("Choose the folder for these downloads…"));
   let chosen;
   try { chosen = await api("/api/pick-folder", {}); }
   finally { button.disabled = false; }       // a lost answer left it grey (round 26)
+  if (batch !== asked) { setStatus(""); return; }      // another card now
   if (chosen.error) { setStatus(tr("Error: {error}", { error: chosen.error })); return; }
   setStatus("");
   if (chosen.cancelled || !chosen.folder) return;
@@ -7106,7 +7209,7 @@ $("batch-go").addEventListener("click", async () => {
   // The count Download shows, past the 50 rows too: with the rows all
   // unticked and "All" still ruling the rest, "Download 30" did nothing,
   // with no word (silent-failure hunt, 2026-11-22).
-  if (!pickedCount()) return;
+  if (!pickedCount() || adding.has(batch)) return;
   if (severalMode === "each") { downloadEach(ready); return; }
   // A playlist's program: any row's (all its videos share it), not the
   // first TICKED row's -- there may be none.
@@ -7115,9 +7218,13 @@ $("batch-go").addEventListener("click", async () => {
   // one window for all of them until then). "" is the Settings folder. Each
   // file keeps the name its program gives it.
   const folder = batchFolder;
-  const go = $("batch-go");
-  go.disabled = true;
-  const tags = batchTags.request(batchMode);    // as they are at the press, for every video
+  $("batch-go").disabled = true;
+  adding.add(startBatch);
+  // As they are at the press, for every video: a link pasted during the
+  // adding draws another card, with its own format (audit of 2026-12-22).
+  const fmt = batchMode, list = batchPlaylist;
+  const quality = fmt === "mp3" ? $("batch-quality").value : "best";
+  const tags = batchTags.request(fmt);
   const notes = new Set();               // what a program leaves out, said once
   const refused = [];
   let added = 0;
@@ -7128,17 +7235,17 @@ $("batch-go").addEventListener("click", async () => {
   const pl = playlistGroup();
   // Only the ticked videos; past the rows, what "All" says. A part's name
   // read on the card names its file.
-  const jobs = batchPlaylist
-    ? batchPlaylist.entries.map((it, k) => ({ url: it.url, found: batchPlaylist.found, tool: listTool,
+  const jobs = list
+    ? list.entries.map((it, k) => ({ url: it.url, found: list.found, tool: listTool,
         title: it.title || (batch[k] && batch[k].title) || "", group: { ...pl, group_index: k + 1 }, k }))
       .filter((job) => (job.k < batch.length ? isPicked(batch[job.k]) : batchRestPicked))
     : ready;
   let lost = false;
   for (const item of jobs) {
-    go.textContent = tr("Adding {done} of {total}…", { done: added + refused.length + 1, total: jobs.length });
+    sayAdding(startBatch, tr("Adding {done} of {total}…", { done: added + refused.length + 1, total: jobs.length }));
     const answer = await loopCall("/api/download", {
-      url: item.url, mode: batchMode, title: item.title || "", target: "",
-      quality: batchMode === "mp3" ? $("batch-quality").value : "best",
+      url: item.url, mode: fmt, title: item.title || "", target: "",
+      quality,
       tool: item.tool.id, platform: item.found.platform_id || "", folder,
       ...(item.group || {}),
       ...tags,
@@ -7148,14 +7255,15 @@ $("batch-go").addEventListener("click", async () => {
     if (answer.error) refused.push(`${shortLink(item.url)}: ${answer.error}`);
     else added++;
   }
-  const whole = batchPlaylist ? batchPlaylist.count : 0;
-  const partsOf = batchPlaylist && batchPlaylist.untitled;
+  const whole = list ? list.count : 0;
+  const partsOf = list && list.untitled;
   // A link pasted and read during the adding is a newer card: it stays, and
   // so does its box -- closing "the card" threw that paste away (round 9 of
   // the hunt, 2026-11-22). The left-out links are then only counted.
   // A non-link typed meanwhile bumps the read number but leaves this card
   // up: it is still this card, closed as before (round 10 of the hunt: the
   // card stayed with "Adding 3 of 3…").
+  adding.delete(startBatch);
   const newer = readNumber !== startRead && batch !== startBatch;
   // Nothing added (the folder's stick unplugged, every link refused): the
   // card and its links stay -- closed, 20 pasted links went with it (round 42).
@@ -7202,11 +7310,12 @@ async function downloadEach(ready) {
   const leftOut = batchLeftOut;          // this card's, whatever is pasted meanwhile
   const startRead = readNumber;          // a read after this one is a newer card
   const startBatch = batch;              // ...and replaces this list (a non-link typed does not)
-  const go = $("batch-go");
-  go.disabled = true;
+  $("batch-go").disabled = true;
+  adding.add(startBatch);
   const refused = [];
   const cancelled = [];
   // As they are at the press, for every row.
+  const folderNow = batchFolder;
   const tags = { mp3: batchTags.request("mp3"), mp4: batchTags.request("mp4") };
   const notes = new Set();               // what a program leaves out, said once
   let added = 0;
@@ -7216,9 +7325,9 @@ async function downloadEach(ready) {
     const label = item.title || shortLink(item.url);
     const tool = rowTool(item);
     let target = "";
-    let folder = batchFolder;
+    let folder = folderNow;
     if (askWhere) {
-      go.textContent = tr("Choosing {done} of {total}…", { done: n + 1, total: ready.length });
+      sayAdding(startBatch, tr("Choosing {done} of {total}…", { done: n + 1, total: ready.length }));
       // A program that names its files itself is asked a folder, never a
       // name it would throw away (gallery-dl, XHS-Downloader).
       const own = namesItself(tool, item.fmt);
@@ -7232,12 +7341,12 @@ async function downloadEach(ready) {
       target = chosen.path || "";
       folder = chosen.folder || "";
     }
-    go.textContent = tr("Adding {done} of {total}…", { done: n + 1, total: ready.length });
+    sayAdding(startBatch, tr("Adding {done} of {total}…", { done: n + 1, total: ready.length }));
     const answer = await loopCall("/api/download", {
       url: item.url, mode: item.fmt, title: item.title || "", target,
       quality: item.quality || "best",
       tool: tool.id, platform: item.found.platform_id || "", folder,
-      ...(pl ? { ...pl, group_index: batch.indexOf(item) + 1 } : {}),
+      ...(pl ? { ...pl, group_index: startBatch.indexOf(item) + 1 } : {}),
       // Only a choice its row really showed (item 7, "Choose for each").
       ...(item.fmt === "mp4" && item.subs && makesSubs(tool)
         ? { subs: item.subs, sub_lang: item.subLang } : {}),
@@ -7254,6 +7363,7 @@ async function downloadEach(ready) {
   // A non-link typed meanwhile bumps the read number but leaves this card
   // up: it is still this card, closed as before (round 10 of the hunt: the
   // card stayed with "Adding 3 of 3…").
+  adding.delete(startBatch);
   const newer = readNumber !== startRead && batch !== startBatch;
   // Nothing added (the folder's stick unplugged, every link refused): the
   // card and its links stay -- closed, 20 pasted links went with it (round 42).
@@ -7445,7 +7555,8 @@ function renderCookies(state) {
   const paused = Boolean(have && !state.enabled);
   const lockable = [...$("logins-group").children].filter((el) => el.id !== "logins-switch-row")
     .concat([...$("pane-sites").children].filter((el) =>
-      el.id !== "logins-group" && !el.classList.contains("pane-title")));
+      // Nor a log-in under way: its two buttons were dead (2026-12-22).
+      el.id !== "logins-group" && el.id !== "login-waiting" && !el.classList.contains("pane-title")));
   for (const el of lockable) {
     el.classList.toggle("locked", paused);
     el.inert = paused;
@@ -7540,6 +7651,14 @@ function sayOldSignList() {
 async function loadSignNews() {
   const data = await api("/api/signs");
   if (!data || data.error) return;          // api() already said what went wrong
+  // The rows carry the signs too: drawn from the list before, the change was
+  // counted as seen and never shown (audit of 2026-12-22).
+  if (siteTools !== null && (data.changes || []).length) {
+    const rows = await api("/api/tool-choices");
+    if (!rows || rows.error) return;        // said when Sites is opened; the "!" waits
+    siteTools = rows.sites || [];
+    await loadCookies();                    // what each site needs, on the same rows
+  }
   signNews = data.changes || [];
   signNewsDate = data.date || "";
   signProblem = data.problem || "";
@@ -7956,7 +8075,8 @@ async function watchLogin(name) {
     // Finished by the button, or cancelled. Closed by hand, the window is
     // gone a moment before its result is out (the cookies are kept first):
     // a few more looks, or it ended with no word (hunt of 2026-11-08).
-    if (!state.open && ++closedLooks > 5) return;
+    // Closed by "Forget them": the box went on saying a window is open.
+    if (!state.open && ++closedLooks > 5) { $("login-waiting").classList.add("hidden"); return; }
   }
 }
 
@@ -7972,8 +8092,21 @@ function loginMessage(result, name) {
       return tr_n(n, "The log-in window closed when {site} left its log-in page: {n} cookie saved. {app} cannot check the log-in yet: if a download failed for a log-in, press Retry on it.",
         "The log-in window closed when {site} left its log-in page: {n} cookies saved. {app} cannot check the log-in yet: if a download failed for a log-in, press Retry on it.", { site: name });
     }
+    // The app does not know this site's log-in cookie: "no log-in seen" was
+    // said after a real one, each time (audit of 2026-12-22, round 6).
+    if (result.how !== "auto" && result.signed === "visited" && result.knows === false) {
+      return tr_n(n, "{n} cookie saved. {app} cannot check the log-in to {site} yet: if a download failed for a log-in, press Retry on it.",
+        "{n} cookies saved. {app} cannot check the log-in to {site} yet: if a download failed for a log-in, press Retry on it.", { site: name });
+    }
     // Closed by hand, and no log-in seen: "press Retry" only failed again
     // (round 43 of the hunt). Said as the sign says it.
+    if (result.how === "button" && result.signed === "logged_in") {
+      return tr_n(n, "{n} cookie saved from the log-in.", "{n} cookies saved from the log-in.");
+    }
+    if (result.how === "button") {
+      return tr_n(n, "{n} cookie saved, but {app} saw no log-in to {site}. If a download needs an account, open the window again and log in.",
+        "{n} cookies saved, but {app} saw no log-in to {site}. If a download needs an account, open the window again and log in.", { site: name });
+    }
     if (result.how !== "auto" && result.signed === "visited") {
       return tr_n(n, "Window closed: {n} cookie saved, but no log-in was seen: Sites shows {site} as Visited. If a download needs an account, open the window again and log in.",
         "Window closed: {n} cookies saved, but no log-in was seen: Sites shows {site} as Visited. If a download needs an account, open the window again and log in.", { site: name });
@@ -8011,7 +8144,9 @@ $("login-done").addEventListener("click", async () => {
     return;
   }
   renderCookies(result.cookies);
-  setStatus([tr_n(result.kept, "{n} cookie saved from the log-in.", "{n} cookies saved from the log-in."), result.switch_problem || ""].filter(Boolean).join(" "));
+  setStatus([loginMessage({ ...result, how: "button" }, loginablePlatforms[result.platform] || ""),
+    result.switch_problem || ""].filter(Boolean).join(" "));
+  loadCookies();        // the site's row and the failed rows (audit of 2026-12-22)
   refreshNeeds();
 });
 
@@ -8102,6 +8237,8 @@ $("cookies-import").addEventListener("click", async () => {
       + (result.newer_kept ? " " + tr_n(result.newer_kept, "{n} cookie in the file had expired: your saved ones, still valid, were kept.",
         "{n} cookies in the file had expired: your saved ones, still valid, were kept.") : "")
       + (result.switch_problem ? " " + result.switch_problem : ""));
+    loadCookies();          // each site's own line, and an open card's (audit
+    refreshNeeds();         // of 2026-12-22: they said the old log-in state)
   } finally {
     $("cookies-import").disabled = false;
   }
@@ -8121,6 +8258,8 @@ async function forgetCookies() {
     return;
   }
   renderCookies(result.cookies);
+  loadCookies();
+  refreshNeeds();
   // The log-in window runs in private mode: its folder never holds a log-in
   // (its cookie database was found empty, 2026-09-26). The cookie file IS
   // every log-in, so "forgotten" is true the moment it is gone. This used to

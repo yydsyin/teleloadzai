@@ -453,7 +453,9 @@ def _read_lines(path: Path) -> list[str]:
             "export. Check you picked the right file.", size=size // (1024 * 1024)
         ))
     try:
-        raw = path.read_text(encoding="utf-8", errors="replace")
+        # An editor may save it with a mark at its start (BOM): read as part of
+        # the first line, a good file was "damaged" (audit of 2026-12-22).
+        raw = path.read_text(encoding="utf-8-sig", errors="replace")
     except OSError as problem:
         raise CookieFileError(tr("That file could not be read: {why}", why=problem.strerror)) from problem
     return raw.splitlines()

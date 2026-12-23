@@ -29,7 +29,7 @@ from urllib.parse import parse_qs, urlsplit
 from . import appupdate, commands, console, cookies, dialogs, explain, login, needs, notify, runners, signs, texts, toolservers, tools, ytdlp
 from .config import APP_NAME, APP_REPO, APP_VERSION
 from .detect import Detection, detect
-from .jobs import DONE, ERROR, Queue, SameNameBusy, SameVideoBusy, TargetInUse, target_clashes
+from .jobs import DONE, ERROR, Queue, SameVideoBusy, TargetInUse, target_clashes
 from .paths import DATA_DIR, DEFAULT_DOWNLOAD_DIR, WEB_DIR, ensure_dirs
 from .platforms import PLATFORMS, tool_name
 from .texts import tr, tr_n
@@ -379,6 +379,10 @@ def tidy_list(between_runs: bool) -> int:
     removed. ``between_runs``: Teleloadzai closes or starts -- False for the
     look made each hour while it is open."""
     choice = load_settings()["list_clear"]
+    # The usual choice only because the file could not be read: nothing goes
+    # on a guess -- "Never" was chosen, and the rows left (audit of 2026-12-22).
+    if settings_problem and "list_clear" not in (_last_stored or {}):
+        return 0
     if choice == "close":
         return QUEUE.clear_finished(by_itself=True) if between_runs else 0
     return QUEUE.clear_finished(by_itself=True, days=int(choice)) if choice.isdigit() else 0
@@ -561,8 +565,8 @@ def _retry_target(old, replace_own: bool = False) -> str:
     click ("Replace the file? Click again"), replaces that row's own file,
     as it says -- it made "name (2)" while saying "Replace" (same hunt).
     """
-    if not old.target:
-        return old.target
+    if not old.target or (old.interrupted and old.made_whole):
+        return old.target           # downloaded: only its cover was left (jobs.run_tool)
     chosen = Path(old.target)
     taken = QUEUE.targets_in_use(besides=old.id)
     mine = {os.path.normcase(os.path.abspath(f)) for f in old.files}
@@ -645,10 +649,11 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
         subs, sub_lang = "", ""
     # The file's cover and artist (an MP3's 2026-12-20, an MP4's 2026-12-22).
     # A picture moved since is not refused here: the run says it, and the
-    # file still comes. The video's picture is "" on an MP3, "video" on an MP4.
-    lost_cover = False
+    # file still comes. "" is the usual: the video's picture. "video" is the
+    # same on an MP4, pressed by the user: said when the program adds none.
+    lost_cover = lost_artist = False
     if mode == "mp4" and not can.get("tags"):
-        lost_cover = cover in ("video", "mine")
+        lost_cover, lost_artist = cover in ("video", "mine"), bool(artist)
         cover, cover_file, artist = "", "", None
     elif cover not in ("", "none", "mine", *(("video",) if mode == "mp4" else ())) or (
             cover == "mine" and Path(cover_file).suffix.lower() not in runners.PICTURES):
@@ -691,10 +696,6 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
     except SameVideoBusy:
         return {"error": tr("This video is already downloading to this folder. Wait for it to end, "
                             "or choose another folder.")}, 409
-    except SameNameBusy as name:
-        return {"error": tr("Another video with the same name (“{name}”) is already downloading to this "
-                            "folder. Download this one when it ends, or choose another folder.",
-                            name=name)}, 409
     if job is None:
         return {"error": tr("that download is still running, or no longer exists")}, 409
     answer = job.as_dict()
@@ -707,8 +708,13 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
                             tool=tool_name(tool), quality=lost_quality)
     elif lost_subs:
         answer["note"] = tr("{tool} makes no subtitles: this download goes without.", tool=tool_name(tool))
-    if lost_cover:
-        said = tr("{tool} gives the original files, so no cover is added.", tool=tool_name(tool))
+    if lost_cover or lost_artist:
+        # A typed artist left out was never said (audit of 2026-12-22).
+        said = (tr("{tool} gives the original files, so no cover or artist is added.", tool=tool_name(tool))
+                if lost_cover and lost_artist else
+                tr("{tool} gives the original files, so no cover is added.", tool=tool_name(tool))
+                if lost_cover else
+                tr("{tool} gives the original files, so no artist is added.", tool=tool_name(tool)))
         answer["note"] = f"{answer.get('note', '')} {said}".strip()
     return answer, 200
 
@@ -869,9 +875,13 @@ def start_install(tool_id: str) -> dict:
             old = before["version"] or before["release_installed"]
             new = after["version"] or after["release_installed"]
             changed = old != new
+            # Replaced, but its version could not be noted: "did not change"
+            # was said of a program that had (audit of 2026-12-22, round 6).
+            lost = before["installed"] and not after["version"] and tool_id in tools.unrecorded
             _set_install(tool_id, state="done", stage="done", percent=100,
                          before=old if before["installed"] else "", after=new,
-                         changed=(not before["installed"]) or old != new
+                         unrecorded=lost,
+                         changed=(not before["installed"]) or old != new or lost
                          or before["channel"] != after["channel"],
                          switched=before["installed"] and before["channel"] != after["channel"],
                          channel=after["channel"])
@@ -882,6 +892,8 @@ def start_install(tool_id: str) -> dict:
             old, new = _short_version(old), _short_version(new)
             console.add(line_id, tr("{tool} installed: {version}.", tool=name, version=new)
                         if not before["installed"]
+                        else tr("{tool} was updated, but its version number could not be saved. "
+                                "The same update may be offered again.", tool=name) if lost
                         else tr("Updated: {before} → {after}.", before=old, after=new) if changed
                         else (tr("Switched to the Preview version: {version}.", version=new)
                               if after["channel"] == "preview"
@@ -1535,7 +1547,10 @@ class Handler(BaseHTTPRequestHandler):
             # goes on to its last page.
             settings = load_settings()
             settings["sites_asked"] = True
-            saved = save_settings(settings)
+            try:
+                saved = save_settings(settings)
+            except OSError:         # Windows refused: said by the page
+                saved = False
             self._json({"ok": True, "saved": saved, "closing": bool(SETUP_ONLY)})
             if SETUP_ONLY and on_setup_finished:
                 threading.Timer(0.4, on_setup_finished).start()    # after this answer has left
@@ -1757,6 +1772,7 @@ class Handler(BaseHTTPRequestHandler):
             # ...or whose recording is a .part Windows would not rename (its
             # row names it on the error line, files empty): replaced, that
             # sentence went with the row (round 41 of the hunt).
+            QUEUE.rescue_recording(old.id)
             recorded_before = (old.state == "cancelled"
                                and (old.live or old.tool in runners.LIVE_RECORDERS)
                                and (any(Path(f).is_file() for f in old.files)
@@ -1867,6 +1883,7 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/login/finish":
+            platform_id = login.state().get("platform", "")
             try:
                 kept = login.finish()
             except login.LoginError as problem:
@@ -1878,9 +1895,17 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"error": cookies.redact(
                     tr("The log-in window could not be read: {why}", why=problem))}, 500)
                 return
-            switch_problem = _switch_cookies_on() if kept else ""
-            self._json({"kept": kept, "cookies": cookies.state(bool(kept) and not switch_problem),
-                        "switch_problem": switch_problem})
+            # As a window that closes by itself (login._report): the switch
+            # turned on is said, and "logged in" only when the site's sign is
+            # green (audit of 2026-12-22).
+            switch_problem = _login_saved(kept) if kept else ""
+            try:
+                signed = login.site_state(platform_id) if platform_id else "none"
+            except Exception:
+                signed = "none"
+            self._json({"kept": kept, "cookies": cookies.state(bool(load_settings().get("cookies_enabled"))),
+                        "switch_problem": switch_problem, "platform": platform_id, "signed": signed,
+                        "knows": login.knows(platform_id)})
             return
 
         if path == "/api/login/state":

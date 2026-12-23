@@ -43,7 +43,7 @@ from typing import Callable, Iterator
 
 from . import children, cookies, explain, toolservers, tools, ytdlp
 from .texts import N, tr, tr_n
-from .dialogs import (NAME_ENDING, NAME_TOO_LONG, UNKNOWN, PathTooLong, fit_name, free_name, name_room,
+from .dialogs import (NAME_ENDING, NAME_TOO_LONG, UNKNOWN, PathTooLong, copy_number, fit_name, free_name, name_room, numbered,
                       units, without_media_ending)
 from .paths import BIN_DIR, DATA_DIR, make_folder
 from .ytdlp import About
@@ -105,6 +105,9 @@ class Request:
     # The row this run belongs to: written in its work folder, so the start-
     # up sweep can tell which row a file it saves from a crash finishes.
     job_id: str = ""
+    # Whose a file of the user's folder is, as the list knows it: "mine" (this
+    # link's), "other" (another link's), "" (nobody knows). dialogs.copy_number.
+    owner: Callable[[Path], str] | None = field(default=None, compare=False)
     # Set by Stop. A tool driven by its server holds no process for Stop to
     # end while it reads the post or while we fetch its file: Stop said
     # "stopped" and the whole video still arrived (silent-failure hunt,
@@ -169,6 +172,13 @@ class Recipe:
     # said "This file was already there" (found by step 5b, 2026-09-23).
     skipped: Callable[[list[str]], str] | None = None
     skipped_kind: str = ""      # jobs.Job.skip_kind for that reason
+    # Reads the output of a run that ended well with files, and returns why
+    # it is still not whole, or "".
+    partial: Callable[[list[str]], str] | None = None
+    # The line saying ONE piece of the video did not come, in a program that
+    # goes on without it and ends well: 6 seconds of 20 were "Done" with no
+    # word (streamlink, audit of 2026-12-22). Said on the row.
+    lost: re.Pattern | None = None
     # How the tool writes its text. "" = UTF-8. "oem" = the code page Windows
     # gives console programs -- 936 (Chinese) on the developer's PC, while
     # Windows itself speaks French. N_m3u8DL-RE (.NET) writes that way, so a
@@ -476,12 +486,26 @@ def _xhs_skipped(tail: list[str]) -> str:
     return ""
 
 
+def _xhs_partial(tail: list[str]) -> str:
+    """A post counts as failed when ONE of its files did not come, and the run
+    still ends with code 0: 2 pictures of 3 were "done" with no word (audit
+    of 2026-12-22, read in its source: `app.py` __download_files, `all(result)`).
+    It writes the note in its history only when all came, so Retry works."""
+    if any(re.search(r"共处理 .*失败 [1-9]", line) for line in tail):
+        return tr("XHS-Downloader could not download every file of this post.")
+    return ""
+
+
 RECIPES: dict[str, Recipe] = {
     "gallery-dl": Recipe("gallery-dl", _gallery_dl, module="gallery_dl",
                          skipped=_gallery_dl_skipped, skipped_kind="here", reported=_gallery_dl_reported),
-    "streamlink": Recipe("streamlink", _streamlink, after=_repackage_to_mp4),
+    # Its hls.py and dash.py, 8.6.3: "Failed to fetch segment 4: …",
+    # "Download of segment 4 failed: …", "video/mp4 segment 4: failed (…)".
+    "streamlink": Recipe("streamlink", _streamlink, after=_repackage_to_mp4, lost=re.compile(
+        r"\]\[error\] (?:Failed to fetch segment (\d+)|Download of segment (\d+) failed|(\S+ segment \S+): failed)")),
     "xhs-downloader": Recipe("xhs-downloader", _xhs, ignore=("*.db",),
-                             litter=("ExploreData.db",), skipped=_xhs_skipped, skipped_kind="history"),
+                             litter=("ExploreData.db",), skipped=_xhs_skipped, skipped_kind="history",
+                             partial=_xhs_partial),
     # "Live stream found": read on a real YouTube live, 2026-10-21.
     "n-m3u8dl-re": Recipe("n-m3u8dl-re", _n_m3u8dl_re, encoding="oem",
                           live_sign="Live stream found"),
@@ -729,17 +753,22 @@ _writing_lock = threading.Lock()
 
 def _reserve(request: Request, name: str) -> str:
     """`name`, or "name (2)"... -- the first one no other running job of
-    these tools is writing in this folder. Held until `_release(request)`.
+    these tools is writing in this folder, nor another link's file there has.
+    Held until `_release(request)`.
     A name chosen in "Save as" is kept: the list already refuses a second
     download to it (server.queue_download)."""
     def key(stem: str) -> str:
         return os.path.normcase(os.path.abspath(request.out_dir / f"{stem}.{request.mode}"))
 
     with _writing_lock:
-        base, number = name, 2
+        def owner(path: Path) -> str:
+            if _writing.get(key(path.name.removesuffix(f".{request.mode}")), id(request)) != id(request):
+                return "other"
+            return request.owner(path) if request.owner else ""
+
         if not request.out_name:
-            while _writing.get(key(name), id(request)) != id(request):
-                name, number = f"{base} ({number})", number + 1
+            name = numbered(name, copy_number(
+                lambda n: [request.out_dir / f"{numbered(name, n)}.{request.mode}"], owner))
         _writing[key(name)] = id(request)
     return name
 
@@ -1006,18 +1035,21 @@ def own_tags(files: list[Path], cover: str, cover_file: str, artist: str | None,
              stopped: Callable[[], bool] = lambda: False, mode: str = "mp3") -> str:
     """Put the user's cover and artist into these finished files. An MP3
     already has the program's own: "" leaves its cover, None its artist. An
-    MP4 has neither: "video" asks the video's picture, "" and "none" none,
-    None the artist the program knows (``about``). Returns the row's
+    MP4 has neither: "video" is the video's picture, chosen; "" the same one,
+    the usual (the user, 2026-12-22: "I prefer to have cover"), so a video
+    that has none says nothing; None the artist the program knows
+    (``about``). Returns the row's
     sentence, "" when all went well. Never raises: the download is done, and
     a cover that could not be written must not turn it into a failure."""
     ours = [f for f in files if f.suffix.lower() == "." + mode and f.is_file()]
-    if mode == "mp4":
-        cover = cover or "none"
+    usual = mode == "mp4" and not cover
+    if usual:
+        cover = "video"
     if not ours:
         # A live recording kept as .ts, a video that came as .webm: neither
         # can take them. Said only when the user asked for something.
         others = [f for f in files if f.suffix.lower() in (".ts", ".webm", ".mkv", ".flv", ".mov") and f.is_file()]
-        if mode == "mp4" and others and (cover != "none" or artist):
+        if mode == "mp4" and others and (cover != "none" and not usual or artist):
             return tr("The cover and the artist were not written: only an MP4 file can hold them, "
                       "and this one is {ending}.", ending=others[0].suffix)
         return ""
@@ -1032,8 +1064,9 @@ def own_tags(files: list[Path], cover: str, cover_file: str, artist: str | None,
             notes.append(tr("Your picture was moved or deleted, so it is not on the file."))
         except Exception as problem:
             notes.append(tr("Your picture could not be used: {why}", why=cookies.redact(str(problem))))
-        if picture is None:
-            cover = "" if mode == "mp3" else "none"     # the video's own stays
+        if picture is None:             # the video's own, on both
+            usual = mode == "mp4"
+            cover = "video" if usual else ""
     failed: list[str] = []
     bare = 0
     cut = False                             # Stop came before the end
@@ -1050,13 +1083,13 @@ def own_tags(files: list[Path], cover: str, cover_file: str, artist: str | None,
             # and an untouched song lost its own album artist (tier A check).
             if labels and facts["album_artist"] and wanted != facts["album_artist"]:
                 labels += ["-metadata", f"album_artist={wanted}"]
-            if on_step and (cover in ("mine", "video") or labels):
+            if on_step and (cover in ("mine", "video") and not (usual and not known.pictures) or labels):
                 on_step(tr("writing the cover and the artist"))
             mine = picture
             has_cover = True in facts["covers"]
             if cover == "video" and not has_cover:      # yutto writes its own
                 mine = _site_picture(known.pictures, page)
-                bare += mine is None
+                bare += mine is None and bool(known.pictures or not usual)
             if mine is None and not labels and not (cover == "none" and has_cover):
                 continue                    # already what the card showed
             if stopped():
@@ -1077,9 +1110,9 @@ def own_tags(files: list[Path], cover: str, cover_file: str, artist: str | None,
         notes.append(tr_n(bare, "{n} of {total} videos was saved without a cover picture.",
                           "{n} of {total} videos were saved without a cover picture.", total=len(ours)))
     if failed and mode == "mp4":
-        notes.append(tr_n(len(failed), "The cover and the artist you chose could not be written ({why}). "
+        notes.append(tr_n(len(failed), "The cover and the artist could not be written ({why}). "
                           "The video itself is whole.",
-                          "The cover and the artist you chose could not be written on {n} videos ({why}). "
+                          "The cover and the artist could not be written on {n} videos ({why}). "
                           "The videos themselves are whole.", why=failed[0][:160]))
     elif failed:
         notes.append(tr_n(len(failed), "The cover and the artist you chose could not be written ({why}). "
@@ -1224,6 +1257,51 @@ def _mp3_not_made(problem: Exception) -> str:
     if not said.endswith((".", "!", "?", "。", "！", "？")):
         said += "."
     return tr("The MP3 could not be made. {why} The recording was kept as it was.", why=said)
+
+
+def _joined(recorded: list[Path]) -> tuple[list[Path], str]:
+    """(the files, what to say): a live recording whose picture and sound are
+    two files becomes one MP4. N_m3u8DL-RE joins them itself at its end, and
+    Stop ends it before: a silent video stayed beside its sound, with no word
+    (audit of 2026-12-22; once at its time limit too, 1 run of 7). Two whole
+    files are kept, and said, when they cannot be joined."""
+    if len(recorded) < 2:
+        return recorded, ""
+    films = [p for p in recorded if p.suffix.lower() in _SOUND_SUFFIXES and ytdlp.has_video(p)]
+    sounds = [p for p in recorded if p.suffix.lower() in _SOUND_SUFFIXES and p not in films and _has_sound(p)]
+    if len(films) != 1 or not sounds or _has_sound(films[0]):
+        return recorded, ""
+    film = films[0]
+    apart = tr("The picture and the sound could not be joined: they are in separate files.")
+    ffmpeg = tools.installed_path("ffmpeg")
+    if ffmpeg is None:
+        return recorded, apart
+    target = film.with_suffix(".mp4")
+    partial = target.with_name(target.name + ".tmp")
+    command = [str(ffmpeg), "-y", "-i", str(film)]
+    for sound in sounds:
+        command += ["-i", str(sound)]
+    command += ["-map", "0:v"]
+    for number in range(1, len(sounds) + 1):
+        command += ["-map", f"{number}:a"]
+    process = None
+    try:
+        process = subprocess.Popen([*command, "-c", "copy", "-movflags", "+faststart", "-f", "mp4", str(partial)],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                   stdin=subprocess.DEVNULL, creationflags=_NO_WINDOW)
+        children.bind(process)
+        if process.wait(timeout=1800) != 0 or not _has_sound(partial) or not ytdlp.has_video(partial):
+            raise RunnerError("not joined")
+        partial.replace(target)
+    except Exception:
+        if process is not None and process.poll() is None:
+            children.stop_tree(process)
+        _drop(partial)
+        return recorded, apart
+    for used in (film, *sounds):
+        if used != target:
+            _drop(used)             # whole in the MP4; refused, it goes with the work folder
+    return [p for p in recorded if p != film and p not in sounds] + [target], ""
 
 
 def _sound_of(written: list[Path], request: Request,
@@ -1372,12 +1450,19 @@ def sweep_work_folders() -> list[tuple[str, Path]]:
     for line in WORK_LIST.read_text(encoding="utf-8").splitlines():
         work = Path(line)
         if not line or not work.name.startswith("teleloadzai-") or not work.is_dir():
-            _note_work(work, False)
+            # Its folder cannot be opened (a USB drive unplugged): not gone, the
+            # next start looks again (audit of 2026-12-22, a file forgotten).
+            if not line or not work.name.startswith("teleloadzai-") or work.parent.is_dir():
+                _note_work(work, False)
             continue
         # A normal N_m3u8DL-RE download cut off by a crash holds a half
         # file (the picture without its sound): nothing is rescued from it.
         # A live recording, or another tool's finished files, are.
         half = (work / "n-m3u8dl-re.tool.mark").is_file() and not (work / _LIVE_MARK).is_file()
+        # yutto writes its MP4 straight under its final name and deletes its
+        # pieces only after a good merge: a piece still here means the MP4 may
+        # be cut (audit of 2026-12-22: a broken video, the row "done").
+        half = half or ((work / "yutto.tool.mark").is_file() and any(work.rglob("*.m4s")))
         try:
             owner = (work / _JOB_MARK).read_text(encoding="utf-8").strip()
         except OSError:
@@ -1427,7 +1512,14 @@ def _move_out(pairs: list[tuple[Path, str]], request: Request,
     already: list[str] = []
     for source, name in pairs:
         target = request.out_dir / name
-        replace = request.force or (bool(request.out_file) and target.name == request.out_file)
+        chosen = bool(request.out_file) and target.name == request.out_file
+        replace = request.force or chosen
+        if request.owner and not chosen:
+            # Another link's file has this name: "name (2)", never lost, and
+            # never replaced by this one's "Download again".
+            stem, ending = Path(name).stem, target.suffix
+            target = request.out_dir / (numbered(stem, copy_number(
+                lambda n: [request.out_dir / (numbered(stem, n) + ending)], request.owner)) + ending)
         for _attempt in range(20):
             try:
                 if replace:
@@ -1600,6 +1692,11 @@ def _fetch(address: str, target: Path, site: str,
     partial = target.with_suffix(target.suffix + ".part")
     try:
         with urllib.request.build_opener(_CookieStaysOnSite(site)).open(request, timeout=60) as answer:
+            # A page instead of the video ("log in", "not found", answered as
+            # a success): 39 bytes were saved as an MP4, "Done" (2026-12-22).
+            # Only when it says so: with no type given, Python answers "text/plain".
+            if (answer.headers.get("Content-Type") or "").lower().startswith(("text/html", "application/json")):
+                raise RunnerError(tr("The site sent a web page instead of the file. Nothing was saved: try again."))
             total = int(answer.headers.get("Content-Length") or 0)
             done = 0
             with open(partial, "wb") as out:
@@ -1911,7 +2008,9 @@ def run(
 # N_m3u8DL-RE prints its messages one after another with no line break, each
 # starting with its time: the whole run arrived as ONE line, cut at 200
 # characters before the reason ("... 404") was reached (round 9 of the hunt).
-_STAMP = re.compile(r"(?=\d\d:\d\d:\d\d\.\d{3} (?:INFO|WARN|ERROR|DEBUG) :)")
+# Its errors have no space before the ":" -- the reason stayed glued to the
+# progress text and was cut before it (audit of 2026-12-22).
+_STAMP = re.compile(r"(?=\d\d:\d\d:\d\d\.\d{3} (?:INFO|WARN|ERROR|DEBUG) ?:)")
 
 
 def _lines(stream) -> Iterator[str]:
@@ -1971,6 +2070,7 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
 
     assert process.stdout is not None
     no_login = False
+    lost: set[str] = set()
     for line in _lines(process.stdout):
         if not line.strip():
             continue
@@ -2005,6 +2105,9 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
         # "Forget them" at its start deletes the file, and it then gives 480p.
         if tool_id == "yutto" and request.cookie_file and _YUTTO_NO_LOGIN in line:
             no_login = True
+        gap = recipe.lost.search(line) if recipe.lost else None
+        if gap:
+            lost.add(next(filter(None, gap.groups())))
         if recipe.live_sign and not live and recipe.live_sign in line:
             live = True
             try:
@@ -2014,6 +2117,8 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
 
     code = process.wait()
     stop_watching.set()
+    holes = tr_n(len(lost), "{n} piece of the video did not come: a short part is missing.",
+                 "{n} pieces of the video did not come: parts of it are missing.") if lost else ""
     # The tool's names, unless it is one whose name we chose from the title.
     own_names = tool_id in LIVE_RECORDERS
 
@@ -2052,16 +2157,18 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
                 # beside a .ts video, the reason dropped (round 33 of the hunt).
                 mp3_problem = _mp3_not_made(problem)
         else:
-            if recipe.after is _repackage_to_mp4:
+            if recipe.after is _repackage_to_mp4 or len(recorded) > 1:
                 _say(on_step, tr("making the MP4"))     # as below (round 13)
+            recorded, apart = _joined(recorded)
+            holes = " ".join(filter(None, [holes, apart]))
             pairs = [(p, p.name) for p in (recipe.after(recorded) if recipe.after else recorded)]
         moved, _ = _move_out(pairs, request, own_names)
         # The stopped recording too (round 5 of the hunt): as the note below.
         stayed_ts = (recipe.after is _repackage_to_mp4 and request.mode != "mp3"
                      and _ts_alone(moved))
-        return RunResult(moved, tail, note=tr("The recording could not be turned into an MP4, so it "
-                                              "was kept as .ts. It plays in VLC.") if stayed_ts
-                         else mp3_problem)
+        return RunResult(moved, tail, note=" ".join(filter(None, [holes, tr(
+            "The recording could not be turned into an MP4, so it was kept as .ts. It plays in VLC.")
+            if stayed_ts else mp3_problem])))
 
     if code != 0:
         # A tool that failed is a failure, even when some files arrived (3
@@ -2102,6 +2209,18 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
         raise RunnerError(tr("{tool} finished without downloading anything, "
                              "and said nothing about why.", tool=tool_id))
 
+    missing = recipe.partial(tail) if recipe.partial else ""
+    if missing:
+        # Not the whole post: a failure with its files kept and a Retry, as a
+        # tool that says so with its exit code (above).
+        problem = RunnerError(missing)
+        try:
+            problem.saved, _ = _move_out([(p, p.name) for p in written], request, own_names)
+        except RunnerError as failure:
+            problem.saved = getattr(failure, "saved", [])
+            problem.keep_work = getattr(failure, "keep_work", False)
+        raise problem
+
     if request.mode == "mp3":
         # The sound only, straight from what the tool wrote: a .ts recording
         # is not repackaged to .mp4 first.
@@ -2124,6 +2243,10 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
             problem.saved = kept
             raise
     else:
+        if live and len(written) > 1:
+            _say(on_step, tr("making the MP4"))
+            written, apart = _joined(written)
+            holes = " ".join(filter(None, [holes, apart]))
         if recipe.after:
             # Up to 30 minutes for a long recording: the row said nothing and
             # kept its last speed (round 13 of the hunt; decision 33).
@@ -2154,7 +2277,7 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
         # kept with no word (round 4 of the hunt, 2026-11-22).
         note = " ".join(filter(None, [note, tr(
             "The recording could not be turned into an MP4, so it was kept as .ts. It plays in VLC.")]))
-    return RunResult(moved, tail, note=note)
+    return RunResult(moved, tail, note=" ".join(filter(None, [holes, note])))
 
 
 # Python's last line of a crash report: "name.of.SomeError: the reason" (or
@@ -2175,6 +2298,10 @@ def _short_error(tail: list[str]) -> str:
     screen. Decision 34 wants those words; hard rule 1 forbids one kind of
     word inside them. `redact` is what lets both be true (added 2026-09-22).
     """
+    # N_m3u8DL-RE's repainted progress, glued to its messages, and its last
+    # line, a bare "ERROR: Failed": the reason is the one above it (2026-12-22).
+    tail = [re.sub(r"(?:Vid|Aud|Sub) .*\d+/\d+ .*$", "", l) for l in tail
+            if not re.search(r"\bERROR ?: Failed\s*$", l)] or tail
     # Lines that are never the reason, seen in step 5b (2026-09-23):
     #   "at ...InvokeAsync>d__0.MoveNext() + 0x1aa"  -- N_m3u8DL-RE's crash
     #       report; its real reason ("... 404 (Not Found)") comes before.
@@ -2191,6 +2318,10 @@ def _short_error(tail: list[str]) -> str:
         raised = [l for l in useful if _PY_EXCEPTION.match(l)]
         if raised:
             return cookies.redact(raised[-1])[:200]
+    # gallery-dl's reason comes before "Failed to download x.mp4" (explain.py).
+    for line in useful:
+        if "cannot import yt-dlp" in line.lower():
+            return cookies.redact(line)[:200]
     # Washed THEN cut: cut first, a token across character 200 kept up to 23
     # of its characters, too short for redact to see (hunt, 2026-11-18).
     for clean in reversed(useful):

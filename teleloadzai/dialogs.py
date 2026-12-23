@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Callable
 
 from .texts import N, tr
 
@@ -162,11 +163,11 @@ def without_media_ending(title: str) -> str:
     return re.sub(MEDIA_ENDING, "", title or "")
 
 
-def safe_filename(name: str, fallback: str = "download") -> str:
+def safe_filename(name: str, fallback: str = "download", most: int = 150) -> str:
     """Turn a video title into something Windows accepts as a file name."""
     clean = _ILLEGAL.sub("_", name or "").strip().rstrip(".")
     clean = re.sub(r"\s+", " ", clean)
-    return clean[:150] or fallback
+    return clean[:most] or fallback
 
 
 # The name of a file whose title nobody could read (asked by the user
@@ -218,6 +219,26 @@ def fit_name(folder: Path, base: str, ending: int = NAME_ENDING) -> str:
     while units(base) > room:
         base = base[:-1]
     return base.rstrip(" .") or UNKNOWN
+
+
+def numbered(base: str, number: int) -> str:
+    """`base`, `base (2)`, `base (3)`…"""
+    return base if number < 2 else f"{base} ({number})"
+
+
+def copy_number(paths: Callable[[int], list[Path]], owner: Callable[[Path], str], first: int = 1) -> int:
+    """Which number a download's name takes (the user, 2026-12-22: "yes" to
+    "name (2)"): two different videos of one title both stay. ``owner`` says
+    whose a file is: "other" (another link's) -> the next number; "mine" (this
+    link's) or "" (nobody knows) -> the name itself, so the same video asked
+    twice is still "already there" (decision 24). Past the first name, a file
+    nobody knows is stepped over: the new video is never lost for it."""
+    number = max(1, first)
+    while True:
+        mine = [(path, owner(path)) for path in paths(number)]
+        if all(whose != "other" and (number == 1 or whose == "mine" or not path.exists()) for path, whose in mine):
+            return number
+        number += 1
 
 
 def free_name(folder: Path, base: str, extension: str,

@@ -17,7 +17,7 @@ import subprocess
 import threading
 import time
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Callable
 
@@ -54,10 +54,42 @@ class SameVideoBusy(Exception):
     """The same link is already downloading to the same folder, same format."""
 
 
-class SameNameBusy(Exception):
-    """Another video with the same title is already downloading to the same
-    folder, same format, with no "Save as" name: yt-dlp would give both the
-    same file name (round 30)."""
+_YOUTUBE = re.compile(r"(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|live/)|youtu\.be/)([\w-]{11})", re.IGNORECASE)
+# What a site's "Share" button adds to a link, new each time: never the video.
+_SHARED = re.compile(r"(?:utm_\w+|igsh(?:id)?|img_index|fbclid|gclid|mibextid|rdid|vd_source|spm_id_from|from_spmid|"
+                     r"share_\w+|shareid|sharer_\w+|xsec_\w+|si|feature|is_from_webapp|is_copy_url|sender_device|"
+                     r"web_id|_[tr]|u_code|unique_k|timestamp|app_platform|author_share|ref_src|ref_url)=", re.IGNORECASE)
+
+
+def _video_key(url: str) -> str:
+    """One key per video: YouTube's id, else the link without what "Share"
+    adds to it."""
+    found = _YOUTUBE.search(url)
+    if found:
+        return "youtube:" + found[1]
+    where, _, asked = url.partition("#")[0].partition("?")
+    where = re.sub(r"^https?://(?:(?:www|m|mobile)\.)?", "", where, flags=re.IGNORECASE).rstrip("/")
+    # X's own two are too short to be taken off every site's links.
+    on_x = re.match(r"(?:x|twitter)\.com/", where, re.IGNORECASE)
+    left = [part for part in asked.split("&") if part and not _SHARED.match(part)
+            and not (on_x and re.match(r"[st]=", part))]
+    return "?".join([where, "&".join(sorted(left))]) if left else where
+
+
+def _same_video(one: "Job", two: "Job") -> bool:
+    return _video_key(one.url) == _video_key(two.url) or bool(one.video) and one.video == two.video
+
+
+def _pieces_of(path: Path) -> list[str]:
+    """yt-dlp's unfinished pieces for the file `path`, on the disk now:
+    "name.mp4.part", "name.f137.mp4.part", their ".ytdl", and a picture whose
+    sound never came, "name.f137.mp4": yt-dlp takes it up too."""
+    piece = re.compile(re.escape(path.stem) + r"(?:(?:\.f\S+)?\.[^.]+\.(?:part|ytdl)"
+                       r"|\.f[\w-]*\d[\w-]*\.(?:mp4|m4a|webm|mp3))", re.IGNORECASE)
+    try:
+        return [entry.path for entry in os.scandir(path.parent) if piece.fullmatch(entry.name)]
+    except OSError:
+        return []
 
 
 def target_clashes(target: str, taken: set[str]) -> bool:
@@ -84,7 +116,15 @@ _KEPT = ("id", "url", "mode", "quality", "title", "folder", "target", "tool",
          # .part is kept at the next start, never written over by Continue (round 38).
          "live_parts",
          # When it ended, for "Clear the downloads list" by days (2026-12-22).
-         "ended_at", "cut_making")
+         "ended_at", "cut_making",
+         # 2 for "name (2)": a Retry after the other row left the list keeps
+         # it. Whose a file is (`Queue._owner`): the video's id on its site,
+         # the files of the row this one took the place of and their date.
+         "copy", "video", "own_files", "own_at",
+         # For Continue (audit of 2026-12-22, round 6): the files this row's
+         # cut runs finished, whether only the cover and the artist were left,
+         # what the site said of them, the size each file announced.
+         "made", "made_whole", "about", "totals")
 # Rows kept; the oldest finished ones go first. Measured 2026-11-01 with the
 # page's own refresh(): each update while downloading took 14-19 ms at 200
 # rows, 40 ms at 500, 84-91 ms at 1,000 (felt as stutter), 177-217 ms at
@@ -274,7 +314,7 @@ def _drop_covers(writing: list[Path]) -> list[Path]:
     return left
 
 
-def _as_mp3(kept: list[Path], job: "Job") -> tuple[list[Path], str]:
+def _as_mp3(kept: list[Path], job: "Job", on_files: Callable[[list[Path]], None]) -> tuple[list[Path], str]:
     """A kept live recording, when the user asked for an MP3: its sound at
     the kbps chosen. Until 2026-10-18 the row said "128 kbps" beside a .ts
     video (round 8). If FFmpeg fails, the recording stays as it is -- and
@@ -293,16 +333,44 @@ def _as_mp3(kept: list[Path], job: "Job") -> tuple[list[Path], str]:
             final.append(path)
             problem = tr("The MP3 could not be made ({why}): the recording was kept as it was ({ending}).",
                          why=cookies.redact(str(exc))[:160], ending=path.suffix)
+    on_files(final)     # the MP3 took the .ts's place: named before its cover is written
     own = runners.own_tags(final, job.cover, job.cover_file, job.artist)
     return final, " ".join(filter(None, [problem, own]))
+
+
+def _drop_half_mp3(row: dict) -> None:
+    """The MP3 half made when Teleloadzai closed, `<recording>.mp3.tmp` beside
+    the .ts its row names: only that exact name, never the recording."""
+    from .dialogs import free_name
+    for name in row.get("files") or []:
+        path = Path(name)
+        if path.suffix != ".ts" or row.get("mode") != "mp3":
+            continue
+        try:
+            path.with_name(free_name(path.parent, path.stem, "mp3") + ".mp3.tmp").unlink(missing_ok=True)
+        except OSError as problem:
+            console.add("app", f"{APP_NAME}: {path.stem}.mp3.tmp: {problem}", "err")
+
+
+def _drop_half_tags(job: "Job") -> None:
+    """The copy with its cover half written when Teleloadzai closed,
+    `<file>.tmp` beside each file this row made (runners._tagged): only those
+    exact names (21 MB left for good; audit of 2026-12-22, round 6)."""
+    for name in job.made:
+        try:
+            Path(name + ".tmp").unlink(missing_ok=True)
+        except OSError as problem:
+            console.add("app", f"{APP_NAME}: {Path(name).name}.tmp: {problem}", "err")
 
 
 def _still_owed(job: "Job") -> bool:
     """A row that names a file not in its place yet: a recording another
     program holds, a file the next start moves. Removed by itself, nothing
     would say where that file is. The same for a recording cut off while it
-    was being made (tier A, 2026-12-22: gone at the next start)."""
-    return job.recording_held or job.moves_later or job.cut_making
+    was being made (tier A, 2026-12-22: gone at the next start), and a stopped
+    row with words: they say where a piece Windows kept is (audit, round 2)."""
+    return (job.recording_held or job.moves_later or job.cut_making
+            or (job.state == CANCELLED and bool(job.error)))
 
 
 def _not_tagged(kept: list[Path], job: "Job") -> str:
@@ -328,6 +396,36 @@ def _keep_recording(destinations: list[Path]) -> list[Path]:
         except OSError:
             pass                # still held: it stays as .part, never deleted below
     return kept
+
+
+def _rescue_recording(job: "Job") -> None:
+    """What a live row was recording when Teleloadzai was killed becomes its
+    .ts, as Stop does. A folder that cannot be opened (a USB drive unplugged)
+    is remembered and tried again: once, the row forgot it for good, and the
+    recording stayed a .part nobody named (audit of 2026-12-22)."""
+    kept = _keep_recording([Path(p) for p in job.live_parts])
+    if kept:
+        job.files += [str(k) for k in kept if str(k) not in job.files]
+        job.note = tr("What was recorded before {app} closed was kept as .ts.")
+        job.error, job.recording_held, job.live_parts = "", False, []
+        return
+    away = [p for p in job.live_parts if not Path(p).parent.is_dir()]
+    # Windows refused the rename (held by another program): the .part is
+    # named, never forgotten (round 39).
+    held = [Path(p).name + ".part" for p in job.live_parts if Path(p + ".part").is_file()]
+    # The error line: a stopped or interrupted row shows it, not the note
+    # (round 40).
+    if held:
+        job.error = tr("What was recorded before {app} closed is still in "
+                       "the folder as {name}: Windows did not let {app} "
+                       "rename it.", name=held[0])
+    elif away:
+        job.error = tr("What was recorded before {app} closed is in {folder}, which cannot be opened now. "
+                       "Connect the drive, then start {app} again.", folder=Path(away[0]).parent)
+    else:
+        job.error = ""
+    job.recording_held = bool(held or away)
+    job.live_parts = away
 
 
 def _held_parts(destinations: list[Path]) -> str:
@@ -384,9 +482,9 @@ class Job:
     subs: str = ""
     sub_lang: str = ""
     # The file's cover and artist, the user's choice (an MP3's 2026-12-20, an
-    # MP4's 2026-12-22): "none" or "mine" = `cover_file`; the video's picture
-    # is "" on an MP3 (the program put it there) and "video" on an MP4, whose
-    # "" is none; artist None = the program's own, "" = none. Written once the
+    # MP4's 2026-12-22): "none" or "mine" = `cover_file`; "" = the usual, the
+    # video's picture (the program puts it on an MP3, we on an MP4); "video" =
+    # the same on an MP4, pressed by the user; artist None = the program's own, "" = none. Written once the
     # file exists (runners.own_tags).
     cover: str = ""
     cover_file: str = ""
@@ -467,6 +565,20 @@ class Job:
     # Set by Stop, for the steps that hold no process: a server tool reading
     # the post, our own fetch of its file (runners.Request.stop).
     stop: threading.Event = field(default_factory=threading.Event, repr=False)
+    # Which "name (2)" its file takes (dialogs.copy_number); the files it is
+    # writing now, for the others; the files of the row it took the place of.
+    copy: int = 1
+    claims: set[str] = field(default_factory=set, repr=False)
+    own_files: list[str] = field(default_factory=list, repr=False)
+    own_at: float = 0.0
+    video: str = ""             # "Instagram:C1234" (ytdlp.kept_name)
+    made: list[str] = field(default_factory=list, repr=False)       # see _KEPT
+    made_whole: bool = False
+    about: dict = field(default_factory=dict, repr=False)
+    totals: dict = field(default_factory=dict, repr=False)
+    # The names yt-dlp gives this run's files, when we read them ourselves
+    # (_work, a row added with no title). [] = its title.
+    names: list[str] = field(default_factory=list, repr=False)
 
     def _on_disk(self) -> dict:
         """For a row that has ended with files (a finished one, a live
@@ -544,6 +656,10 @@ class Queue:
         self._max_parallel = max_parallel
         self._jobs: dict[str, Job] = {}
         self._order: list[str] = []          # oldest first
+        # Unfinished rows taken off the list, for the pieces they left: the
+        # same link pasted again found its own half file, took it for another
+        # video's and became "name (2)" (audit of 2026-12-22, round 6).
+        self._gone: list[Job] = []
         self._lock = threading.RLock()
         self._workers: set[threading.Thread] = set()
         # Tools being updated: their waiting jobs do not start meanwhile.
@@ -565,10 +681,14 @@ class Queue:
         if self._store is None or not self._store.is_file():
             return
         try:
-            rows = json.loads(self._store.read_text(encoding="utf-8"))["jobs"]
+            data = json.loads(self._store.read_text(encoding="utf-8"))
+            rows = data["jobs"]
+            gone = [Job(**{k: row[k] for k in _KEPT if k in row}) for row in data.get("gone") or []]
             loaded = []
             for row in rows:
                 kept = {k: row[k] for k in _KEPT if k in row}
+                if kept.get("cut_making"):
+                    _drop_half_mp3(kept)
                 if not isinstance(kept.get("ended_at", 0.0), (int, float)):
                     del kept["ended_at"]        # a damaged date: counted from now
                 job = Job(**kept)
@@ -582,30 +702,24 @@ class Queue:
                     job.moves_later = "at the next start" in job.error
                 if "recording_held" not in row:
                     job.recording_held = "still in the folder as" in job.error
-                if job.state in ACTIVE_STATES:
+                killed = job.state in ACTIVE_STATES
+                if killed:
                     job.state, job.interrupted = CANCELLED, True
-                    if job.live and job.live_parts:
-                        # Killed while recording: what was recorded becomes
-                        # its .ts, as Stop does -- Continue reused the same
-                        # "Save as" name and started it again from zero, the
-                        # 10 minutes never said (round 38 of the hunt).
-                        kept = _keep_recording([Path(p) for p in job.live_parts])
-                        job.files += [str(k) for k in kept if str(k) not in job.files]
-                        if kept:
-                            job.note = tr("What was recorded before {app} closed was kept as .ts.")
-                        else:
-                            # Windows refused the rename (held by another
-                            # program): the .part is named, never forgotten (round 39).
-                            held = [Path(p).name + ".part" for p in job.live_parts
-                                    if Path(p + ".part").is_file()]
-                            if held:
-                                # The error line: a stopped or interrupted row shows
-                                # it, not the note (round 40).
-                                job.error = tr("What was recorded before {app} closed is still in "
-                                               "the folder as {name}: Windows did not let {app} "
-                                               "rename it.", name=held[0])
-                                job.recording_held = True
-                job.live_parts = []
+                if job.interrupted:
+                    _drop_half_tags(job)
+                if job.interrupted and job.cut_making and job.files:
+                    # Its time limit was reached and its MP3 was being made:
+                    # the recording is whole (audit of 2026-12-22).
+                    if job.files[0].endswith(".ts") and not job.note:
+                        job.note = tr("What was recorded before {app} closed was kept as .ts.")
+                    job.live_parts = []
+                elif job.interrupted and job.live and job.live_parts and (killed or job.recording_held):
+                    # Killed while recording: Continue reused the same "Save as"
+                    # name and started it again from zero, the 10 minutes never
+                    # said (round 38 of the hunt).
+                    _rescue_recording(job)
+                else:
+                    job.live_parts = []
                 # Every row, not only the active ones: a row the app's closing
                 # stopped while waiting (or whose worker took over 8 s) was
                 # saved CANCELLED with its videos still "Waiting" (round 3 of
@@ -638,6 +752,7 @@ class Queue:
                                    why=type(problem).__name__, file=aside.name)
             return
         with self._lock:
+            self._gone = [job for job in gone if any(os.path.isfile(p) for p in job.pieces)]
             for job in loaded[-HISTORY_LIMIT:]:
                 self._jobs[job.id] = job
                 self._order.append(job.id)
@@ -689,9 +804,7 @@ class Queue:
                         gone += [i for i in self._order if i not in gone
                                  and (i == job_id or (post and self._jobs[i].group == group))]
                     failed = sum(1 for i in gone if keep_longer(i))
-                    for job_id in gone:
-                        del self._jobs[job_id]
-                        self._order.remove(job_id)
+                    self._forget(gone)
                     if failed:
                         console.add("app", tr_n(
                             failed, "{app}: the list keeps {rows} rows: {n} old failed or cut-off download left it.",
@@ -699,8 +812,11 @@ class Queue:
                             rows=HISTORY_LIMIT), "err")
                 rows = [{k: getattr(self._jobs[i], k) for k in _KEPT} for i in self._order]
                 for row in rows:        # in the file only: here, it may still end well
-                    row["cut_making"] = row["cut_making"] or _making(self._jobs[row["id"]])
-            text = json.dumps({"version": 1, "jobs": rows}, ensure_ascii=False, indent=1)
+                    mine = self._jobs[row["id"]]
+                    row["cut_making"] = row["cut_making"] or _making(mine) or (
+                        mine.state == RUNNING and mine.limit_reached and bool(mine.files))
+                gone_rows = [{k: getattr(job, k) for k in _KEPT} for job in self._gone]
+            text = json.dumps({"version": 1, "jobs": rows, "gone": gone_rows}, ensure_ascii=False, indent=1)
             temp = self._store.with_name(self._store.name + ".tmp")
             try:
                 self._store.parent.mkdir(parents=True, exist_ok=True)
@@ -727,10 +843,14 @@ class Queue:
         """Rows whose file the start-up sweep saved from a crash: done, with
         that file -- "Continue" made a second copy, "name (2)" (hunt of
         2026-10-31)."""
+        ended_here = set()
         with self._lock:
             for job_id, path in saved:
                 job = self._jobs.get(job_id) if job_id else None
                 if job is None or not path.is_file():
+                    continue
+                if job_id in ended_here:        # its next file
+                    job.files.append(str(path))
                     continue
                 if not job.interrupted:
                     # A stopped or failed row whose file could not be put in
@@ -754,10 +874,20 @@ class Queue:
                     continue
                 if str(path) not in job.files:
                     job.files.append(str(path))
+                if job.tool in POST_TOOLS:
+                    # A post cut after 2 of its 5 pictures said "Done", with no
+                    # way to the others (audit of 2026-12-22, round 6).
+                    job.made.append(str(path))
+                    continue            # "Continue" gets the rest
                 if job_id in stuck:
                     continue            # a file still held: not done, "Continue" stays
                 job.state, job.interrupted, job.ended_at = DONE, False, 0.0
-                job.note = tr("Saved from the download cut off last time.")
+                ended_here.add(job_id)
+                job.note = (tr("{app} closed during this download: only what came before is saved.")
+                            if job.tool in runners.LIVE_RECORDERS
+                            else tr("Saved from the download cut off last time."))
+                if job.mode == "mp3" and path.suffix.lower() != ".mp3":
+                    job.note += " " + tr("The MP3 was not made.")
         self.save()
 
     def unfinished(self) -> int:
@@ -835,31 +965,9 @@ class Queue:
             # name: both runs would name the file from the title and write it
             # at once (round 8 of the hunt, 2026-11-22).
             if not target and any(j.state in ACTIVE_STATES and j.id != replace and not j.target
-                                  and j.url == url and j.mode == mode and j.folder == job.folder
+                                  and _same_video(j, job) and j.mode == mode and j.folder == job.folder
                                   for j in self._jobs.values()):
                 raise SameVideoBusy()
-            # Another video, the same title (a playlist with two "Intro"):
-            # yt-dlp names both "Intro.mp4", both rows said done and one video
-            # was lost (round 30). Only yt-dlp names its file from the title.
-            if not target and tool == "yt-dlp" and title:
-                from .dialogs import safe_filename, without_media_ending
-                stem = safe_filename(without_media_ending(title), fallback="")
-                # Against "Save as" files and other yt-dlp runs only: a
-                # gallery-dl post of the same title names its own files, and
-                # refusing for it was wrong (tier A check, 2026-12-08, probed).
-                mine = _same_path(str(Path(job.folder) / f"{stem}.{mode}")) if stem else ""
-                for other in self._jobs.values():
-                    if other.state not in ACTIVE_STATES or other.id == replace:
-                        continue
-                    if other.target:
-                        clash = _same_path(other.target) == mine
-                    elif other.tool == "yt-dlp" and other.title:
-                        theirs = safe_filename(without_media_ending(other.title), fallback="")
-                        clash = bool(theirs) and _same_path(str(Path(other.folder) / f"{theirs}.{other.mode}")) == mine
-                    else:
-                        clash = False
-                    if mine and clash:
-                        raise SameNameBusy(f"{stem}.{mode}")
             if replace:
                 old = self._jobs.get(replace)
                 # Nor a stopped recording still being made: its worker would
@@ -886,8 +994,28 @@ class Queue:
                 # now, with the log-in's cookies, proves that log-in (round 21
                 # -- a public video "proved" a log-in nobody made).
                 job.refused_for_login = bool(old.error) and cookies.needs_login(old.error)
+                job.pieces = list(old.pieces)       # what its last try left (drop_cut_pieces)
+                job.totals = dict(old.totals)
+                if (not force and old.state != DONE
+                        and (old.tool, old.mode, old.quality) == (job.tool, job.mode, job.quality)):
+                    # Finished by a run cut later: this row's, not files that
+                    # were "already there" (audit of 2026-12-22, round 6).
+                    job.made, job.made_whole, job.about = list(old.made), old.made_whole, dict(old.about)
+                job.copy = old.copy
+                # Its own files still, when a "Download again" failed since
+                # (audit of 2026-12-22: the Retry made a "name (3)").
+                job.video = old.video
+                job.own_files, job.own_at = ((list(old.files), old.ended_at) if old.files and not old.skipped
+                                             else (list(old.own_files), old.own_at))
                 self._jobs[replace] = job           # its place in _order stays
             else:
+                # The same link pasted again instead of pressing Continue. In
+                # another size, its pieces are another file's: not taken up.
+                for other in (*self._gone, *self._jobs.values()):
+                    if (other.state not in ACTIVE_STATES and _same_video(other, job)
+                            and (other.folder, other.mode, other.quality) == (job.folder, job.mode, job.quality)):
+                        job.pieces += other.pieces
+                        job.totals.update(other.totals)
                 self._jobs[job.id] = job
                 self._order.append(job.id)
             if items:
@@ -895,6 +1023,101 @@ class Queue:
         self._pump()
         self.save()
         return job
+
+    def _owner(self, job: Job, path: Path) -> str:
+        """Whose is this file: "mine" (this row's link made it), "other"
+        (another link made it, or is writing it now, or left it half done), ""
+        (the list does not know: the user's, or a row gone)."""
+        here, there = _same_path(str(path)), path.exists()
+        with self._lock:
+            if any(other.id != job.id and other.state in ACTIVE_STATES
+                   and (here in other.claims or (other.target and _same_path(other.target) == here))
+                   for other in self._jobs.values()):
+                return "other"
+            if not there:
+                # yt-dlp takes up any ".part" of the name: half of one video
+                # and half of another, "Done" (audit of 2026-12-22).
+                # Ours: the files this row was writing, and what is beside them
+                # ("name.f137.mp4.part-Frag6.part" after a crash).
+                ours = {_same_path(re.sub(r"\.(?:part|ytdl)$", "", p)) for p in job.pieces}
+                strange = job.tool == "yt-dlp" and any(
+                    here not in ours and not here.startswith(tuple(f"{p}.part" for p in ours) + tuple(f"{p}.ytdl" for p in ours))
+                    for here in map(_same_path, _pieces_of(path)))
+                return "other" if strange else ""
+            # The last one who wrote it: a file deleted since gives its name
+            # away. A row that said "already there" made nothing.
+            made = [(job.own_at, True)] if here in map(_same_path, job.own_files) else []
+            for other in self._jobs.values():
+                if other.id == job.id:
+                    continue
+                if not other.skipped and here in map(_same_path, other.files):
+                    made.append((other.ended_at, _same_video(other, job)))
+                elif here in map(_same_path, other.own_files):
+                    made.append((other.own_at, _same_video(other, job)))
+        return ("mine" if max(made)[1] else "other") if made else ""
+
+    def _take_name(self, job: Job) -> None:
+        """A yt-dlp row about to run: its file's name, "name (2)" when another
+        link's video has it (the user, 2026-12-22). yt-dlp names its file from
+        the title: two different videos of one title wrote one file, and one
+        was lost (rounds 30 and 3 of the audits)."""
+        from .dialogs import PathTooLong, copy_number, name_room, numbered
+
+        # Cut as yt-dlp cuts it: two long titles that differ only at the end
+        # ("… p01", "… p02") get ONE name in a deep folder (2026-12-22, seen).
+        try:
+            room = name_room(Path(job.folder))
+        except PathTooLong:
+            room = None                 # the run says it
+        with self._lock:
+            if not job.target and any(
+                    j.state in ACTIVE_STATES and j.id != job.id and not j.target and j.claims
+                    and _same_video(j, job) and (j.mode, j.folder) == (job.mode, job.folder)
+                    for j in self._jobs.values()):
+                # Two "Share" links of one video, added before either was read.
+                raise ytdlp.DownloadFailed(tr(
+                    "This video is already downloading to this folder. Wait for it to end, "
+                    "or choose another folder."))
+            stems = [ytdlp.file_stem(t, room) for t in job.names or [job.title] if t]
+            if job.target or not stems:
+                return
+
+            def paths(number: int) -> list[Path]:
+                return [Path(job.folder) / f"{numbered(s, number)}.{job.mode}" for s in stems]
+
+            job.copy = copy_number(paths, lambda path: self._owner(job, path), job.copy)
+            job.claims = {_same_path(str(path)) for path in paths(job.copy)}
+
+    def _drop_cut_pieces(self, job: Job) -> None:
+        """`ytdlp.drop_cut_pieces` for the pieces of this row's earlier tries
+        -- and, for a "Save as" name, those any ended row left under it: with
+        --force-overwrites yt-dlp adds the new video after them. Never the
+        pieces of a name another row is writing now."""
+        with self._lock:
+            active = [Path(p).stem + "." for j in self._jobs.values() if j.id != job.id
+                      and j.state in ACTIVE_STATES and j.folder == job.folder
+                      for p in (j.claims or ({_same_path(j.target)} if j.target else ()))]
+            pieces = list(job.pieces)
+            if job.target:
+                under = _same_path(str(Path(job.target).with_suffix(""))) + "."
+                pieces += [p for j in (*self._gone, *self._jobs.values()) if j.id != job.id and j.state not in ACTIVE_STATES
+                           for p in j.pieces if _same_path(p).startswith(under)]
+        ytdlp.drop_cut_pieces([Path(p.removesuffix(".ytdl")) for p in dict.fromkeys(pieces) if p.endswith(".ytdl")
+                               and not os.path.normcase(Path(p).name).startswith(tuple(active))])
+
+    def _renamed(self, job: Job, made: list[Path]) -> str:
+        """The row's words for a file saved as "name (2)" beside another
+        link's video, whatever the program: its name is not the title. Not
+        for a video whose own title ends that way ("Trailer (2)")."""
+        if job.tool == "yt-dlp" and job.copy == 1:
+            return ""
+        for path in made:
+            plain = re.fullmatch(r"(.+) (\(\d+\))", path.stem)
+            if (plain and not (job.tool != "yt-dlp" and job.title.rstrip().endswith(plain[2]))
+                    and self._owner(job, path.with_name(plain[1] + path.suffix)) == "other"):
+                return tr("Saved as “{name}”: the name “{plain}” was already used in this folder.",
+                          name=path.name, plain=plain[1] + path.suffix)
+        return ""
 
     def _split_post(self, job: Job) -> None:
         """A post of several files ends as one row per file (the user,
@@ -1018,6 +1241,14 @@ class Queue:
             self._held.discard(tool_id)
         self._pump()
 
+    def rescue_recording(self, job_id: str) -> None:
+        """Before "Continue": the drive of a cut recording may be back, and a
+        new recording under the same name would write over it."""
+        with self._lock:
+            job = self._jobs.get(job_id)
+            if job is not None and job.interrupted and job.live_parts:
+                _rescue_recording(job)
+
     def keep_as_recorded(self, job_id: str) -> None:
         """An interrupted live row whose recording was kept, once a new
         recording of it started: it stays as "Recorded", its "Continue" gone
@@ -1059,6 +1290,8 @@ class Queue:
         half-written file and comes back at the next start, to continue."""
         with self._lock:
             active = [i for i in self._order if self._jobs[i].state in ACTIVE_STATES]
+            making = [self._jobs[i] for i in active if self._jobs[i].state == RUNNING
+                      and self._jobs[i].limit_reached and self._jobs[i].files]
             for job_id in active:           # waiting ones first: none may start
                 self._jobs[job_id].state = CANCELLED
                 self._jobs[job_id].interrupted = True
@@ -1074,6 +1307,15 @@ class Queue:
         deadline = time.time() + 8
         for worker in workers:
             worker.join(max(0.0, deadline - time.time()))
+        with self._lock:
+            for job in making:
+                # A recording whole, its MP3 being made: made in time, or cut
+                # here -- the next start says so and removes the half MP3 (the
+                # row had lost it, audit of 2026-12-22).
+                if job.state == DONE:
+                    job.interrupted = False
+                else:
+                    job.cut_making = True
         self.save()
         return len(active)
 
@@ -1085,10 +1327,19 @@ class Queue:
             job = self._jobs.get(job_id)
             if job is None or job.state in ACTIVE_STATES or _making(job):
                 return False
-            del self._jobs[job_id]
-            self._order.remove(job_id)
+            self._forget([job_id])
         self.save()
         return True
+
+    def _forget(self, gone: list[str]) -> None:
+        """Take these rows off the list; an unfinished one's pieces stay
+        known (`_gone`). Lock held."""
+        for job_id in gone:
+            job = self._jobs.pop(job_id)
+            self._order.remove(job_id)
+            if job.state != DONE and job.pieces:
+                self._gone.append(job)
+        del self._gone[:-100]
 
     def clear_all(self) -> int:
         """Every ended row -- done, "already there", stopped AND failed: the
@@ -1098,9 +1349,7 @@ class Queue:
         with self._lock:
             ended = [i for i in self._order if self._jobs[i].state in (DONE, CANCELLED, ERROR)
                      and not self._jobs[i].interrupted and not _making(self._jobs[i])]
-            for job_id in ended:
-                del self._jobs[job_id]
-                self._order.remove(job_id)
+            self._forget(ended)
         self.save()
         return len(ended)
 
@@ -1118,9 +1367,7 @@ class Queue:
                         and not self._jobs[i].interrupted and not _making(self._jobs[i])
                         and not (by_itself and _still_owed(self._jobs[i]))
                         and (not days or self._jobs[i].ended_at <= before)]
-            for job_id in finished:
-                del self._jobs[job_id]
-                self._order.remove(job_id)
+            self._forget(finished)
         self.save()
         return len(finished)
 
@@ -1178,9 +1425,23 @@ class Queue:
                 if step != job.step:
                     job.step_started = time.time()
                 job.step = step
+                made_now = _making(job)
+            if made_now:
+                # The list says it now, not at the end: the PC switched off
+                # during these minutes left a row that named no file, gone at
+                # the next start (audit of 2026-12-22).
+                self.save()
             # TikTokDownloader and KS-Downloader print nothing we read: their
             # steps are what the console can say of them.
             console.add(job.id, step[:1].upper() + step[1:] + "…")
+
+        def on_files(files: list[Path]) -> None:
+            """A recording being made into its MP3: where it is NOW, in the
+            list on the disk too -- closed or switched off then, the row named
+            no file, or one already gone (audit of 2026-12-22)."""
+            with self._lock:
+                job.files = [str(p) for p in files]
+            self.save()
 
         def on_start(process: subprocess.Popen) -> None:
             # It dies with Teleloadzai, even when the app is killed (children.py).
@@ -1197,8 +1458,26 @@ class Queue:
                 live = job.live
                 if live:
                     job.live_parts = [str(d) for d in job.destinations]
-            if live:
-                self.save()     # a crash must not lose where the recording is
+                else:
+                    # Known after a crash too: Continue must not take up
+                    # again a video that comes in pieces (drop_cut_pieces).
+                    job.pieces += [str(path) + ending for ending in (".part", ".ytdl")
+                                   if str(path) + ending not in job.pieces]
+            self.save()         # a crash must not lose where the recording is
+
+        def on_made(path: Path) -> None:
+            """A file this run finished (not one that was already there), in
+            the list on the disk at once: a crash before the cover was written
+            left Continue with "already there" (audit, round 6)."""
+            with self._lock:
+                if str(path) not in job.made:
+                    job.made.append(str(path))
+            self.save()
+
+        def on_total(name: str, total: int) -> None:
+            with self._lock:
+                job.totals[name] = total
+            self.save()
 
         def on_title(title: str) -> None:
             """yt-dlp's own title, for a row added with none read (several
@@ -1273,22 +1552,72 @@ class Queue:
                 if total and job.speed > 0:
                     job.eta = int((total - done) / job.speed)
 
+        def read_key(cookie_file: Path | None) -> tuple:
+            return cookie_file is not None, login.site_state(job.platform)
+
+        def read_name(cookie_file: Path | None) -> None:
+            """yt-dlp names the file from ITS title: the card's reading has
+            it, else (several links at once, a playlist, whose list may say
+            another one) the link is read BEFORE anything is written. Two
+            videos of the same title wrote one file together, and one row said
+            "Done" on that broken mix (audit of 2026-12-22, seen with the real
+            yt-dlp). Then `_take_name`; the download reuses this reading."""
+            known, video = ytdlp.kept_name(job.url, read_key(cookie_file))
+            if known:
+                with self._lock:
+                    job.names, job.video = [known], video or job.video
+                return
+            on_step(tr("reading the link"))
+            try:
+                info = ytdlp.probe(job.url, cookie_file=cookie_file, keep_key=read_key(cookie_file),
+                                   list_parts=False, on_start=on_start)
+            except Exception:
+                info = None         # the download meets the same problem, and says it
+            with self._lock:
+                job.process = None
+                job.step = ""
+                if job.state != RUNNING:
+                    raise ytdlp.DownloadFailed("stopped")
+                if info is None:
+                    return
+                job.names = list(info.names)
+                job.video = ytdlp.kept_name(job.url, read_key(cookie_file))[1] or job.video
+                if not info.is_playlist and info.names and not job.title:
+                    job.title = info.names[0]
+            self.save()
+
         def run_tool(cookie_file: Path | None):
+            if job.made_whole and job.made and all(os.path.isfile(f) for f in job.made):
+                # Only the cover and the artist were left: nothing to download.
+                with self._lock:            # no line of a program will say it
+                    for item in job.items:
+                        item["state"] = ITEM_DONE
+                return ytdlp.DownloadResult([Path(f) for f in job.made], [], about={
+                    Path(f): ytdlp.About(**facts) for f, facts in job.about.items()})
+            job.made_whole = False
             if job.tool == "yt-dlp":
+                if not job.target:
+                    read_name(cookie_file)
+                self._take_name(job)
+                self._drop_cut_pieces(job)
                 return ytdlp.download(
-                    job.url, job.mode, Path(job.folder),
+                    job.url, job.mode, Path(job.folder), copy=job.copy,
                     on_progress=on_progress, quality=job.quality, on_start=on_start,
                     out_path=Path(job.target) if job.target else None,
                     force=job.force, cookie_file=cookie_file, on_step=on_step,
                     on_destination=on_destination, on_writing=on_writing, on_final=on_final,
                     on_live=on_live, on_title=on_title, job_id=job.id,
+                    on_made=on_made, on_total=on_total,
+                    # 0: a half file whose announced size is not known.
+                    totals={**{Path(p).name.removesuffix(".part"): 0 for p in job.pieces if p.endswith(".part")},
+                            **job.totals},
                     subs=job.subs, sub_lang=job.sub_lang, on_line=on_line,
                     # Bilibili's main server cuts one AV1 1080p file: H.264 at
                     # the same height instead (the sign list, signs.json, reviewed).
                     prefer_codec=needs.ytdlp_prefer(job.platform, job.mode, job.quality),
                     # The card's reading, if fresh and read with the same
                     # cookies and log-in: the bar moves in ~1 s, not 5-7 s.
-                    reuse_key=(cookie_file is not None, login.site_state(job.platform)),
+                    reuse_key=read_key(cookie_file),
                 )
             else:
                 # A specialist tool cannot be told an exact file name, so it
@@ -1311,7 +1640,8 @@ class Queue:
                         cookie_header=job.cookie_header,
                         stop=job.stop,
                         subs=job.subs, sub_lang=job.sub_lang, job_id=job.id,
-                        own_cover=job.mode == "mp4" and job.cover == "video",
+                        own_cover=job.mode == "mp4" and job.cover in ("", "video"),
+                        owner=lambda path: self._owner(job, path),
                     ),
                     on_progress=on_percent, on_start=on_start, on_step=on_step,
                     on_bytes=on_bytes, on_line=on_line,
@@ -1331,6 +1661,19 @@ class Queue:
             cookie_file = Path(job.cookie_file) if job.cookie_file else None
             with cookies.for_one_run(cookie_file) as run_cookies:
                 result = run_tool(run_cookies)
+
+            if job.tool == "yt-dlp":
+                # Finished by this row's own cut run: not "already there".
+                result.skipped[:] = [f for f in result.skipped if str(f) not in job.made]
+            elif job.made:
+                before = [Path(f) for f in job.made if os.path.isfile(f)]
+                result.files[:] = [*before, *(f for f in result.files if f not in before)]
+            with self._lock:
+                fresh = [str(f) for f in result.files if f not in getattr(result, "skipped", [])]
+                job.made, job.made_whole = fresh, bool(fresh) and not getattr(result, "skipped", [])
+                job.about = {str(f): asdict(facts) for f, facts in (getattr(result, "about", None) or {}).items()}
+            if fresh:
+                self.save()
 
             # Every program's MP3 is asked, in the file itself, whether it got
             # its cover (Phase 2 item 5) -- not the log. Outside the lock:
@@ -1417,7 +1760,8 @@ class Queue:
                 except Exception:
                     pass        # a sentence not added is never a failed download
             # The run's own sentence (yutto without the log-in it was given).
-            note = " ".join(filter(None, [note, getattr(result, "note", "")]))
+            note = " ".join(filter(None, [note, getattr(result, "note", ""), "" if job.target else self._renamed(
+                job, [f for f in result.files if f not in getattr(result, "skipped", [])])]))
             # The run's own answer wins when it has one (the file it really got).
             job.no_login_given = bool(getattr(result, "no_login_given", job.no_login_given))
 
@@ -1425,10 +1769,12 @@ class Queue:
                 if job.state == CANCELLED and not ended_by_stop:
                     # Stopped after the download itself, while the cover and
                     # artist were written: the file is whole and stays, named
-                    # on its row (yt-dlp's are named already, by on_final).
+                    # on its row. yt-dlp's too: on_final named an MP3 by its
+                    # working name, renamed since (audit of 2026-12-22: "it may
+                    # have been moved or deleted", the MP3 in the folder).
                     whole = [str(p) for p in result.files
                              if p not in getattr(result, "skipped", []) and p.is_file()]
-                    if job.tool != "yt-dlp" and whole:
+                    if whole:
                         job.files = whole
                     if cut_tags:
                         job.error = cut_tags[0]
@@ -1500,8 +1846,9 @@ class Queue:
                 kept = _keep_recording(destinations)
                 mp3_problem = _not_tagged(kept, job)
                 if job.mode == "mp3":
+                    on_files(kept)
                     on_step(tr("making the MP3"))   # the row said "60 of 60 min" meanwhile (round 34)
-                    kept, mp3_problem = _as_mp3(kept, job)
+                    kept, mp3_problem = _as_mp3(kept, job, on_files)
                 with self._lock:
                     job.files = [str(p) for p in kept]
                     if mp3_problem:     # added to a note already there, never over it
@@ -1552,6 +1899,7 @@ class Queue:
         finally:
             with self._lock:
                 job.process = None
+                job.claims = set()
                 _end_items(job)
                 stopped = job.state == CANCELLED
                 failed = job.state == ERROR
@@ -1572,10 +1920,9 @@ class Queue:
                 if job.mode == "mp3":
                     # The .ts first: closing the app during the MP3 left a row
                     # with no pointer to it (round 35).
-                    with self._lock:
-                        job.files = [str(p) for p in kept]
+                    on_files(kept)
                     on_step(tr("making the MP3"))   # minutes for a long one (round 33)
-                    kept, mp3_problem = _as_mp3(kept, job)
+                    kept, mp3_problem = _as_mp3(kept, job, on_files)
                 with self._lock:
                     job.files = [str(p) for p in kept]
                     if mp3_problem:     # added to a note already there, never over it
@@ -1618,7 +1965,15 @@ class Queue:
             if (failed or (stopped and interrupted)) and not live:
                 pieces = [str(p) for p in _leftovers(destinations, job.started - 2, writing)]
                 with self._lock:
-                    job.pieces = pieces
+                    # Those of an earlier try too, when this one ended before
+                    # it reached them (audit of 2026-12-22).
+                    # "name.f137.mp4.part" once "name.f137.mp4" is finished:
+                    # still how that picture is known as ours (`_owner`).
+                    job.pieces = pieces + [p for p in job.pieces if p not in pieces and (
+                        os.path.isfile(p) or os.path.isfile(re.sub(r"\.part$", "", p)))]
+            elif job.state == DONE:
+                with self._lock:
+                    job.pieces = []
             # A Windows message when the user is elsewhere (Phase 2 item 6).
             # Not for a Stop: the user did it, and is looking.
             with self._lock:
