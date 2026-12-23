@@ -300,6 +300,9 @@ class MediaInfo:
     # The names the download gives its files, before the ending: the title, or
     # "title 1", "title 2"… for a post of several items (_output_arguments).
     names: tuple[str, ...] = ()
+    # Live now, as yt-dlp says: the card then shows how long it records
+    # (the user, 2026-12-23).
+    live: bool = False
 
 
 # Not subtitles: YouTube lists a live's chat replay among them (json only).
@@ -724,6 +727,7 @@ def probe(url: str, timeout: float = 60.0, cookie_file: Path | None = None,
         names=tuple(f"{e['title']} {n}" for n, e in enumerate(entries, 1)
                     if isinstance(e, dict) and e.get("title")) if is_playlist
         else (data["title"],) if data.get("title") else (),
+        live=not is_playlist and data.get("is_live") is True,
     )
 
 

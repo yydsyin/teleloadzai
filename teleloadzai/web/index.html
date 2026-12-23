@@ -999,7 +999,7 @@
   }
   .icon-gear { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z'/%3E%3C/svg%3E"); }
   .icon-cc { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M10 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3'/%3E%3C/svg%3E"); }
-  #result.dead-end #row-subs, #result.dead-end #row-cover, #result.dead-end #row-artist { display: none; }
+  #result.dead-end #row-subs, #result.dead-end #row-cover, #result.dead-end #row-artist, #result.dead-end #row-live { display: none; }
   /* The Artist box stands clear of the Cover switch above it (the user,
      2026-12-20: "almost lay with cover"). */
   #row-artist, #batch-row-artist { padding: 12px 0; }
@@ -1512,6 +1512,23 @@
         </span>
       </div>
       <div class="hint hidden" id="tool-why"></div>
+      <!-- A live only (the user, 2026-12-23: the first live must not end by
+           surprise; drawn and chosen the same day). Its only place: it left
+           Settings, and the last choice is kept. -->
+      <div class="opt-row" id="row-live">
+        <span class="opt-icon icon-live" aria-hidden="true"></span>
+        <label class="opt-name" for="live-minutes" data-t>Stop recording after</label>
+        <span class="opt-control">
+          <select id="live-minutes" class="live-minutes hidden">
+              <option value="15" data-t>15 minutes</option>
+              <option value="30" data-t>30 minutes</option>
+              <option value="60" data-t>1 hour</option>
+              <option value="120" data-t>2 hours</option>
+              <option value="240" data-t>4 hours</option>
+              <option value="0" data-t>No limit</option>
+          </select>
+        </span>
+      </div>
       <div class="opt-foot">
         <!-- A link its own tool could not read, for a reason nobody knows,
              and a newer version exists: updating is the first thing to try
@@ -1603,6 +1620,20 @@
         <label class="opt-name" for="batch-artist" data-t>Artist</label>
         <span class="opt-control hidden" id="batch-artist-control">
           <input type="text" id="batch-artist" class="artist" maxlength="300" spellcheck="false" autocomplete="off">
+        </span>
+      </div>
+      <div class="opt-row" id="batch-row-live">
+        <span class="opt-icon icon-live" aria-hidden="true"></span>
+        <label class="opt-name" for="batch-live-minutes" data-t>Stop recording after</label>
+        <span class="opt-control">
+          <select id="batch-live-minutes" class="live-minutes hidden">
+              <option value="15" data-t>15 minutes</option>
+              <option value="30" data-t>30 minutes</option>
+              <option value="60" data-t>1 hour</option>
+              <option value="120" data-t>2 hours</option>
+              <option value="240" data-t>4 hours</option>
+              <option value="0" data-t>No limit</option>
+          </select>
         </span>
       </div>
       <div class="opt-row">
@@ -1819,20 +1850,6 @@
             <select id="parallel">
               <option value="1">1</option><option value="2">2</option>
               <option value="3">3</option><option value="4">4</option><option value="5">5</option>
-            </select>
-          </span>
-        </div>
-        <div class="set-row" data-t-attr="data-tip" data-tip="What is already recorded is kept.">
-          <span class="opt-icon icon-live" aria-hidden="true"></span>
-          <span class="set-main"><span><label class="set-name" for="record-minutes" data-t>Stop live recordings after</label><span class="tip-icon icon-info" aria-hidden="true"></span></span></span>
-          <span class="set-control">
-            <select id="record-minutes">
-              <option value="15" data-t>15 minutes</option>
-              <option value="30" data-t>30 minutes</option>
-              <option value="60" data-t>1 hour</option>
-              <option value="120" data-t>2 hours</option>
-              <option value="240" data-t>4 hours</option>
-              <option value="0" data-t>No limit</option>
             </select>
           </span>
         </div>
@@ -2607,7 +2624,33 @@ function applyChoices(tool) {
   $("quality-info").dataset.tip = note;
   $("quality-info").classList.toggle("hidden", !note);
   paintSubs(tool);
+  paintLive(tool);
   oneTags.paint(mode === "mp3" ? "mp3" in can : Boolean(can.tags), mode === "mp3" || can.picture);
+}
+
+// ---- How long a live is recorded (the user, 2026-12-23) -------------------
+// Shown on every card where the limit can act: yt-dlp said "live", Streamlink
+// on a live (`limit`, runners.takes_limit), or N_m3u8DL-RE on a link nobody could
+// read. The choice is kept for the next live: one setting, both cards.
+let videoLive = false;
+let limitSaving = null;       // Download waits for a limit just chosen
+const recordsLive = (tool, live, unread) => live || Boolean((tool || {}).limit)
+  || ((tool || {}).id === "n-m3u8dl-re" && unread);
+function paintLive(tool) {
+  $("live-minutes").classList.toggle("hidden", !recordsLive(tool, videoLive, probeProblem));
+}
+function showLimit(minutes) {
+  for (const list of document.querySelectorAll(".live-minutes")) list.value = String(minutes);
+}
+for (const list of document.querySelectorAll(".live-minutes")) {
+  list.addEventListener("change", async () => {
+    showLimit(list.value);
+    const saving = api("/api/settings", { record_minutes: Number(list.value) });
+    limitSaving = saving.catch(() => {});       // refused: said by api(), the list put back
+    await saving;
+    notify(list.value === "0" ? tr("Saved: live recordings have no limit.")
+      : tr("Saved: live recordings stop after {time}.", { time: list.selectedOptions[0].text }));
+  });
 }
 
 // ---- Subtitles (Phase 2 item 7, drawn and chosen 2026-10-25) --------------
@@ -3517,6 +3560,7 @@ async function readLink(url, mine) {
   titleReading = true;        // until the read below answers (qualityWhy)
   maxHeight = 0;              // not known for this link yet: no list
   videoHeights = [];
+  videoLive = false;
   videoSubs = [];             // no subtitles said before the read says so
   oneTags.reset();
   videoLang = "";
@@ -3624,6 +3668,7 @@ async function readLink(url, mine) {
     oneTags.read(info.artist, info.thumbnail);
     maxHeight = info.max_height || 0;
     videoHeights = info.heights || [];
+    videoLive = info.live === true;
     videoSubs = info.subtitles || [];
     videoLang = info.language || "";
     fillSubLangs();
@@ -3958,13 +4003,13 @@ function jobProgress(job) {
   // A recording sets no step while it records: a step comes after, when its
   // MP4 or MP3 is made (up to 30 min), and then wins -- the row said
   // "Recording live" over a stream already ended (round 13 of the hunt).
-  else if (job.live && job.state === "running" && job.limit_minutes === 0 && !job.step) {
+  else if (job.live && !job.recorded && job.state === "running" && job.limit_minutes === 0 && !job.step) {
     // "No limit": the time so far, and no bar -- "of 60 min" and a bar
     // filling to an end that does not exist (hunt of 2026-11-08).
     right = formatElapsed(job.elapsed || 0);
     line = [tr("Recording live, no time limit"), sizeText(job)].filter(Boolean).join(" · ");
   }
-  else if (job.live && job.state === "running" && !job.step) {
+  else if (job.live && !job.recorded && job.state === "running" && !job.step) {
     const limit = (job.limit_minutes || 60) * 60;
     right = tr("{time} of {minutes} min", { time: formatElapsed(job.elapsed || 0), minutes: job.limit_minutes || 60 });
     line = [tr("Recording live"), sizeText(job)].filter(Boolean).join(" · ");
@@ -6604,6 +6649,7 @@ async function goPressed(mine) {
     // (loop round 4, 2026-10-18).
     const pressedOn = readNumber;
     const wasHeld = $("go").classList.contains("hidden") || $("go").classList.contains("ghost");
+    const limitSeen = !$("live-minutes").classList.contains("hidden");
     $("go").disabled = true;
     $("go").textContent = tr("Waiting for the title…");
     await titleReady;
@@ -6633,7 +6679,14 @@ async function goPressed(mine) {
       setStatus(tr("Download not started: {why}", { why }));
       return;
     }
+    // The read says "live": its time limit has just appeared on the card, so
+    // the user sees it before the recording starts (tier A, 2026-12-23).
+    if (videoLive && !limitSeen) {
+      setStatus(tr("This link is live. Choose when the recording stops, then press Download."));
+      return;
+    }
   }
+  await limitSaving;
   // Everything as it is at the press: the app stays live behind the "Save as"
   // window, and a link pasted there went under this one's file name (audit
   // of 2026-12-22).
@@ -7007,6 +7060,8 @@ function paintBatchTags() {
   const mp3 = each ? batch.some((i) => i.tool && i.fmt === "mp3") : batchMode === "mp3";
   const takers = batch.filter((i) => i.tool).map((i) => ((each ? rowTool(i) : i.tool) || {}).choices || {});
   batchTags.paint(mp3 || takers.some((c) => c.tags), mp3 || takers.some((c) => c.picture));
+  $("batch-live-minutes").classList.toggle("hidden", !batch.some((i) => i.tool
+    && recordsLive(each ? rowTool(i) : i.tool, Boolean(i.info && i.info.live), i.info === null)));
 }
 
 function redrawRow(item) {
@@ -7482,6 +7537,7 @@ $("batch-go").addEventListener("click", async () => {
   const quality = fmt === "mp3" ? $("batch-quality").value : "best";
   const tags = batchTags.request(fmt);
   const notes = new Set();               // what a program leaves out, said once
+  await limitSaving;
   const refused = [];
   let added = 0;
   // A playlist, "Same for all": one row per video, all of them (past 50
@@ -7574,6 +7630,7 @@ async function downloadEach(ready) {
   const folderNow = batchFolder;
   const tags = { mp3: batchTags.request("mp3"), mp4: batchTags.request("mp4") };
   const notes = new Set();               // what a program leaves out, said once
+  await limitSaving;
   let added = 0;
   let lost = false;
   const pl = playlistGroup();         // a playlist's rows stay together, in order
@@ -7728,12 +7785,6 @@ $("parallel").addEventListener("change", async () => {
   await api("/api/settings", { max_parallel: Number($("parallel").value) });
   const n = Number($("parallel").value);
   notify(tr_n(n, "Saved: {n} download at the same time.", "Saved: {n} downloads at the same time."));
-});
-
-$("record-minutes").addEventListener("change", async () => {
-  await api("/api/settings", { record_minutes: Number($("record-minutes").value) });
-  notify($("record-minutes").value === "0" ? tr("Saved: live recordings have no limit.")
-    : tr("Saved: live recordings stop after {time}.", { time: $("record-minutes").selectedOptions[0].text }));
 });
 
 // ---- The theme (the user, 2026-12-23) --------------------------------------
@@ -8936,7 +8987,7 @@ function showSettings(settings, start = true) {
   $("folder").value = settings.download_folder || "";
   showFolderEnd();
   $("parallel").value = String(settings.max_parallel || 2);
-  $("record-minutes").value = String(settings.record_minutes ?? 60);
+  showLimit(settings.record_minutes ?? 60);
   $("list-clear").value = settings.list_clear || "close";
   $("language").value = settings.language || "auto";
   themeFrom(settings);

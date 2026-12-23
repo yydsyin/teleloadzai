@@ -126,7 +126,7 @@ PLATFORMS: tuple[Platform, ...] = (
     Platform("kuaishou", N("Kuaishou"),
              ("kuaishou.com", "gifshow.com"),
              (ToolOption("ks-downloader", ""),)),
-    # rednote.com: the same site outside China. From France every
+    # rednote.com: the same site outside China, where every
     # xiaohongshu.com page goes there (seen 2026-12-23), so its links are the
     # ones people copy; XHS-Downloader 2.9 reads them in the form
     # /discovery/item/..., not /explore/... (both tried that day).

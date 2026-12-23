@@ -694,7 +694,7 @@
  "Stop all": "Tout arrêter",
  "Stop all ({n})": "Tout arrêter ({n})",
  "Stop and close": "Arrêter et fermer",
- "Stop live recordings after": "Arrêter les enregistrements en direct après",
+ "Stop recording after": "Arrêter l’enregistrement après",
  "Stop {n} download? Click again": {
   "one": "Arrêter {n} téléchargement ? Cliquez encore",
   "other": "Arrêter {n} téléchargements ? Cliquez encore"
@@ -893,6 +893,7 @@
  "This link failed last time with {tool}.": "Ce lien a échoué la dernière fois avec {tool}.",
  "This link is a note, not a video. {app} downloads only video links (…/video/<number>) with TikTokDownloader.": "Ce lien est une note, pas une vidéo. Avec TikTokDownloader, {app} ne télécharge que les liens de vidéo (…/video/<numéro>).",
  "This link is a photo post, not a video. {app} downloads only video links (…/video/<number>) with TikTokDownloader.": "Ce lien est une publication photo, pas une vidéo. Avec TikTokDownloader, {app} ne télécharge que les liens de vidéo (…/video/<numéro>).",
+ "This link is live. Choose when the recording stops, then press Download.": "Ce lien est en direct. Choisissez quand l’enregistrement s’arrête, puis appuyez sur Télécharger.",
  "This PC could not find the site's address.": "Ce PC n’a pas trouvé l’adresse du site.",
  "This picture could not be kept. Choose it again.": "Cette image n’a pas pu être gardée. Choisissez-la à nouveau.",
  "This picture could not be opened. Choose another one.": "Cette image n’a pas pu être ouverte. Choisissez-en une autre.",
@@ -1012,7 +1013,6 @@
  "What a site saves when you log in, so it knows it's you. {app} keeps only the site you log in to, and gives it only to the download program.": "C’est ce qu’un site enregistre quand vous vous connectez, pour vous reconnaître. {app} garde seulement les cookies du site où vous vous connectez, et ne les donne qu’au programme de téléchargement.",
  "what changed in the list of warnings cannot be followed: {file} could not be written ({why}).": "les changements de la liste des avertissements ne peuvent pas être suivis : {file} n’a pas pu être écrit ({why}).",
  "What is a cookie?": "Qu’est-ce qu’un cookie ?",
- "What is already recorded is kept.": "Ce qui est déjà enregistré est gardé.",
  "What the programs say": "Ce que disent les programmes",
  "What was recorded before {app} closed is in {folder}, which cannot be opened now. Connect the drive, then start {app} again.": "Ce qui a été enregistré avant la fermeture de {app} est dans {folder}, impossible à ouvrir pour l’instant. Branchez le disque, puis relancez {app}.",
  "What was recorded before {app} closed is still in the folder as {name}: Windows did not let {app} rename it.": "Ce qui a été enregistré avant la fermeture de {app} est encore dans le dossier sous le nom {name} : Windows n’a pas laissé {app} le renommer.",

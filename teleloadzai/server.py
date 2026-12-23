@@ -631,6 +631,11 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
     # Only a tool we know how to drive, and only one that is here.
     if not runners.can_run(tool):
         return {"error": f"no runner for {tool}"}, 400
+    # Streamlink's limit depends on what the link is (runners.takes_limit): the
+    # whole link, as the card saw it. "twitch.tv/videos/…" typed without
+    # https, or a short link, was still cut (tier A, 2026-12-23).
+    if tool == "streamlink":
+        url = detect(url).final_url or url
     # Only a choice this tool really makes (runners.CHOICES). A quality it
     # never receives is not carried as if it were: "best" is what happens.
     can = runners.CHOICES.get(tool, {})
@@ -1124,6 +1129,8 @@ def detection_json(result: Detection) -> dict:
                 "need": login.need(platform.id, option.tool_id, cookies_on),
                 # The buttons the window may show for this tool, and no other.
                 "choices": runners.CHOICES.get(option.tool_id, {"mp4": ""}),
+                # It records this link up to a time limit: the card's line.
+                "limit": runners.takes_limit(option.tool_id, result.final_url),
                 # The highest height it can give NOW (yutto: 480 without a
                 # log-in), 0 for no limit known: the Quality list stops there.
                 "top": runners.top_height(option.tool_id, site_logged_in),
@@ -1492,7 +1499,7 @@ class Handler(BaseHTTPRequestHandler):
                 "heights": list(info.heights),
                 "items": [{"url": u, "title": t, "duration": d} for u, t, d in info.items],
                 "subtitles": [{"code": c, "name": n, "auto": a} for c, n, a in info.subtitles],
-                "language": info.language,
+                "language": info.language, "live": info.live,
                 "part_of": list(info.part_of) if info.part_of else None,
                 "parts_problem": cookies.redact(info.parts_problem),
             })

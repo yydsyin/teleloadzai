@@ -228,6 +228,20 @@ _STREAMLINK_QUALITY = {
 }
 
 
+# A recorded Twitch video (a replay, a clip): Streamlink's own link patterns,
+# read in its plugin 2026-12-23. It ends by itself, and with a limit Streamlink
+# cut it there with no error: a 71-minute replay gave 2 minutes (seen that day).
+_TWITCH_RECORDED = re.compile(
+    r"https?://(?:clips\.twitch\.tv/|player\.twitch\.tv/\?(?:.*&)?video="
+    r"|(?:[\w-]+\.)?twitch\.tv/(?:[\w-]+/)?(?:clip/|v(?:ideos?)?/\d))", re.I)
+
+
+def takes_limit(tool_id: str, url: str) -> bool:
+    """Does this program stop this link after the "Stop recording after"
+    choice, whatever yt-dlp says of it? The card asks it too (its line)."""
+    return tool_id == "streamlink" and not _TWITCH_RECORDED.match(url)
+
+
 def _streamlink(exe: Path, r: Request) -> list[str]:
     # A recording arrives as .ts; `after` repackages it to .mp4.
     name = _file_name(r) + ".ts"
@@ -239,7 +253,7 @@ def _streamlink(exe: Path, r: Request) -> list[str]:
     # it; a public Twitch channel does not.
     if r.cookie_file:
         command += ["--http-cookies-file", str(r.cookie_file)]
-    if r.limit_minutes > 0:
+    if r.limit_minutes > 0 and takes_limit("streamlink", r.url):
         # Without this a live stream records until the disk is full.
         command += ["--stream-segmented-duration", f"{r.limit_minutes}m"]
     return command
@@ -269,7 +283,7 @@ def _n_m3u8dl_re(exe: Path, r: Request) -> list[str]:
     # `--live-real-time-merge` builds one `<name>.ts` as it records;
     # `--live-keep-segments false` drops the pieces (with them, every piece
     # would have been moved into the user's folder); `--live-record-limit`
-    # is the "Stop live recordings after" setting (110 s asked, 110.0 s
+    # is the "Stop recording after" choice (110 s asked, 110.0 s
     # recorded). It counts the stream's time from its first fetch, which
     # already holds the last minute or so. And no update check against
     # GitHub on every run.

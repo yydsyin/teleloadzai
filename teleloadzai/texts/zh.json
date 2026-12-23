@@ -679,7 +679,7 @@
  "Stop all": "全部停止",
  "Stop all ({n})": "全部停止（{n}）",
  "Stop and close": "停止并关闭",
- "Stop live recordings after": "直播录制时长上限",
+ "Stop recording after": "录制时长上限",
  "Stop {n} download? Click again": {
   "other": "停止 {n} 个下载？再点一次"
  },
@@ -873,6 +873,7 @@
  "This link failed last time with {tool}.": "上次用 {tool} 下载此链接失败了。",
  "This link is a note, not a video. {app} downloads only video links (…/video/<number>) with TikTokDownloader.": "此链接是图文，不是视频。使用 TikTokDownloader 时，{app} 只下载视频链接（…/video/<编号>）。",
  "This link is a photo post, not a video. {app} downloads only video links (…/video/<number>) with TikTokDownloader.": "此链接是图集，不是视频。使用 TikTokDownloader 时，{app} 只下载视频链接（…/video/<编号>）。",
+ "This link is live. Choose when the recording stops, then press Download.": "此链接是直播。请先选择录制时长上限，再点击“下载”。",
  "This PC could not find the site's address.": "这台电脑找不到该网站的地址。",
  "This picture could not be kept. Choose it again.": "无法保存这张图片。请重新选择。",
  "This picture could not be opened. Choose another one.": "无法打开这张图片。请换一张。",
@@ -989,7 +990,6 @@
  "What a site saves when you log in, so it knows it's you. {app} keeps only the site you log in to, and gives it only to the download program.": "登录网站后，网站会保存 Cookie，用来认出你。{app} 只保留你登录的那个网站的 Cookie，而且只交给下载程序使用。",
  "what changed in the list of warnings cannot be followed: {file} could not be written ({why}).": "无法跟踪提醒列表的变化：无法写入 {file}（{why}）。",
  "What is a cookie?": "什么是 Cookie？",
- "What is already recorded is kept.": "已录制的部分会保留。",
  "What the programs say": "程序输出",
  "What was recorded before {app} closed is in {folder}, which cannot be opened now. Connect the drive, then start {app} again.": "{app} 关闭前录制的内容在 {folder} 中，但现在无法打开。请连接磁盘，然后重新启动 {app}。",
  "What was recorded before {app} closed is still in the folder as {name}: Windows did not let {app} rename it.": "{app} 关闭前录制的内容仍在文件夹中，文件名为 {name}：Windows 不允许 {app} 重命名它。",

@@ -641,8 +641,10 @@ class Job:
             "making": _making(self),
             # A live recording and its limit: the row said "Downloading" over
             # an empty bar, never "live" nor "of 60 min" (loop round 2,
-            # 2026-10-23). streamlink only ever records live streams.
+            # 2026-10-23). A Twitch replay or clip has no limit: `recorded`,
+            # its row counts what has arrived.
             "live": self.live or self.tool == "streamlink",
+            "recorded": self.tool == "streamlink" and not runners.takes_limit(self.tool, self.url),
             "limit_minutes": self.limit_minutes,
             "interrupted": self.interrupted,
             "subs": self.subs, "sub_lang": self.sub_lang,
@@ -1487,7 +1489,7 @@ class Queue:
             self.save()
 
         def on_live() -> None:
-            """yt-dlp is recording a live stream. The "Stop live recordings
+            """yt-dlp is recording a live stream. The "Stop recording
             after" setting reached streamlink only, while Settings promised
             it for every live (round 7, 2026-10-18: a 1-minute limit, still
             recording after 80 s). Here it ends the recording itself, and
