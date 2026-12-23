@@ -31,7 +31,7 @@ from .config import APP_NAME, APP_REPO, APP_VERSION
 from .detect import Detection, detect
 from .jobs import DONE, ERROR, Queue, SameVideoBusy, TargetInUse, target_clashes
 from .paths import DATA_DIR, DEFAULT_DOWNLOAD_DIR, WEB_DIR, ensure_dirs
-from .platforms import PLATFORMS, tool_name
+from .platforms import PLATFORMS, STREAM, tool_name
 from .texts import tr, tr_n
 
 SETTINGS_FILE = DATA_DIR / "settings.json"
@@ -1073,6 +1073,21 @@ def _lock_note(platform, tool_id: str, cookies_on: bool, site_logged_in: bool) -
               size=top, tool=tool_name(tool_id), site=tr(platform.name))
 
 
+def links_help() -> dict:
+    """The help page "Which links work": every site and the forms of its links
+    (platforms.py), a site whose every program fails now said with it, and the
+    sites that never work."""
+    rows = []
+    for p in (*PLATFORMS, STREAM):
+        if not p.is_supported:
+            continue
+        fails = [needs.fails_note(p.id, option.tool_id) for option in p.tools]
+        rows.append({"id": p.id, "name": tr(p.name), "links": list(p.links),
+                     "note": tr(p.links_note) if p.links_note else "",
+                     "fails": fails[0] if all(fails) else ""})
+    return {"sites": rows, "never": [tr(p.name) for p in PLATFORMS if not p.is_supported]}
+
+
 def detection_json(result: Detection) -> dict:
     platform = result.platform
     # The user's saved choice first: the page picks the first one.
@@ -1330,6 +1345,10 @@ class Handler(BaseHTTPRequestHandler):
                 # written by hand.
                 self._json({"sites": [tr(p.name) for p in PLATFORMS
                                       if p.is_supported and p.domains]})
+                return
+
+            if path == "/api/links":
+                self._json(links_help())
                 return
 
             if path == "/api/qualities":

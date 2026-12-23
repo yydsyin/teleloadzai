@@ -94,7 +94,35 @@
   /* 48 px above every page's title: at 16 the title touched the top of the
      window (the user, 2026-10-26, model A of three). */
   .wrap { padding-top: 48px; }
-  .linkbox .linkbox-title { display: block; margin-bottom: 12px; }
+  .linkbox-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 12px; }
+  .linkbox .linkbox-title { display: block; }
+  /* A quiet button outside every card: it has the card's colour under it,
+     or its words are lost on a picture. */
+  button.ghost.on-page { display: inline-flex; align-items: center; gap: 6px; background: var(--card); color: var(--ink); }
+  button.on-page .nav-icon { width: 15px; height: 15px; }
+
+  .links-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .links-head .page-title { margin: 0; }
+  .links-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .links-ways .set-group { margin: 0; display: flex; flex-direction: column; }
+  .links-ways ol { margin: 6px 0 12px; padding-left: 20px; }
+  .links-ways li { margin: 3px 0; }
+  .links-bar { margin-top: auto; display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 99px;
+    border: 1px solid var(--line); background: var(--bg); font-size: 14px; min-width: 0; }
+  .links-bar .nav-icon { width: 14px; height: 14px; flex: none; color: var(--soft); }
+  /* The blue a browser puts on a chosen address: white on it, 5.9:1. */
+  .links-bar mark { background: #0a64c8; color: #fff; padding: 1px 4px; border-radius: 3px; overflow-wrap: anywhere; }
+  #links-list { margin-top: 14px; }
+  .links-row { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 4px 14px; padding: 10px 16px; border-top: 1px solid var(--line); }
+  .links-row:first-child { border-top: 0; }
+  .links-site { display: flex; align-items: center; gap: 10px; min-height: 28px; font-weight: 600; align-self: start; }
+  .links-forms { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; min-height: 28px; }
+  .links-forms code { font: 13px/1.5 "Cascadia Mono", Consolas, monospace; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line);
+    background: var(--bg); overflow-wrap: anywhere; }
+  .links-forms p, .links-say { margin: 0; flex-basis: 100%; font-size: 14px; color: var(--soft); }
+  .links-say { padding: 12px 16px; }
+  .links-forms p.bad { color: var(--bad); }
+  @media (max-width: 640px) { .links-row { grid-template-columns: 1fr; } }
   .screen-title { font-size: 18px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
   .linkbox { flex: none; margin: 0 0 18px; }
   /* The one field the app is for: taller than the others. */
@@ -493,7 +521,7 @@
   .theme-more { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
   .theme-more > span { display: block; margin-bottom: 8px; font-size: 14px; color: var(--soft); }
   .theme-image { display: grid; place-items: center; height: 84px; border: 2px solid transparent; border-radius: 9px;
-    background: var(--bg) center / cover; background-origin: border-box; }
+    background: var(--bg) center / cover; background-origin: border-box; box-shadow: inset 0 0 0 1px var(--line); }
   .theme-own { position: relative; min-width: 0; }
   .theme-own b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .theme-own .theme-drop { position: absolute; top: 6px; right: 6px; min-height: 26px; min-width: 26px; padding: 0 7px; font-size: 14px;
@@ -519,8 +547,14 @@
     #settings-problem, #login-blocked, #cookies-error, #url-error):not(:empty) {
     padding: 7px 12px; border-radius: 9px; background: color-mix(in srgb, var(--card) 94%, transparent); }
   :root.pic :is(.con-where, .setup-sub, #settings-problem, #login-blocked, #cookies-error, #url-error) { width: fit-content; }
-  :root.pic .wrap:has(:is(#result, #unsupported, #batch):not(.hidden)) #read { background: var(--card); }
   :root.pic #tour-jobs { background: var(--card); border-radius: 12px; padding: 0 12px; }
+  /* On a picture the list is as tall as its rows: filling the window, two
+     rows made an empty block over the picture (review of 2026-12-23). */
+  :root.pic .wrap[data-showing="main"] > #jobs-card:has(#jobs:not(:empty)) { flex: none; min-height: 0; }
+  /* The Console's box takes the picture's tint, still darker than its own
+     grey: every colour of its words reads at least as well. */
+  :root.pic .con-box { background: color-mix(in srgb, var(--ink) 80%, #000); }
+  :root.pic.dark .con-box { background: color-mix(in srgb, var(--bg) 70%, #000); }
   /* Low, and in the middle from left to right (the user, 2026-12-23, after
      seeing it half way down in the real window): the picture stays in sight. */
   :root.pic #jobs-empty { flex: none; margin: auto auto 5vh; padding: 20px 40px; border-radius: 16px; background: color-mix(in srgb, var(--card) 93%, transparent); }
@@ -616,6 +650,10 @@
   .tool-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .seg-track .brand-logo { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }
   img.brand-logo { object-fit: contain; border-radius: 4px; }
+  /* A black logo on a dark card had no shape (N_m3u8DL-RE, TikTokDownloader):
+     a thin light edge that follows it. A deep colour is made lighter there. */
+  :root.dark img.brand-logo { filter: drop-shadow(0 0 .7px color-mix(in srgb, var(--ink) 75%, transparent)); }
+  :root.dark .brand-logo.deep > path { fill: color-mix(in srgb, var(--brand) 55%, #fff); }
   /* A sign that changed, seen when Sites opens (the user, 2026-12-08: no box,
      the change itself is shown): a warning gone makes the site's row flash
      green, a new warning makes its warning sign flash red. Three pulses. */
@@ -736,7 +774,7 @@
      again, and Download is the step (loop round 2). */
   .wrap:has(#result:not(.hidden)) #read, .wrap:has(#unsupported:not(.hidden)) #read,
   .wrap:has(#batch:not(.hidden)) #read {
-    background: transparent; color: var(--soft); border: 1px solid var(--line); font-weight: 500;
+    background: var(--card); color: var(--soft); border: 1px solid var(--line); font-weight: 500;
   }
   /* "Reading…" while the card fills in is a status, not a dead button: it
      stays readable (2.1:1 at half opacity looked broken, review of 2026-11-08). */
@@ -757,6 +795,7 @@
   .wrap:not([data-showing="sites"])    [data-view="sites"],
   .wrap:not([data-showing="settings"]) [data-view="settings"],
   .wrap:not([data-showing="about"])    [data-view="about"],
+  .wrap:not([data-showing="links"])    [data-view="links"],
   .wrap:not([data-showing="setup"])    [data-view="setup"] { display: none !important; }
 
   /* A maximised window (asked by the user 2026-09-26: "if I turn into full
@@ -796,7 +835,8 @@
   @media (max-width: 640px), (max-height: 720px) {
     .wrap { padding-top: 10px; }
     .linkbox { margin-bottom: 12px; }
-    .linkbox .linkbox-title { margin-bottom: 6px; font-size: 16px; }
+    .linkbox-head { margin-bottom: 6px; }
+    .linkbox .linkbox-title { font-size: 16px; }
     .linkbox input[type=text] { height: 40px; font-size: 15px; }
     .linkbox #read { min-height: 40px; }
     .card { padding: 12px; margin-bottom: 10px; }
@@ -958,7 +998,8 @@
   .con-body.no-guide .con-guide { display: none; }
   .con-main { min-height: 0; display: flex; flex-direction: column; gap: 8px; }
   .con-bar { display: flex; gap: 8px; align-items: center; }
-  .con-bar select, .con-bar input { font-size: 15px; padding: 8px 12px; border-radius: 10px;
+  /* A height and no padding above or below: "yt-dlp" lost its lower part. */
+  .con-bar select, .con-bar input { height: 40px; font-size: 15px; padding: 0 12px; border-radius: 10px;
     border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); }
   .con-bar input { flex: 1; min-width: 0; font: 14px "Cascadia Mono", Consolas, monospace; }
   .con-bar button { white-space: nowrap; }
@@ -994,7 +1035,7 @@
     .con-ex code { font-size: 15px; }
     .con-ex .what { font-size: 15px; }
     .con-guide-title { font-size: 17px; }
-    .con-bar select, .con-bar input { font-size: 16px; padding: 10px 14px; }
+    .con-bar select, .con-bar input { height: 44px; font-size: 16px; padding: 0 14px; }
     .con-bar button { font-size: 16px; padding: 10px 20px; }
   }
   .icon-gear { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z'/%3E%3C/svg%3E"); }
@@ -1386,7 +1427,10 @@
   <!-- Lower still (the user, 2026-10-22: "move down the link box"): its
        title sits with it, and Settings stays alone in the corner above. -->
   <div class="linkbox" data-view="main">
-    <label class="screen-title linkbox-title" for="url" data-t>Paste a link</label>
+    <div class="linkbox-head">
+      <label class="screen-title linkbox-title" for="url" data-t>Paste a link</label>
+      <button type="button" class="ghost tiny on-page" id="links-open"><span class="nav-icon icon-info" aria-hidden="true"></span><span data-t>Which links work?</span></button>
+    </div>
     <div class="row">
       <!-- Said before anything is pasted (the user, 2026-10-24): several
            videos are several links in one paste, one per line. -->
@@ -2162,6 +2206,37 @@
       </div>
     </div>
   </div>
+  <!-- Which links work (the user, 2026-12-23): opened by the small button of
+       the Download page, and by the last step of the tour. Its sites come
+       from platforms.py (`links`), so a new site is here by itself. -->
+  <div data-view="links" id="links-page">
+    <div class="links-head">
+      <button type="button" class="ghost tiny on-page" id="links-back" data-t>Back</button>
+      <h2 class="pane-title page-title" id="links-title" tabindex="-1" data-t>Which links work</h2>
+    </div>
+    <div class="links-ways" id="links-ways">
+      <div class="set-group about-card">
+        <h3 class="set-name about-title" data-t>On this computer</h3>
+        <ol>
+          <li data-t>Open the page of the video, not a profile.</li>
+          <li data-t>Click the address bar, at the top of the browser. The link turns blue.</li>
+          <li data-t>Press Ctrl+C. Then press Paste in {app}.</li>
+        </ol>
+        <div class="links-bar" aria-hidden="true"><span class="nav-icon icon-globe"></span><mark id="links-example"></mark></div>
+      </div>
+      <div class="set-group about-card">
+        <h3 class="set-name about-title" data-t>In an app or on your phone</h3>
+        <ol>
+          <li data-t>Open the video and press Share.</li>
+          <li data-t>Choose Copy link.</li>
+          <li data-t>Send the link to this computer. Then paste it in {app}.</li>
+        </ol>
+        <div class="links-bar" aria-hidden="true"><span data-t>Share</span> → <mark data-t>Copy link</mark></div>
+      </div>
+    </div>
+    <div class="set-group" id="links-list"><p class="links-say" data-t>Loading…</p></div>
+  </div>
+
   <div data-view="about" id="about-page">
     <h2 class="pane-title page-title" id="set-about" tabindex="-1" data-t>About</h2>
     <div class="set-group about-card">
@@ -5817,6 +5892,54 @@ function sayTourPlace() { notify(tr("You can take the tour later, in About.")); 
 $("welcome-tour").addEventListener("click", async () => { await closeWelcome(); startTour(); });
 $("about-tour").addEventListener("click", startTour);
 
+// -- Which links work (the user, 2026-12-23) --------------------------------
+$("links-open").addEventListener("click", () => showView("links"));
+$("links-example").textContent = "youtube.com/watch?v=jNQXAC9IVRw";
+$("links-back").addEventListener("click", () => { showView("main"); $("links-open").focus(); });
+
+function linksRow(site) {
+  const row = document.createElement("div");
+  row.className = "links-row";
+  const name = document.createElement("span");
+  name.className = "links-site";
+  name.innerHTML = site.id === "stream" ? STREAM_ICON : site.id ? brandLogo(SITE_LOGO[site.id] || site.id) || toolLogo("", site.id) : "";
+  name.append(site.name);
+  const forms = document.createElement("span");
+  forms.className = "links-forms";
+  for (const link of site.links || []) {
+    const code = document.createElement("code");
+    code.textContent = link;
+    forms.append(code);
+  }
+  for (const [text, bad] of [[site.note], [site.fails, true]]) {
+    if (!text) continue;
+    const say = document.createElement("p");
+    if (bad) say.className = "bad";
+    say.textContent = text;
+    forms.append(say);
+  }
+  row.append(name, forms);
+  return row;
+}
+
+// Read each time the page opens: a warning may have come or gone.
+async function loadLinks() {
+  const list = $("links-list");
+  let data, told = false;
+  try { data = await api("/api/links"); }
+  catch (problem) { data = { error: (problem && problem.message) || "" }; told = Boolean(problem && problem.said); }
+  if (!Array.isArray(data.sites)) {
+    const why = tr("The list could not be read: {why}", { why: noDot(data.error || "") });
+    // The last list stays, and it is said: its warnings can be old.
+    if (list.querySelector(".links-row")) { if (!told) setStatus(why); return; }
+    list.replaceChildren(Object.assign(document.createElement("p"), { className: "links-say bad", textContent: why }));
+    return;
+  }
+  list.replaceChildren(...data.sites.map(linksRow),
+    linksRow({ name: tr("Other sites"), note: tr("Paste the link and try. yt-dlp reads many other sites.") }),
+    linksRow({ name: tr("Not possible"), note: tr("{sites}: {app} cannot download from them.", { sites: data.never.join(", ") }) }));
+}
+
 // ---- the guided tour (the user, 2026-12-16) --------------------------------
 // The real pages, with an example link, card and download drawn by the app's
 // own code: nothing is read, downloaded or sent. The page under it is inert,
@@ -5845,6 +5968,8 @@ const TOUR = [
     text: () => tr("Choose Picture, and {app} takes its colours. Then press + to add your own.") },
   { view: "about", on: "#about-page .about-card", title: () => tr("About"),
     text: () => tr("Here you see when a new version of {app} is ready. You can take this tour again too.") },
+  { view: "links", on: "#links-ways", title: () => tr("Which links work"),
+    text: () => tr("Here is how to copy a link, and the links that work. To see it again, use the small button beside Paste a link.") },
 ];
 const TOUR_FOLLOW = TOUR.findIndex((step) => step.on === "#tour-jobs");
 
@@ -6031,9 +6156,10 @@ function showView(name) {
   }
   // The left menu says which page is on (model S1, 2026-10-25).
   for (const item of document.querySelectorAll(".side [data-go]")) {
-    if (item.dataset.go === name) item.setAttribute("aria-current", "page");
+    if (item.dataset.go === (name === "links" ? "main" : name)) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
   }
+  if (name === "links") loadLinks();
   if (name === "programs" || name === "about") loadTools();   // versions from the cache: instant
   // The Console reads the server's lines once a second, only while shown.
   clearInterval(consoleTimer);
@@ -6050,6 +6176,7 @@ function showView(name) {
   (name === "settings" ? $("set-downloads") : name === "sites" ? $("set-accounts")
     : name === "programs" ? $("set-tools") : name === "console" ? $("con-title")
     : name === "about" ? $("set-about")
+    : name === "links" ? $("links-title")
     : name === "setup" ? (setupWorking ? $("setup-work-title") : $("setup-theme-title"))
     : $("url")).focus({ preventScroll: true });
 }
@@ -8463,8 +8590,10 @@ function brandLogo(slug) {
   if (slug === "snapchat") return `<svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">`
     + `<rect width="24" height="24" rx="5.5" fill="${l.hex}"/>`
     + `<path transform="translate(4.2 4.2) scale(.65)" fill="#fff" stroke="#000" stroke-width="1.3" d="${l.d}"/></svg>`;
+  // Mixcloud's deep violet: lighter on a dark card (`.deep`).
+  const deep = !dark && lightOf(l.hex) < .1 ? ` deep" style="--brand:${l.hex}` : "";
   const rule = l.rule ? ` fill-rule="${l.rule}" clip-rule="${l.rule}"` : "";
-  return `<svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">`
+  return `<svg class="brand-logo${deep}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">`
     + `${defs}${under}<path fill="${paint}"${rule} d="${l.d}"/></svg>`;
 }
 /** A program's mark: its logo where it has one (FFmpeg), else its first letter. */

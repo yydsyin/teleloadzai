@@ -65,6 +65,11 @@ class Platform:
     domains: tuple[str, ...]
     tools: tuple[ToolOption, ...]   # first one = Teleloadzai default
     note: str = ""
+    # The help page "Which links work": the forms of a video's link, "…" for
+    # the part that changes. Only forms SEEN read (decision 40), by the site's
+    # first program too; the others wait here in no list.
+    links: tuple[str, ...] = ()
+    links_note: str = ""
 
     @property
     def default_tool(self) -> str | None:
@@ -91,10 +96,20 @@ def _only_ytdlp(why: str = "") -> tuple[ToolOption, ...]:
     return (ToolOption("yt-dlp", why),)
 
 
+# Pinterest's bar shows the country's own address (2026-12-23: "Unknown
+# site" for all of them). yt-dlp's own list; .fr, .ca and .co.uk seen read.
+_PINTEREST = tuple("pinterest." + end for end in (
+    "com", "fr", "de", "ch", "jp", "cl", "ca", "it", "co.uk", "nz", "ru", "com.au", "at", "pt",
+    "co.kr", "es", "com.mx", "dk", "ph", "th", "com.uy", "co", "nl", "info", "kr", "ie", "vn",
+    "com.vn", "ec", "mx", "in", "pe", "co.at", "hu", "co.in", "co.nz", "id", "com.ec", "com.py",
+    "tw", "be", "uk", "com.bo", "com.pe"))
+
 PLATFORMS: tuple[Platform, ...] = (
     Platform("youtube", N("YouTube"),
              ("youtube.com", "youtu.be", "youtube-nocookie.com"),
-             _only_ytdlp()),
+             _only_ytdlp(),
+             links=("youtube.com/watch?v=…", "youtu.be/…",
+                    "youtube.com/shorts/…", "youtube.com/live/…", "youtube.com/playlist?list=…")),
     Platform("bilibili", N("Bilibili"),
              ("bilibili.com", "bilibili.tv", "b23.tv"),
              # Seen 2026-11-09 on one video, with and without the user's
@@ -103,11 +118,13 @@ PLATFORMS: tuple[Platform, ...] = (
              # Bilibili's main server cuts. yutto reads bilibili.com only
              # (runners.READS_ONLY).
              (ToolOption("yt-dlp", N("1080p, no log-in needed")),
-              ToolOption("yutto", N("1080p with your log-in, 480p without")))),
+              ToolOption("yutto", N("1080p with your log-in, 480p without"))),
+             links=("bilibili.com/video/BV…", "b23.tv/BV…")),
     Platform("instagram", N("Instagram"),
              ("instagram.com", "instagr.am"),
              (ToolOption("gallery-dl", N("Photos, videos and stories")),
-              ToolOption("yt-dlp", N("Videos only")))),
+              ToolOption("yt-dlp", N("Videos only"))),
+             links=("instagram.com/reel/…", "instagram.com/p/…")),
     Platform("tiktok", N("TikTok"),
              ("tiktok.com",),
              # Measured 2026-09-25 on the same video: TikTokDownloader
@@ -115,24 +132,29 @@ PLATFORMS: tuple[Platform, ...] = (
              # had a watermark. These lines said "no watermark" / "may keep
              # the watermark" until then, never checked (decision 38).
              (ToolOption("tiktokdownloader", N("Better quality")),
-              ToolOption("yt-dlp", N("Smaller file")))),
+              ToolOption("yt-dlp", N("Smaller file"))),
+             links=("tiktok.com/@…/video/…",)),
     Platform("douyin", N("Douyin"),
              ("douyin.com", "iesdouyin.com"),
-             (ToolOption("tiktokdownloader", ""),)),
+             (ToolOption("tiktokdownloader", ""),),
+             links=("douyin.com/video/…", "douyin.com/user/…?modal_id=…")),
     # One tool, and the only one that works (decision 39). Tested 2026-09-23
     # on the same video: KS-Downloader downloaded it; yt-dlp ("Unsupported
     # URL"), lux and you-get failed. f2, listed here until 2026-09-22, has no
     # Kuaishou at all ("the ks app was not found").
     Platform("kuaishou", N("Kuaishou"),
              ("kuaishou.com", "gifshow.com"),
-             (ToolOption("ks-downloader", ""),)),
+             (ToolOption("ks-downloader", ""),),
+             links=("kuaishou.com/short-video/…",)),
     # rednote.com: the same site outside China, where every
     # xiaohongshu.com page goes there (seen 2026-12-23), so its links are the
     # ones people copy; XHS-Downloader 2.9 reads them in the form
     # /discovery/item/..., not /explore/... (both tried that day).
     Platform("xiaohongshu", N("Xiaohongshu"),
-             ("xiaohongshu.com", "rednote.com", "xhslink.com"),
-             (ToolOption("xhs-downloader", ""),)),
+             ("xiaohongshu.com", "rednote.com", "xhslink.com", "xhslink.cn"),
+             (ToolOption("xhs-downloader", ""),),
+             links=("xiaohongshu.com/explore/…", "rednote.com/discovery/item/…"),
+             links_note=N("On rednote.com, only links with /discovery/item/ work.")),
     # f2 was listed first here until 2026-09-26, and never ran once: with
     # the user's Weibo cookies, through its own config file, it saved only
     # the post's text (329 B, 77 B) on two posts where gallery-dl and yt-dlp
@@ -141,48 +163,71 @@ PLATFORMS: tuple[Platform, ...] = (
     Platform("weibo", N("Weibo"),
              ("weibo.com", "weibo.cn"),
              (ToolOption("gallery-dl", N("Videos and photos, as posted")),
-              ToolOption("yt-dlp", N("Videos, or MP3")))),
+              ToolOption("yt-dlp", N("Videos, or MP3"))),
+             links=("weibo.com/…/…", "m.weibo.cn/status/…", "weibo.com/tv/show/…"),
+             links_note=N("For a weibo.com/tv/show/… link, choose yt-dlp.")),
     Platform("twitter", N("X (Twitter)"),
              ("twitter.com", "x.com"),
              (ToolOption("yt-dlp", N("Videos")),
-              ToolOption("gallery-dl", N("Images and threads")))),
+              ToolOption("gallery-dl", N("Images and threads"))),
+             links=("x.com/…/status/…",)),
     Platform("facebook", N("Facebook"),
              ("facebook.com", "fb.watch", "fb.com"),
-             _only_ytdlp(N("Private videos need your log-in"))),
+             _only_ytdlp(N("Private videos need your log-in")),
+             links=("facebook.com/…/videos/…", "facebook.com/watch/?v=…", "facebook.com/reel/…")),
     Platform("reddit", N("Reddit"),
              ("reddit.com", "redd.it"),
              (ToolOption("yt-dlp", N("Videos")),
-              ToolOption("gallery-dl", N("Images and galleries")))),
+              ToolOption("gallery-dl", N("Images and galleries"))),
+             links=("reddit.com/r/…/comments/…",)),
     Platform("twitch", N("Twitch"),
              ("twitch.tv",),
              (ToolOption("streamlink", N("Live streams")),
-              ToolOption("yt-dlp", N("Past videos and clips")))),
+              ToolOption("yt-dlp", N("Past videos and clips"))),
+             links=("twitch.tv/…", "twitch.tv/videos/…", "twitch.tv/…/clip/…", "clips.twitch.tv/…"),
+             links_note=N("A channel's link records its live.")),
     Platform("pinterest", N("Pinterest"),
-             ("pinterest.com", "pin.it"),
+             (*_PINTEREST, "pin.it"),
              (ToolOption("gallery-dl", N("Boards and pins")),
-              ToolOption("yt-dlp", N("Video pins")))),
-    Platform("vimeo", N("Vimeo"), ("vimeo.com",), _only_ytdlp()),
-    Platform("dailymotion", N("Dailymotion"), ("dailymotion.com", "dai.ly"), _only_ytdlp()),
-    Platform("rumble", N("Rumble"), ("rumble.com",), _only_ytdlp()),
-    Platform("odysee", N("Odysee"), ("odysee.com",), _only_ytdlp()),
-    Platform("soundcloud", N("SoundCloud"), ("soundcloud.com",), _only_ytdlp()),
-    Platform("bandcamp", N("Bandcamp"), ("bandcamp.com",), _only_ytdlp()),
-    Platform("mixcloud", N("Mixcloud"), ("mixcloud.com",), _only_ytdlp()),
-    Platform("niconico", N("Niconico"), ("nicovideo.jp",), _only_ytdlp()),
-    Platform("archive", N("Archive.org"), ("archive.org",), _only_ytdlp()),
-    Platform("ted", N("TED"), ("ted.com",), _only_ytdlp()),
+              ToolOption("yt-dlp", N("Video pins"))),
+             links=("pinterest.com/pin/…",)),
+    Platform("vimeo", N("Vimeo"), ("vimeo.com",), _only_ytdlp(),
+             links=("vimeo.com/…",)),
+    Platform("dailymotion", N("Dailymotion"), ("dailymotion.com", "dai.ly"), _only_ytdlp(),
+             links=("dailymotion.com/video/…", "dai.ly/…")),
+    Platform("rumble", N("Rumble"), ("rumble.com",), _only_ytdlp(),
+             links=("rumble.com/v…", "rumble.com/embed/…")),
+    Platform("odysee", N("Odysee"), ("odysee.com",), _only_ytdlp(),
+             links=("odysee.com/@…/…",)),
+    Platform("soundcloud", N("SoundCloud"), ("soundcloud.com",), _only_ytdlp(),
+             links=("soundcloud.com/…/…",)),
+    Platform("bandcamp", N("Bandcamp"), ("bandcamp.com",), _only_ytdlp(),
+             links=("….bandcamp.com/track/…",)),
+    Platform("mixcloud", N("Mixcloud"), ("mixcloud.com",), _only_ytdlp(),
+             links=("mixcloud.com/…/…",)),
+    Platform("niconico", N("Niconico"), ("nicovideo.jp", "nico.ms"), _only_ytdlp(),
+             links=("nicovideo.jp/watch/…", "nico.ms/…")),
+    Platform("archive", N("Archive.org"), ("archive.org",), _only_ytdlp(),
+             links=("archive.org/details/…",)),
+    Platform("ted", N("TED"), ("ted.com",), _only_ytdlp(),
+             links=("ted.com/talks/…",)),
     # Added 2026-11-27 at the user's request, each seen once with yt-dlp, no
     # log-in (a real file, ffprobe: picture + sound): Bluesky 1.8 MB / 29.8 s,
     # LinkedIn 1.7 MB / 13.2 s, Huya 0.8 MB / 14.3 s, Zhihu 6.9 MB / 146 s.
     # Not added: Kick (this PC could not resolve kick.com), Snapchat (yt-dlp's
     # reader broken: "Unable to extract next.js data"), Douyu (needs PhantomJS).
-    Platform("bluesky", N("Bluesky"), ("bsky.app",), _only_ytdlp()),
-    Platform("linkedin", N("LinkedIn"), ("linkedin.com",), _only_ytdlp()),
-    Platform("huya", N("Huya"), ("huya.com",), _only_ytdlp()),
-    Platform("zhihu", N("Zhihu"), ("zhihu.com",), _only_ytdlp()),
+    Platform("bluesky", N("Bluesky"), ("bsky.app",), _only_ytdlp(),
+             links=("bsky.app/profile/…/post/…",)),
+    Platform("linkedin", N("LinkedIn"), ("linkedin.com",), _only_ytdlp(),
+             links=("linkedin.com/posts/…",)),
+    Platform("huya", N("Huya"), ("huya.com",), _only_ytdlp(),
+             links=("huya.com/video/play/…",)),
+    Platform("zhihu", N("Zhihu"), ("zhihu.com",), _only_ytdlp(),
+             links=("zhihu.com/zvideo/…",)),
     # Snapchat, added the same day WITH a warning (signs.json): yt-dlp's reader
     # is broken (issue 18052); the daily check says when it works again.
-    Platform("snapchat", N("Snapchat"), ("snapchat.com",), _only_ytdlp()),
+    Platform("snapchat", N("Snapchat"), ("snapchat.com",), _only_ytdlp(),
+             links=("snapchat.com/spotlight/…",)),
     Platform("wechat_channels", N("WeChat Channels"),
              ("channels.weixin.qq.com", "finder.video.qq.com"),
              (),  # a tool exists, but it does not fit the "paste a link" model
@@ -209,6 +254,7 @@ STREAM = Platform(
     "stream", N("Direct stream link"), (),
     (ToolOption("yt-dlp", N("Works most of the time")),
      ToolOption("n-m3u8dl-re", N("Faster, reads more kinds of streams"))),
+    links=("….m3u8", "….mpd"),
 )
 
 # Nothing matched. yt-dlp still knows more than 1,700 sites, so we try it.

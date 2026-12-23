@@ -446,6 +446,17 @@ def _post(path: str, body: dict, timeout: float = 90.0,
 
 
 _ID_IN_URL = re.compile(r"/video/(\d{6,})")
+# Douyin's own address bar when a video is opened from a profile, a search or
+# its first page: "/user/…?modal_id=<number>" -- the number is the video's
+# (2026-12-23: "No video number in that link").
+_DOUYIN_OPENED = re.compile(r"[?&]modal_id=(\d{6,})")
+
+
+def _id_in(url: str, douyin: bool) -> str:
+    found = _ID_IN_URL.search(url)
+    if not found and douyin and not _NOT_A_VIDEO.search(url):
+        found = _DOUYIN_OPENED.search(url)
+    return found.group(1) if found else ""
 
 
 def video_id(url: str, douyin: bool) -> str:
@@ -454,9 +465,9 @@ def video_id(url: str, douyin: bool) -> str:
     Their own `/share` endpoint follows short links (`v.douyin.com`,
     `vt.tiktok.com`) and needs no cookie -- checked 2026-09-22.
     """
-    found = _ID_IN_URL.search(url)
+    found = _id_in(url, douyin)
     if found:
-        return found.group(1)
+        return found
 
     answer = _post(f"/{'douyin' if douyin else 'tiktok'}/share", {"text": url})
     full = answer.get("url")
@@ -468,10 +479,10 @@ def video_id(url: str, douyin: bool) -> str:
         raise ToolServerError(tr("TikTokDownloader could not open this link: {why}",
                                  why=cookies.redact(said) if isinstance(said, str) and said
                                  else tr("no reason given")))
-    found = _ID_IN_URL.search(full)
+    found = _id_in(full, douyin)
     if not found:
         raise ToolServerError(_no_video_sentence(full or url))
-    return found.group(1)
+    return found
 
 
 # A photo post (TikTok `/photo/<id>`) or a note (Douyin `/note/<id>`) used to

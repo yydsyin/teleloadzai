@@ -576,7 +576,8 @@ def inspect(path: Path) -> dict:
             continue
 
         kept.append(raw)
-        label = site
+        # Pinterest has one address per country: one site, not two, in the line.
+        label = "pinterest.com" if site.startswith("pinterest.") else site
         kept_domains[label] = kept_domains.get(label, 0) + 1
         if when is None or when == 0:
             continue                     # session cookie: dies with the browser
