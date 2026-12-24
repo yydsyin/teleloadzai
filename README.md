@@ -1,61 +1,163 @@
+<div align="center">
+
+<img src="docs/pictures/icon.png" width="112" alt="Teleloadzai's icon">
+
 # Teleloadzai
 
-One desktop window for many video and audio download tools.
-You paste a link; Teleloadzai finds the site, picks the right tool, and downloads the video (MP4) or the sound (MP3).
+**Paste a link. Get the video.**<br>
+YouTube, Bilibili, Douyin, TikTok, Xiaohongshu, Instagram and more, in one Windows app.
 
-## Download
+[![Download](https://img.shields.io/github/v/release/yydsyin/teleloadzai?label=download&color=2ea44f)](https://github.com/yydsyin/teleloadzai/releases/latest)
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
+![English, French, Chinese](https://img.shields.io/badge/languages-English%20%7C%20Fran%C3%A7ais%20%7C%20%E4%B8%AD%E6%96%87-555)
+[![MIT licence](https://img.shields.io/github/license/yydsyin/teleloadzai)](LICENSE)
 
-**[Get the newest version](https://github.com/yydsyin/teleloadzai/releases/latest)** (Windows 10 or 11, in English, French and Chinese)
+[Download](#download) · [What it does](#what-it-does) · [Sites](#which-sites) · [Your cookies](#where-do-my-cookies-go) · [Questions](#questions) · [For developers](#for-developers)
 
-- `Teleloadzai-setup.exe`: for most people.
-- `Teleloadzai.zip`: no installation. Unzip it and open `Teleloadzai.exe`.
+<img src="docs/pictures/demo.gif" width="860" alt="A link is pasted, the video's card appears, 720p is chosen, the video is downloaded">
 
-Windows shows a blue warning, because the app has no paid signature: press *More info*, then *Run anyway*.
-This is a first version, tested on one Windows 11 PC. If a link fails, please [open an issue](https://github.com/yydsyin/teleloadzai/issues).
+<sub>A real download. Only the waiting time was cut.</sub>
+
+</div>
 
 ## Why
 
-The best download tools are command-line programs, and each one is good at different sites:
-yt-dlp for most of the web, other tools for Douyin, Kuaishou, Xiaohongshu, Bilibili, live streams...
-Using them means knowing which tool fits which site, installing each one, and typing commands.
-Teleloadzai does that part for you.
+The best download programs have no window: you type commands. And each one is good at different sites: yt-dlp for most of the web, others for Douyin, Kuaishou, Xiaohongshu or live streams.
+
+Teleloadzai puts nine programs behind one window. You paste a link, it picks the right program, installs it if needed, and saves the video.
+
+## Download
+
+**[⬇ Get the newest version](https://github.com/yydsyin/teleloadzai/releases/latest)** (Windows 10 or 11, free)
+
+| File | For whom |
+|---|---|
+| `Teleloadzai-setup.exe` | Most people |
+| `Teleloadzai.zip` | No installation: unzip it, then open `Teleloadzai.exe` |
+
+> [!NOTE]
+> Windows shows a blue warning, "Windows protected your PC", because the app has no paid signature. Press **More info**, then **Run anyway**. Each release gives the files' SHA-256, so you can check them first.
+
+**Your first video:**
+
+1. Open Teleloadzai and tick the sites you use. It installs their programs.
+2. Copy a video's link, then press **Paste**.
+3. Choose MP4 or MP3 and the quality, then press **Download**.
 
 ## What it does
 
-- **Link → site → tool.** 28 sites are recognised (YouTube, Bilibili, TikTok, Douyin, Kuaishou, Xiaohongshu, Instagram, X, Twitch, SoundCloud and more). Unknown sites go to yt-dlp.
-- **Manages the tools itself.** It installs, updates and removes the 9 tools it drives (yt-dlp, FFmpeg, gallery-dl, Streamlink, TikTokDownloader, XHS-Downloader, KS-Downloader, N_m3u8DL-RE, yutto), only when a site needs them.
-- **A queue with real progress.** Percent, speed and time left when the tool gives them; otherwise the step being done. A task never looks frozen.
-- **Errors explained, never hidden.** A failed download says what happened and offers a way out: update the tool, try another tool, or log in.
-- **Several links at once**, playlists, subtitles, MP3 tags and cover art, a list that survives closing the app.
+- **Video or sound.** MP4 in the sizes the video really has, or MP3 with its cover and artist.
+- **Subtitles**, in the video or in their own file.
+- **Several links at once**, playlists, and live streams.
+- **A list that stays.** Close the app in the middle of a download, open it again, and continue.
+- **It tells you before.** A site needs a log-in, or a program has a problem today? You read it before you press Download.
+- **Clear errors.** When a download fails, the app says why if it knows, and offers a next step.
+- **It keeps the programs up to date**, and itself too, when you ask.
 
-## Safety rules
+| Several links at once | Which links work, site by site |
+|:---:|:---:|
+| <img src="docs/pictures/several.jpg" width="400" alt="Four films downloaded at the same time as MP3"> | <img src="docs/pictures/links.jpg" width="400" alt="The help page: how to copy a YouTube link"> |
+| **Every site and its programs** | **Your theme: a picture, light or dark** |
+| <img src="docs/pictures/sites.jpg" width="400" alt="The Sites page"> | <img src="docs/pictures/themes.jpg" width="400" alt="The same page with four themes, in three languages"> |
 
-- **No DRM.** Netflix, Disney+, Prime Video and Spotify are refused, permanently.
-- **Cookies are off by default.** When a site needs an account, you log in inside Teleloadzai's own window; you never type a password into Teleloadzai itself. A cookie value is never logged, printed or uploaded.
-- **The local server listens only on your own PC** (127.0.0.1), with a secret token on every call.
+## Which sites
 
-Downloading with your own account can get it suspended if you download a lot. Respect each site's terms and the creators' rights.
+| Kind | Sites |
+|---|---|
+| **Video and social** | YouTube, Instagram, TikTok, X (Twitter), Facebook, Reddit, Pinterest, Vimeo, Dailymotion, Odysee, Bluesky, LinkedIn, TED, Archive.org, Rumble, Snapchat |
+| **Chinese and Japanese sites** | Bilibili, Douyin, Xiaohongshu, Kuaishou, Weibo, Huya, Zhihu, Niconico |
+| **Live** | Twitch |
+| **Music** | SoundCloud, Bandcamp, Mixcloud |
 
-## Run it (developers)
+Another site? Paste the link anyway: yt-dlp knows hundreds more.
 
-Needs Windows and Python 3 (tested with 3.13).
+**On 24 December 2026:** Kuaishou, Reddit and Vimeo need a log-in, Douyin needs one visit to the site from the app, and Rumble and Snapchat do not work until their program is repaired. The app's **Sites** page always has the newest state.
+
+**Never supported:** Netflix, Disney+, Prime Video and Spotify. They protect their videos and music against copying, and Teleloadzai does not break that.
+
+## Where do my cookies go?
+
+A cookie is what a site gives your browser to remember that you are logged in. It is as private as a password, so here is exactly what the app does with it.
+
+- **It is your choice.** Without a log-in, the app has none of your accounts' cookies.
+- **You log in on the site's own page**, in a window of the app. Teleloadzai never reads or keeps your password.
+- **They stay on your PC**, in one file: `data/cookies.txt`. **Forget them** in the app deletes it.
+- **They are sent only to the site they came from**, by the program that downloads your video. Nobody else receives them, and there is no server of ours.
+- **They are hidden** in the app's messages and in its error reports.
+
+What Teleloadzai contacts:
+
+| Who | Why |
+|---|---|
+| The site of your link | To read and download the video |
+| GitHub | The programs, their updates, the app's own updates, and the list of known problems |
+| python.org and PyPI | Python and two programs, only if you install one of them |
+| Microsoft | Only during installation, if your PC has no WebView2 |
+
+No statistics, no advertising, no account. Check it yourself: [`cookies.py`](teleloadzai/cookies.py) keeps the cookies, [`login.py`](teleloadzai/login.py) is the log-in window, and [`runners.py`](teleloadzai/runners.py) and [`ytdlp.py`](teleloadzai/ytdlp.py) start the programs.
+
+> [!WARNING]
+> Downloading a lot with your own account can get it suspended. Use a second account if you can.
+
+## Questions
+
+<details>
+<summary><b>Windows' firewall asks about DouK-Downloader or KS-Downloader. What do I press?</b></summary>
+<br>
+Refuse (<b>Cancel</b> or <b>Block</b>). These two programs, for TikTok, Douyin and Kuaishou, open a small server while they work. Teleloadzai talks to them inside your PC, so nobody else needs to reach them. It starts them only for a download, and stops them after.
+</details>
+
+<details>
+<summary><b>My download failed. What can I do?</b></summary>
+<br>
+Read the line under it: it often offers a button, such as updating the program or trying another one. If it still fails, press the copy icon beside the error and paste the report in a <a href="https://github.com/yydsyin/teleloadzai/issues">new issue</a>. Log-ins are hidden in it.
+</details>
+
+<details>
+<summary><b>Does it work on Mac or Linux?</b></summary>
+<br>
+Not today. Only Windows 10 and 11.
+</details>
+
+<details>
+<summary><b>Can I really download any video?</b></summary>
+<br>
+Download only what you have the right to: your own videos, free films, or videos whose author allows it. Respect each site's rules.
+</details>
+
+## For developers
+
+It needs Windows and Python 3 (tested with 3.13).
 
 ```bash
+git clone https://github.com/yydsyin/teleloadzai
+cd teleloadzai
 pip install -r requirements.txt
 python -m teleloadzai
 ```
 
-Or double-click `Teleloadzai.bat`. The tools themselves are downloaded by the app, into its own `bin/` folder.
+| Where | What |
+|---|---|
+| `teleloadzai/` | The whole app: a small local server and one page, shown in a window. Its only library is pywebview. |
+| `teleloadzai/platforms.py`, `detect.py` | From a link to a site to a program |
+| `teleloadzai/runners.py`, `ytdlp.py` | How each program is started |
+| `teleloadzai/texts/` | The sentences, in three languages |
+| `dev/` | The scripts that build the setup and check the app |
 
-## Project files
+Found a bug, or a sentence that sounds wrong in French or Chinese? [Open an issue](https://github.com/yydsyin/teleloadzai/issues).
 
-- `teleloadzai/`: the whole app. `cookies.py` and `login.py` are the files that handle log-ins.
-- `dev/`: the scripts that build and check it.
+## Thanks
+
+Teleloadzai is a window. These programs do the hard work, each under its own licence:
+
+[yt-dlp](https://github.com/yt-dlp/yt-dlp) · [FFmpeg](https://ffmpeg.org) · [gallery-dl](https://github.com/mikf/gallery-dl) · [Streamlink](https://github.com/streamlink/streamlink) · [TikTokDownloader](https://github.com/JoeanAmier/TikTokDownloader) · [KS-Downloader](https://github.com/JoeanAmier/KS-Downloader) · [XHS-Downloader](https://github.com/JoeanAmier/XHS-Downloader) · [N_m3u8DL-RE](https://github.com/nilaoda/N_m3u8DL-RE) · [yutto](https://github.com/yutto-dev/yutto)
+
+The films in the pictures are by the [Blender Foundation](https://studio.blender.org/films/) (CC BY). The backgrounds and their authors are in [this list](teleloadzai/web/pictures/LICENCES.md).
 
 ## How it was built
 
-Built with [Claude Code](https://claude.com/claude-code) as a coding assistant. My part: the product decisions and rules, choosing and checking the tools, and testing every feature on real sites.
+I am one person. I decided what the app does, chose the programs and tested it on real sites. The code was written with [Claude Code](https://claude.com/claude-code).
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). The tools Teleloadzai downloads keep their own licences.
+[MIT](LICENSE)
