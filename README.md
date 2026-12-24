@@ -52,6 +52,7 @@ Teleloadzai is published only on GitHub. Anywhere else, it is a copy made by som
 ## What it does
 
 - **Video or sound.** MP4 in the sizes the video really has, or MP3 with its cover and artist. Other formats (MKV, WebM, M4A, FLAC, Opus, WAV) are planned.
+- **Faster on some sites.** When a site sends its video in small pieces, the app takes 4 at once. In my test on Dailymotion: 4.7 MB/s instead of 2.3. No change on YouTube or Bilibili.
 - **Subtitles**, in the video or in their own file.
 - **Several links at once**, playlists, and live streams.
 - **A list that stays.** Close the app in the middle of a download, open it again, and continue.
