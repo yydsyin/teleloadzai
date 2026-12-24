@@ -4,12 +4,13 @@
 
 # Teleloadzai
 
+**English** · [Français](README.fr.md) · [简体中文](README.zh-CN.md)
+
 **Paste a link. Get the video.**<br>
 YouTube, Bilibili, Douyin, TikTok, Xiaohongshu, Instagram and more, in one Windows app.
 
 [![Download](https://img.shields.io/github/v/release/yydsyin/teleloadzai?label=download&color=2ea44f)](https://github.com/yydsyin/teleloadzai/releases/latest)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
-![English, French, Chinese](https://img.shields.io/badge/languages-English%20%7C%20Fran%C3%A7ais%20%7C%20%E4%B8%AD%E6%96%87-555)
 [![MIT licence](https://img.shields.io/github/license/yydsyin/teleloadzai)](LICENSE)
 
 [Download](#download) · [What it does](#what-it-does) · [Sites](#which-sites) · [Your cookies](#where-do-my-cookies-go) · [Questions](#questions) · [For developers](#for-developers)
@@ -34,6 +35,8 @@ Teleloadzai puts nine programs behind one window. You paste a link, it picks the
 |---|---|
 | `Teleloadzai-setup.exe` | Most people |
 | `Teleloadzai.zip` | No installation: unzip it, then open `Teleloadzai.exe` |
+
+Teleloadzai is published only on GitHub. Anywhere else, it is a copy made by someone else: please do not use it.
 
 **The zip's first start:** it asks you to choose a theme and the sites you use, then it downloads their programs into its own folder. You need the internet, and it can take a few minutes, longer on a USB key. It asks only once. From a USB key, the window's temporary files (no log-in in them) go to the PC's own temporary folder, and are deleted when you close the app.
 
@@ -146,7 +149,7 @@ python -m teleloadzai
 | `teleloadzai/texts/` | The sentences, in three languages |
 | `dev/` | The scripts that build the setup and check the app |
 
-Found a bug, or a sentence that sounds wrong in French or Chinese? [Open an issue](https://github.com/yydsyin/teleloadzai/issues).
+Found a bug? [Open an issue](https://github.com/yydsyin/teleloadzai/issues).
 
 ## Thanks
 
