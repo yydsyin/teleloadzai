@@ -79,6 +79,7 @@ english.WebViewTitle=Installing Microsoft WebView2
 english.WebViewTop={#AppName} shows its window with WebView2, a part of Windows made by Microsoft.
 english.WebViewFailed={#AppName} needs Microsoft WebView2 to show its window, and it could not be installed (%1).%n%nGet it from Microsoft: https://developer.microsoft.com/microsoft-edge/webview2/
 english.KeepData=Also delete your settings, your log-ins and your list of downloads?%n%nYes: they are deleted, and a new install starts empty.%nNo: they stay in %1, and a new install finds them.%n%nYour downloaded videos and music are not touched.
+english.NotDeleted=Not everything could be deleted.%n%nWhat is left is here:%n%1%n%nA program may still be using it. Close it, then delete what is left.
 english.OpenApp=Open {#AppName}
 english.UpdateTitle=Updating {#AppName} to {#AppVersion}
 english.UpdateNow=Installing the update
@@ -96,6 +97,7 @@ french.WebViewTitle=Installation de Microsoft WebView2
 french.WebViewTop={#AppName} affiche sa fenêtre avec WebView2, un composant de Windows fait par Microsoft.
 french.WebViewFailed={#AppName} a besoin de Microsoft WebView2 pour afficher sa fenêtre, et son installation a échoué (%1).%n%nTéléchargez-le chez Microsoft : https://developer.microsoft.com/microsoft-edge/webview2/
 french.KeepData=Supprimer aussi vos paramètres, vos comptes enregistrés et votre liste de téléchargements ?%n%nOui : ils sont supprimés, et une nouvelle installation repart de zéro.%nNon : ils restent dans %1, et une nouvelle installation les retrouve.%n%nVos vidéos et musiques téléchargées ne sont pas touchées.
+french.NotDeleted=Tout n'a pas pu être supprimé.%n%nCe qui reste est ici :%n%1%n%nUn programme l'utilise peut-être encore. Fermez-le, puis supprimez ce qui reste.
 french.OpenApp=Ouvrir {#AppName}
 french.UpdateTitle=Mise à jour de {#AppName} vers {#AppVersion}
 french.UpdateNow=Installation de la mise à jour
@@ -113,6 +115,7 @@ chinesesimplified.WebViewTitle=正在安装 Microsoft WebView2
 chinesesimplified.WebViewTop={#AppName} 使用 WebView2 显示窗口，它是微软提供的 Windows 组件。
 chinesesimplified.WebViewFailed={#AppName} 需要 Microsoft WebView2 才能显示窗口，但安装失败（%1）。%n%n请从微软官网下载：https://developer.microsoft.com/microsoft-edge/webview2/
 chinesesimplified.KeepData=是否同时删除设置、已登录的账号和下载列表？%n%n是：全部删除，重新安装后从头开始。%n否：保留在 %1，重新安装后可继续使用。%n%n已下载的视频和音乐不受影响。
+chinesesimplified.NotDeleted=有些内容无法删除。%n%n剩下的在这里：%n%1%n%n可能有程序还在使用它们。请先关闭该程序，再手动删除。
 chinesesimplified.OpenApp=打开 {#AppName}
 chinesesimplified.UpdateTitle=正在将 {#AppName} 更新到 {#AppVersion}
 chinesesimplified.UpdateNow=正在安装更新
@@ -532,18 +535,44 @@ end;
 
 { ---- the uninstaller: the programs go; the user's data only on a Yes ---- }
 
+{ A folder deleted for real: another program may hold a file for a moment (an
+  antivirus), so it tries for 5 seconds. False = something is still there. }
+function FolderGone(const Folder: String): Boolean;
+var
+  Tries: Integer;
+begin
+  for Tries := 1 to 10 do
+  begin
+    if DirExists(Folder) then
+      DelTree(Folder, True, True, True);
+    Result := not DirExists(Folder);
+    if Result then exit;
+    Sleep(500);
+  end;
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
-  App: String;
+  App, Left: String;
 begin
   if CurUninstallStep <> usPostUninstall then exit;
   App := ExpandConstant('{app}');
   { The programs the app downloaded for itself: part of the app. }
-  if DirExists(App + '\bin') then
-    DelTree(App + '\bin', True, True, True);
+  Left := '';
+  if not FolderGone(App + '\bin') then
+    Left := App + '\bin';
   if DirExists(App + '\data') then
     if SuppressibleMsgBox(FmtMessage(CustomMessage('KeepData'), [App + '\data']),
                           mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
-      DelTree(App + '\data', True, True, True);
+      { The log-ins are in it: what stays is said, never silent (2026-12-24). }
+      if not FolderGone(App + '\data') then
+      begin
+        if Left <> '' then Left := Left + #13#10;
+        Left := Left + App + '\data';
+      end;
+  if Left <> '' then
+    Log('Not deleted: ' + Left);
+  if Left <> '' then
+    SuppressibleMsgBox(FmtMessage(CustomMessage('NotDeleted'), [Left]), mbError, MB_OK, IDOK);
   RemoveDir(App);
 end;
