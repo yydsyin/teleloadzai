@@ -75,7 +75,7 @@ Teleloadzai n'est publié que sur GitHub. Ailleurs, ce sont des copies faites pa
 | **Directs** | Twitch |
 | **Musique** | SoundCloud, Bandcamp, Mixcloud |
 
-Un autre site ? Collez quand même le lien : yt-dlp en connaît des centaines d'autres.
+**Ces 28 sites sont ceux que je teste moi-même.** En théorie, Teleloadzai prend en charge plus de 1 000 sites, car yt-dlp les connaît. Je n'ai pas testé les autres : collez le lien et essayez.
 
 **Au 24 décembre 2026 :** Kuaishou, Reddit et Vimeo demandent une connexion, Douyin demande une visite du site depuis l'application, et Rumble et Snapchat ne marchent pas tant que leur programme n'est pas réparé. La page **Sites** de l'application a toujours l'état le plus récent.
 
