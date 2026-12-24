@@ -35,6 +35,8 @@ Teleloadzai puts nine programs behind one window. You paste a link, it picks the
 | `Teleloadzai-setup.exe` | Most people |
 | `Teleloadzai.zip` | No installation: unzip it, then open `Teleloadzai.exe` |
 
+**The zip's first start:** it asks you to choose a theme and the sites you use, then it downloads their programs into its own folder. You need the internet, and it can take a few minutes, longer on a USB key. It asks only once.
+
 > [!NOTE]
 > Windows shows a blue warning, "Windows protected your PC", because the app has no paid signature. Press **More info**, then **Run anyway**. Each release gives the files' SHA-256, so you can check them first.
 
