@@ -1,10 +1,17 @@
 # Teleloadzai
 
-> 🚧 **Still in development.** It runs and downloads, and its installer is built, but nothing is published yet,
-> and it has only been tested on one Windows 11 PC. Not ready for everyday use.
-
 One desktop window for many video and audio download tools.
 You paste a link; Teleloadzai finds the site, picks the right tool, and downloads the video (MP4) or the sound (MP3).
+
+## Download
+
+**[Get the newest version](https://github.com/yydsyin/teleloadzai/releases/latest)** (Windows 10 or 11, in English, French and Chinese)
+
+- `Teleloadzai-setup.exe`: for most people.
+- `Teleloadzai.zip`: no installation. Unzip it and open `Teleloadzai.exe`.
+
+Windows shows a blue warning, because the app has no paid signature: press *More info*, then *Run anyway*.
+This is a first version, tested on one Windows 11 PC. If a link fails, please [open an issue](https://github.com/yydsyin/teleloadzai/issues).
 
 ## Why
 
