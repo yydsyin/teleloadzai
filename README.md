@@ -158,6 +158,8 @@ Teleloadzai is a window. These programs do the hard work, each under its own lic
 
 [yt-dlp](https://github.com/yt-dlp/yt-dlp) · [FFmpeg](https://ffmpeg.org) · [gallery-dl](https://github.com/mikf/gallery-dl) · [Streamlink](https://github.com/streamlink/streamlink) · [TikTokDownloader](https://github.com/JoeanAmier/TikTokDownloader) · [KS-Downloader](https://github.com/JoeanAmier/KS-Downloader) · [XHS-Downloader](https://github.com/JoeanAmier/XHS-Downloader) · [N_m3u8DL-RE](https://github.com/nilaoda/N_m3u8DL-RE) · [yutto](https://github.com/yutto-dev/yutto)
 
+**Thank you to the people who make these programs and keep them working for free.** Without them, Teleloadzai would not exist. If one of them helps you, give its project a star.
+
 The films in the pictures are by the [Blender Foundation](https://studio.blender.org/films/) (CC BY). The backgrounds and their authors are in [this list](teleloadzai/web/pictures/LICENCES.md).
 
 ## How it was built

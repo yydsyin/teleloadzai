@@ -158,6 +158,8 @@ Teleloadzai 只是一个窗口，真正干活的是下面这些程序，它们�
 
 [yt-dlp](https://github.com/yt-dlp/yt-dlp) · [FFmpeg](https://ffmpeg.org) · [gallery-dl](https://github.com/mikf/gallery-dl) · [Streamlink](https://github.com/streamlink/streamlink) · [TikTokDownloader](https://github.com/JoeanAmier/TikTokDownloader) · [KS-Downloader](https://github.com/JoeanAmier/KS-Downloader) · [XHS-Downloader](https://github.com/JoeanAmier/XHS-Downloader) · [N_m3u8DL-RE](https://github.com/nilaoda/N_m3u8DL-RE) · [yutto](https://github.com/yutto-dev/yutto)
 
+**感谢这些程序的作者，一直免费开发和维护它们。** 没有他们，就没有 Teleloadzai。如果其中哪个程序帮到了你，欢迎去它的项目点个 star。
+
 图片中的影片来自 [Blender Foundation](https://studio.blender.org/films/)（CC BY）。背景图片和作者见[这份列表](teleloadzai/web/pictures/LICENCES.md)。
 
 ## 制作过程
