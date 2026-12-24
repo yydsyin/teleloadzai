@@ -92,7 +92,47 @@ def package_app(python: Path) -> Path:
     folder = APP_OUT / APP_NAME
     if not (folder / f"{APP_NAME}.exe").is_file():
         raise SystemExit(f"FAILED: no {APP_NAME}.exe in {folder}")
+    # The zip downloaded and unpacked by Windows marks every file "from the
+    # internet", and .NET then refuses the window's library: the app did not
+    # start at all (hunt of 2026-12-23). Microsoft's own switch for it.
+    write_new(folder / f"{APP_NAME}.exe.config", lambda tmp: tmp.write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n<configuration>\n  <runtime>\n'
+        '    <loadFromRemoteSources enabled="true"/>\n  </runtime>\n</configuration>\n', encoding="utf-8"))
     return folder
+
+
+# Built with these, not shipped inside: their licence is not ours to give.
+NOT_SHIPPED = {"pip", "setuptools", "wheel", "pyinstaller", "pyinstaller-hooks-contrib", "altgraph", "pefile",
+               "packaging", "pywin32-ctypes"}
+
+
+def add_licences(python: Path, folder: Path) -> None:
+    """Our licence, and those of what is packed inside (Python, pywebview and
+    its libraries ask for their notice in every copy; hunt of 2026-12-23)."""
+    say("the licences")
+    shutil.copyfile(ROOT / "LICENSE", folder / "LICENSE.txt")
+    parts, named = [], []
+    base = subprocess.run([str(python), "-c", "import sys; print(sys.base_prefix)"],
+                          capture_output=True, text=True, check=True).stdout.strip()
+    parts.append(("Python", (Path(base) / "LICENSE.txt").read_text(encoding="utf-8", errors="replace")))
+    site = python.parents[1] / "Lib" / "site-packages"
+    for info in sorted(site.glob("*.dist-info"), key=lambda i: i.name.lower()):
+        name = info.name.removesuffix(".dist-info")
+        if name.rsplit("-", 1)[0].replace("_", "-").lower() in NOT_SHIPPED:
+            continue
+        texts = [f for f in sorted(info.rglob("*")) if f.is_file()
+                 and f.name.lower().startswith(("licen", "copying", "notice", "authors"))]
+        meta = (info / "METADATA").read_text(encoding="utf-8", errors="replace").split("\n\n", 1)[0]
+        said = [line for line in meta.splitlines() if line.startswith(("License", "Classifier: License", "Home-page", "Project-URL"))]
+        parts.append((name, "\n\n".join(f.read_text(encoding="utf-8", errors="replace") for f in texts) or "\n".join(said)))
+        named.append(name + ("" if texts else " (no file: what it says of itself)"))
+    if not any(n.lower().startswith("pywebview") for n in named):
+        raise SystemExit(f"FAILED: pywebview's licence was not found in {site}")
+    line = "=" * 72
+    write_new(folder / "THIRD-PARTY-LICENCES.txt", lambda tmp: tmp.write_text(
+        f"{APP_NAME} contains these projects. The video programs it installs keep their own licences: see About.\n\n"
+        + "\n\n".join(f"{line}\n{n}\n{line}\n\n{text.strip()}" for n, text in parts) + "\n", encoding="utf-8"))
+    print("  Python, " + ", ".join(named))
 
 
 def make_setup(folder: Path) -> Path:
@@ -130,6 +170,7 @@ def main() -> None:
     BUILD.mkdir(exist_ok=True)
     python = build_python()
     folder = package_app(python)
+    add_licences(python, folder)
     setup = make_setup(folder)
     archive = make_zip(folder)
     say(f"{APP_NAME} {APP_VERSION} ready in {RELEASE}")

@@ -121,6 +121,9 @@ _KEPT = ("id", "url", "mode", "quality", "title", "folder", "target", "tool",
          # it. Whose a file is (`Queue._owner`): the video's id on its site,
          # the files of the row this one took the place of and their date.
          "copy", "video", "own_files", "own_at",
+         # "Download again": the files it replaces, set aside while it runs
+         # (ytdlp._set_aside) and given back at the next start after a crash.
+         "force", "replaces",
          # For Continue (audit of 2026-12-22, round 6): the files this row's
          # cut runs finished, whether only the cover and the artist were left,
          # what the site said of them, the size each file announced.
@@ -314,7 +317,8 @@ def _drop_covers(writing: list[Path]) -> list[Path]:
     return left
 
 
-def _as_mp3(kept: list[Path], job: "Job", on_files: Callable[[list[Path]], None]) -> tuple[list[Path], str]:
+def _as_mp3(kept: list[Path], job: "Job", on_files: Callable[[list[Path]], None],
+            writing: list[Path] = ()) -> tuple[list[Path], str]:
     """A kept live recording, when the user asked for an MP3: its sound at
     the kbps chosen. Until 2026-10-18 the row said "128 kbps" beside a .ts
     video (round 8). If FFmpeg fails, the recording stays as it is -- and
@@ -334,8 +338,19 @@ def _as_mp3(kept: list[Path], job: "Job", on_files: Callable[[list[Path]], None]
             problem = tr("The MP3 could not be made ({why}): the recording was kept as it was ({ending}).",
                          why=cookies.redact(str(exc))[:160], ending=path.suffix)
     on_files(final)     # the MP3 took the .ts's place: named before its cover is written
-    own = runners.own_tags(final, job.cover, job.cover_file, job.artist)
-    return final, " ".join(filter(None, [problem, own]))
+    # The usual cover: the picture yt-dlp had fetched for this recording. It
+    # was deleted unused, and the row said nothing (hunt of 2026-12-23).
+    cover, cover_file = job.cover, job.cover_file
+    for picture in writing if not cover else ():
+        if _OUR_COVER.search(picture.name) and picture.is_file():
+            try:
+                runners.cover_jpeg(picture)
+            except Exception:
+                continue                # said below: "Saved without a cover picture."
+            cover, cover_file = "mine", str(picture)
+    own = runners.own_tags(final, cover, cover_file, job.artist)
+    bare = ytdlp.cover_note(final) if not job.cover else ""
+    return final, " ".join(filter(None, [problem, own, bare]))
 
 
 def _drop_half_mp3(row: dict) -> None:
@@ -361,6 +376,15 @@ def _drop_half_tags(job: "Job") -> None:
             Path(name + ".tmp").unlink(missing_ok=True)
         except OSError as problem:
             console.add("app", f"{APP_NAME}: {Path(name).name}.tmp: {problem}", "err")
+
+
+def _old_files_back(job: "Job") -> bool:
+    """The old files a "Download again" set aside (ytdlp._set_aside) and a
+    program held when the run ended: given back, or removed when the new one
+    came. True while one is still held: the row must stay known (tier A,
+    2026-12-23: removed, the old video stayed hidden for good)."""
+    old = [Path(f) for f in job.replaces]
+    return bool(old and ytdlp.give_back(old, old if job.state == DONE else []))
 
 
 def _still_owed(job: "Job") -> bool:
@@ -571,6 +595,7 @@ class Job:
     claims: set[str] = field(default_factory=set, repr=False)
     own_files: list[str] = field(default_factory=list, repr=False)
     own_at: float = 0.0
+    replaces: list[str] = field(default_factory=list, repr=False)   # see _KEPT
     video: str = ""             # "Instagram:C1234" (ytdlp.kept_name)
     made: list[str] = field(default_factory=list, repr=False)       # see _KEPT
     made_whole: bool = False
@@ -707,6 +732,9 @@ class Queue:
                 killed = job.state in ACTIVE_STATES
                 if killed:
                     job.state, job.interrupted = CANCELLED, True
+                # Their old video, set aside when the app was cut (or one
+                # Windows held then): given back, or gone if the new one came.
+                _old_files_back(job)
                 if job.interrupted:
                     _drop_half_tags(job)
                 if job.interrupted and job.cut_making and job.files:
@@ -753,7 +781,8 @@ class Queue:
                                    why=type(problem).__name__, file=aside.name)
             return
         with self._lock:
-            self._gone = [job for job in gone if any(os.path.isfile(p) for p in job.pieces)]
+            self._gone = [job for job in gone if _old_files_back(job) or any(
+                os.path.isfile(p) or not os.path.exists(Path(p).anchor) for p in job.pieces)]
             for job in loaded[-HISTORY_LIMIT:]:
                 self._jobs[job.id] = job
                 self._order.append(job.id)
@@ -957,6 +986,11 @@ class Queue:
         )
         if group:
             job.group, job.group_title, job.group_index = group
+        before = self._jobs.get(replace) if replace else None
+        if before and before.state not in ACTIVE_STATES:
+            _old_files_back(before)             # outside the lock: it may wait
+        if target and target.is_file():         # Windows asked about this one
+            job.replaces = [str(target)]
         with self._lock:
             # Checked and added in one step: two requests at once cannot both
             # pass with the same file.
@@ -1006,6 +1040,10 @@ class Queue:
                 # Its own files still, when a "Download again" failed since
                 # (audit of 2026-12-22: the Retry made a "name (3)").
                 job.video = old.video
+                # All of them: after a Stop the row names only the videos that
+                # came, and the next try lost the others. A plain Retry too:
+                # one of them may still be held aside (tier A).
+                job.replaces = list(dict.fromkeys([*job.replaces, *old.replaces, *(old.files if force else [])]))
                 job.own_files, job.own_at = ((list(old.files), old.ended_at) if old.files and not old.skipped
                                              else (list(old.own_files), old.own_at))
                 self._jobs[replace] = job           # its place in _order stays
@@ -1041,6 +1079,14 @@ class Queue:
                 # Ours: the files this row was writing, and what is beside them
                 # ("name.f137.mp4.part-Frag6.part" after a crash).
                 ours = {_same_path(re.sub(r"\.(?:part|ytdl)$", "", p)) for p in job.pieces}
+                # Never the pieces of this video in another size, for an MP4:
+                # taken up, half a sound was finished as "Done" (seen
+                # 2026-12-23). An MP3's own files carry a tag: nothing mixes.
+                if job.mode == "mp3":
+                    ours |= {_same_path(re.sub(r"\.(?:part|ytdl)$", "", p))
+                             for other in (*self._gone, *self._jobs.values())
+                             if other.id != job.id and other.state not in ACTIVE_STATES and _same_video(other, job)
+                             for p in other.pieces}
                 strange = job.tool == "yt-dlp" and any(
                     here not in ours and not here.startswith(tuple(f"{p}.part" for p in ours) + tuple(f"{p}.ytdl" for p in ours))
                     for here in map(_same_path, _pieces_of(path)))
@@ -1116,8 +1162,12 @@ class Queue:
             plain = re.fullmatch(r"(.+) (\(\d+\))", path.stem)
             if (plain and not (job.tool != "yt-dlp" and job.title.rstrip().endswith(plain[2]))
                     and self._owner(job, path.with_name(plain[1] + path.suffix)) == "other"):
+                used = plain[1] + path.suffix
+                if not path.with_name(used).exists():       # its pieces only
+                    return tr("Saved as “{name}”: an unfinished download has the name “{plain}”.",
+                              name=path.name, plain=used)
                 return tr("Saved as “{name}”: the name “{plain}” was already used in this folder.",
-                          name=path.name, plain=plain[1] + path.suffix)
+                          name=path.name, plain=used)
         return ""
 
     def _split_post(self, job: Job) -> None:
@@ -1253,11 +1303,17 @@ class Queue:
     def keep_as_recorded(self, job_id: str) -> None:
         """An interrupted live row whose recording was kept, once a new
         recording of it started: it stays as "Recorded", its "Continue" gone
-        (round 40 of the hunt)."""
+        (round 40 of the hunt). A failed one too: left red, each "Retry
+        failed" recorded the live once more (2026-12-23)."""
         with self._lock:
             job = self._jobs.get(job_id)
-            if job is not None and job.state == CANCELLED:
-                job.interrupted = False
+            # A failed one: a live only. A replay that broke off is no whole
+            # recording, and N_m3u8DL-RE's would say "Stopped" (round 4).
+            if job is not None and (job.state == CANCELLED or (job.state == ERROR and job.live and (
+                    job.tool == "yt-dlp" or runners.takes_limit(job.tool, job.url)))):
+                if job.state == ERROR and not job.recording_held:
+                    job.error = ""
+                job.state, job.interrupted = CANCELLED, False
         self.save()
 
     def without_log_ins(self) -> int:
@@ -1328,7 +1384,10 @@ class Queue:
             job = self._jobs.get(job_id)
             if job is None or job.state in ACTIVE_STATES or _making(job):
                 return False
-            self._forget([job_id])
+        _old_files_back(job)
+        with self._lock:
+            if self._jobs.get(job_id) is job and job.state not in ACTIVE_STATES:
+                self._forget([job_id])
         self.save()
         return True
 
@@ -1338,15 +1397,22 @@ class Queue:
         for job_id in gone:
             job = self._jobs.pop(job_id)
             self._order.remove(job_id)
-            if job.state != DONE and job.pieces:
+            if (job.state != DONE and job.pieces) or any(ytdlp.aside_name(Path(f)).is_file() for f in job.replaces):
                 self._gone.append(job)
         del self._gone[:-100]
+
+    def _all_old_files_back(self) -> None:
+        """Outside the lock: a held file is waited for a moment."""
+        for job in list(self._jobs.values()):
+            if job.state not in ACTIVE_STATES:
+                _old_files_back(job)
 
     def clear_all(self) -> int:
         """Every ended row -- done, "already there", stopped AND failed: the
         list's "Remove all" (the user, 2026-10-26: three Bilibili failures took
         six clicks to clear). Never a running, waiting or interrupted one. The
         files stay on the disk: only the rows go."""
+        self._all_old_files_back()
         with self._lock:
             ended = [i for i in self._order if self._jobs[i].state in (DONE, CANCELLED, ERROR)
                      and not self._jobs[i].interrupted and not _making(self._jobs[i])]
@@ -1361,6 +1427,7 @@ class Queue:
         its own Remove. Nor an interrupted one: it is not finished.
         ``by_itself``: the Settings choice, never a row that still points at a
         file to rescue; ``days``: only the rows that ended that long ago."""
+        self._all_old_files_back()
         with self._lock:
             self._date_the_ends()
             before = time.time() - days * 86400
@@ -1605,7 +1672,8 @@ class Queue:
                     job.url, job.mode, Path(job.folder), copy=job.copy,
                     on_progress=on_progress, quality=job.quality, on_start=on_start,
                     out_path=Path(job.target) if job.target else None,
-                    force=job.force, cookie_file=cookie_file, on_step=on_step,
+                    force=job.force, replaces=[Path(f) for f in job.replaces],
+                    cookie_file=cookie_file, on_step=on_step,
                     on_destination=on_destination, on_writing=on_writing, on_final=on_final,
                     on_live=on_live, on_title=on_title, job_id=job.id,
                     on_made=on_made, on_total=on_total,
@@ -1841,7 +1909,7 @@ class Queue:
         except Exception as exc:
             with self._lock:
                 limit = job.limit_reached and job.state == RUNNING
-                destinations = list(job.destinations)
+                destinations, writing = list(job.destinations), list(job.writing)
             if limit:
                 # Ended by its time limit: a finished recording, not an error.
                 kept = _keep_recording(destinations)
@@ -1849,7 +1917,7 @@ class Queue:
                 if job.mode == "mp3":
                     on_files(kept)
                     on_step(tr("making the MP3"))   # the row said "60 of 60 min" meanwhile (round 34)
-                    kept, mp3_problem = _as_mp3(kept, job, on_files)
+                    kept, mp3_problem = _as_mp3(kept, job, on_files, writing)
                 with self._lock:
                     job.files = [str(p) for p in kept]
                     if mp3_problem:     # added to a note already there, never over it
@@ -1858,7 +1926,11 @@ class Queue:
                     job.percent = "100%"
                     if not kept:
                         job.state = ERROR
-                        job.error = tr("The live recording reached its time limit, but its "
+                        # Named, and known as a kept recording: Retry replaced
+                        # the row, and nothing named the .part (2026-12-23).
+                        held = _held_parts(destinations)
+                        job.recording_held = bool(held)
+                        job.error = held or tr("The live recording reached its time limit, but its "
                                        "file could not be renamed. Look for a .part file "
                                        "in the folder.")
             with self._lock:
@@ -1911,21 +1983,27 @@ class Queue:
             # A live recording ended by Stop is KEPT, not cleaned up: yt-dlp
             # writes it as `<name>.part` in MPEG-TS (its default for a live
             # stream), so it becomes `<name>.ts` under a free name.
-            if stopped and live:
+            # One that FAILED too (the connection cut): the row showed the
+            # error alone, and hours of recording stayed a .part nobody named
+            # (hunt of 2026-12-23).
+            lost = failed and live and not job.limit_reached
+            before = list(job.files) if lost else []
+            if (stopped and live) or lost:
                 kept = _keep_recording(destinations)
-                if not kept and _held_parts(destinations):
+                held = "" if kept else _held_parts(destinations)
+                if held:
                     with self._lock:
-                        job.error = _held_parts(destinations)
+                        job.error = f"{job.error} {held}".strip() if lost else held
                         job.recording_held = True
                 mp3_problem = _not_tagged(kept, job)
-                if job.mode == "mp3":
+                if job.mode == "mp3" and not lost:      # a failed one: kept as it is, at once
                     # The .ts first: closing the app during the MP3 left a row
                     # with no pointer to it (round 35).
                     on_files(kept)
                     on_step(tr("making the MP3"))   # minutes for a long one (round 33)
-                    kept, mp3_problem = _as_mp3(kept, job, on_files)
+                    kept, mp3_problem = _as_mp3(kept, job, on_files, writing)
                 with self._lock:
-                    job.files = [str(p) for p in kept]
+                    job.files = before + [str(p) for p in kept if str(p) not in before]
                     if mp3_problem:     # added to a note already there, never over it
                         job.note = f"{job.note} {mp3_problem}".strip()
             if live:
@@ -1970,8 +2048,13 @@ class Queue:
                     # it reached them (audit of 2026-12-22).
                     # "name.f137.mp4.part" once "name.f137.mp4" is finished:
                     # still how that picture is known as ours (`_owner`).
+                    # On a drive pulled out, they cannot be seen, only named:
+                    # forgotten, Retry left them there and began "name (2)"
+                    # from zero (hunt of 2026-12-23).
+                    pieces += [f"{d}.part" for d in destinations if not d.parent.is_dir()]
                     job.pieces = pieces + [p for p in job.pieces if p not in pieces and (
-                        os.path.isfile(p) or os.path.isfile(re.sub(r"\.part$", "", p)))]
+                        os.path.isfile(p) or os.path.isfile(re.sub(r"\.part$", "", p))
+                        or not Path(p).parent.is_dir())]
             elif job.state == DONE:
                 with self._lock:
                     job.pieces = []

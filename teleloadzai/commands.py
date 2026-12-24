@@ -183,6 +183,10 @@ def run(tool_id: str, text: str, folder: Path) -> None:
     # one of its arguments.
     if words and words[0].lower().removesuffix(".exe") in {tool_id, RUNNABLE[tool_id][0].lower()}:
         words = words[1:]
+    if not words:
+        # yt-dlp started with nothing waits for a key nobody can press: the
+        # box said "running" until Stop, and updates waited (2026-12-23).
+        raise CommandError(tr("Type the options first. --help lists them."))
     shell = [w for w in words if w in _SHELL_WORDS]
     if shell:
         raise CommandError(tr("The Console runs one program, with no shell: “{word}” is not supported.", word=shell[0]))

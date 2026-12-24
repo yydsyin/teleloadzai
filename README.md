@@ -42,10 +42,8 @@ Or double-click `Teleloadzai.bat`. The tools themselves are downloaded by the ap
 
 ## Project files
 
-- `CLAUDE.md`: the decisions, the rules and the roadmap.
-- `docs/HISTORY.md`: what was tried, found and checked, step by step.
-- `docs/BELIEFS.md`: what we rely on in other people's programs, with the evidence.
-- `reports/`: studies and bug facts.
+- `teleloadzai/`: the whole app. `cookies.py` and `login.py` are the files that handle log-ins.
+- `dev/`: the scripts that build and check it.
 
 ## How it was built
 

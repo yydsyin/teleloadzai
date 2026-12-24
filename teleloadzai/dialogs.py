@@ -360,6 +360,13 @@ def save_file(suggested_name: str, mode: str, start: Path,
     """
     extension = mode if mode in ("mp3", "txt") else "mp4"
     base = safe_filename(without_media_ending(suggested_name), fallback="")
+    if base:
+        # The name offered must be one we accept: in a deep folder, a long
+        # title was offered whole, then refused "too long" (2026-12-23).
+        try:
+            base = fit_name(start, base)
+        except PathTooLong:
+            pass                        # another folder may be chosen in the window
     name = (free_name(start, base, extension, taken, disk=False) if base
             else free_name(start, UNKNOWN, extension, taken)) + f".{extension}"
     chosen = _run_dialog(_SAVE_FILE.format(), {

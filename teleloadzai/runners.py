@@ -204,7 +204,11 @@ class Recipe:
 
 def _gallery_dl(_exe: Path, r: Request) -> list[str]:
     # -D is the exact folder, no category sub-folders.
-    command = [r.url, "-D", str(r.out_dir), "--windows-filenames"]
+    # It puts Windows' own values in "$OS" or "%OS%", even in a folder's name
+    # (hunt of 2026-12-23): each sign is a value itself, as for yt-dlp.
+    os.environ["TLZ_D"], os.environ["TLZ_Q"] = "$", "'"
+    folder = str(r.out_dir).replace("%", "%%").replace("$", "${TLZ_D}").replace("'", "${TLZ_Q}")
+    command = [r.url, "-D", folder, "--windows-filenames"]
     # `-C FILE` reads the same Netscape file yt-dlp does (read from its own
     # --help, 2026-09-22). This is what opens a private Instagram post.
     if r.cookie_file:
@@ -217,15 +221,12 @@ def _gallery_dl(_exe: Path, r: Request) -> list[str]:
     return command
 
 
-# Our quality names are not streamlink's. It calls them 1080p60, 720p, worst,
-# and a comma list is tried in order, so the last entry is always a safe net.
-_STREAMLINK_QUALITY = {
-    "best": "best",
-    "1080": "1080p60,1080p,best",
-    "720": "720p60,720p,best",
-    "480": "480p,best",
-    "360": "360p,worst,best",
-}
+# Our quality names are not streamlink's: Twitch calls them 1080p60, 480p30,
+# and a clip 720p0. Asked by name ("480p,best"), 480p was not found and the
+# best came: 1080p for 480p, 160p for 360p (hunt of 2026-12-23). So we take
+# the best one that is not above the height asked. Its rule for a name's rank
+# is height + pictures a second ("1080p60" = 1140, read in its plugin.py).
+_STREAMLINK_TOP = {height: f">{int(height) + 60}p" for height in ("1080", "720", "480", "360")}
 
 
 # A recorded Twitch video (a replay, a clip): Streamlink's own link patterns,
@@ -245,9 +246,16 @@ def takes_limit(tool_id: str, url: str) -> bool:
 def _streamlink(exe: Path, r: Request) -> list[str]:
     # A recording arrives as .ts; `after` repackages it to .mp4.
     name = _file_name(r) + ".ts"
-    wanted = "audio_only,worst" if r.mode == "mp3" else _STREAMLINK_QUALITY.get(r.quality, "best")
+    top = _STREAMLINK_TOP.get(r.quality) if r.mode != "mp3" else None
+    # Nothing that small: the smallest there is, never "best".
+    wanted = "audio_only,worst" if r.mode == "mp3" else "best,worst-unfiltered" if top else "best"
 
-    command = [str(exe), r.url, wanted, "-o", str(r.out_dir / name), "--progress", "force"]
+    # It reads -o as a template: a "{" in a title was an error, "{id}" was
+    # replaced (hunt of 2026-12-23). Doubled, they are text.
+    target = str(r.out_dir / name).replace("{", "{{").replace("}", "}}")
+    command = [str(exe), r.url, wanted, "-o", target, "--progress", "force"]
+    if top:
+        command += ["--stream-sorting-excludes", top]
     # streamlink spells it differently from the other two, and it does NOT
     # rewrite the file (both checked 2026-09-22). Subscriber-only streams need
     # it; a public Twitch channel does not.
@@ -330,6 +338,7 @@ def _n_m3u8dl_re(exe: Path, r: Request) -> list[str]:
 # it gave 480p (seen 2026-11-09) -- hence `TOP_WITHOUT_LOGIN`.
 _YUTTO_QUALITY = {"best": "127", "1080": "116", "720": "64", "480": "32", "360": "16"}
 _YUTTO_NO_LOGIN = "未提供登录认证信息"
+_YUTTO_PREVIEW = "是预览视频"
 
 
 def _yutto(_exe: Path, r: Request) -> list[str]:
@@ -692,8 +701,10 @@ def _kuaishou(request: Request, on_progress: Callable[[int], None] | None,
     _check_stop(request)
     _say(on_step, "")
 
+    # A post of pictures gives several links in one text, with spaces between:
+    # "The connection was lost" was said of it (hunt of 2026-12-23).
     address = data.get("download")
-    if not isinstance(address, str) or not address.startswith("http"):
+    if not isinstance(address, str) or not address.startswith("http") or " " in address.strip():
         # Its own label for the post, not our guess about why (decision 38).
         kind = data.get("photoType") or "unknown"
         raise RunnerError(tr("KS-Downloader found the post (type: {kind}) but gave no single "
@@ -1063,6 +1074,16 @@ def own_tags(files: list[Path], cover: str, cover_file: str, artist: str | None,
         # A live recording kept as .ts, a video that came as .webm: neither
         # can take them. Said only when the user asked for something.
         others = [f for f in files if f.suffix.lower() in (".ts", ".webm", ".mkv", ".flv", ".mov") and f.is_file()]
+        # A sound-only page asked as MP4 (SoundCloud): their picture and their
+        # artist were dropped with no word (hunt of 2026-12-23). The card's own
+        # artist, not touched, is no choice: nothing is said of it.
+        sounds = [f for f in files if f.suffix.lower() in (".mp3", ".m4a", ".opus", ".ogg") and f.is_file()]
+        if mode == "mp4" and sounds and not others:
+            known = (about or {}).get(sounds[0]) or About()
+            if cover == "mine" or artist and artist != clean_artist(known.artist):
+                return tr("Your cover and artist were not written: this file is sound only. "
+                          "Choose MP3 to have them.")
+            return ""
         if mode == "mp4" and others and (cover != "none" and not usual or artist):
             return tr("The cover and the artist were not written: only an MP4 file can hold them, "
                       "and this one is {ending}.", ending=others[0].suffix)
@@ -1711,6 +1732,10 @@ def _fetch(address: str, target: Path, site: str,
             # Only when it says so: with no type given, Python answers "text/plain".
             if (answer.headers.get("Content-Type") or "").lower().startswith(("text/html", "application/json")):
                 raise RunnerError(tr("The site sent a web page instead of the file. Nothing was saved: try again."))
+            # Only videos and sounds come this way: a one-picture post was
+            # saved as an MP4, "Done" (hunt of 2026-12-23).
+            if (answer.headers.get("Content-Type") or "").lower().startswith("image/"):
+                raise RunnerError(tr("This post is a picture, not a video. Nothing was saved."))
             total = int(answer.headers.get("Content-Length") or 0)
             done = 0
             with open(partial, "wb") as out:
@@ -1805,8 +1830,8 @@ CHOICES: dict[str, dict] = {
     # 320/192/128 kbps each came out as asked. Subtitles probed 2026-10-25:
     # "In the video" = a mov_text track, nothing left beside it.
     "yt-dlp": {"mp3": "kbps", "mp4": "height", "subs": True, "tags": True, "picture": True},
-    # Heights passed as its own stream names (_STREAMLINK_QUALITY); not
-    # measured on a live stream.
+    # Heights by its own ranks (_STREAMLINK_TOP), measured on a Twitch live, a
+    # replay and a clip, 2026-12-23.
     # MP3, for the five below: the tool's video, then our FFmpeg keeps the
     # sound at the kbps asked (_to_mp3 / _sound_of). Measured 2026-09-26 with
     # ffprobe on real links, 128 and 320 each came out as asked.
@@ -2083,7 +2108,7 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
         threading.Thread(target=watch, daemon=True).start()
 
     assert process.stdout is not None
-    no_login = False
+    no_login = preview = False
     lost: set[str] = set()
     for line in _lines(process.stdout):
         if not line.strip():
@@ -2119,6 +2144,10 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
         # "Forget them" at its start deletes the file, and it then gives 480p.
         if tool_id == "yutto" and request.cookie_file and _YUTTO_NO_LOGIN in line:
             no_login = True
+        # "视频（…）是预览视频（疑似未登录或非大会员用户）": a VIP episode's first
+        # minutes only, and the row said a plain "Done" (hunt of 2026-12-23).
+        if tool_id == "yutto" and _YUTTO_PREVIEW in line:
+            preview = True
         gap = recipe.lost.search(line) if recipe.lost else None
         if gap:
             lost.add(next(filter(None, gap.groups())))
@@ -2212,6 +2241,7 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
     written = _finished(work, recipe, top_only=tool_id == "n-m3u8dl-re")
     if recipe.reported:
         written = sorted(set(written) | set(recipe.reported(tail, work)))
+    written = [p for p in written if p.stat().st_size]      # an empty file is no download (2026-12-23)
 
     if not written:
         reason = recipe.skipped(tail) if recipe.skipped else ""
@@ -2279,6 +2309,8 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
             "“{name}” is already in this folder.", name=already[0]))
     note = (tr("yutto said it had no Bilibili log-in, so this video is {size}p at most.",
                size=TOP_WITHOUT_LOGIN["yutto"]) if no_login else "")
+    if preview:
+        note = f"{tr('Bilibili gave only a preview of this video.')} {note}".strip()
     if already:
         # Some of the post was already there: said, not dropped -- the row
         # showed 5 files of 8 as a plain success (silent-failure hunt, 2026-11-22).

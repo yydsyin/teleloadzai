@@ -107,8 +107,8 @@ KNOWN: tuple[Known, ...] = (
         words=("[youtube]", "this video is unavailable"),
         tools=("yt-dlp",),
         title=N("YouTube says this video is unavailable."),
-        next_step=(N("It may be deleted or private. If it is private, logging "
-                   "in to YouTube may help.")),
+        next_step=(N("It may be deleted or private. If it is private, log in "
+                   "to YouTube on the Sites page.")),
         action="reread",
         seen=("2026-09-22: a private video and a video id that does not "
               "exist both answered 'This video is unavailable', word for "

@@ -1347,7 +1347,12 @@ def _install_pip_now(tool: ToolSpec, python: str, on_progress: ProgressFn | None
             # last line is the reason: that one, not the bare heading (round 26).
             errors = [line for line in last if line.lstrip().startswith("ERROR:")
                       and not line.strip().endswith("Exception:")]
-            raise InstallError((errors or last or [tr("pip failed")])[-1])
+            words = (errors or last or [tr("pip failed")])[-1]
+            # What pip says when it cannot reach its list: as if the program
+            # did not exist (seen 2026-12-23). Its words, then our advice.
+            if "No matching distribution found" in words or "Could not find a version" in words:
+                words = f"{words.rstrip('.')}. {tr('Check the internet connection and try again.')}"
+            raise InstallError(words)
         _drop_old_records()
     finally:
         with _pylibs_lock:

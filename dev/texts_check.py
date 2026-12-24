@@ -146,6 +146,8 @@ ON_PURPOSE = {
         "not a table": "an error's reason, always wrapped in a translated sentence",
     },
     "tools.py": {
+        "No matching distribution found": "pip's own words, searched in its answer",
+        "Could not find a version": "pip's own words, searched in its answer",
         "Teleloadzai tool manager": "the name sent to GitHub",
         "GPL-3.0 or later": "a licence's name",
         "from importlib.metadata import version; print(version('{…}'))": CODE,

@@ -29,7 +29,7 @@ from urllib.parse import parse_qs, urlsplit
 from . import appupdate, commands, console, cookies, dialogs, explain, login, needs, notify, runners, signs, texts, themes, toolservers, tools, ytdlp
 from .config import APP_NAME, APP_REPO, APP_VERSION
 from .detect import Detection, detect
-from .jobs import DONE, ERROR, Queue, SameVideoBusy, TargetInUse, target_clashes
+from .jobs import CANCELLED, DONE, ERROR, Queue, SameVideoBusy, TargetInUse, target_clashes
 from .paths import DATA_DIR, DEFAULT_DOWNLOAD_DIR, WEB_DIR, ensure_dirs
 from .platforms import GUIDES, PLATFORMS, STREAM, tool_name
 from .texts import tr, tr_n
@@ -241,7 +241,19 @@ _LOGO_FILES = {
 _SUBTITLE_ENDINGS = (".srt", ".vtt", ".ass")
 
 # The same link shape as the page's `linksIn`.
-_LINK = re.compile(r"https?://[^\s\"'<>，。！？、]+", re.IGNORECASE)
+_LINK = re.compile(r"https?://[^\s\"'<>，。！？、；：（）【】「」《》”’]+", re.IGNORECASE)
+
+
+def _links_in(text: str) -> list[str]:
+    """Every link of a text, without the sentence's own signs stuck to its
+    end ("(https://…/)", "see https://…/abc."), as `allLinks` on the page."""
+    found = []
+    for link in _LINK.findall(text):
+        while link[-1] in ".,;:!?" or any(link[-1] == shut and link.count(shut) > link.count(opens)
+                                          for opens, shut in ("()", "[]", "{}")):
+            link = link[:-1]
+        found.append(link)
+    return found
 
 
 def clipboard_count() -> int:
@@ -303,7 +315,7 @@ def clipboard_links(asked: bool = True) -> list[str]:
             kernel32.GlobalUnlock(handle)
     finally:
         user32.CloseClipboard()
-    return list(dict.fromkeys(_LINK.findall(text)))
+    return list(dict.fromkeys(_links_in(text)))
 
 
 def usable_tools(platform, url: str = "") -> list:
@@ -358,6 +370,10 @@ def save_settings(settings: dict) -> bool:
             return False    # the file could not be read or set aside: said, kept
         temp = SETTINGS_FILE.with_name(SETTINGS_FILE.name + ".tmp")
         try:
+            # This Windows' own Downloads is not written down: the zip taken
+            # to another PC kept the first one's (hunt of 2026-12-23).
+            if settings.get("download_folder") == str(DEFAULT_DOWNLOAD_DIR):
+                settings = {**settings, "download_folder": ""}
             text = json.dumps(settings, indent=2)
             temp.write_text(text, encoding="utf-8")
             os.replace(temp, SETTINGS_FILE)
@@ -579,6 +595,15 @@ def _folder_note(old, answer: dict) -> dict:
     return answer
 
 
+def _has_recording(old) -> bool:
+    """A live row, stopped or failed, that kept what it had recorded (its file,
+    or a .part Windows would not rename). A new try gets a row of its own:
+    replaced, nothing in the app named that recording any more (round 40 of
+    the hunt; a failed one, 2026-12-23)."""
+    return (old.state in ("cancelled", "error") and (old.live or old.tool in runners.LIVE_RECORDERS)
+            and (any(Path(f).is_file() for f in old.files) or old.recording_held))
+
+
 def _retry_target(old, replace_own: bool = False) -> str:
     """The "Save as" path a Retry or "Download again" may reuse.
 
@@ -602,6 +627,14 @@ def _retry_target(old, replace_own: bool = False) -> str:
     mine = {os.path.normcase(os.path.abspath(f)) for f in old.files}
     if replace_own and old.state == DONE and not target_clashes(old.target, taken) \
             and os.path.normcase(os.path.abspath(chosen)) in mine:
+        return old.target
+    # The file this row was already allowed to replace, given back when its
+    # try was stopped or failed: "name (2)" came beside it (tier A,
+    # 2026-12-23). Not when another row's file has the name now.
+    same = lambda f: os.path.normcase(os.path.abspath(f)) == os.path.normcase(os.path.abspath(chosen))
+    if old.state in (ERROR, CANCELLED) and not old.files and any(map(same, old.replaces)) \
+            and not target_clashes(old.target, taken) \
+            and not any(same(f) for row in QUEUE.all() if row["id"] != old.id for f in row["files"]):
         return old.target
     # Its ".part" too: a live recording Windows would not let us rename after
     # a crash, and Continue's --force-overwrites restarted it from zero (round 39).
@@ -695,6 +728,11 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
         return {"error": "bad cover"}, 400
     cover_file = cover_file if cover == "mine" else ""
     artist = runners.clean_artist(artist)
+    # "Try with gallery-dl" on a row whose name was typed: it names its files
+    # itself, and the name went with no word (hunt of 2026-12-23).
+    lost_name = ""
+    if target and mode in runners.NAMES_ITSELF.get(tool, ()):
+        lost_name, folder, target = Path(target).stem, str(Path(target).parent), ""
     # Several links go to ONE folder chosen in the Windows window (the user's
     # choice, 2026-10-24), and a Retry goes back to where its first try
     # went. Only a folder that exists: never one made up by a page.
@@ -750,6 +788,9 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
                 tr("{tool} gives the original files, so no cover is added.", tool=tool_name(tool))
                 if lost_cover else
                 tr("{tool} gives the original files, so no artist is added.", tool=tool_name(tool)))
+        answer["note"] = f"{answer.get('note', '')} {said}".strip()
+    if lost_name:
+        said = tr("{tool} names its files itself, so “{name}” is not used.", tool=tool_name(tool), name=lost_name)
         answer["note"] = f"{answer.get('note', '')} {said}".strip()
     return answer, 200
 
@@ -1142,7 +1183,9 @@ def detection_json(result: Detection) -> dict:
         # FFmpeg is every download's base (decision 28): missing, the card
         # offers it like a missing tool -- never a Download that must fail.
         "ffmpeg_missing": tools.installed_path("ffmpeg") is None,
-        "ffmpeg_size": (tools.latest_release("ffmpeg").get("size", 0)
+        # Sizes from memory: GitHub slow or blocked held the card for up to
+        # 20 s per program (hunt of 2026-12-23). It is asked in the background.
+        "ffmpeg_size": (tools.latest_release("ffmpeg", memory_only=True).get("size", 0)
                         if tools.installed_path("ffmpeg") is None else 0),
         "tools": [
             {
@@ -1152,7 +1195,7 @@ def detection_json(result: Detection) -> dict:
                 # So the window can offer to install it instead of refusing
                 # (decision 6). Never a dead end.
                 "installed": tools.installed_path(option.tool_id) is not None,
-                "size": tools.latest_release(option.tool_id).get("size", 0),
+                "size": tools.latest_release(option.tool_id, memory_only=True).get("size", 0),
                 "needs_python": bool(getattr(tools.spec(option.tool_id), "needs_python", False)),
                 # A log-in or a visit this tool needs here, said BEFORE the
                 # download (the 2026-09-26 audit). None when nothing is proven.
@@ -1231,12 +1274,12 @@ class Handler(BaseHTTPRequestHandler):
         except (OSError, ValueError):
             pass                # not sent, or not a number: refused all the same
 
+    def _asked_here(self) -> bool:
+        return (self.headers.get("Host") or "").split(":")[0] in ("127.0.0.1", "localhost")
+
     def _authorised(self) -> bool:
         """Local host + secret token. Blocks other pages and DNS rebinding."""
-        host = (self.headers.get("Host") or "").split(":")[0]
-        if host not in ("127.0.0.1", "localhost"):
-            return False
-        return secrets.compare_digest(self.headers.get("X-App-Token", ""), TOKEN)
+        return self._asked_here() and secrets.compare_digest(self.headers.get("X-App-Token", ""), TOKEN)
 
     # -- routes ------------------------------------------------------------
 
@@ -1246,7 +1289,12 @@ class Handler(BaseHTTPRequestHandler):
         and the page stayed stale with no word (silent-failure hunt, 2026-11-22)."""
         self._answered = False
         try:
-            self._do_get()
+            # The page itself holds the token: another website's name pointed at
+            # this PC got it (the grids, 2026-12-23; the API refused it already).
+            if self._asked_here():
+                self._do_get()
+            else:
+                self._json({"error": "forbidden"}, 403)
         except (BrokenPipeError, ConnectionError):
             pass                # the page went away: nobody to tell
         except Exception as problem:
@@ -1674,8 +1722,11 @@ class Handler(BaseHTTPRequestHandler):
             # while the row is still there and still failed; else a new row.
             replace = (body.get("replace") or "").strip()
             old = QUEUE.get(replace) if replace else None
+            if not str(body.get("url") or "").strip():      # an empty row could only fail (2026-12-23)
+                self._json({"error": "no link"}, 400)
+                return
             answer, status = queue_download(
-                replace=replace if old is not None and old.state == ERROR else "",
+                replace=replace if old is not None and old.state == ERROR and not _has_recording(old) else "",
                 url=(body.get("url") or "").strip(),
                 mode=body.get("mode") or "mp4",
                 quality=str(body.get("quality") or "best"),
@@ -1698,6 +1749,8 @@ class Handler(BaseHTTPRequestHandler):
                        int(body.get("group_index") or 0))
                       if body.get("group") and str(body.get("group_index") or "0").isdigit() else None,
             )
+            if old is not None and _has_recording(old) and not answer.get("error"):
+                QUEUE.keep_as_recorded(old.id)
             self._json(answer, status)
             return
 
@@ -1833,10 +1886,12 @@ class Handler(BaseHTTPRequestHandler):
             answer, status = queue_download(
                 url=old.url, mode=old.mode, quality=old.quality, title=old.title,
                 target=_retry_target(old), tool=(body.get("tool") or "").strip(),
-                platform=old.platform, replace=old.id, folder=_retry_folder(old),
+                platform=old.platform, replace="" if _has_recording(old) else old.id, folder=_retry_folder(old),
                 subs=old.subs, sub_lang=old.sub_lang,
                 cover=old.cover, cover_file=old.cover_file, artist=old.artist,
             )
+            if _has_recording(old) and not answer.get("error"):
+                QUEUE.keep_as_recorded(old.id)
             self._json(_folder_note(old, answer), status)
             return
 
@@ -1898,15 +1953,15 @@ class Handler(BaseHTTPRequestHandler):
             # row names it on the error line, files empty): replaced, that
             # sentence went with the row (round 41 of the hunt).
             QUEUE.rescue_recording(old.id)
-            recorded_before = (old.state == "cancelled"
-                               and (old.live or old.tool in runners.LIVE_RECORDERS)
-                               and (any(Path(f).is_file() for f in old.files)
-                                    or old.recording_held))
+            recorded_before = _has_recording(old)
+            # A "Download again" that was stopped or failed: its next try
+            # replaces the old file too, which was given back meanwhile.
+            force = bool(body.get("force")) or (old.force and old.state in (ERROR, CANCELLED))
             answer, status = queue_download(
                 url=old.url, mode=old.mode, quality=old.quality, title=old.title,
-                target=_retry_target(old, replace_own=bool(body.get("force"))),
+                target=_retry_target(old, replace_own=force),
                 tool=old.tool, platform=old.platform,
-                force=bool(body.get("force")), replace="" if recorded_before else old.id,
+                force=force, replace="" if recorded_before else old.id,
                 folder=_retry_folder(old), subs=old.subs, sub_lang=old.sub_lang,
                 cover=old.cover, cover_file=old.cover_file, artist=old.artist,
             )

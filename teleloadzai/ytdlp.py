@@ -822,16 +822,24 @@ def _output_arguments(
     # videos 2 and 3 were skipped as already there (he got video 1) -- and
     # the row said "done" (seen 2026-09-27).
     number = "%(playlist_index& {}|)s"
+    # In -o, yt-dlp puts Windows' own values in place of "$PATH" or "${OS}":
+    # "${OS} guide" was saved as "Windows_NT guide" (seen 2026-12-23). "$$"
+    # does not stop it, and a "%" of ours broke "100%" at the end of a name:
+    # so each "$" is itself a value, set here for yt-dlp alone to read. And
+    # so is each "'": after one, Windows' rule leaves the rest as it is, and
+    # "Here's how I made $1" kept our own "${TLZ_D}" (hunt of 2026-12-23).
+    os.environ["TLZ_D"], os.environ["TLZ_Q"] = "$", "'"
+    as_text = lambda text: str(text).replace("%", "%%").replace("$", "${TLZ_D}").replace("'", "${TLZ_Q}")
     if out_path is not None:
         # The user's name is never cut (Windows asked about that one); one
         # that leaves no room for yt-dlp's endings is said in words.
         if units(str(out_path.with_suffix(""))) + NAME_ENDING > PATH_LIMIT:
             raise PathTooLong(tr(NAME_TOO_LONG))
         # The user's name is text, not a template: a "%" in it is doubled.
-        target = str(out_path.with_suffix("")).replace("%", "%%") + number + tag + ".%(ext)s"
+        target = as_text(out_path.with_suffix("")) + number + tag + ".%(ext)s"
         tidy: list[str] = []
     else:
-        folder = str(out_dir).replace("%", "%%")
+        folder = as_text(out_dir)
         # The title is cut to what the folder leaves under Windows' 260
         # characters, in BYTES (`.NB`): a character never takes more UTF-16
         # units than UTF-8 bytes, and whole characters only (probed
@@ -968,6 +976,54 @@ def _only_chosen_name(out_path: Path | None) -> bool:
         return True             # no folder yet: nothing there to replace
 
 
+def aside_name(path: Path) -> Path:
+    return path.with_name(f"{path.stem}.tlzold{path.suffix}")
+
+
+def _set_aside(paths: list[Path]) -> list[Path]:
+    """Keep the files a run will replace until the new ones are here. yt-dlp's
+    --force-overwrites deletes them BEFORE it downloads: "Download again",
+    then Stop or a lost connection, and the user's video was gone with nothing
+    in its place (hunt of 2026-12-23)."""
+    moved: list[Path] = []
+    for path in dict.fromkeys(paths):
+        try:
+            if not path.is_file():
+                continue
+            if not os.access(path, os.W_OK):
+                raise PermissionError
+            # Over an older copy Windows kept us from removing: a crash's own
+            # is given back at the start, before any run (jobs.load).
+            os.replace(path, aside_name(path))
+            moved.append(path)
+        except PermissionError:
+            give_back(moved)
+            raise DownloadFailed(held_sentence(path)) from None
+        except OSError:
+            continue                    # as before: yt-dlp replaces it itself
+    return moved
+
+
+def give_back(paths: list[Path], made: list[Path] = ()) -> list[Path]:
+    """The run has ended: the old file goes where its new one came (``made``),
+    and takes its name back everywhere else. Returns those Windows refused:
+    the next start tries again (jobs.load)."""
+    for path in paths:
+        old = aside_name(path)
+        for attempt in range(5):
+            try:
+                if not old.is_file():
+                    break
+                if path in made and path.is_file():
+                    old.unlink()
+                else:
+                    os.replace(old, path)
+                break
+            except OSError:             # an antivirus reading it: a moment
+                time.sleep(0.4)
+    return [path for path in paths if aside_name(path).is_file()]
+
+
 def _made_by_this_run(path: Path, started_at: float) -> bool:
     """Not there yet (yt-dlp is about to write it), or written since the run
     began. A file older than the run is the user's: a Stop never takes it."""
@@ -1007,6 +1063,7 @@ def download(
     on_total: Callable[[str, int], None] | None = None,
     totals: dict[str, int] | None = None,
     restarted: bool = False,
+    replaces: list[Path] | None = (),
 ) -> DownloadResult:
     """Download one link as MP3 or MP4, reporting progress line by line.
 
@@ -1017,6 +1074,8 @@ def download(
     already asked the user about replacing it, so we force the overwrite --
     otherwise yt-dlp would silently skip and we would report a success that
     did not happen.
+
+    ``replaces``: the files "Download again" was pressed on.
 
     ``totals``: the size each file announced at an earlier try. Another size
     now is another file: half of one would be glued to half of the other.
@@ -1067,6 +1126,7 @@ def download(
                 pass                        # swept at close and at start
             info_file = None
 
+    replacing = force or _only_chosen_name(out_path)
     command = [
         str(tool),
         "--newline",
@@ -1091,7 +1151,7 @@ def download(
         # file still reported either way.
         "--no-quiet",
         *(["--yes-playlist"] if playlist else ["--no-playlist"]),
-        *(["--force-overwrites"] if (force or _only_chosen_name(out_path)) else []),
+        *(["--force-overwrites"] if replacing else []),
         *_cookie_arguments(cookie_file),
         *ffmpeg_arguments,
         *output_arguments,
@@ -1108,11 +1168,26 @@ def download(
         "--abort-on-unavailable-fragments",
         *(["--load-info-json", str(info_file)] if info_file else [url]),
     ]
+    aside: list[Path] = []
+    made: list[Path] = []
     try:
-        return _run_download(command, asked, info_file, mode, tag, out_path, force, subs, sub_lang,
-                             on_progress, on_start, on_step, on_destination, on_writing, on_final,
-                             on_live, on_title, on_line, on_made, on_total, totals or {})
+        # An MP3 run writes under its own tag. None: started again by itself,
+        # the first call holds them.
+        if replacing and mode == "mp4" and replaces is not None:
+            aside = _set_aside([*replaces, *([out_path.with_suffix(".mp4")] if out_path else [])])
+        result = _run_download(command, asked, info_file, mode, tag, out_path, force, subs, sub_lang,
+                               on_progress, on_start, on_step, on_destination, on_writing, on_final,
+                               on_live, on_title, on_line, on_made, on_total, totals or {})
+        made = result.files
+        return result
+    except DownloadFailed as problem:
+        made = getattr(problem, "saved", [])     # those of a list that came whole
+        raise
     finally:
+        for held in give_back(aside, made):
+            if on_line:
+                on_line(tr("{app}: another program holds “{new}”, your old copy of “{old}”. "
+                           "It is put right at the next start.", new=aside_name(held).name, old=held.name))
         if info_file is not None:
             try:
                 info_file.unlink(missing_ok=True)
@@ -1333,7 +1408,7 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
             on_line(tr("{app}: the site now gives another file than last time: starting again from zero."))
         _drop_other_file(out_path.parent if out_path else asked["out_dir"],
                          {begun[-1].name: 0} if changed else totals, resumed, started_at)
-        return download(**{**asked, "reuse_key": None, "totals": {}, "restarted": True})
+        return download(**{**asked, "reuse_key": None, "totals": {}, "restarted": True, "replaces": None})
     if code != 0 and lost and files and not open_ and not other:
         code = 0
         try:                            # the subtitles' own cut pieces
@@ -1349,7 +1424,7 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
             if on_line:
                 on_line(tr("{app}: the card's reading had expired; reading the link again."))
             drop_cut_pieces(begun)
-            return download(**{**asked, "reuse_key": None})
+            return download(**{**asked, "reuse_key": None, "replaces": None})
         problem = _tool_said("\n".join(tail))
         # An MP3 run that failed on its 2nd item had finished the others
         # under tagged names: never renamed, never said, one more set with

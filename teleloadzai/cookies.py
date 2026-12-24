@@ -455,7 +455,10 @@ def _read_lines(path: Path) -> list[str]:
     try:
         # An editor may save it with a mark at its start (BOM): read as part of
         # the first line, a good file was "damaged" (audit of 2026-12-22).
-        raw = path.read_text(encoding="utf-8-sig", errors="replace")
+        # Notepad and PowerShell can also save it as UTF-16: "no cookies for a
+        # site" was said of a good file (hunt of 2026-12-23).
+        data = path.read_bytes()
+        raw = data.decode("utf-16" if data[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig", errors="replace")
     except OSError as problem:
         raise CookieFileError(tr("That file could not be read: {why}", why=problem.strerror)) from problem
     return raw.splitlines()
