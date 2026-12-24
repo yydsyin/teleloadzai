@@ -268,15 +268,20 @@ def open_window(port: int, httpd=None, setup_only: bool = False) -> int:
         # A "Forget them" that Windows refused last time happens now, before
         # WebView2 takes hold of the folder again.
         login.forget_pending()
+        login.drop_window_files(wait=0)     # left by a crash, or a key pulled out
         login.BROWSER_PROFILE.mkdir(parents=True, exist_ok=True)
-        # Every site the log-in window visits keeps its data HERE, inside our
-        # own folder -- never in the user's real browser profile. Removing
-        # Teleloadzai removes it, and "Forget them" can wipe it in one go.
+        # Every site the log-in window visits keeps its data HERE, in a folder
+        # of ours -- never in the user's real browser profile: beside the app,
+        # or in Windows' temporary folder from a USB key (login._window_folder).
+        # "Forget them" can wipe it in one go.
         webview.start(storage_path=str(login.BROWSER_PROFILE))
     finally:
         # "Forget when I close Teleloadzai" happens HERE, after the window
         # engine has stopped -- the one moment Windows releases the profile.
         failed = close_down()
+        # While the port is still ours: a new start waits for it, so it can
+        # never be using this folder.
+        login.drop_window_files()
         httpd.shutdown()
         httpd.server_close()
     return 1 if failed else 0

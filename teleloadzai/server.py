@@ -1311,7 +1311,14 @@ class Handler(BaseHTTPRequestHandler):
             page = (WEB_DIR / "index.html").read_text(encoding="utf-8")
             # The app name lives only in config.py (decision 1), so it is
             # injected here instead of being written inside the page.
-            page = (page.replace("__APP_TOKEN__", TOKEN).replace("__APP_NAME__", APP_NAME)
+            # A first start opens ON the setup window: written in the page, so
+            # it is the first thing drawn. Asked by the page, the main page
+            # showed first, 5 to 10 s from a slow USB key (the user, 2026-12-24).
+            card = "card=update" in urlsplit(self.path).query
+            first = not card and (SETUP_ONLY or not load_settings()["sites_asked"])
+            page = (page.replace("__APP_BODY__", "setup" if first else "")
+                    .replace("__APP_SHOWING__", "setup" if first else "main")
+                    .replace("__APP_TOKEN__", TOKEN).replace("__APP_NAME__", APP_NAME)
                     .replace("__APP_VERSION__", APP_VERSION)
                     .replace("__APP_REPO__", APP_REPO)
                     .replace("__APP_THEME__", json.dumps(themes.at_start(load_settings())).replace("<", "\\u003c")))

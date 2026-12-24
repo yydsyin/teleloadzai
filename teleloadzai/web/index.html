@@ -1398,7 +1398,7 @@
 })();
 </script>
 </head>
-<body>
+<body class="__APP_BODY__">
 <!-- The app's menu (model S1, the user's choice, 2026-10-25): each item is
      its own page; Settings at the bottom, as in the launcher they showed. -->
 <nav class="side" aria-label="Pages" data-t-attr="aria-label">
@@ -1409,7 +1409,7 @@
   <button type="button" data-go="settings" class="side-bottom"><span class="nav-icon icon-gear" aria-hidden="true"></span><span data-t>Settings</span></button>
   <button type="button" data-go="about"><span class="nav-icon icon-info" aria-hidden="true"></span><span data-t>About</span><span class="side-badge hidden" id="about-badge" aria-hidden="true">!</span><span class="sr-only" id="about-badge-words"></span></button>
 </nav>
-<div class="wrap" data-showing="main">
+<div class="wrap" data-showing="__APP_SHOWING__">
 
   <!-- Layout A, chosen by the user 2026-10-22: the link box lives in the top
        bar and never moves; the card opens under it; the list takes all the
@@ -2190,7 +2190,7 @@
       <div class="set-group theme-group"><div id="theme-setup"></div></div>
       <div class="setup-foot">
         <span class="setup-say" data-t>You can change it later in Settings.</span>
-        <button type="button" id="setup-next" data-t>Next: your sites</button>
+        <button type="button" id="setup-next" data-t>Next</button>
       </div>
     </div>
     <div id="setup-choose" class="hidden">
@@ -2199,10 +2199,10 @@
       <p class="setup-sub" id="setup-sub"></p>
       <div class="setup-grid" id="setup-grid"></div>
       <div class="setup-foot">
-        <label class="setup-all"><input type="checkbox" id="setup-all"><span data-t>All sites</span></label>
-        <span class="setup-say" id="setup-say" aria-live="polite"></span>
-        <button type="button" class="ghost" id="setup-skip" data-t>Skip</button>
-        <button type="button" id="setup-install"></button>
+        <label class="setup-all"><input type="checkbox" id="setup-all" disabled><span data-t>All sites</span></label>
+        <span class="setup-say" id="setup-say" aria-live="polite" data-t>Reading…</span>
+        <button type="button" class="ghost" id="setup-skip" disabled data-t>Skip</button>
+        <button type="button" id="setup-install" disabled data-t>Install</button>
       </div>
     </div>
     <div id="setup-work" class="hidden">
@@ -9317,6 +9317,7 @@ let setupData = null;
 let setupOnly = false;
 let setupWorking = false;
 let setupClosing = false;       // the last words were said: not drawn over
+let setupAfter = null;          // the app's usual start, once the choice is made
 
 function setupPrograms() {
   const ticked = [...document.querySelectorAll("#setup-grid input:checked")].map((box) => box.value);
@@ -9392,6 +9393,9 @@ function renderSetup() {
   setupSay();
 }
 
+/** The list of sites, under the theme page the server already opened. Skip,
+ *  Install and All sites sleep until it is here ("Reading…"): Skip pressed
+ *  before showed a main page that never started (tier A, 2026-12-24). */
 async function enterSetup(only) {
   setupOnly = only;
   try {
@@ -9402,14 +9406,21 @@ async function enterSetup(only) {
   if (!setupData || !Array.isArray(setupData.sites)) {
     // Not read: the app opens as usual, and the programs come on demand.
     setStatus(tr("The list of sites could not be read. Each program is installed when a link needs it."));
-    if (!only) return;
+    if (!only) { leaveSetup(); return; }
     setupData = { sites: [], python: true, ffmpeg: { name: "FFmpeg", installed: true } };
   }
-  document.body.classList.add("setup");
+  $("setup-all").disabled = $("setup-skip").disabled = false;
   renderSetup();
-  $("setup-theme").classList.remove("hidden");
-  $("setup-choose").classList.add("hidden");
-  showView("setup");
+}
+
+/** The setup is over: the app itself, and the work that waited for it. */
+function leaveSetup() {
+  setupWorking = false;
+  document.body.classList.remove("setup");
+  showView("main");
+  const after = setupAfter;
+  setupAfter = null;
+  if (after) after();
 }
 
 // Installing (model A, 2026-12-16): the programs, each "" (waits), "running",
@@ -9573,10 +9584,7 @@ async function setupFinish() {
     return;
   }
   if (answer && answer.saved === false) setStatus(tr("Your choice could not be saved: this window may come back next time."));
-  setupWorking = false;
-  document.body.classList.remove("setup");
-  loadTools();
-  showView("main");
+  leaveSetup();
 }
 
 $("setup-next").addEventListener("click", () => {
@@ -9608,13 +9616,18 @@ $("setup-done").addEventListener("click", setupFinish);
     (["app-card-go", "app-card-later"].map($).find((b) => !b.classList.contains("hidden")) || document.body).focus();
     return;
   }
-  qualityLists = await api("/api/qualities");
-  const sites = (await api("/api/sites")).sites || [];
+  // The theme's name is read by a screen reader at once, as when a page opens.
+  const first = document.body.classList.contains("setup");
+  if (first) $("setup-theme-title").focus({ preventScroll: true });
+  // Together: one after the other, a slow disk made each one wait for the last.
+  const [lists, known, settings] = await Promise.all(
+    ["/api/qualities", "/api/sites", "/api/settings"].map((path) => api(path)));
+  qualityLists = lists;
+  const sites = known.sites || [];
   $("sites-hint").textContent = sites.length > 5
     ? tr_n(sites.length - 5, "Works with {sites} and {n} other site.", "Works with {sites} and {n} other sites.",
       { sites: sites.slice(0, 5).join(", ") }) : "";
   fillQualities();
-  const settings = await api("/api/settings");
   // Not read at all: said, not a page of defaults with an empty folder box (round 28).
   if (settings.error) setStatus(tr("The settings could not be read: {why}", { why: settings.error }));
   // A damaged settings file: said, never a silent return to the defaults.
@@ -9625,6 +9638,24 @@ $("setup-done").addEventListener("click", setupFinish);
   }
   showSettings(settings);
   if (window.themeReady) window.themeReady.then((there) => { if (!there) sayPictureGone(); });
+  // The setup window: alone for the installer, else at a first start (the zip).
+  // Nothing else runs meanwhile: on a slow key it all came at once.
+  const alone = new URLSearchParams(location.search).get("setup") === "only";
+  if (first && !alone && settings.sites_asked) {
+    // Already chosen: the settings could not be read when the page was made.
+    setupAfter = () => startApp(settings);
+    leaveSetup();
+    return;
+  }
+  if (first) {
+    if (!alone) setupAfter = () => startApp(settings);
+    await enterSetup(alone);
+    return;
+  }
+  startApp(settings);
+})();
+
+function startApp(settings) {
   // Loaded at startup, not only when Settings is opened: a download can fail
   // before the user has ever been in there, and the failure must already know
   // which log-in to offer.
@@ -9636,17 +9667,12 @@ $("setup-done").addEventListener("click", setupFinish);
   // Acted on in loadTools once GitHub's real answer is in ("checking" over):
   // the first answer comes from memory, and an update out since was missed
   // until the next start (tier A, 2026-12-14).
-  const setupAlone = new URLSearchParams(location.search).get("setup") === "only";
-  autoUpdateAtStart = !setupAlone;      // the programs are being installed there
+  autoUpdateAtStart = true;
   loadTools();
-  // The setup window: alone for the installer, else at a first start (the zip).
-  if (setupAlone || !settings.sites_asked) await enterSetup(setupAlone);
   // The sign list (model A): at start, then every 10 minutes -- asking also
   // fetches it from GitHub when 6 hours have passed, and a fetch started now
   // shows its "!" at the next ask, even in an app left open for days.
-  if (!setupAlone) {
-    loadAppNews();
-  }
+  loadAppNews();
   loadSignNews();
   setTimeout(loadSignNews, 30 * 1000);      // a fetch started by the first ask
   setInterval(loadSignNews, 10 * 60 * 1000);
@@ -9660,8 +9686,8 @@ $("setup-done").addEventListener("click", setupFinish);
   refresh().then(() => { lookClipboard(); setInterval(lookClipboard, 1000); });
   $("url").focus();
   setReadLabel();
-  if (!setupAlone) afterLanguage();
-})();
+  afterLanguage();
+}
 </script>
 </body>
 </html>

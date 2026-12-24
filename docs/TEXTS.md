@@ -1,11 +1,11 @@
 # Texts shown by Teleloadzai
 
-> Made 2026-12-23 by a script that reads the code (`web/index.html` and the Python files).
+> Made 2026-12-24 by a script that reads the code (`web/index.html` and the Python files).
 > It is the list for translation: every sentence the window, its messages and its errors can show.
 > It is made by reading the code, so a line may still be a word nobody sees: check before translating.
 > `{…}` or `${…}` marks a value put in by the program (a name, a number).
 
-## `index.html` (756)
+## `index.html` (755)
 
 | Line | Text |
 |---|---|
@@ -129,9 +129,9 @@
 | 2173 | Install Python |
 | 2189 | Choose your theme |
 | 2192 | You can change it later in Settings. |
-| 2193 | Next: your sites |
 | 2198 | Which sites do you use? |
 | 2202 | All sites |
+| 2203 | Reading… |
 | 2209 | Installing the programs for your sites |
 | 2232 | Which links work |
 | 2234 | Choose a site to see how to copy its link. |
@@ -209,7 +209,6 @@
 | 3360 | <option value="${v}">${qualityLabel(v)}</option> |
 | 3434 | ${text} ${Math.round((Date.now() - started) / 1000)} s |
 | 3512 | That is not a link. Paste a video address (https://…). |
-| 3536 | Reading… |
 | 3556 | {app} does not download {site}. |
 | 3686 | Ready to download |
 | 3688 | No preview for {site} links: {tool} reads it when it downloads. |
@@ -737,34 +736,34 @@
 | 9269 | Cookies forgotten. |
 | 9270 | The folder of download copies (data/cookie-runs) could not be read: copies of your log-ins may be left in it. {app} tries again at the next start. |
 | 9272 | A download still running holds a copy: it is deleted when that download ends, or at the next start. |
-| 9341 | Tick the sites you use, or press Skip. |
-| 9345 | The programs for these sites are already installed. |
-| 9352 | To install: {names}. |
-| 9353 | {tool} (with Python) |
-| 9354 | Install 1 program |
-| 9354 | Install {n} programs |
-| 9365 | {app} installs only the programs these sites need. You can add more later. |
-| 9371 | setup-site stream |
-| 9379 | {tool}, already installed |
-| 9381 | for a video address that ends in .m3u8 or .mpd |
-| 9404 | The list of sites could not be read. Each program is installed when a link needs it. |
-| 9429 | {done} of {total} installed |
-| 9446 | {percent} % |
-| 9449 | ${Math.max(0, Math.min(100, now.percent \|\| 0))}% |
-| 9460 | Installing… |
-| 9467 | You can also install a program later, on the Programs page. |
-| 9468 | 1 program was not installed. Press Retry, or install it later on the Programs page. |
-| 9469 | {n} programs were not installed. Press Retry, or install them later on the Programs page. |
-| 9470 | All done. |
-| 9476 | ghost tiny hidden |
-| 9507 | the install did not start |
-| 9510 | no reason given |
-| 9568 | Done. This window closes now. |
-| 9569 | This window could not close by itself. Close it to finish the installation. |
-| 9575 | Your choice could not be saved: this window may come back next time. |
-| 9600 | {app} update |
-| 9614 | Works with {sites} and {n} other site. |
-| 9614 | Works with {sites} and {n} other sites. |
+| 9342 | Tick the sites you use, or press Skip. |
+| 9346 | The programs for these sites are already installed. |
+| 9353 | To install: {names}. |
+| 9354 | {tool} (with Python) |
+| 9355 | Install 1 program |
+| 9355 | Install {n} programs |
+| 9366 | {app} installs only the programs these sites need. You can add more later. |
+| 9372 | setup-site stream |
+| 9380 | {tool}, already installed |
+| 9382 | for a video address that ends in .m3u8 or .mpd |
+| 9408 | The list of sites could not be read. Each program is installed when a link needs it. |
+| 9440 | {done} of {total} installed |
+| 9457 | {percent} % |
+| 9460 | ${Math.max(0, Math.min(100, now.percent \|\| 0))}% |
+| 9471 | Installing… |
+| 9478 | You can also install a program later, on the Programs page. |
+| 9479 | 1 program was not installed. Press Retry, or install it later on the Programs page. |
+| 9480 | {n} programs were not installed. Press Retry, or install them later on the Programs page. |
+| 9481 | All done. |
+| 9487 | ghost tiny hidden |
+| 9518 | the install did not start |
+| 9521 | no reason given |
+| 9579 | Done. This window closes now. |
+| 9580 | This window could not close by itself. Close it to finish the installation. |
+| 9586 | Your choice could not be saved: this window may come back next time. |
+| 9608 | {app} update |
+| 9628 | Works with {sites} and {n} other site. |
+| 9628 | Works with {sites} and {n} other sites. |
 
 ## `__main__.py` (43)
 
@@ -786,33 +785,33 @@
 | 167 | {app}: 1 download running |
 | 167 | {app}: {n} downloads not finished |
 | 168 | {app}: no download running |
-| 314 | {…} download(s) stopped. |
-| 393 | open a browser tab instead of the app window |
-| 395 | only run the server, open nothing |
-| 397 | for the installer: install the programs of these sites, then exit |
-| 399 | with --install-tools: where the installer reads the progress |
-| 401 | for the installer: the window asking which sites, then exit |
+| 319 | {…} download(s) stopped. |
+| 398 | open a browser tab instead of the app window |
+| 400 | only run the server, open nothing |
+| 402 | for the installer: install the programs of these sites, then exit |
+| 404 | with --install-tools: where the installer reads the progress |
+| 406 | for the installer: the window asking which sites, then exit |
 | 105 | {app} is still working |
 | 154 | Windows did not show {app}'s icon near the clock, so the window stays open. |
 | 161 | {app} is hidden |
 | 161 | Click its icon near the clock to open it. |
 | 182 | The window engine (pywebview) is missing -- using the browser. |
-| 289 | The finished downloads could not be removed from the list ({why}). |
-| 319 | The Console's command was stopped. |
-| 328 | {…}'s server stopped. |
-| 453 | Your log-ins from the last run could not be forgotten ({why}). They are still saved: forget them on the Sites page. |
-| 484 | Some files of downloads cut off last time could not be moved (still in use?). They stay in {folders}. {app} tries again at the next start. |
-| 491 | The unfinished downloads of last time could not be cleaned up ({why}). {app} tries again at the next start. |
-| 499 | {…} cookies of sites no longer supported were removed. |
-| 501 | The cookies of sites no longer supported could not be removed ({why}). {app} tries again at the next start. |
+| 294 | The finished downloads could not be removed from the list ({why}). |
+| 324 | The Console's command was stopped. |
+| 333 | {…}'s server stopped. |
+| 458 | Your log-ins from the last run could not be forgotten ({why}). They are still saved: forget them on the Sites page. |
+| 489 | Some files of downloads cut off last time could not be moved (still in use?). They stay in {folders}. {app} tries again at the next start. |
+| 496 | The unfinished downloads of last time could not be cleaned up ({why}). {app} tries again at the next start. |
+| 504 | {…} cookies of sites no longer supported were removed. |
+| 506 | The cookies of sites no longer supported could not be removed ({why}). {app} tries again at the next start. |
 | 180 | The window engine (pywebview) is missing: no setup window. |
-| 321 | Could not stop the Console's command: |
-| 337 | Could not forget the log-ins: |
-| 463 | The folder data/cookie-runs could not be read, so copies of your log-ins may be left in it. {app} tries again at the next start. |
+| 326 | Could not stop the Console's command: |
+| 342 | Could not forget the log-ins: |
+| 468 | The folder data/cookie-runs could not be read, so copies of your log-ins may be left in it. {app} tries again at the next start. |
 | 131 | Stop and close |
-| 347 | {app} could not forget your log-ins ({why}). They are still saved: forget them on the Sites page. |
-| 468 | 1 copy of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start. |
-| 470 | {n} copies of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start. |
+| 352 | {app} could not forget your log-ins ({why}). They are still saved: forget them on the Sites page. |
+| 473 | 1 copy of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start. |
+| 475 | {n} copies of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start. |
 
 ## `appupdate.py` (8)
 
@@ -1024,23 +1023,23 @@
 
 | Line | Text |
 |---|---|
-| 137 | Douyin shows its QR code by itself after about 15 to 30 seconds. Scan it with the Douyin app. |
-| 518 | {app} is running in a browser tab, not in its own window, so it has no window to open the log-in in. Start it normally, or import a cookies.txt instead |
-| 515 | the window engine is not installed, so {app} cannot open a log-in window. Import a cookies.txt instead |
-| 672 | {app} is closing |
-| 940 | no log-in window is open |
-| 432 | not a table |
-| 457 | {app}: {file} could not be read ({why}): the Sites page does not show how you logged in, and new log-ins are not noted in it. |
-| 645 | a log-in window is already open. Finish that one first |
-| 768 | The cookies are saved, but “Use my log-ins” could not be switched on ({why}). |
-| 1049 | delete the login profile at the next start |
-| 494 | {app}: the log-in is saved, but {file} could not be written ({why}): the Sites page will not show when it was made. |
-| 887 | ; if (p) { const r = p.getBoundingClientRect(); if (r.width > 0 && r.height > 0) return true; } const b = |
-| 889 | ; if (b) b.click(); return false; })() |
-| 974 | The cookies could not be read from the log-in window ({why}), and the window was closed. Open the log-in again on the Sites page: you may need to log in once more. |
-| 441 | logins (unreadable {…}).json |
-| 445 | {app}: {file} is damaged and could not be set aside ({why}): the Sites page does not show how you logged in, and new log-ins are not noted in it. |
-| 450 | {app}: {file} was damaged. It was kept as {kept}; the Sites page forgets how you logged in. |
+| 156 | Douyin shows its QR code by itself after about 15 to 30 seconds. Scan it with the Douyin app. |
+| 537 | {app} is running in a browser tab, not in its own window, so it has no window to open the log-in in. Start it normally, or import a cookies.txt instead |
+| 534 | the window engine is not installed, so {app} cannot open a log-in window. Import a cookies.txt instead |
+| 691 | {app} is closing |
+| 959 | no log-in window is open |
+| 451 | not a table |
+| 476 | {app}: {file} could not be read ({why}): the Sites page does not show how you logged in, and new log-ins are not noted in it. |
+| 664 | a log-in window is already open. Finish that one first |
+| 787 | The cookies are saved, but “Use my log-ins” could not be switched on ({why}). |
+| 1068 | delete the login profile at the next start |
+| 513 | {app}: the log-in is saved, but {file} could not be written ({why}): the Sites page will not show when it was made. |
+| 906 | ; if (p) { const r = p.getBoundingClientRect(); if (r.width > 0 && r.height > 0) return true; } const b = |
+| 908 | ; if (b) b.click(); return false; })() |
+| 993 | The cookies could not be read from the log-in window ({why}), and the window was closed. Open the log-in again on the Sites page: you may need to log in once more. |
+| 460 | logins (unreadable {…}).json |
+| 464 | {app}: {file} is damaged and could not be set aside ({why}): the Sites page does not show how you logged in, and new log-ins are not noted in it. |
+| 469 | {app}: {file} was damaged. It was kept as {kept}; the Sites page forgets how you logged in. |
 
 ## `needs.py` (12)
 
@@ -1080,8 +1079,8 @@
 
 | Line | Text |
 |---|---|
-| 111 | {app} could not write in {folder}. Choose another folder. (Windows says: {why}) |
-| 131 | {app} could not create the download folder {folder}. If it was on a drive that was removed, plug it back in; otherwise choose another folder. (Windows says: {why}) |
+| 113 | {app} could not write in {folder}. Choose another folder. (Windows says: {why}) |
+| 133 | {app} could not create the download folder {folder}. If it was on a drive that was removed, plug it back in; otherwise choose another folder. (Windows says: {why}) |
 
 ## `platforms.py` (31)
 
@@ -1214,7 +1213,7 @@
 | 786 | {tool} gives the original files, so no cover or artist is added. |
 | 1001 | Waiting for a program's install to finish. Then {app} closes and opens again. |
 | 1059 | Choose the cover picture |
-| 1793 | This program is being updated. Run the command when it is done. |
+| 1800 | This program is being updated. Run the command when it is done. |
 | 121 | not a table |
 | 311 | the copied text could not be read just now |
 | 676 | no runner for |
@@ -1233,22 +1232,22 @@
 | 767 | Another download in the list is already saving to “{name}”. Choose another name. |
 | 770 | This video is already downloading to this folder. Wait for it to end, or choose another folder. |
 | 969 | {tool} installed: {version}. |
-| 1988 | Choose your cookies.txt |
-| 2133 | Choose your picture |
+| 1995 | Choose your cookies.txt |
+| 2140 | Choose your picture |
 | 971 | {tool} was updated, but its version number could not be saved. The same update may be offered again. |
-| 1641 | The list of warnings changed while you looked: here is the new one. |
-| 1643 | Not saved: {why}. |
-| 1796 | This command is too long (8,000 characters at most). |
-| 1835 | the Console is empty, so there is nothing to save |
-| 1884 | that download no longer exists |
-| 1923 | The file is no longer where it was saved: it may have been moved or deleted. |
-| 2034 | {app}: the list of past log-ins could not be cleared ({why}); it is cleared at the next Forget. |
-| 2130 | You have {n} pictures already. Remove one first. |
+| 1648 | The list of warnings changed while you looked: here is the new one. |
+| 1650 | Not saved: {why}. |
+| 1803 | This command is too long (8,000 characters at most). |
+| 1842 | the Console is empty, so there is nothing to save |
+| 1891 | that download no longer exists |
+| 1930 | The file is no longer where it was saved: it may have been moved or deleted. |
+| 2041 | {app}: the list of past log-ins could not be cleared ({why}); it is cleared at the next Forget. |
+| 2137 | You have {n} pictures already. Remove one first. |
 | 973 | Updated: {before} → {after}. |
 | 1304 | {app} hit an unexpected problem ({kind}: {words}). |
-| 1780 | The clipboard could not be read: {why}. |
-| 2023 | Your log-ins could not be forgotten ({why}). Close any download that uses them, then try again. |
-| 2201 | Type the whole path of the folder, for example {example}, or press Browse…. |
+| 1787 | The clipboard could not be read: {why}. |
+| 2030 | Your log-ins could not be forgotten ({why}). Close any download that uses them, then try again. |
+| 2208 | Type the whole path of the folder, for example {example}, or press Browse…. |
 | 941 | waits for {n} download to finish |
 | 941 | waits for {n} downloads to finish |
 | 942 | waits for the Console's command to finish |

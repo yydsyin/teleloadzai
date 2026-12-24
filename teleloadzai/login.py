@@ -28,11 +28,14 @@ cookies afterwards, the same thing the browser would keep anyway.
 
 from __future__ import annotations
 
+import hashlib
 import re
 import shutil
+import tempfile
 import threading
 import time
 from email.utils import parsedate_to_datetime
+from pathlib import Path
 from typing import Callable
 from urllib.parse import urlsplit
 
@@ -44,7 +47,23 @@ from .platforms import PLATFORMS
 from .paths import DATA_DIR
 from .texts import N, tr
 
-BROWSER_PROFILE = DATA_DIR / "login-profile"
+
+def _window_folder(data: Path, temp: Path) -> Path:
+    """Where the window engine keeps its own files: beside the app, or in
+    Windows' temporary folder when the app is on another drive (a USB key).
+
+    WebView2 writes about 14 MB in 135 small files while it works, and waits
+    for each. On a real USB key (2026-12-24) a click took up to 7.9 s with
+    them on the key, 0.005 s with them on the PC. The window is private: no
+    log-in is ever in there (they are in `data/cookies.txt`, on the key).
+    Deleted when the app closes (`drop_window_files`)."""
+    if data.drive.lower() == temp.drive.lower():
+        return data / "login-profile"
+    mark = hashlib.sha256(str(data).lower().encode("utf-8")).hexdigest()[:8]
+    return temp / f"Teleloadzai-window-{mark}"
+
+
+BROWSER_PROFILE = _window_folder(DATA_DIR, Path(tempfile.gettempdir()))
 
 # Sites whose front page does not lead to a login. Everything else is derived
 # from `platforms.py`, so a new platform needs no line here.
@@ -1081,6 +1100,23 @@ def forget_pending() -> bool:
             return False          # still locked: keep the marker, try again later
     _drop_marker()
     return gone
+
+
+def drop_window_files(wait: float = 6.0) -> bool:
+    """Delete the window's files from the PC's temporary folder: a PC that may
+    not be the user's own. Beside the app (`data/`), they stay. False when
+    Windows still held them after `wait` seconds: the next start tries again."""
+    if BROWSER_PROFILE.parent == DATA_DIR:
+        return True
+    ends = time.monotonic() + wait
+    while BROWSER_PROFILE.exists():
+        try:
+            shutil.rmtree(BROWSER_PROFILE)
+        except OSError:
+            if time.monotonic() >= ends:
+                return False
+            time.sleep(0.2)       # the engine's own programs take a moment to end
+    return True
 
 
 def close() -> bool:

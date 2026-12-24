@@ -2,6 +2,8 @@
 
 Everything stays next to the app, so the portable `.zip` works from a USB key
 (CLAUDE.md, decision 16). Nothing is written into Windows system folders.
+One exception: from another drive, the window engine's own files go to Windows'
+temporary folder while the app is open (`login._window_folder`).
 """
 
 from __future__ import annotations

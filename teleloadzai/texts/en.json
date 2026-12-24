@@ -7,7 +7,7 @@
  },
  "1 copy of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start.": {
   "where": [
-   "__main__.py:466"
+   "__main__.py:471"
   ],
   "other": "{n} copies of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start."
  },
@@ -30,7 +30,7 @@
  },
  "1 program was not installed. Press Retry, or install it later on the Programs page.": {
   "where": [
-   "index.html:9468"
+   "index.html:9479"
   ],
   "other": "{n} programs were not installed. Press Retry, or install them later on the Programs page."
  },
@@ -112,7 +112,7 @@
  },
  "a log-in window is already open. Finish that one first": {
   "where": [
-   "login.py:645"
+   "login.py:664"
   ]
  },
  "a new version is ready": {
@@ -242,7 +242,7 @@
  },
  "All done.": {
   "where": [
-   "index.html:9470"
+   "index.html:9481"
   ]
  },
  "All files": {
@@ -680,7 +680,7 @@
  },
  "Choose your cookies.txt": {
   "where": [
-   "server.py:1988"
+   "server.py:1995"
   ]
  },
  "Choose your cookies.txt in the window that opens…": {
@@ -690,7 +690,7 @@
  },
  "Choose your picture": {
   "where": [
-   "server.py:2133"
+   "server.py:2140"
   ]
  },
  "Choose your theme": {
@@ -796,7 +796,7 @@
   "where": [
    "index.html:4379",
    "index.html:6684",
-   "index.html:9346"
+   "index.html:9347"
   ]
  },
  "Continue it": {
@@ -869,8 +869,8 @@
  "Could not read the title: {why}": {
   "where": [
    "server.py:1041",
-   "server.py:1564",
-   "server.py:1569"
+   "server.py:1571",
+   "server.py:1576"
   ]
  },
  "Could not save this choice: {why}": {
@@ -966,7 +966,7 @@
  },
  "Done. This window closes now.": {
   "where": [
-   "index.html:9568"
+   "index.html:9579"
   ]
  },
  "Douyin": {
@@ -976,7 +976,7 @@
  },
  "Douyin shows its QR code by itself after about 15 to 30 seconds. Scan it with the Douyin app.": {
   "where": [
-   "login.py:137"
+   "login.py:156"
   ]
  },
  "Download": {
@@ -1205,7 +1205,7 @@
    "jobs.py:2101",
    "server.py:982",
    "server.py:985",
-   "index.html:9461"
+   "index.html:9472"
   ]
  },
  "Faster, reads more kinds of streams": {
@@ -1315,7 +1315,7 @@
  },
  "for a video address that ends in .m3u8 or .mpd": {
   "where": [
-   "index.html:9381"
+   "index.html:9382"
   ]
  },
  "For a weibo.com/tv/show/… link, choose yt-dlp.": {
@@ -1579,12 +1579,13 @@
  "Install": {
   "where": [
    "index.html:5136",
-   "index.html:9342"
+   "index.html:9343",
+   "index.html:2205"
   ]
  },
  "Install 1 program": {
   "where": [
-   "index.html:9354"
+   "index.html:9355"
   ],
   "other": "Install {n} programs"
  },
@@ -1632,7 +1633,7 @@
  },
  "Installed": {
   "where": [
-   "index.html:9459"
+   "index.html:9470"
   ]
  },
  "installed elsewhere": {
@@ -1662,7 +1663,7 @@
  },
  "Installing…": {
   "where": [
-   "index.html:9460"
+   "index.html:9471"
   ]
  },
  "Installing… Each program's row shows how far it is.": {
@@ -1794,7 +1795,7 @@
  },
  "Kept from downloads cut off last time: {files}": {
   "where": [
-   "__main__.py:480"
+   "__main__.py:485"
   ]
  },
  "KS-Downloader found the post (type: {kind}) but gave no single video file to download.": {
@@ -1930,7 +1931,7 @@
  },
  "Log in to {site}": {
   "where": [
-   "login.py:656",
+   "login.py:675",
    "index.html:3149",
    "index.html:3940",
    "index.html:9006"
@@ -2112,11 +2113,7 @@
  },
  "Next": {
   "where": [
-   "index.html:6154"
-  ]
- },
- "Next: your sites": {
-  "where": [
+   "index.html:6154",
    "index.html:2193"
   ]
  },
@@ -2184,7 +2181,7 @@
  },
  "no log-in window is open": {
   "where": [
-   "login.py:940"
+   "login.py:959"
   ]
  },
  "No preview for {site} links: {tool} reads it when it downloads.": {
@@ -2216,7 +2213,7 @@
   "where": [
    "tools.py:425",
    "toolservers.py:481",
-   "index.html:9510"
+   "index.html:9521"
   ]
  },
  "no subtitles": {
@@ -2238,7 +2235,7 @@
  "No title in the answer.": {
   "where": [
    "server.py:1044",
-   "server.py:1575"
+   "server.py:1582"
   ]
  },
  "No video number in that link. {app} downloads only video links (…/video/<number>) with TikTokDownloader.": {
@@ -2352,7 +2349,7 @@
  },
  "Not saved: {why}.": {
   "where": [
-   "server.py:1643"
+   "server.py:1650"
   ]
  },
  "Not started: {list}": {
@@ -2935,8 +2932,8 @@
  },
  "Reading the title · {tool} · {link}": {
   "where": [
-   "server.py:1548",
-   "server.py:1543"
+   "server.py:1555",
+   "server.py:1550"
   ]
  },
  "reading the titles… {done} of {total}": {
@@ -2957,7 +2954,8 @@
  "Reading…": {
   "where": [
    "index.html:3536",
-   "index.html:7519"
+   "index.html:7519",
+   "index.html:2203"
   ]
  },
  "reading…": {
@@ -3128,7 +3126,7 @@
  "Retry": {
   "where": [
    "index.html:3949",
-   "index.html:9479"
+   "index.html:9490"
   ]
  },
  "Retry failed": {
@@ -3138,7 +3136,7 @@
  },
  "Retry {tool}": {
   "where": [
-   "index.html:9480"
+   "index.html:9491"
   ]
  },
  "Retrying…": {
@@ -3506,7 +3504,7 @@
  },
  "Some files of downloads cut off last time could not be moved (still in use?). They stay in {folders}. {app} tries again at the next start.": {
   "where": [
-   "__main__.py:484"
+   "__main__.py:489"
   ]
  },
  "Some of this program's files are missing.": {
@@ -3556,7 +3554,7 @@
  "Starting…": {
   "where": [
    "index.html:5851",
-   "index.html:9450"
+   "index.html:9461"
   ]
  },
  "Stay logged in": {
@@ -3723,8 +3721,8 @@
  },
  "that download no longer exists": {
   "where": [
-   "server.py:1884",
-   "server.py:1946"
+   "server.py:1891",
+   "server.py:1953"
   ]
  },
  "That file could not be read: {why}": {
@@ -3794,7 +3792,7 @@
  },
  "The clipboard could not be read: {why}.": {
   "where": [
-   "server.py:1780"
+   "server.py:1787"
   ]
  },
  "The coloured part is the important one. The rest can stay.": {
@@ -3815,7 +3813,7 @@
  },
  "the Console is empty, so there is nothing to save": {
   "where": [
-   "server.py:1835"
+   "server.py:1842"
   ]
  },
  "The Console runs one program, with no shell: “{word}” is not supported.": {
@@ -3835,7 +3833,7 @@
  },
  "The cookies are saved, but “Use my log-ins” could not be switched on ({why}).": {
   "where": [
-   "login.py:768"
+   "login.py:787"
   ]
  },
  "The cookies are saved, but “Use my log-ins” could not be switched on ({why}). Go to the Sites page to switch it on.": {
@@ -3850,7 +3848,7 @@
  },
  "The cookies could not be read from the log-in window ({why}), and the window was closed. Open the log-in again on the Sites page: you may need to log in once more.": {
   "where": [
-   "login.py:973"
+   "login.py:992"
   ]
  },
  "The cookies could not be saved: {why}": {
@@ -3860,7 +3858,7 @@
  },
  "The cookies of sites no longer supported could not be removed ({why}). {app} tries again at the next start.": {
   "where": [
-   "__main__.py:501"
+   "__main__.py:506"
   ]
  },
  "the copied text could not be read just now": {
@@ -3957,7 +3955,7 @@
  },
  "The file is no longer where it was saved: it may have been moved or deleted.": {
   "where": [
-   "server.py:1923"
+   "server.py:1930"
   ]
  },
  "The file was already in this folder and was not downloaded again, but yt-dlp still added the subtitles into it.": {
@@ -3983,12 +3981,12 @@
  },
  "The finished downloads could not be removed from the list ({why}).": {
   "where": [
-   "__main__.py:289"
+   "__main__.py:294"
   ]
  },
  "The folder data/cookie-runs could not be read, so copies of your log-ins may be left in it. {app} tries again at the next start.": {
   "where": [
-   "__main__.py:462"
+   "__main__.py:467"
   ]
  },
  "The folder of download copies (data/cookie-runs) could not be read: copies of your log-ins may be left in it. {app} tries again at the next start.": {
@@ -4019,7 +4017,7 @@
  },
  "the install did not start": {
   "where": [
-   "index.html:9507"
+   "index.html:9518"
   ]
  },
  "The install of {tool} did not finish: {why}.": {
@@ -4054,12 +4052,12 @@
  },
  "The list of sites could not be read. Each program is installed when a link needs it.": {
   "where": [
-   "index.html:9404"
+   "index.html:9408"
   ]
  },
  "The list of warnings changed while you looked: here is the new one.": {
   "where": [
-   "server.py:1641"
+   "server.py:1648"
   ]
  },
  "The list of warnings could not be updated ({why}). The last one is used, from {date}.": {
@@ -4134,7 +4132,7 @@
  },
  "The log-in window could not be read: {why}": {
   "where": [
-   "server.py:2076"
+   "server.py:2083"
   ]
  },
  "The log-in window could not open: {why}": {
@@ -4259,7 +4257,7 @@
  },
  "The programs for these sites are already installed.": {
   "where": [
-   "index.html:9345"
+   "index.html:9346"
   ]
  },
  "The programs list could not be loaded. Open this page again to try.": {
@@ -4302,7 +4300,7 @@
  },
  "The settings could not be read: {why}": {
   "where": [
-   "index.html:9619"
+   "index.html:9632"
   ]
  },
  "the setup was stopped as soon as it started (by an antivirus, for example)": {
@@ -4347,7 +4345,7 @@
  },
  "The unfinished downloads of last time could not be cleaned up ({why}). {app} tries again at the next start.": {
   "where": [
-   "__main__.py:491"
+   "__main__.py:496"
   ]
  },
  "The unfinished pieces of the last try could not be removed ({why}): {name}. Try again in a moment.": {
@@ -4447,7 +4445,7 @@
  },
  "the window engine is not installed, so {app} cannot open a log-in window. Import a cookies.txt instead": {
   "where": [
-   "login.py:515"
+   "login.py:534"
   ]
  },
  "The {n} download already in the list keeps the old folder.": {
@@ -4509,7 +4507,7 @@
  },
  "This command is too long (8,000 characters at most).": {
   "where": [
-   "server.py:1796"
+   "server.py:1803"
   ]
  },
  "This file could not be read as a picture.": {
@@ -4605,7 +4603,7 @@
  },
  "This program is being updated. Run the command when it is done.": {
   "where": [
-   "server.py:1793"
+   "server.py:1800"
   ]
  },
  "This program needs Python: see Programs.": {
@@ -4642,7 +4640,7 @@
  },
  "This window could not close by itself. Close it to finish the installation.": {
   "where": [
-   "index.html:9569"
+   "index.html:9580"
   ]
  },
  "This window only exists on Windows.": {
@@ -4652,7 +4650,7 @@
  },
  "Tick the sites you use, or press Skip.": {
   "where": [
-   "index.html:9341"
+   "index.html:9342"
   ]
  },
  "TikTok": {
@@ -4713,12 +4711,12 @@
  "Title: {title}": {
   "where": [
    "server.py:1043",
-   "server.py:1574"
+   "server.py:1581"
   ]
  },
  "To install: {names}.": {
   "where": [
-   "index.html:9352"
+   "index.html:9353"
   ]
  },
  "To try {tool}, choose it above.": {
@@ -4769,7 +4767,7 @@
  },
  "Type the whole path of the folder, for example {example}, or press Browse….": {
   "where": [
-   "server.py:2201"
+   "server.py:2208"
   ]
  },
  "Unknown": {
@@ -5232,7 +5230,7 @@
  },
  "Windows could not open it: {why}": {
   "where": [
-   "server.py:1936"
+   "server.py:1943"
   ]
  },
  "Windows could not start the setup ({why})": {
@@ -5242,7 +5240,7 @@
  },
  "Windows could not write the file: {why}": {
   "where": [
-   "server.py:1851"
+   "server.py:1858"
   ]
  },
  "Windows did not let {app} show its message when a download ends. The list still shows how each download ended.": {
@@ -5298,7 +5296,7 @@
  },
  "Works with {sites} and {n} other site.": {
   "where": [
-   "index.html:9614"
+   "index.html:9628"
   ],
   "other": "Works with {sites} and {n} other sites."
  },
@@ -5364,7 +5362,7 @@
  },
  "You can also install a program later, on the Programs page.": {
   "where": [
-   "index.html:9467"
+   "index.html:9478"
   ]
  },
  "You can change it later in Settings.": {
@@ -5414,8 +5412,8 @@
  },
  "You have {n} pictures already. Remove one first.": {
   "where": [
-   "server.py:2130",
-   "server.py:2155"
+   "server.py:2137",
+   "server.py:2162"
   ]
  },
  "You now have {app} {version}.": {
@@ -5440,7 +5438,7 @@
  },
  "Your choice could not be saved: this window may come back next time.": {
   "where": [
-   "index.html:9575"
+   "index.html:9586"
   ]
  },
  "Your command is running": {
@@ -5471,12 +5469,12 @@
  },
  "Your log-ins could not be forgotten ({why}). Close any download that uses them, then try again.": {
   "where": [
-   "server.py:2023"
+   "server.py:2030"
   ]
  },
  "Your log-ins from the last run could not be forgotten ({why}). They are still saved: forget them on the Sites page.": {
   "where": [
-   "__main__.py:453"
+   "__main__.py:458"
   ]
  },
  "Your log-ins were forgotten after this download was added. Press Retry to download without them.": {
@@ -5697,7 +5695,7 @@
  },
  "{app} console": {
   "where": [
-   "server.py:1838"
+   "server.py:1845"
   ]
  },
  "{app} could not check for a newer {tool}.": {
@@ -5707,12 +5705,12 @@
  },
  "{app} could not create the download folder {folder}. If it was on a drive that was removed, plug it back in; otherwise choose another folder. (Windows says: {why})": {
   "where": [
-   "paths.py:130"
+   "paths.py:132"
   ]
  },
  "{app} could not forget your log-ins ({why}). They are still saved: forget them on the Sites page.": {
   "where": [
-   "__main__.py:347"
+   "__main__.py:352"
   ]
  },
  "{app} could not start.": {
@@ -5727,7 +5725,7 @@
  },
  "{app} could not write in {folder}. Choose another folder. (Windows says: {why})": {
   "where": [
-   "paths.py:111",
+   "paths.py:113",
    "runners.py:1448"
   ]
  },
@@ -5775,7 +5773,7 @@
  },
  "{app} does not know where to log in for {site}": {
   "where": [
-   "login.py:637"
+   "login.py:656"
   ]
  },
  "{app} gave an answer this page cannot read ({code}). Reload the page (F5).": {
@@ -5791,12 +5789,12 @@
  "{app} hit an unexpected problem ({kind}: {words}).": {
   "where": [
    "server.py:1304",
-   "server.py:1508"
+   "server.py:1515"
   ]
  },
  "{app} installs only the programs these sites need. You can add more later.": {
   "where": [
-   "index.html:9365"
+   "index.html:9366"
   ]
  },
  "{app} is already open. Look for its window in the taskbar. If that window does not answer, end {app} in Task Manager, then start it again.": {
@@ -5811,8 +5809,8 @@
  },
  "{app} is closing": {
   "where": [
-   "login.py:672",
-   "login.py:647"
+   "login.py:691",
+   "login.py:666"
   ]
  },
  "{app} is closing, so {tool} was not started.": {
@@ -5832,7 +5830,7 @@
  },
  "{app} is running in a browser tab, not in its own window, so it has no window to open the log-in in. Start it normally, or import a cookies.txt instead": {
   "where": [
-   "login.py:518"
+   "login.py:537"
   ]
  },
  "{app} is still working": {
@@ -5878,7 +5876,7 @@
  "{app} update": {
   "where": [
    "__main__.py:219",
-   "index.html:9600"
+   "index.html:9608"
   ]
  },
  "{app} was closed during this download.": {
@@ -5955,12 +5953,12 @@
  },
  "{app}: the list of past log-ins could not be cleared ({why}); it is cleared at the next Forget.": {
   "where": [
-   "server.py:2034"
+   "server.py:2041"
   ]
  },
  "{app}: the log-in is saved, but {file} could not be written ({why}): the Sites page will not show when it was made.": {
   "where": [
-   "login.py:494"
+   "login.py:513"
   ]
  },
  "{app}: the MP3 is made, but {name} could not be deleted (Windows still holds it). It is in {folder}.": {
@@ -5990,17 +5988,17 @@
  },
  "{app}: {file} could not be read ({why}): the Sites page does not show how you logged in, and new log-ins are not noted in it.": {
   "where": [
-   "login.py:457"
+   "login.py:476"
   ]
  },
  "{app}: {file} is damaged and could not be set aside ({why}): the Sites page does not show how you logged in, and new log-ins are not noted in it.": {
   "where": [
-   "login.py:445"
+   "login.py:464"
   ]
  },
  "{app}: {file} was damaged. It was kept as {kept}; the Sites page forgets how you logged in.": {
   "where": [
-   "login.py:450"
+   "login.py:469"
   ]
  },
  "{cookies}, for {n} site.": {
@@ -6031,7 +6029,7 @@
  },
  "{done} of {total} installed": {
   "where": [
-   "index.html:9429"
+   "index.html:9440"
   ]
  },
  "{done} of {total} started again, then {app} stopped answering.": {
@@ -6502,7 +6500,7 @@
  },
  "{percent} %": {
   "where": [
-   "index.html:9446"
+   "index.html:9457"
   ]
  },
  "{reader} could not read the title. {tool} reads it when it downloads.": {
@@ -6537,7 +6535,7 @@
  },
  "{site}: installs {tool}": {
   "where": [
-   "index.html:9386"
+   "index.html:9387"
   ]
  },
  "{size} GB": {
@@ -6600,7 +6598,7 @@
  },
  "{tool} (with Python)": {
   "where": [
-   "index.html:9353"
+   "index.html:9354"
   ]
  },
  "{tool} ({size})": {
@@ -6914,7 +6912,7 @@
  },
  "{tool}, already installed": {
   "where": [
-   "index.html:9379"
+   "index.html:9380"
   ]
  },
  "{tool}: done.": {
