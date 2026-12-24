@@ -51,7 +51,7 @@ Teleloadzai n'est publié que sur GitHub. Ailleurs, ce sont des copies faites pa
 
 ## Fonctions
 
-- **Vidéo ou son.** En MP4, dans les tailles que la vidéo a vraiment, ou en MP3 avec la pochette et l'artiste.
+- **Vidéo ou son.** En MP4, dans les tailles que la vidéo a vraiment, ou en MP3 avec la pochette et l'artiste. D'autres formats (MKV, WebM, M4A, FLAC, Opus, WAV) sont prévus.
 - **Sous-titres**, dans la vidéo ou dans un fichier à part.
 - **Plusieurs liens à la fois**, playlists et directs.
 - **Une liste qui reste.** Fermez l'application en plein téléchargement, rouvrez-la, et continuez.
