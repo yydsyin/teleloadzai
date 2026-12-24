@@ -441,8 +441,8 @@
      for "Logged in" (it was drawn over yt-dlp, hunt of 2026-12-23). */
   #sites-table .seg-track button { white-space: nowrap; }
   @media (max-width: 900px) {
-    #sites-table { grid-template-columns: minmax(128px, 262px) minmax(0, 1fr) auto; }
-    #sites-table .seg-track button { padding-left: 6px; padding-right: 6px; }
+    #sites-table { grid-template-columns: fit-content(262px) minmax(0, 1fr) auto; }
+    #sites-table .seg-track button { padding-left: 5px; padding-right: 5px; }
   }
   #sites-table > div { display: contents; }
   #sites-table > div > * {
@@ -700,6 +700,19 @@
   /* Sites with nothing to set (one program, no log-in, nothing seen) fold
      under one line: 23 rows of equal weight, used or not (same critique). */
   #sites-table .site-more > * { grid-column: 1 / -1; min-height: 0; }
+  /* Under 860 px one line is too short: the log-in button was drawn over the
+     program names on up to 24 rows (2026-12-24). They take a second line. */
+  @media (max-width: 859px) {
+    #sites-table { display: block; }
+    #sites-table > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-top: 1px solid var(--line); }
+    #sites-table > div:first-child { border-top: 0; }
+    #sites-table > div > * { border-top: 0; }
+    #sites-table > div > .program { grid-row: 2; grid-column: 1 / -1; min-height: 0; padding: 0 16px 11px 48px; }
+    #sites-table > div > .program:empty, #sites-table > .site-head > :nth-child(2) { display: none; }
+    #sites-table > div > .login { grid-row: 1; grid-column: 2; }
+    /* The row is a box here: the names stick with it, not alone. */
+    #sites-table > .site-head { position: sticky; top: 0; z-index: 1; background: var(--card); }
+  }
   /* The cookie fold is ONE Settings card, a Windows 11 expander: its row
      (icon, name, what is inside, an arrow) opens the card downward. It was
      a bare line with the browser's black triangle, and opened a second
