@@ -7,7 +7,8 @@ start it, what it asks) is per tool. The file was `tiktokserver.py` until
 2026-09-23: one copy of the machine instead of two, so a fix cannot land in
 one and be forgotten in the other.
 
-**KS-Downloader**, read from the program itself 2026-09-23: `main.exe api`
+**KS-Downloader**, read from the program itself 2026-09-23 and again on 1.7
+2026-12-28 (`KS-Downloader.exe`; `main.exe` until 1.6): `<program> api`
 starts the server straight away on port 5557, with no menu to answer; its
 `/openapi.json` lists `/share` and `/detail/`, and `/detail/` takes
 ``{"text": url}`` and returns the post with a direct `download` link. It also

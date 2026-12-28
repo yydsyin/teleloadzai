@@ -32,6 +32,10 @@ reviewed sign list (teleloadzai/signs.json, its download_fails) is tested every 
 or program loses its warning. On a day with no test, the last result is
 kept with its date and gives no new message.
 
+FILE NAMES (the user, 2026-12-28): the daily run reads the names in every
+program's newest release, and says one the app would not find or does not
+know (check_file_names; "PROGRAM FILE" in runs.log).
+
 NEW VERSIONS (the user, 2026-12-10): the daily run first installs the tested
 programs' new versions (install_new_versions), and the report says what each
 gives now beside what it gave before (new_versions).
@@ -75,6 +79,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import io
 import json
 import os
 import re
@@ -89,6 +94,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1407,6 +1413,113 @@ def install_new_versions(tool_ids: list[str]) -> list[str]:
                                        f"({str(problem) or type(problem).__name__})")[:240])
     for why, names in not_looked.items():
         said.append(cookies.redact(f"no new version could be looked for ({why}): {', '.join(names)}")[:240])
+    return said
+
+
+# ---------------------------------------------------------------- the programs' file names
+
+class _RemoteFile(io.RawIOBase):
+    """A file on GitHub read by pieces: a zip's list of names is at its end,
+    so a few KB tell what a 90 MB release holds."""
+
+    def __init__(self, url: str) -> None:
+        self.url, self.at = url, 0
+        with urllib.request.urlopen(urllib.request.Request(
+                url, method="HEAD", headers={"User-Agent": "Teleloadzai quality check"}), timeout=20) as answer:
+            self.size = int(answer.headers["Content-Length"])
+
+    def seekable(self) -> bool:
+        return True
+
+    def readable(self) -> bool:
+        return True
+
+    def tell(self) -> int:
+        return self.at
+
+    def seek(self, offset: int, whence: int = 0) -> int:
+        self.at = (0, self.at, self.size)[whence] + offset
+        return self.at
+
+    def readinto(self, buffer) -> int:
+        if self.at >= self.size:
+            return 0
+        last = min(self.size, self.at + len(buffer)) - 1
+        with urllib.request.urlopen(urllib.request.Request(self.url, headers={
+                "User-Agent": "Teleloadzai quality check", "Range": f"bytes={self.at}-{last}"}),
+                timeout=20) as answer:
+            if answer.status != 206:        # the whole file instead of the piece asked
+                raise OSError("GitHub did not send a piece of the file")
+            data = answer.read(last - self.at + 1)
+        buffer[:len(data)] = data
+        self.at += len(data)
+        return len(data)
+
+
+def _names_in_zip(url: str) -> list[str]:
+    with zipfile.ZipFile(io.BufferedReader(_RemoteFile(url), 262144)) as zipped:
+        return zipped.namelist()
+
+
+def file_names_said(tool: tools.ToolSpec, data: dict) -> str:
+    """What the app would make of this release, or "" when every name is one
+    it knows. Asked of the app's own code (_pick_asset, choose_program), so
+    this cannot say another thing than an install does."""
+    tag = str(data.get("tag_name") or "?")
+    assets = data.get("assets") or []
+    asset = tools._pick_asset(tool, assets)
+    names = ", ".join(str(a.get("name")) for a in assets if "win" in str(a.get("name")).lower())[:160]
+    if asset is None:
+        return f"{tool.name} {tag} CANNOT BE INSTALLED: no file of its release fits ({names or 'no Windows file'})"
+    said = []
+    if not all(k.lower() in asset["name"].lower() for k in tool.asset_keywords):
+        said.append(f"the download is now called {asset['name']}")
+    if tool.kind == "zip":
+        inside = _names_in_zip(asset["browser_download_url"])
+        exes = ", ".join(sorted({n.rsplit("/", 1)[-1] for n in inside if n.lower().endswith(".exe")}))[:160]
+        if tool.extract_only:
+            found, missing = tools.wanted_files(tool, inside)
+            if missing:
+                return f"{tool.name} {tag} CANNOT BE INSTALLED: {', '.join(missing)} not in its zip ({exes or 'no .exe'})"
+            said += [f"{name} is now called {path.rsplit('/', 1)[-1]}" for name, path in found.items()
+                     if path.rsplit("/", 1)[-1].lower() != name.lower()]
+        else:
+            chosen = tools.choose_program(tool, inside)
+            if chosen is None:
+                return f"{tool.name} {tag} CANNOT BE INSTALLED: its program was not found in its zip ({exes or 'no .exe'})"
+            if not chosen[1]:
+                said.append(f"its program is now called {chosen[0].rsplit('/', 1)[-1]}")
+    return f"{tool.name} {tag} RENAMED, installed all the same: {'; '.join(said)}" if said else ""
+
+
+def check_file_names(table: dict) -> list[str]:
+    """Every program's newest release, its file names against what the app
+    looks for (the user, 2026-12-28: KS-Downloader 1.7 renamed its program,
+    and no user could install it). A release that fits is read once; one that
+    does not is said each day until the app knows it. Kept in
+    `table["file_names"]`: tool -> tag, said."""
+    kept = table.setdefault("file_names", {})
+    said, not_read = [], []
+    for tool in tools.SPECS:
+        if tool.kind == "pip":
+            continue
+        for repo in filter(None, (tool.repo, tool.preview_repo)):
+            key = tool.id if repo == tool.repo else f"{tool.id}@preview"
+            left = _time_left()
+            if left is not None and left < 5 * 60:
+                not_read.append(tool.name)
+                continue
+            try:
+                data = tools.ask_release(repo)
+                before = kept.get(key) or {}
+                if before.get("tag") != data.get("tag_name") or before.get("said"):
+                    kept[key] = {"tag": data.get("tag_name"), "said": file_names_said(tool, data)}
+                if kept[key]["said"]:
+                    said.append("PROGRAM FILE: " + kept[key]["said"])
+            except Exception as problem:        # GitHub away, a zip not readable: said, tried tomorrow
+                not_read.append(f"{tool.name} ({str(problem)[:60] or type(problem).__name__})")
+    if not_read:
+        said.append(cookies.redact(f"file names of new releases not read: {', '.join(not_read)}")[:240])
     return said
 
 
@@ -3667,6 +3780,11 @@ def main() -> int:
     if args.due and not args.site and not args.no_download and not _ran_today() \
             and OUT_DIR.resolve() == (ROOT / "data" / "quality-check").resolve():
         install_notes = install_new_versions(["yt-dlp", *sorted({tool for _, tool in pairs})])
+        file_notes = check_file_names(table)
+        # First of all the notes: a program nobody can install is the one to
+        # read, and the Windows message shows the first.
+        notes[:0] = [n for n in file_notes if n.startswith("PROGRAM FILE")]
+        install_notes += [n for n in file_notes if not n.startswith("PROGRAM FILE")]
     version = _ytdlp_version()
     # The release notes already taken into account: at first, the yt-dlp the
     # table was made with.
@@ -4071,6 +4189,7 @@ def main() -> int:
                              "ytdlp_tested": (table.get("ytdlp_tested") or table.get("ytdlp") or version)
                              if partial else version, "sites": merged,
                              "programs": programs_kept, "cut_by_time": cut_by_time,
+                             "file_names": table.get("file_names") or {},
                              "failed_jobs_seen": seen_after(table, rows, tested_now, testable)},
                             ensure_ascii=False, indent=1)
 

@@ -5651,6 +5651,9 @@ function endDot(text) {
 
 /** What an update really did: "updated" only when the version changed. */
 function installSentence(id, p) {
+  return installSaid(id, p) + (p.also ? " " + p.also : "");      // FFmpeg, which came with it in an older version
+}
+function installSaid(id, p) {
   const name = toolName(id);
   // A first install is not an update (round 9 of the hunt, 2026-11-22).
   const why = p.error || tr("unknown error");
@@ -5658,6 +5661,8 @@ function installSentence(id, p) {
     : tr("The install of {tool} did not finish: {why}.", { tool: name, why: noDot(why) });
   if (p.unrecorded) return tr("{tool} was updated, but its version number could not be saved. The same update may be offered again.", { tool: name });
   if (!p.changed) return tr("The update did not change {tool}: {version} is kept.", { tool: name, version: shortVersion(p.after || "") });
+  if (!p.before && p.newest) return tr("{tool} installed: {version}. The newest version, {newest}, cannot be installed yet.",
+    { tool: name, version: shortVersion(p.after), newest: shortVersion(p.newest) });
   if (!p.before) return p.after ? tr("{tool} installed: {version}.", { tool: name, version: shortVersion(p.after) })
     : tr("{tool} installed.", { tool: name });
   if (p.switched || p.before === p.after) return p.channel === "preview"
@@ -6764,6 +6769,8 @@ $("need-tool-install").addEventListener("click", async () => {
     return;
   }
   readSameChoice();        // read the link again, now that the tool is here
+  // After it: reading wipes the status line, and an older version went unsaid (tier A, 2026-12-28).
+  if (result && (result.newest || result.also)) setStatus(installSentence(id, result));
 });
 
 // A picture the site refuses to hand us is hidden, not drawn as an empty box.
@@ -9610,7 +9617,8 @@ function drawSetup() {
     const row = one.row;
     row.className = `setup-item ${one.state}`;
     row.querySelector(".setup-mark").textContent = one.state === "done" ? "✓" : one.state === "failed" ? "✕" : "";
-    row.querySelector(".setup-state").textContent = one.state === "done" ? tr("Installed")
+    row.querySelector(".setup-state").textContent = one.state === "done" ? (one.older
+        ? tr("Installed: {version}. The newest version cannot be installed yet.", { version: one.older }) : tr("Installed"))
       : one.state === "running" ? tr("Installing…")
       : one.state === "failed" ? tr("Failed: {why}", { why: one.why }) : "";     // its empty circle says it waits
     row.querySelector("button").classList.toggle("hidden", one.state !== "failed");
@@ -9662,6 +9670,7 @@ async function setupInstallOne(item) {
     if (progress.state === "running") { silent = 0; setupNow = progress; drawSetup(); continue; }
     item.state = progress.state === "done" ? "done" : "failed";
     item.why = progress.error || tr("no reason given");
+    item.older = progress.newest ? shortVersion(progress.after) : "";
     await setupLookAgain();
     drawSetup();
     return;

@@ -960,6 +960,7 @@ def start_install(tool_id: str) -> dict:
                         if count else tr("waits for the Console's command to finish"), percent=0)
                     time.sleep(2)
                 before = tools.status(tool_id, check_online=False)
+                had_ffmpeg = tools.installed_path("ffmpeg") is not None
                 tools.install(tool_id, step)
                 after = tools.status(tool_id, check_online=False)
             finally:
@@ -972,9 +973,19 @@ def start_install(tool_id: str) -> dict:
             # Replaced, but its version could not be noted: "did not change"
             # was said of a program that had (audit of 2026-12-22, round 6).
             lost = before["installed"] and not after["version"] and tool_id in tools.unrecorded
+            newest = tools.newest_refused.get(tool_id, "")
+            # FFmpeg, brought by this install in an older version: its own sentence.
+            also = ""
+            if tool_id != "ffmpeg" and not had_ffmpeg and tools.newest_refused.get("ffmpeg"):
+                also = tr("{tool} installed: {version}. The newest version, {newest}, cannot be installed yet.",
+                          tool="FFmpeg", version=_short_version(tools.installed_version("ffmpeg")),
+                          newest=_short_version(tools.newest_refused["ffmpeg"]))
+                console.add(line_id, also)
             _set_install(tool_id, state="done", stage="done", percent=100,
                          before=old if before["installed"] else "", after=new,
                          unrecorded=lost,
+                         # Installed in an older version: the newest could not be (2026-12-28).
+                         newest=newest, also=also,
                          changed=(not before["installed"]) or old != new or lost
                          or before["channel"] != after["channel"],
                          switched=before["installed"] and before["channel"] != after["channel"],
@@ -984,7 +995,10 @@ def start_install(tool_id: str) -> dict:
             # page shows it: whole, its long code ("0.6.0+df70f0b3…") was
             # washed as a secret, "[hidden] is kept" (2026-12-10).
             old, new = _short_version(old), _short_version(new)
-            console.add(line_id, tr("{tool} installed: {version}.", tool=name, version=new)
+            console.add(line_id, tr("{tool} installed: {version}. The newest version, {newest}, cannot be "
+                                    "installed yet.", tool=name, version=new, newest=_short_version(newest))
+                        if newest and not before["installed"]
+                        else tr("{tool} installed: {version}.", tool=name, version=new)
                         if not before["installed"]
                         else tr("{tool} was updated, but its version number could not be saved. "
                                 "The same update may be offered again.", tool=name) if lost

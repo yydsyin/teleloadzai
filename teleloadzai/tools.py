@@ -35,7 +35,7 @@ import zipfile
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Iterable
 
 from .config import APP_NAME
 from .paths import BIN_DIR, DATA_DIR, ensure_dirs
@@ -81,9 +81,13 @@ class ToolSpec:
     essential: bool = False         # base tools, always installed
     # exe / zip
     exe_name: str = ""              # the program we run afterwards
+    exe_also: tuple[str, ...] = ()  # the names it had in its other versions
     asset_keywords: tuple[str, ...] = ()     # all must appear in the file name
     asset_exclude: tuple[str, ...] = ()      # none may appear
     extract_only: tuple[str, ...] = ()       # pull out just these, flattened
+    # The release (GitHub's own tag) we saw working: installed when nothing is
+    # here yet and the newest one cannot be installed (2026-12-28).
+    tested: str = ""
     # pip
     pip_name: str = ""
     module: str = ""                # run with: python -m <module>
@@ -124,7 +128,7 @@ class ToolSpec:
 SPECS: tuple[ToolSpec, ...] = (
     ToolSpec("yt-dlp", "yt-dlp", "yt-dlp/yt-dlp", "exe",
              what_for=N("Downloads from almost every site."), essential=True,
-             exe_name="yt-dlp.exe", asset_keywords=("yt-dlp.exe",),
+             exe_name="yt-dlp.exe", asset_keywords=("yt-dlp.exe",), tested="2026.12.12",
              requires=("FFmpeg",),       # for MP3, and to join video with sound
              # Read 2026-10-21: its latest release holds a plain yt-dlp.exe.
              preview_repo="yt-dlp/yt-dlp-nightly-builds",
@@ -135,7 +139,9 @@ SPECS: tuple[ToolSpec, ...] = (
     ToolSpec("ffmpeg", "FFmpeg", "GyanD/codexffmpeg", "zip",
              what_for=N("Makes the format you choose, and joins picture and sound."), essential=True,
              exe_name="ffmpeg.exe", asset_keywords=("essentials_build.zip",),
-             asset_exclude=("shared",), extract_only=("ffmpeg.exe", "ffprobe.exe"),
+             # "full": twice the size, and the only zip there while a release
+             # is still being filled -- never taken for a renamed one.
+             asset_exclude=("shared", "full"), extract_only=("ffmpeg.exe", "ffprobe.exe"), tested="9.1",
              # The build's repository has no licence file (GitHub: 404); the
              # program says "GNU General Public License ... version 3 of the
              # License, or (at your option) any later version" (9.0.2).
@@ -144,7 +150,7 @@ SPECS: tuple[ToolSpec, ...] = (
     ToolSpec("n-m3u8dl-re", "N_m3u8DL-RE", "nilaoda/N_m3u8DL-RE", "zip",
              what_for=N("Stream links (.m3u8, .mpd)."),
              exe_name="N_m3u8DL-RE.exe", asset_keywords=("win-x64",),
-             extract_only=("N_m3u8DL-RE.exe",),
+             extract_only=("N_m3u8DL-RE.exe",), tested="v0.6.0-beta",
              licence="MIT", licence_url="https://github.com/nilaoda/N_m3u8DL-RE/blob/main/LICENSE",
              report_alone=True,
              report_ask=N("First try the link with N_m3u8DL-RE --log-level DEBUG in the Console.")),
@@ -159,18 +165,20 @@ SPECS: tuple[ToolSpec, ...] = (
              # "Windows" alone, Update fetched the ARM64 build (found by the
              # silent-failure hunt, 2026-10-18; both names read from the 5.8
              # release the same day).
-             exe_name="DouK-Downloader.exe", asset_keywords=("Windows", "X64"),
+             # `main.exe` until 5.7 (its zips read 2026-12-28).
+             exe_name="DouK-Downloader.exe", exe_also=("main.exe",), asset_keywords=("Windows", "X64"), tested="5.8",
              version_args=(),
              licence="GPL-3.0", licence_url="https://github.com/JoeanAmier/TikTokDownloader/blob/master/license",
              report_ask=N("Paste this row's report, and say what you expected."), report_form_lang=N("Chinese")),
 
     # The same author's Kuaishou tool, driven the same way (by its server).
-    # Its program is called `main.exe`; the release has an ARM64 twin, hence
-    # "x64" (file names read from the 1.6 release, 2026-09-23). Never started
-    # for a version: without `api` it opens its own menu.
+    # Its program was `main.exe` until 1.6 and is `KS-Downloader.exe` since 1.7
+    # (2026-12-28: every update and every new install was refused that day);
+    # the release has an ARM64 twin, hence "x64". Never started for a version:
+    # without `api` it opens its own menu.
     ToolSpec("ks-downloader", "KS-Downloader", "JoeanAmier/KS-Downloader", "zip",
              what_for=N("Kuaishou."),
-             exe_name="main.exe", asset_keywords=("Windows", "X64"),
+             exe_name="KS-Downloader.exe", exe_also=("main.exe",), asset_keywords=("Windows", "X64"), tested="1.7",
              version_args=(),
              licence="GPL-3.0", licence_url="https://github.com/JoeanAmier/KS-Downloader/blob/master/LICENSE",
              report_ask=N("Paste this row's report, and say what you expected."), report_form_lang=N("Chinese")),
@@ -180,13 +188,13 @@ SPECS: tuple[ToolSpec, ...] = (
     ToolSpec("xhs-downloader", "XHS-Downloader", "JoeanAmier/XHS-Downloader", "zip",
              what_for=N("Xiaohongshu, video and photos."),
              # "X64" for the same reason as TikTokDownloader (2.8 release).
-             exe_name="XHS-Downloader.exe", asset_keywords=("Windows", "X64"),
+             exe_name="XHS-Downloader.exe", asset_keywords=("Windows", "X64"), tested="2.9",
              licence="GPL-3.0", licence_url="https://github.com/JoeanAmier/XHS-Downloader/blob/master/LICENSE",
              report_ask=N("Paste this row's report, and say what you expected."), report_form_lang=N("Chinese")),
 
     ToolSpec("streamlink", "Streamlink", "streamlink/windows-builds", "zip",
              what_for=N("Records live streams."),
-             exe_name="streamlink.exe", asset_keywords=(".zip",),
+             exe_name="streamlink.exe", asset_keywords=(".zip",), tested="8.6.3-1",
              # The program's own licence; its Windows builds' repository has
              # the same one (both BSD-2-Clause, read 2026-11-21).
              licence="BSD-2-Clause", licence_url="https://github.com/streamlink/streamlink/blob/master/LICENSE",
@@ -474,7 +482,8 @@ def installed_path(tool_id: str) -> Path | None:
             return direct
         inside = BIN_DIR / tool.id
         if inside.is_dir():
-            for found in inside.rglob(tool.exe_name):
+            found = _program_in_folder(tool, inside)
+            if found:
                 return found
 
     # A whole-folder tool and no name given: guess, but never blindly.
@@ -494,10 +503,68 @@ def installed_path(tool_id: str) -> Path | None:
                                      -p.stat().st_size))
             return exes[0]
 
-    # "main.exe" is any program's name: one on the PATH was shown as
-    # KS-Downloader, installed (audit of 2026-12-22).
-    system = None if tool.exe_name == "main.exe" else shutil.which(tool.exe_name or tool.id)
+    # Never by `exe_also`: "main.exe" is any program's name, and one on the
+    # PATH was shown as KS-Downloader, installed (audit of 2026-12-22).
+    system = shutil.which(tool.exe_name or tool.id)
     return Path(system) if system else None
+
+
+# --------------------------------------------------------------------------
+# a program whose file got a new name (the user, 2026-12-28)
+# --------------------------------------------------------------------------
+# KS-Downloader 1.7 came with `KS-Downloader.exe` where 1.6 had `main.exe`:
+# the update was refused, and a new user could not install it at all. The same
+# author had done it to TikTokDownloader (5.7 -> 5.8). The name is a fact about
+# somebody else's program, true for one version: looked for, not required.
+
+# Written in the program's folder at the install when it was found under a name
+# we do not know: read afterwards instead of guessing again -- a guess on an
+# installed folder once ran ffmpeg.exe for a missing streamlink.exe (round 23).
+_PROGRAM_NOTE = "teleloadzai-program.txt"
+_NOT_THE_PROGRAM = ("gui", "setup", "install", "uninstall", "update")
+# Other programs' own files, seen inside the zips we unpack (Streamlink, FFmpeg).
+_COMPANIONS = {"python", "pythonw", "ffmpeg", "ffprobe", "ffplay"}
+
+
+def _plain(name: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", name.lower())
+
+
+def choose_program(tool: ToolSpec, files: Iterable[str]) -> tuple[str, bool] | None:
+    """Which of a zip's files is the program: (its path in the zip, whether
+    its name is one we know). None = not there, or several could be it: never
+    a guess between two."""
+    exes = sorted((f for f in files if f.lower().endswith(".exe")), key=lambda f: f.count("/"))
+    stem = {f: f.rsplit("/", 1)[-1][:-4] for f in exes}
+    for name in (tool.exe_name, *tool.exe_also):
+        for f in exes:
+            if name and stem[f].lower() == name[:-4].lower():
+                return f, True
+    own = [f for f in exes if _plain(stem[f]) in (_plain(tool.id), _plain(tool.name))]
+    if len(own) == 1:
+        return own[0], False
+    others = [f for f in exes if stem[f].lower() not in _COMPANIONS
+              and not any(word in stem[f].lower() for word in _NOT_THE_PROGRAM)]
+    return (others[0], False) if len(others) == 1 else None
+
+
+def _program_in_folder(tool: ToolSpec, folder: Path) -> Path | None:
+    """The program in its own folder: the name noted at the install, else a
+    name we know."""
+    try:
+        noted = folder / (folder / _PROGRAM_NOTE).read_text(encoding="utf-8").strip()
+        if noted.is_file() and noted.suffix.lower() == ".exe" and folder.resolve() in noted.resolve().parents:
+            return noted
+    except (OSError, ValueError):
+        pass                    # no note: the usual case
+    names = [name for name in (tool.exe_name, *tool.exe_also) if name]
+    for name in names:          # at the top of the folder: no walk through its files
+        if (folder / name).is_file():
+            return folder / name
+    for name in names:
+        for found in folder.rglob(name):
+            return found
+    return None
 
 
 def _file_stamp(path: Path) -> str:
@@ -785,12 +852,7 @@ def latest_release(tool_id: str, force: bool = False,
         return old | {"error": "", "due": True}
 
     try:
-        request = urllib.request.Request(
-            f"https://api.github.com/repos/{repo}/releases/latest",
-            headers={"User-Agent": _USER_AGENT, "Accept": "application/vnd.github+json"},
-        )
-        with urllib.request.urlopen(request, timeout=20) as response:
-            data = json.loads(response.read().decode("utf-8"))
+        data = ask_release(repo)
     except Exception as exc:
         # The failure is remembered for an hour: without that, every pasted
         # link asked GitHub again for each tool it offered -- up to 20 s each
@@ -811,7 +873,8 @@ def latest_release(tool_id: str, force: bool = False,
     if tool.kind != "pip":
         asset = _pick_asset(tool, data.get("assets") or [])
         if asset is None:
-            return {"error": tr("no Windows file in the {tool} release", tool=tool.name)}
+            return {"error": tr("no Windows file in the {tool} release", tool=tool.name),
+                    "unfit": found["version"] or "?"}
         found["url"], found["size"] = asset["browser_download_url"], asset.get("size", 0)
 
     # The entry is merged, not replaced: replacing it dropped the cached
@@ -822,6 +885,16 @@ def latest_release(tool_id: str, force: bool = False,
         cache[key] = kept | found | {"checked_at": datetime.now(timezone.utc).isoformat()}
     _change_cache(merge)
     return found | {"error": ""}
+
+
+def ask_release(repo: str, tag: str = "") -> dict:
+    """GitHub's own record of a release: the newest one, or the one named."""
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}/releases/" + (f"tags/{tag}" if tag else "latest"),
+        headers={"User-Agent": _USER_AGENT, "Accept": "application/vnd.github+json"},
+    )
+    with urllib.request.urlopen(request, timeout=20) as response:
+        return json.loads(response.read().decode("utf-8"))
 
 
 def _failed_since_answer(entry: dict) -> bool:
@@ -848,7 +921,20 @@ def _pick_asset(tool: ToolSpec, assets: list[dict]) -> dict | None:
         if all(k.lower() in name for k in tool.asset_keywords) and \
            not any(x.lower() in name for x in tool.asset_exclude):
             return asset
-    return None
+    # No name we know: the only file that can be ours, if there is only one
+    # (2026-12-28). Its program is still checked before it replaces anything.
+    ending = ".exe" if tool.kind == "exe" else ".zip"
+    left = [asset for asset in assets
+            if str(asset.get("name", "")).lower().endswith(ending)
+            and not _ANOTHER_KIND.search(asset["name"].lower())
+            and not any(x.lower() in asset["name"].lower() for x in tool.asset_exclude)]
+    return left[0] if len(left) == 1 else None
+
+
+# A release's files for another system, another processor, or another use.
+_ANOTHER_KIND = re.compile(
+    r"mac|darwin|osx|linux|android|ubuntu|debian|bsd|ios|arm|aarch|x86(?![_-]?64)|win(dows)?[_-]?(32|x86)(?![_-]?64)"
+    r"|32[_-]?bit|i[36]86|nt6|gui|setup|install|source|src|debug|symbols|pdb")
 
 
 # --------------------------------------------------------------------------
@@ -856,8 +942,9 @@ def _pick_asset(tool: ToolSpec, assets: list[dict]) -> dict | None:
 # --------------------------------------------------------------------------
 
 class InstallError(RuntimeError):
-    """`why`: a code word for our own code ("gone", "held"), never the sentence:
-    the sentence is in the user's language."""
+    """`why`: a code word for our own code ("gone", "held", "unfit": this
+    release is not one we can install), never the sentence: the sentence is in
+    the user's language."""
 
     def __init__(self, words: str, why: str = "") -> None:
         super().__init__(words)
@@ -996,7 +1083,7 @@ def _install(tool_id: str, on_progress: ProgressFn | None = None) -> str:
                                           "installed: {why}", why=problem)) from problem
 
     release: dict = {}
-    chosen = ""
+    chosen = refused = ""
     if tool.kind == "pip":
         _install_pip(tool, on_progress)
     else:
@@ -1004,13 +1091,25 @@ def _install(tool_id: str, on_progress: ProgressFn | None = None) -> str:
         # was recorded as Stable, with no way back offered (audit of 2026-12-22).
         chosen = channel(tool_id)
         release = latest_release(tool_id, force=True)
-        if release.get("error"):
+        if release.get("error") and not release.get("unfit"):
             raise InstallError(release["error"])
-        size = release.get("size") if isinstance(release.get("size"), int) else 0
-        if tool.kind == "exe":
-            _install_exe(tool, release["url"], on_progress, size)
-        else:
-            _install_zip(tool, release["url"], on_progress, size)
+        try:
+            if release.get("unfit"):
+                raise InstallError(release["error"], why="unfit")
+            _install_release(tool, release, on_progress)
+        except InstallError as problem:
+            # The newest one is not one we can install, and there is none here:
+            # the last one we saw working, instead of nothing (the user,
+            # 2026-12-28). With one here, it is kept and the reason is said.
+            refused = release.get("unfit") or release.get("version", "")
+            if problem.why != "unfit" or installed_path(tool_id) is not None:
+                raise
+            release = {} if not tool.tested or refused == tool.tested.lstrip("v") else _tested_release(tool)
+            if not release:         # "the installed one was kept", with none (tier A, 2026-12-28)
+                raise InstallError(tr("The newest version of {tool} cannot be installed yet. "
+                                      "It was not installed.", tool=tool.name)) from problem
+            chosen = "stable"
+            _install_release(tool, release, on_progress)
 
     # Which release and channel is now here. TikTokDownloader and
     # KS-Downloader print no version, so this is the only way to know an
@@ -1021,9 +1120,39 @@ def _install(tool_id: str, on_progress: ProgressFn | None = None) -> str:
     else:
         unrecorded.add(tool_id)
 
+    if refused:
+        newest_refused[tool_id] = refused
+    else:
+        newest_refused.pop(tool_id, None)
+
     if on_progress:
         on_progress(tr("done"), 100)
     return installed_version(tool_id)
+
+
+# Programs installed in an older version because the newest could not be:
+# the newest one's number, for the sentence that says so.
+newest_refused: dict[str, str] = {}
+
+
+def _install_release(tool: ToolSpec, release: dict, on_progress: ProgressFn | None) -> None:
+    size = release.get("size") if isinstance(release.get("size"), int) else 0
+    (_install_exe if tool.kind == "exe" else _install_zip)(tool, release["url"], on_progress, size)
+
+
+def _tested_release(tool: ToolSpec) -> dict:
+    """The release we saw working (`tool.tested`); {} when its files are gone."""
+    try:
+        data = ask_release(tool.repo, tool.tested)
+    except Exception as problem:
+        raise InstallError(tr("The newest version of {tool} cannot be installed yet, and an older one "
+                              "could not be found: {why}. Try again later.",
+                              tool=tool.name, why=_github_problem(problem))) from problem
+    asset = _pick_asset(tool, data.get("assets") or [])
+    if asset is None:
+        return {}
+    return {"version": (data.get("tag_name") or "").lstrip("v"), "url": asset["browser_download_url"],
+            "size": asset.get("size", 0)}
 
 
 # What a Windows program says it runs on (its PE header's "machine" field).
@@ -1053,11 +1182,11 @@ def _check_program(path: Path, tool: ToolSpec) -> None:
         is_program, machine = False, 0
     if not is_program:
         raise InstallError(tr("the downloaded {tool} is not a Windows program; "
-                              "the installed one was kept", tool=tool.name))
+                              "the installed one was kept", tool=tool.name), why="unfit")
     if machine not in _RUNS_HERE:
         raise InstallError(tr("the downloaded {tool} is built for another kind of "
                               "processor (code {code}); the installed one was kept",
-                              tool=tool.name, code=f"{machine:#06x}"))
+                              tool=tool.name, code=f"{machine:#06x}"), why="unfit")
 
 
 def _install_exe(tool: ToolSpec, url: str, on_progress: ProgressFn | None, size: int = 0) -> None:
@@ -1113,6 +1242,20 @@ def _put_in_place(temporary: Path, target: Path, tool: ToolSpec) -> None:
                           "The installed one was kept: try again in a moment.", tool=tool.name))
 
 
+def wanted_files(tool: ToolSpec, files: list[str]) -> tuple[dict[str, str], list[str]]:
+    """For a zip we take a few files from (`extract_only`): ({the name we give
+    it: its path in the zip}, the ones not there). A zip of ONE program may
+    name it anew; FFmpeg's names stay exact, it has three."""
+    found: dict[str, str] = {}
+    for name in tool.extract_only:
+        path = next((f for f in files if f.rsplit("/", 1)[-1].lower() == name.lower()), "")
+        if not path and tool.extract_only == (tool.exe_name,):
+            path = (choose_program(tool, files) or ("", False))[0]
+        if path:
+            found[name] = path
+    return found, [name for name in tool.extract_only if name not in found]
+
+
 def _install_zip(tool: ToolSpec, url: str, on_progress: ProgressFn | None, size: int = 0) -> None:
     # A working copy stranded by a failed put-back (below) is put back
     # first, before anything can fail: the next install's rmtree took the
@@ -1139,18 +1282,19 @@ def _install_zip(tool: ToolSpec, url: str, on_progress: ProgressFn | None, size:
     try:
         with zipfile.ZipFile(archive) as zipped:
             if tool.extract_only:
-                wanted = {w.lower() for w in tool.extract_only}
-                taken = []
-                for member in zipped.infolist():
-                    if Path(member.filename).name.lower() in wanted:
-                        target = BIN_DIR / Path(member.filename).name
-                        temporary = target.with_name(target.name + ".part")
-                        with zipped.open(member) as source, temporary.open("wb") as out:
-                            shutil.copyfileobj(source, out)
-                        taken.append((temporary, target))
-                if not taken:
+                # All of them, or none: a zip with ffmpeg.exe and no ffprobe.exe
+                # was installed as whole (2026-12-28).
+                members, missing = wanted_files(tool, zipped.namelist())
+                if missing:
                     raise InstallError(tr("{files} not found in the archive",
-                                          files=", ".join(tool.extract_only)))
+                                          files=", ".join(missing)), why="unfit")
+                taken = []
+                for name, member in members.items():
+                    target = BIN_DIR / name
+                    temporary = target.with_name(target.name + ".part")
+                    with zipped.open(member) as source, temporary.open("wb") as out:
+                        shutil.copyfileobj(source, out)
+                    taken.append((temporary, target))
                 for temporary, target in taken:
                     if target.suffix.lower() == ".exe":
                         _check_program(temporary, tool)
@@ -1185,24 +1329,26 @@ def _install_zip(tool: ToolSpec, url: str, on_progress: ProgressFn | None, size:
                 old = BIN_DIR / f"{tool.id}.old"
                 shutil.rmtree(fresh, ignore_errors=True)
                 shutil.rmtree(old, ignore_errors=True)     # put back first, at the top
+                chosen = choose_program(tool, zipped.namelist())
+                if tool.exe_name and chosen is None:
+                    raise InstallError(tr("{file} is not in the downloaded archive; the installed {tool} "
+                                          "was kept", file=tool.exe_name, tool=tool.name), why="unfit")
                 zipped.extractall(fresh)            # complete, beside the working one
                 # The program we will run must be in it, and run here --
                 # checked before the working folder is moved away.
-                if tool.exe_name:
-                    program = next(fresh.rglob(tool.exe_name), None)
-                    if program is None:
+                if chosen:
+                    program = fresh / chosen[0]
+                    if not program.is_file():
                         # In the archive but not on the disk after unpacking
                         # is not "not in the archive" (round 23): something
                         # on this PC removed it; only that is known.
-                        inside = any(Path(n).name.lower() == tool.exe_name.lower()
-                                     for n in zipped.namelist())
                         raise InstallError(
                             tr("{file} was in the downloaded archive but is not on the disk "
                                "after unpacking (something on this PC removed it); the installed "
-                               "{tool} was kept", file=tool.exe_name, tool=tool.name) if inside else
-                            tr("{file} is not in the downloaded archive; the installed {tool} "
-                               "was kept", file=tool.exe_name, tool=tool.name))
+                               "{tool} was kept", file=program.name, tool=tool.name))
                     _check_program(program, tool)
+                    if not chosen[1]:           # a name we do not know: written down
+                        (fresh / _PROGRAM_NOTE).write_text(chosen[0], encoding="utf-8")
                 if folder.exists() and old.exists():
                     # An older copy Windows would not let go: every update
                     # said "in use by another program", a cause not known
@@ -1692,7 +1838,8 @@ def remove(tool_id: str) -> bool:
     # writing -- but not to rename its folder (seen that day).
     folder = BIN_DIR / tool.id
     ours = [BIN_DIR / name for name in (tool.exe_name, *tool.extract_only) if name]
-    for program in [*ours, *(folder.rglob(tool.exe_name) if tool.exe_name and folder.is_dir() else ())]:
+    inside = _program_in_folder(tool, folder) if folder.is_dir() else None
+    for program in [*ours, *([inside] if inside else ())]:
         try:
             if program.is_file():
                 with open(program, "r+b"):
