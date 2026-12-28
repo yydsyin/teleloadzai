@@ -15,9 +15,9 @@ YouTube, Instagram, TikTok, Bilibili, Douyin, Xiaohongshu et d'autres, dans une 
 
 [Télécharger](#télécharger) · [Fonctions](#fonctions) · [Sites](#les-sites) · [Vos cookies](#vos-cookies) · [Questions](#questions) · [Développement](#développement)
 
-<img src="docs/pictures/fr/demo.gif" width="860" alt="Un lien est collé, la carte de la vidéo apparaît, 720p est choisi, la vidéo est téléchargée">
+<img src="docs/pictures/fr/demo.gif" width="860" alt="Un lien est collé, la carte de la vidéo apparaît, MKV et 720p sont choisis, la vidéo est téléchargée">
 
-<sub>Un vrai téléchargement. Seule l'attente a été coupée. L'image montre une version plus ancienne : le format se choisit maintenant dans une liste.</sub>
+<sub>Un vrai téléchargement. Seule l'attente a été coupée.</sub>
 
 </div>
 

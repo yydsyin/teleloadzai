@@ -15,9 +15,9 @@ YouTube, Bilibili, Douyin, TikTok, Xiaohongshu, Instagram and more, in one Windo
 
 [Download](#download) · [What it does](#what-it-does) · [Sites](#which-sites) · [Your cookies](#where-do-my-cookies-go) · [Questions](#questions) · [For developers](#for-developers)
 
-<img src="docs/pictures/demo.gif" width="860" alt="A link is pasted, the video's card appears, 720p is chosen, the video is downloaded">
+<img src="docs/pictures/demo.gif" width="860" alt="A link is pasted, the video's card appears, MKV and 720p are chosen, the video is downloaded">
 
-<sub>A real download. Only the waiting time was cut. It shows an older version: the format is now chosen in a list.</sub>
+<sub>A real download. Only the waiting time was cut.</sub>
 
 </div>
 
