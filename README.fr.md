@@ -17,7 +17,7 @@ YouTube, Instagram, TikTok, Bilibili, Douyin, Xiaohongshu et d'autres, dans une 
 
 <img src="docs/pictures/fr/demo.gif" width="860" alt="Un lien est collé, la carte de la vidéo apparaît, 720p est choisi, la vidéo est téléchargée">
 
-<sub>Un vrai téléchargement. Seule l'attente a été coupée.</sub>
+<sub>Un vrai téléchargement. Seule l'attente a été coupée. L'image montre une version plus ancienne : le format se choisit maintenant dans une liste.</sub>
 
 </div>
 
@@ -77,7 +77,7 @@ Teleloadzai n'est publié que sur GitHub. Ailleurs, ce sont des copies faites pa
 
 **Ces 28 sites sont ceux que je teste moi-même.** En théorie, Teleloadzai prend en charge plus de 1 000 sites, car yt-dlp les connaît. Je n'ai pas testé les autres : collez le lien et essayez.
 
-**Au 24 décembre 2026 :** Kuaishou, Reddit et Vimeo demandent une connexion, Douyin demande une visite du site depuis l'application, et Rumble et Snapchat ne marchent pas tant que leur programme n'est pas réparé. La page **Sites** de l'application a toujours l'état le plus récent.
+**Au 28 décembre 2026 :** Kuaishou, Reddit et Vimeo demandent une connexion, Douyin demande une visite du site depuis l'application, et Rumble et Snapchat ne marchent pas tant que leur programme n'est pas réparé. La page **Sites** de l'application a toujours l'état le plus récent.
 
 **Jamais pris en charge :** Netflix, Disney+, Prime Video et Spotify. Leurs vidéos et leur musique sont protégées contre la copie, et Teleloadzai ne casse pas cette protection.
 
