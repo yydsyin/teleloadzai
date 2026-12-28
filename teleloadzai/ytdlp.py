@@ -24,7 +24,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Callable
 
-from . import children, cookies, explain
+from . import children, cookies, explain, formats
 from .config import APP_NAME
 from .dialogs import MEDIA_ENDING, NAME_ENDING, NAME_TOO_LONG, PATH_LIMIT, PathTooLong, name_room, units
 from .paths import BIN_DIR, make_writable_folder
@@ -73,7 +73,7 @@ _SIZES_TEMPLATE = (
 # 2026-09-25): joining picture and sound for an MP4, converting for an MP3.
 _STEPS = (
     ("[Merger]", N("joining picture and sound")),
-    ("[ExtractAudio]", N("making the MP3")),
+    ("[ExtractAudio]", N("making the {format}")),
     # After the join, a 342 MB lecture took seconds here, and the row still
     # said "joining picture and sound" (seen 2026-11-01).
     ("[EmbedSubtitle]", N("adding the subtitles")),
@@ -341,6 +341,7 @@ class DownloadResult:
     skip_reason: str = ""
     skip_kind: str = ""         # jobs.Job.skip_kind: what the reason says, in a code word
     about: dict = field(default_factory=dict)      # {file: About}
+    note: str = ""              # said on the finished row
 
     @property
     def nothing_downloaded(self) -> bool:
@@ -420,22 +421,23 @@ def has_cover(path: Path, kind: str = "v") -> bool | None:
 
 
 def cover_note(files: list[Path]) -> str:
-    """The row's sentence when an MP3 came without its cover (decision 34)."""
-    mp3s = [f for f in files if f.suffix.lower() == ".mp3"]
-    bare = [f for f in mp3s if has_cover(f) is False]
+    """The row's sentence when a sound came without its cover (decision 34)."""
+    # A WAV holds none: never a word about it (formats.COVER).
+    sounds = [f for f in files if f.suffix.lower().lstrip(".") in formats.COVER.intersection(formats.SOUND)]
+    bare = [f for f in sounds if has_cover(f) is False]
     if not bare:
         return ""
-    if len(mp3s) == 1:
+    if len(sounds) == 1:
         return tr("Saved without a cover picture.")
-    return tr_n(len(bare), "{n} of {total} MP3s was saved without a cover picture.",
-                "{n} of {total} MP3s were saved without a cover picture.", total=len(mp3s))
+    return tr_n(len(bare), "{n} of {total} files was saved without a cover picture.",
+                "{n} of {total} files were saved without a cover picture.", total=len(sounds))
 
 
 def subs_note(files: list[Path], subs: str) -> str:
     """The row's sentence when subtitles were asked and did not come (Phase 2
     item 7, decision 34) -- asked to the files, never to yt-dlp's quiet log.
     No cause is given: none is known (decision 38)."""
-    videos = [f for f in files if f.suffix.lower() in (".mp4", ".mkv", ".webm")]
+    videos = [f for f in files if f.suffix.lower().lstrip(".") in formats.VIDEO]
     if subs == "embed":
         bare = [f for f in videos if has_cover(f, "s") is False]
     elif subs == "file":
@@ -460,7 +462,8 @@ def subs_note(files: list[Path], subs: str) -> str:
 
 
 def _kbps(path: Path) -> int | None:
-    """The MP3's bitrate in kbps, read with ffprobe; None when unknown."""
+    """The sound's bitrate in kbps, read with ffprobe; None when unknown. An
+    Opus or an OGG says it for the whole file only (its cover in it)."""
     ffmpeg = find_tool("ffmpeg")
     probe = ffmpeg.with_name("ffprobe.exe") if ffmpeg else None
     if probe is None or not probe.is_file() or not path.is_file():
@@ -468,7 +471,8 @@ def _kbps(path: Path) -> int | None:
     try:
         found = subprocess.run(
             [str(probe), "-v", "error", "-select_streams", "a:0",
-             "-show_entries", "stream=bit_rate", "-of", "csv=p=0", str(path)],
+             "-show_entries", "stream=bit_rate" if path.suffix.lower() in (".mp3", ".m4a") else "format=bit_rate",
+             "-of", "csv=p=0", str(path)],
             capture_output=True, text=True, stdin=subprocess.DEVNULL,
             timeout=60, creationflags=_NO_WINDOW)
         return round(int(found.stdout.strip()) / 1000)
@@ -484,10 +488,14 @@ def kbps_note(files: list[Path], asked: str) -> str:
     if not str(asked).isdigit():
         return ""
     for f in files:
-        real = _kbps(f) if f.suffix.lower() == ".mp3" else None
+        kind = f.suffix.lower().lstrip(".")
+        real = _kbps(f) if kind in formats.SOUND and kind not in formats.NO_RATE else None
         if real and real < int(asked) * 0.9:
-            return tr("Saved at {real} kbps, not {asked}: the site's own MP3, kept as it is.",
-                      real=real, asked=asked)
+            if kind == "mp3":
+                return tr("Saved at {real} kbps, not {asked}: the site's own MP3, kept as it is.",
+                          real=real, asked=asked)
+            # The site's own, or a quiet song that needs less: not known which.
+            return tr("Saved at {real} kbps, not {asked}.", real=real, asked=asked)
     return ""
 
 
@@ -792,6 +800,8 @@ MP4_SORT = "ext:mp4:m4a"         # after the height, in every MP4 -S
 # as the step, and deleted it; the row said "already there" (round 9 of the
 # hunt, real yt-dlp: clip.mp4 47,317 B, gone after the MP3 run). So the run's
 # names carry a tag of their own, ".tlz<6 hex>", removed once the MP3 exists.
+# The same for a video in another format than MP4 (2026-12-28): its MP4 is only
+# a step, made into the format asked (`_converted`).
 _TAG = re.compile(r"\.tlz[0-9a-f]{6}")
 
 
@@ -807,7 +817,7 @@ def untagged(name: str, tag: str = "") -> str:
 
 def _output_arguments(
     mode: str, out_dir: Path, quality: str = "best", out_path: Path | None = None,
-    tag: str = "", prefer: str = "", copy: int = 1,
+    tag: str = "", prefer: str = "", copy: int = 1, fmt: str = "",
 ) -> list[str]:
     """Build the yt-dlp options for the chosen format and quality.
 
@@ -856,7 +866,13 @@ def _output_arguments(
 
     if mode == "mp3":
         # yt-dlp: 0 = best variable bitrate, or a fixed rate like "192K".
-        audio_quality = "0" if quality == "best" else f"{quality}K"
+        kind = formats.ending(mode, fmt)
+        audio_quality = (formats.BEST_RATE.get(kind, "") + "K" if kind in formats.BEST_RATE else "0"
+                         ) if quality == "best" or kind in formats.NO_RATE else f"{quality}K"
+        # The site's sound already in this format first: it is then kept as it
+        # is, where another one would be compressed a second time.
+        own = {"m4a": "bestaudio[ext=m4a][format_id!=audio]/", "opus": "bestaudio[acodec=opus][format_id!=audio]/",
+               "ogg": "bestaudio[acodec=vorbis][format_id!=audio]/"}.get(kind, "")
         return [
             *tidy,
             # Never TikTok's "audio" format: it is the post's MUSIC, not its
@@ -865,10 +881,13 @@ def _output_arguments(
             # clip, and the row said done. Its only mark is that id; where
             # another site's sound-only format has it, the video's own sound
             # is taken instead (right, only bigger).
-            "-f", "bestaudio[format_id!=audio]/best",
+            "-f", f"{own}bestaudio[format_id!=audio]/best",
             "-x",
-            "--audio-format", "mp3",
+            "--audio-format", "vorbis" if kind == "ogg" else kind,
             "--audio-quality", audio_quality,
+            # 24 bits of a compressed sound made a FLAC bigger than the WAV
+            # (79 / 70 MB, 2026-12-28).
+            *(["--postprocessor-args", "ExtractAudio:-sample_fmt s16"] if kind == "flac" else []),
             # The title, artist and date, and the video's picture as the
             # cover (Phase 2 item 5). Probed 2026-10-24, yt-dlp 2026.10.21,
             # "Me at the zoo": title / artist "jawed" / date 2005 and a
@@ -877,7 +896,8 @@ def _output_arguments(
             # cover cost 25 KB instead of 205 KB. A link with no picture
             # still ends well, with its tags and no cover.
             "--embed-metadata",
-            "--embed-thumbnail", "--convert-thumbnails", "jpg",
+            # Not in a WAV: yt-dlp ends in an error there (2026-12-28).
+            *(["--embed-thumbnail", "--convert-thumbnails", "jpg"] if kind in formats.COVER else []),
             "-o", target,
         ]
 
@@ -894,9 +914,15 @@ def _output_arguments(
         # MP4 at 360p gave Cops1922's 300p .ogv (seen 2026-09-26). A ready
         # file must be a real .mp4; a picture joined to its sound may come in
         # any container, the height first (see _MP4_BEST, 2026-11-17).
+        # What the format asked can hold as it is comes first AT THE SAME
+        # HEIGHT, so nothing is converted when the site has it: a WebM takes
+        # VP9 or AV1 with Opus, a MOV or an AVI takes H.264 -- and no HDR,
+        # which an 8-bit copy would spoil. An MKV holds all, as the MP4.
+        rest = {"webm": "hdr,vcodec,ext:webm:webm", "mov": f"hdr:sdr,vcodec:h264,{MP4_SORT}",
+                "avi": f"hdr:sdr,vcodec:h264,{MP4_SORT}"}.get(fmt, MP4_SORT)
         if quality == "best":
             selector = _MP4_BEST
-            sort = ["-S", f"res,{MP4_SORT}"]
+            sort = ["-S", f"res,{rest}"]
         else:
             # The best not taller than the chosen height; when there is none,
             # `-S res:N` makes the last "best" the CLOSEST above -- Weibo at
@@ -908,7 +934,9 @@ def _output_arguments(
                 f"best[height<={quality}][ext=mp4]{real}/best[ext=mp4]{real}/"
                 f"best[height<={quality}]{real}/best{real}"
             )
-            sort = ["-S", f"res:{quality},{MP4_SORT}"]
+            sort = ["-S", f"res:{quality},{rest}"]
+        if fmt == "webm":
+            selector = selector.replace("[ext=m4a]", "[ext=webm]").replace("[ext=mp4]", "[ext=webm]")
         if prefer:
             # A codec to prefer AT THE SAME HEIGHT (the sign list signs.json, the
             # reviewed download test): the height is sorted first, so it is
@@ -1064,8 +1092,12 @@ def download(
     totals: dict[str, int] | None = None,
     restarted: bool = False,
     replaces: list[Path] | None = (),
+    fmt: str = "",
+    stopped: Callable[[], bool] = lambda: False,
 ) -> DownloadResult:
-    """Download one link as MP3 or MP4, reporting progress line by line.
+    """Download one link as a sound or a video, reporting progress line by line.
+
+    ``fmt``: the format asked ("mkv", "flac"…), "" for MP3 / MP4 (formats.py).
 
     ``on_start`` receives the running process, so the caller can stop it
     when the user cancels the job.
@@ -1099,15 +1131,17 @@ def download(
     # row): a new random tag each run never found the old `.part`, so an MP3
     # cut off by closing started from zero and left that piece behind (hunt
     # of 2026-10-31).
-    seed = hashlib.sha1(job_id.encode()).hexdigest() if job_id else uuid.uuid4().hex
-    tag = f".tlz{seed[:6]}" if mode == "mp3" else ""
-    if tag and job_id:
-        _drop_half_mp3s(out_dir, tag)
+    # Its format counts: the same row tried again in another one must not take
+    # up pieces chosen for the first.
+    seed = hashlib.sha1((job_id + fmt).encode()).hexdigest() if job_id else uuid.uuid4().hex
+    tag = f".tlz{seed[:6]}" if mode == "mp3" or fmt else ""
+    if mode == "mp3" and job_id:
+        _drop_half_sounds(out_dir, tag, formats.ending(mode, fmt))
     # The arguments that can fail (FFmpeg missing, a name too long) come
     # BEFORE the reading is written: after, that file -- cookies maybe --
     # stayed behind (silent-failure hunt, 2026-11-22).
     ffmpeg_arguments = _ffmpeg_arguments()
-    output_arguments = _output_arguments(mode, out_dir, quality, out_path, tag, prefer_codec, copy)
+    output_arguments = _output_arguments(mode, out_dir, quality, out_path, tag, prefer_codec, copy, fmt)
     info_file = None
     if saved:
         info_file = cookies.RUN_DIR / f"{uuid.uuid4().hex}.json"
@@ -1171,9 +1205,9 @@ def download(
     aside: list[Path] = []
     made: list[Path] = []
     try:
-        # An MP3 run writes under its own tag. None: started again by itself,
-        # the first call holds them.
-        if replacing and mode == "mp4" and replaces is not None:
+        # A run with a tag writes under names of its own. None: started again
+        # by itself, the first call holds them.
+        if replacing and not tag and replaces is not None:
             aside = _set_aside([*replaces, *([out_path.with_suffix(".mp4")] if out_path else [])])
         result = _run_download(command, asked, info_file, mode, tag, out_path, force, subs, sub_lang,
                                on_progress, on_start, on_step, on_destination, on_writing, on_final,
@@ -1195,17 +1229,18 @@ def download(
                 pass                        # cookies.RUN_DIR is emptied at start and close
 
 
-def _drop_half_mp3s(folder: Path, tag: str) -> None:
-    """The MP3 this same row was making when it was cut off: yt-dlp takes an
+def _drop_half_sounds(folder: Path, tag: str, kind: str) -> None:
+    """The sound this same row was making when it was cut off: yt-dlp takes an
     .mp3 that is there for a finished one, and 440 s of 2400 were "Done"
     (audit of 2026-12-22, round 6). Half made = its source is still beside it
     (yt-dlp removes the source after); only names with this row's own tag."""
     try:
         names = [p for p in folder.glob(f"*{tag}*") if p.is_file()]
-        for mp3 in names:
-            if mp3.name.endswith(f"{tag}.mp3") and any(
-                    p.stem == mp3.stem and p.suffix.lower() in _SOUND_SOURCES for p in names):
-                mp3.unlink()
+        for made in names:
+            # Never the source itself: an M4A may be both (kept as it is).
+            if made.name.endswith(f"{tag}.{kind}") and any(
+                    p != made and p.stem == made.stem and p.suffix.lower() in _SOUND_SOURCES for p in names):
+                made.unlink()
     except OSError as problem:
         raise DownloadFailed(tr(
             "The unfinished pieces of the last try could not be removed ({why}): {name}. "
@@ -1283,6 +1318,10 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
     )
     if on_start:
         on_start(process)
+    fmt = asked["fmt"]
+    named = formats.name(mode, fmt)
+    # A video whose MP4 is only a step: nothing is finished before `_converted`.
+    step_only = bool(fmt) and mode == "mp4"
 
     sizes: list[tuple[str, int, bool]] = []   # this video's two parts, if known
     about: dict[Path, About] = {}
@@ -1295,6 +1334,7 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
     # 2026-12-22). `lost`: an error while a subtitle file was being written;
     # `open_`: its video is not finished yet; `other`: any other error.
     lost = open_ = other = False
+    live = False
     this_video = About()
     assert process.stdout is not None
     for line in process.stdout:
@@ -1316,8 +1356,10 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
         elif line.startswith(_ABOUT_TAG):
             this_video = _printed_about(line.split("\t"))
         elif line.startswith(_LIVE_TAG):
-            if on_live and line.split("\t", 1)[-1].strip() == "True":
-                on_live()
+            if line.split("\t", 1)[-1].strip() == "True":
+                live = True
+                if on_live:
+                    on_live()
         elif line.startswith(_TITLE_TAG):
             title = _printed_title(line.split("\t", 1)[-1].strip())
             if on_title and title:
@@ -1330,6 +1372,10 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
             # Finished: no longer a piece a Stop may remove. Claimed while it
             # was reworked, video 1 of a run stayed claimed, and a Stop during
             # video 2 deleted it (hunt of 2026-11-08).
+            if step_only:
+                if on_writing:
+                    on_writing(finished)
+                continue
             if on_final:
                 on_final(finished)
             if on_made and finished not in there:
@@ -1383,7 +1429,10 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
                     if _made_by_this_run(whole, started_at):
                         on_writing(whole)
                 elif line.startswith(_CONVERTING):
-                    on_writing(Path(line[len(_CONVERTING):].strip()))
+                    whole = Path(line[len(_CONVERTING):].strip())
+                    on_writing(whole)
+                    # The source, when both have one name (an .ogg to an .ogg).
+                    on_writing(whole.with_name(f"{whole.stem}.orig{whole.suffix}"))
                 elif line.startswith(_SUBTITLE_FILE):
                     # Written before the video: a Stop removes it with the rest.
                     on_writing(Path(line[len(_SUBTITLE_FILE):].strip()))
@@ -1395,11 +1444,31 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
             if on_step:
                 for prefix, step in _STEPS:
                     if line.startswith(prefix):
-                        on_step(tr(step))
+                        on_step(tr(step, format=named) if "{format}" in step else tr(step))
             tail.append(line)
             del tail[:-40]          # keep only the last 40 lines
 
     code = process.wait()
+
+    def named_right(files: list[Path]) -> DownloadResult:
+        """The run's tagged files, in the format asked, under their real names."""
+        texts: list[Path] = []
+        came, note = files, ""
+        if step_only:
+            if subs == "file" and SUB_LANG.fullmatch(sub_lang or ""):
+                texts = [srt for srt in (f.with_name(f"{f.stem}.{sub_lang}.srt") for f in files) if srt.is_file()]
+            for srt in texts:
+                if on_writing:
+                    on_writing(srt)
+            files, note = _converted(files, fmt, tag, named, on_step, on_start, on_writing,
+                                     asked["stopped"], live, texts)
+        done = _untag([*files, *texts], tail, out_path, force, tag, named, formats.ending(mode, fmt), len(texts))
+        done = replace(done, note=note)
+        for path, new in zip(came, done.files):     # one name for each, in order
+            if path in about:
+                done.about[new] = about[path]
+        return done
+
     # The rest asked of a file now shorter than what we have ("416"): every
     # Retry got the same refusal. The half file is of no use either way.
     # Once only: a site that refuses again gets no third request.
@@ -1431,7 +1500,7 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
         # each Retry (round 10). They get their names, and the row says them.
         if tag and files:
             try:
-                done = _untag(files, tail, out_path, force, tag)
+                done = named_right(files)
                 problem.saved = [f for f in done.files if f not in done.skipped]
             except DownloadFailed as naming:
                 # Said, not dropped (round 8 of the hunt, 2026-11-22): the
@@ -1459,7 +1528,7 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
                                 if last else ""))
 
     if tag:
-        return _untag(files, tail, out_path, force, tag)
+        return named_right(files)
 
     # A file yt-dlp left alone: older than this run, or named by yt-dlp as
     # already there and not touched since -- a file finished less than 2 s
@@ -1480,9 +1549,94 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
     return DownloadResult(files, tail, skipped, about=about)
 
 
+def _converted(files: list[Path], fmt: str, tag: str, named: str,
+               on_step: Callable | None, on_start: Callable | None,
+               on_writing: Callable | None, stopped: Callable[[], bool],
+               live: bool = False, texts: list[Path] = ()) -> tuple[list[Path], str]:
+    """The videos yt-dlp gave as an MP4, in the format asked, still under this
+    run's tag, in the same order; and what the row must say of them. A
+    sound-only one stays as it came (the row says it). When one cannot be
+    made, it is kept as the MP4 it is, under its real name, and the run fails
+    in words -- never a "Done" on another format.
+
+    A live recording cannot be downloaded again: copied into the format
+    (seconds) or kept as its MP4, never converted for hours, and a Stop keeps
+    it. So does a Stop with several videos in the run, for those that had
+    come whole (tier A, 2026-12-28)."""
+    from .dialogs import free_name
+
+    def real_name(left: Path) -> Path:
+        """Its own name, free, without the tag; with its subtitle files."""
+        spare = left.with_name(free_name(left.parent, untagged(left.stem, tag), left.suffix.lstrip("."))
+                               + left.suffix)
+        os.rename(left, spare)
+        for srt in texts:
+            if srt.name.startswith(left.stem + "."):
+                try:
+                    os.rename(srt, srt.with_name(spare.stem + srt.name[len(left.stem):]))
+                except OSError:         # one of his has the name, or it is held
+                    pass
+        return spare
+
+    made: list[Path] = []
+    note = ""
+    for at, path in enumerate(files):
+        target = path.with_suffix(f".{fmt}")
+        if tag not in path.name or path == target or not path.is_file() or has_video(path) is False:
+            made.append(path)
+            continue
+        if live and not formats.only_copies(path, fmt):
+            note = tr("The recording was kept as an MP4: making a {format} takes long.", format=named)
+            try:
+                made.append(real_name(path))
+            except OSError:             # held: under this run's name, on the row
+                made.append(path)
+            continue
+        whole = live or len(files) > 1 or stopped()     # kept, even by a Stop
+        if on_writing:
+            on_writing(target.with_name(target.name + ".tmp"))
+            on_writing(target)
+        say = (lambda percent=None: on_step(tr("making the {format}", format=named), percent)) if on_step else None
+        if say:
+            say()
+        try:
+            formats.make_video(path, target, on_start, say, stopped)
+        except formats.FormatError as problem:
+            if stopped() and not whole:     # its pieces go as any Stop's (jobs)
+                raise DownloadFailed("stopped") from problem
+            kept: list[Path] = []
+            for left in [*made, *files[at:]]:       # none stays under a tagged name
+                try:
+                    kept.append(real_name(left) if tag in left.name else left)
+                except OSError:
+                    if left.is_file():
+                        kept.append(left)
+            failure = DownloadFailed("stopped" if stopped() else tr(
+                "The video was downloaded, but the {format} could not be made ({why}). It is kept as “{name}”.",
+                format=named, why=cookies.redact(str(problem))[:160],
+                name=next((k.name for k in kept[len(made):]), path.name)))
+            failure.saved = failure.kept = kept
+            raise failure from problem
+        made.append(target)
+        for wait in (0.3, 1.0, 2.0, None):          # an antivirus may hold it
+            try:
+                path.unlink(missing_ok=True)
+                break
+            except OSError as problem:
+                if wait is None:
+                    from . import console
+                    console.add("app", tr("{app}: the {format} is made, but {name} could not be "
+                                          "deleted (Windows still holds it). It is in {folder}.",
+                                          format=named, name=path.name, folder=path.parent), "err")
+                    break
+                time.sleep(wait)
+    return made, note
+
+
 def _untag(files: list[Path], tail: list[str], out_path: Path | None,
-           force: bool, tag: str) -> DownloadResult:
-    """Give an MP3 run's files their real names (decision 24).
+           force: bool, tag: str, named: str = "MP3", kind: str = "mp3", texts: int = 0) -> DownloadResult:
+    """Give a tagged run's files their real names (decision 24). The last
+    ``texts`` of them are subtitle files, named with their video.
 
     Replaced only when the user asked: "Download again", or the very name
     Windows asked about in "Save as". Otherwise his file of that name stays,
@@ -1496,7 +1650,9 @@ def _untag(files: list[Path], tail: list[str], out_path: Path | None,
             final.append(path)
             continue
         target = path.with_name(untagged(path.name, tag))
-        asked = out_path is not None and target.name == out_path.with_suffix(".mp3").name
+        asked = out_path is not None and (target.name == out_path.with_suffix(f".{kind}").name
+                                          or path in files[len(files) - texts:]
+                                          and target.name.startswith(out_path.with_suffix("").name + "."))
         try:
             if force or asked:
                 os.replace(path, target)
@@ -1526,9 +1682,9 @@ def _untag(files: list[Path], tail: list[str], out_path: Path | None,
                 if _opens_for_writing(target):
                     # His file is free: the held one is our new copy (round 25).
                     failure = DownloadFailed(tr(
-                        "The new MP3 is held by another program, so it could not replace "
+                        "The new {format} is held by another program, so it could not replace "
                         "“{old}”. It is in the folder as “{new}”. Try again in a moment.",
-                        old=target.name, new=path.name))
+                        format=named, old=target.name, new=path.name))
                 else:
                     # The old MP3 held or read-only (round 7 of the hunt).
                     failure = DownloadFailed(held_sentence(target) + " " + tr(
@@ -1549,9 +1705,9 @@ def _untag(files: list[Path], tail: list[str], out_path: Path | None,
     if stray:
         # "here_but": the page shows a reason only then (skipInFolder, round 26).
         return DownloadResult(final, tail, already, skip_kind="here_but", skip_reason=tr(
-            "The MP3 was already in this folder and was not replaced, but the new copy could not "
+            "The {format} was already in this folder and was not replaced, but the new copy could not "
             "be removed (another program holds it): it is in the folder as {names}.",
-            names=", ".join(f"“{p.name}”" for p in stray)))
+            format=named, names=", ".join(f"“{p.name}”" for p in stray)))
     return DownloadResult(final, tail, already)
 
 

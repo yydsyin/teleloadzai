@@ -21,6 +21,7 @@ Two things every tool gets, and both were learned the hard way:
 
 from __future__ import annotations
 
+import base64
 import dataclasses
 import errno
 import http.client
@@ -29,6 +30,7 @@ import os
 import re
 import shutil
 import ssl
+import struct
 import subprocess
 import sys
 import threading
@@ -41,7 +43,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Iterator
 
-from . import children, cookies, explain, toolservers, tools, ytdlp
+from . import children, cookies, explain, formats, toolservers, tools, ytdlp
 from .texts import N, tr, tr_n
 from .dialogs import (NAME_ENDING, NAME_TOO_LONG, UNKNOWN, PathTooLong, copy_number, fit_name, free_name, name_room, numbered,
                       units, without_media_ending)
@@ -84,6 +86,8 @@ class Request:
     title: str = ""
     mode: str = "mp4"
     quality: str = "best"
+    # The format asked, "" for MP3 / MP4 (formats.py): "mkv", "flac"…
+    fmt: str = ""
     # A live stream has no end. Without a limit the recording stops only when
     # the user presses Stop, or when the disk is full (2026-09-22).
     limit_minutes: int = 60
@@ -113,6 +117,14 @@ class Request:
     # "stopped" and the whole video still arrived (silent-failure hunt,
     # 2026-10-18). Every step checks this.
     stop: threading.Event | None = field(default=None, compare=False)
+
+    @property
+    def ending(self) -> str:
+        return formats.ending(self.mode, self.fmt)
+
+    @property
+    def named(self) -> str:
+        return formats.name(self.mode, self.fmt)
 
 
 def _stopped(request: Request) -> bool:
@@ -647,7 +659,7 @@ def _tiktok(request: Request, on_progress: Callable[[int], None] | None,
 
     name = _file_name(request, _clean_name(data))
     name = _reserve(request, name)
-    reason = _already_there(request.out_dir / (name + "." + request.mode), request)
+    reason = _already_there(request.out_dir / (name + "." + request.ending), request)
     if reason:
         return RunResult([], [], skip_reason=reason, skip_kind="here")
     if not douyin:
@@ -655,14 +667,19 @@ def _tiktok(request: Request, on_progress: Callable[[int], None] | None,
     if request.mode == "mp3":
         # The video is only a step: its own name, so the user's MP4 of the
         # same post is never overwritten, then deleted (the Kuaishou bug).
-        video = request.out_dir / (name + ".teleloadzai-audio.mp4")
+        video = request.out_dir / (f"{name}.teleloadzai-{request.ending}.mp4")
         _fetch(address, video, site, on_progress, cookie, on_bytes, request.stop)
         # Its own data names the post, its author and its still cover
         # (fields read 2026-10-24; `dynamic_cover` moves, so not that one).
-        target = _to_mp3_or_clean(video, request.out_dir / (name + ".mp3"), request,
+        target = _to_sound_or_clean(video, request.out_dir / (name + "." + request.ending), request,
                                   on_start, on_step,
                                   _tags(data.get("desc") or request.title, data.get("nickname")),
                                   data.get("static_cover"), site)
+    elif request.fmt:
+        video = request.out_dir / (f"{name}.teleloadzai-{request.ending}.mp4")     # a step, as above
+        _fetch(address, video, site, on_progress, cookie, on_bytes, request.stop)
+        target = _to_video_or_keep(video, request.out_dir / (name + "." + request.ending), request,
+                                   on_start, on_step)
     else:
         target = request.out_dir / (name + ".mp4")
         _fetch(address, target, site, on_progress, cookie, on_bytes, request.stop,
@@ -713,20 +730,25 @@ def _kuaishou(request: Request, on_progress: Callable[[int], None] | None,
     name = _file_name(request, _clean_name(
         {"nickname": data.get("name") or "", "desc": data.get("caption") or ""}))
     name = _reserve(request, name)
-    reason = _already_there(request.out_dir / (name + "." + request.mode), request)
+    reason = _already_there(request.out_dir / (name + "." + request.ending), request)
     if reason:
         return RunResult([], [], skip_reason=reason, skip_kind="here")
     if request.mode == "mp3":
         # The video is only a step, so it gets a name of its own. Fetched as
         # `<name>.mp4` it overwrote -- then deleted -- the user's own MP4 of
         # the same post (seen 2026-09-23: MP4, then MP3, left only the MP3).
-        video = request.out_dir / (name + ".teleloadzai-audio.mp4")
+        video = request.out_dir / (f"{name}.teleloadzai-{request.ending}.mp4")
         _fetch(address, video, "kuaishou.com", on_progress, on_bytes=on_bytes,
                stop=request.stop)
-        target = _to_mp3_or_clean(video, request.out_dir / (name + ".mp3"), request,
+        target = _to_sound_or_clean(video, request.out_dir / (name + "." + request.ending), request,
                                   on_start, on_step,
                                   _tags(data.get("caption") or request.title, data.get("name")),
                                   data.get("coverUrl"), "kuaishou.com")
+    elif request.fmt:
+        video = request.out_dir / (f"{name}.teleloadzai-{request.ending}.mp4")
+        _fetch(address, video, "kuaishou.com", on_progress, on_bytes=on_bytes, stop=request.stop)
+        target = _to_video_or_keep(video, request.out_dir / (name + "." + request.ending), request,
+                                   on_start, on_step)
     else:
         target = request.out_dir / (name + ".mp4")
         _fetch(address, target, "kuaishou.com", on_progress, on_bytes=on_bytes,
@@ -735,27 +757,70 @@ def _kuaishou(request: Request, on_progress: Callable[[int], None] | None,
                      about={target: About(str(data.get("name") or ""), [data.get("coverUrl")])})
 
 
-def _to_mp3_or_clean(video: Path, target: Path, request: Request,
-                     on_start: Callable[[subprocess.Popen], None] | None,
-                     on_step: Callable[[str], None] | None,
-                     tags: dict[str, str] | None = None,
-                     cover_address: object = None, site: str = "") -> Path:
-    """`_to_mp3` for the server tools' step video, which is ours: after a
-    Stop it goes, instead of staying as `name.teleloadzai-audio.mp4`.
+def _to_video_or_keep(video: Path, target: Path, request: Request,
+                      on_start: Callable[[subprocess.Popen], None] | None,
+                      on_step: Callable[..., None] | None) -> Path:
+    """The server tools' step video in the format asked. A Stop removes it;
+    when the format cannot be made, it is kept as an MP4 under its real name,
+    and the row fails in words."""
+    try:
+        _make(video, target, request, on_start, on_step)
+    except formats.FormatError as problem:
+        if _stopped(request):
+            _drop(video)
+            raise RunnerError("Stopped.") from problem
+        kept = video
+        try:
+            kept = target.with_name(free_name(target.parent, target.stem, "mp4") + ".mp4")
+            os.rename(video, kept)
+        except OSError:
+            kept = video
+        failure = _not_made(problem, request, kept.name)
+        failure.saved = [kept]
+        raise failure from problem
+    _drop(video)
+    return target
+
+
+def _make(video: Path, target: Path, request: Request,
+          on_start: Callable[[subprocess.Popen], None] | None,
+          on_step: Callable[..., None] | None) -> None:
+    """`formats.make_video`, its percentage on the row."""
+    say = (lambda percent=None: on_step(tr("making the {format}", format=request.named), percent)) if on_step else None
+    if say:
+        say()
+    formats.make_video(video, target, on_start, say, lambda: _stopped(request))
+
+
+def _not_made(problem: Exception, request: Request, name: str) -> RunnerError:
+    failure = RunnerError(tr(
+        "The video was downloaded, but the {format} could not be made ({why}). It is kept as “{name}”.",
+        format=request.named, why=cookies.redact(str(problem))[:160], name=name))
+    failure.kept_said = True            # _sound_not_made: it says what was kept
+    return failure
+
+
+def _to_sound_or_clean(video: Path, target: Path, request: Request,
+                       on_start: Callable[[subprocess.Popen], None] | None,
+                       on_step: Callable[[str], None] | None,
+                       tags: dict[str, str] | None = None,
+                       cover_address: object = None, site: str = "") -> Path:
+    """`_to_sound` for the server tools' step video, which is ours: after a
+    Stop it goes, instead of staying as `name.teleloadzai-mp3.mp4`.
     The cover is fetched here, beside that step video, so it goes with it."""
     try:
         # Said before the cover is fetched (up to 20 s on a slow site): a
         # row at 100% with nothing beside it looks frozen (decision 33).
-        _say(on_step, tr("making the MP3"))
-        cover = _cover(cover_address, video, site)
+        _say(on_step, tr("making the {format}", format=request.named))
+        cover = _cover(cover_address, video, site) if request.ending in formats.COVER else None
         if _stopped(request) and cover:
             _drop(cover)
         _check_stop(request)
-        return _to_mp3(video, target, request.quality, on_start=on_start, on_step=on_step,
-                       tags=tags, cover=cover)
+        return _to_sound(video, target, request.quality, on_start=on_start, on_step=on_step,
+                         tags=tags, cover=cover)
     except Exception:
         # The target is NOT deleted: FFmpeg writes `.tmp` (removed in
-        # `_to_mp3`), so the name may still be the user's own older MP3 --
+        # `_to_sound`), so the name may still be the user's own older MP3 --
         # deleting it on a Stop lost it (round 4 of the hunt, 2026-10-18).
         if _stopped(request):
             _drop(video)        # held, its error replaced the Stop (round 60)
@@ -783,17 +848,17 @@ def _reserve(request: Request, name: str) -> str:
     A name chosen in "Save as" is kept: the list already refuses a second
     download to it (server.queue_download)."""
     def key(stem: str) -> str:
-        return os.path.normcase(os.path.abspath(request.out_dir / f"{stem}.{request.mode}"))
+        return os.path.normcase(os.path.abspath(request.out_dir / f"{stem}.{request.ending}"))
 
     with _writing_lock:
         def owner(path: Path) -> str:
-            if _writing.get(key(path.name.removesuffix(f".{request.mode}")), id(request)) != id(request):
+            if _writing.get(key(path.name.removesuffix(f".{request.ending}")), id(request)) != id(request):
                 return "other"
             return request.owner(path) if request.owner else ""
 
         if not request.out_name:
             name = numbered(name, copy_number(
-                lambda n: [request.out_dir / f"{numbered(name, n)}.{request.mode}"], owner))
+                lambda n: [request.out_dir / f"{numbered(name, n)}.{request.ending}"], owner))
         _writing[key(name)] = id(request)
     return name
 
@@ -954,13 +1019,16 @@ def _facts(path: Path) -> dict:
         raise RunnerError(tr("FFmpeg is not installed."))
     found = subprocess.run(
         [str(ffmpeg.with_name("ffprobe.exe")), "-v", "error", "-show_entries",
-         "format=duration:format_tags=artist,album_artist:"
+         "format=duration:format_tags=artist,album_artist:stream_tags=artist,album_artist:"
          "stream=codec_type:stream_disposition=attached_pic", "-of", "json", str(path)],
         capture_output=True, stdin=subprocess.DEVNULL, timeout=60, creationflags=_NO_WINDOW)
     answer = json.loads(found.stdout.decode("utf-8", "replace") or "{}")
     facts = answer.get("format") or {}
     tags = {k.lower(): v for k, v in (facts.get("tags") or {}).items()}
     streams = [s for s in answer.get("streams") or [] if isinstance(s, dict)]
+    if path.suffix.lower() in (".opus", ".ogg"):        # written on their sound, not on the file
+        for sound in (s for s in streams if s.get("codec_type") == "audio"):
+            tags = {k.lower(): v for k, v in (sound.get("tags") or {}).items()}
     pictures = [bool((s.get("disposition") or {}).get("attached_pic"))
                 for s in streams if s.get("codec_type") == "video"]
     return {"artist": tags.get("artist", ""), "album_artist": tags.get("album_artist", ""),
@@ -1005,11 +1073,47 @@ def _tagged(path: Path, facts: dict, cover: str, picture: bytes | None, labels: 
     """Write ``path`` again with its cover and labels, the sound and the
     picture copied as they are; the old file goes only for a whole new one."""
     partial = path.with_name(path.name + ".tmp")
-    mp4 = path.suffix.lower() == ".mp4"
+    kind = path.suffix.lower().lstrip(".")
+    attached: Path | None = None
+    # A cover already there and kept: an MKV, an Opus and an OGG lose it when
+    # the file is written again, so it is put back.
+    if picture is None and cover != "none" and True in facts["covers"] and kind in ("mkv", "opus", "ogg"):
+        picture = formats.picture_in(path, formats.look(path))
+        if picture is None:
+            raise RunnerError(tr("the cover already there could not be read"))
+    if kind not in formats.COVER:
+        picture = None
     command = ["-i", str(path)]
-    if picture is not None:
+    fed = picture                   # what FFmpeg reads on its input, if anything
+    if picture is not None and kind in ("opus", "ogg"):
+        command += ["-f", "ffmetadata", "-i", "pipe:0"]
+        fed = _ogg_picture(picture)
+    elif picture is not None and kind != "mkv":
         command += ["-f", "mjpeg", "-i", "pipe:0"]
-    if mp4:
+    if kind in formats.VIDEO and kind != "mp4":
+        for n, is_cover in enumerate(facts["covers"]):
+            if not is_cover:
+                command += ["-map", f"0:v:{n}"]
+        command += ["-map", "0:a?", "-map", "0:s?"]
+        ending = ["-strict", "unofficial", "-f", formats.MUXER[kind]]
+        if kind == "mov":
+            ending = ["-movflags", "+faststart", *ending]
+        elif kind == "avi":
+            films = formats.look(path)["films"]
+            ending = [*(formats.avi_rate(films[0]) if films else []), *ending]
+        elif kind == "mkv" and picture is not None:
+            extra, attached = formats.mkv_cover(picture, path.parent)
+            ending, fed = [*extra, *ending], None
+    elif kind in ("opus", "ogg"):
+        command += ["-map", "0:a:0"]
+        if picture is not None:
+            command += ["-map_metadata", "0", "-map_metadata:s:a:0", "0:s:a:0", "-map_metadata:s:a:0", "1:g"]
+        labels = ["-metadata:s:a:0" if x == "-metadata" else x for x in labels]
+        ending = ["-f", formats.MUXER[kind]]
+    elif kind == "wav":
+        command += ["-map", "0:a:0"]
+        ending = ["-f", "wav"]
+    elif kind == "mp4":
         # Its tracks by kind: "-map 0" also takes a chapters track FFmpeg
         # cannot copy (it writes the chapters again by itself).
         for n, is_cover in enumerate(facts["covers"]):
@@ -1028,11 +1132,11 @@ def _tagged(path: Path, facts: dict, cover: str, picture: bytes | None, labels: 
                         "title=Album cover", "-metadata:s:v", "comment=Cover (front)"]
         elif cover != "none":
             command += ["-map", "0:v?"]
-        ending = ["-id3v2_version", "3", "-f", "mp3"]
+        ending = [*(["-id3v2_version", "3"] if kind == "mp3" else []), "-f", formats.MUXER[kind]]
     try:
         # 10 min, and more for a big video on a slow disk (about 20 MB/s).
         limit = 600 + path.stat().st_size // (20 * 1024 * 1024)
-        _ffmpeg([*command, "-c", "copy", *labels, *ending, str(partial)], picture, limit,
+        _ffmpeg([*command, "-c", "copy", *labels, *ending, str(partial)], fed, limit,
                 on_start=on_start)
         # Exit code 0 is not proof: the new file must be as long as the old,
         # with the same tracks.
@@ -1040,40 +1144,55 @@ def _tagged(path: Path, facts: dict, cover: str, picture: bytes | None, labels: 
         if (abs(new["length"] - facts["length"]) > max(1.0, facts["length"] * 0.02)
                 or new["tracks"] != facts["tracks"]):
             raise RunnerError(tr("the new file was not complete"))
-        for wait in (0.3, 1.0, 2.0, None):      # an antivirus reads a new file
-            try:
-                partial.replace(path)
-                break
-            except PermissionError:
-                if wait is None:
-                    raise
-                time.sleep(wait)
+        formats.put(partial, path)
     except Exception:
         _drop(partial)
         raise
+    finally:
+        if attached is not None:
+            _drop(attached)
+
+
+def _ogg_picture(picture: bytes) -> bytes:
+    """A cover as an Opus or an OGG holds it: FLAC's own picture block, as
+    text, in FFmpeg's list of labels (seen read back as a cover, 2026-12-28)."""
+    kind = b"image/png" if picture.startswith(b"\x89PNG") else b"image/jpeg"
+    block = (struct.pack(">II", 3, len(kind)) + kind + struct.pack(">IIIII", 0, 0, 0, 0, 0)
+             + struct.pack(">I", len(picture)) + picture)
+    text = base64.b64encode(block).decode("ascii").replace("=", "\\=")
+    return f";FFMETADATA1\nMETADATA_BLOCK_PICTURE={text}\n".encode("ascii")
 
 
 def own_tags(files: list[Path], cover: str, cover_file: str, artist: str | None,
              on_step: Callable[[str], None] | None = None,
              on_start: Callable[[subprocess.Popen], None] | None = None,
              about: dict[Path, About] | None = None, page: str = "",
-             stopped: Callable[[], bool] = lambda: False, mode: str = "mp3") -> str:
-    """Put the user's cover and artist into these finished files. An MP3
+             stopped: Callable[[], bool] = lambda: False, mode: str = "mp3", fmt: str = "") -> str:
+    """Put the user's cover and artist into these finished files. A sound
     already has the program's own: "" leaves its cover, None its artist. An
-    MP4 has neither: "video" is the video's picture, chosen; "" the same one,
+    video has neither: "video" is the video's picture, chosen; "" the same one,
     the usual (the user, 2026-12-22: "I prefer to have cover"), so a video
     that has none says nothing; None the artist the program knows
     (``about``). Returns the row's
     sentence, "" when all went well. Never raises: the download is done, and
     a cover that could not be written must not turn it into a failure."""
-    ours = [f for f in files if f.suffix.lower() == "." + mode and f.is_file()]
+    ours = [f for f in files if f.suffix.lower() == "." + formats.ending(mode, fmt) and f.is_file()]
+    if formats.ending(mode, fmt) not in formats.COVER:
+        # The card shows no Cover row for these. Only a row kept from before
+        # can still ask one: said, never dropped.
+        refused = tr("A {format} file cannot hold a cover, so it has none.",
+                     format=formats.name(mode, fmt)) if ours and cover in ("mine", "video") else ""
+        said = own_tags(ours, "none", "", artist, on_step, on_start, about, page, stopped, mode, fmt) \
+            if ours and cover != "none" else None
+        if said is not None:
+            return " ".join(filter(None, [refused, said]))
     usual = mode == "mp4" and not cover
     if usual:
         cover = "video"
     if not ours:
         # A live recording kept as .ts, a video that came as .webm: neither
         # can take them. Said only when the user asked for something.
-        others = [f for f in files if f.suffix.lower() in (".ts", ".webm", ".mkv", ".flv", ".mov") and f.is_file()]
+        others = [f for f in files if f.suffix.lower() in (".ts", ".mp4", ".webm", ".mkv", ".flv", ".mov") and f.is_file()]
         # A sound-only page asked as MP4 (SoundCloud): their picture and their
         # artist were dropped with no word (hunt of 2026-12-23). The card's own
         # artist, not touched, is no choice: nothing is said of it.
@@ -1082,11 +1201,10 @@ def own_tags(files: list[Path], cover: str, cover_file: str, artist: str | None,
             known = (about or {}).get(sounds[0]) or About()
             if cover == "mine" or artist and artist != clean_artist(known.artist):
                 return tr("Your cover and artist were not written: this file is sound only. "
-                          "Choose MP3 to have them.")
+                          "Choose Sound to have them.")
             return ""
         if mode == "mp4" and others and (cover != "none" and not usual or artist):
-            return tr("The cover and the artist were not written: only an MP4 file can hold them, "
-                      "and this one is {ending}.", ending=others[0].suffix)
+            return tr("The cover and the artist were not written in this {ending} file.", ending=others[0].suffix)
         return ""
     if mode == "mp3" and not cover and artist is None:
         return ""
@@ -1151,20 +1269,21 @@ def own_tags(files: list[Path], cover: str, cover_file: str, artist: str | None,
                           "The videos themselves are fine.", why=failed[0][:160]))
     elif failed:
         notes.append(tr_n(len(failed), "The cover and the artist you chose could not be written ({why}). "
-                          "The MP3 itself is fine.",
-                          "The cover and the artist you chose could not be written on {n} MP3s ({why}). "
-                          "The MP3s themselves are fine.", why=failed[0][:160]))
+                          "The file itself is fine.",
+                          "The cover and the artist you chose could not be written on {n} files ({why}). "
+                          "The files themselves are fine.", why=failed[0][:160]))
     return " ".join(notes)
 
 
-def _to_mp3(video: Path, target: Path, quality: str = "best", remove: bool = True,
-            on_start: Callable[[subprocess.Popen], None] | None = None,
-            on_step: Callable[[str], None] | None = None,
-            tags: dict[str, str] | None = None, cover: Path | None = None) -> Path:
-    """Keep only the sound of a downloaded video, as an MP3.
+def _to_sound(video: Path, target: Path, quality: str = "best", remove: bool = True,
+              on_start: Callable[[subprocess.Popen], None] | None = None,
+              on_step: Callable[[str], None] | None = None,
+              tags: dict[str, str] | None = None, cover: Path | None = None) -> Path:
+    """Keep only the sound of a downloaded video, as an MP3 or another sound
+    format: ``target``'s ending says which (formats.py).
 
-    Kuaishou has no separate music link to ask for, so MP3 means "the sound
-    of this video". ``quality`` is the window's kbps ("320", "192", "128"), or
+    Kuaishou has no separate music link to ask for, so a sound means "the
+    sound of this video". ``quality`` is the window's kbps ("320", "192", "128"), or
     "best" -- LAME's top variable setting, as yt-dlp's own "best" MP3.
     ``video`` is removed once the MP3 exists, only when ``remove`` says it is
     ours; if FFmpeg is missing or fails, the user is told and keeps the video.
@@ -1174,6 +1293,8 @@ def _to_mp3(video: Path, target: Path, quality: str = "best", remove: bool = Tru
     into the MP3 as ID3v2.3, the version yt-dlp writes and Windows reads
     (Phase 2 item 5).
     """
+    kind = target.suffix.lower().lstrip(".")
+    named = formats.NAMES.get(kind, kind.upper())
     ffmpeg = tools.installed_path("ffmpeg")
     if ffmpeg is None:
         if cover:
@@ -1183,22 +1304,23 @@ def _to_mp3(video: Path, target: Path, quality: str = "best", remove: bool = Tru
                 pass                    # the said error below wins
         raise RunnerError(tr(
             "The video was downloaded ({name}), but FFmpeg is not "
-            "installed, so it could not be turned into an MP3.", name=video.name))
+            "installed, so it could not be turned into {format}.", name=video.name, format=named))
     if on_step:
-        on_step(tr("making the MP3"))   # the row says it, never a frozen 100%
-    rate = ["-q:a", "0"] if quality == "best" else ["-b:a", f"{int(quality)}k"]
+        on_step(tr("making the {format}", format=named))    # the row says it, never a frozen 100%
+    # An Opus and an OGG take a cover only once they exist (`_tagged`, below).
+    late = cover is not None and kind in ("opus", "ogg")
     # The cover as a JPEG marked "front cover", whatever the site sent
     # (TikTok's may be WebP); without one, the sound only, as before.
     picture = (["-i", str(cover), "-map", "0:a:0", "-map", "1:v:0", "-c:v", "mjpeg",
                 "-q:v", "2", "-disposition:v", "attached_pic"]
-               if cover else ["-map", "0:a:0", "-vn"])
+               if cover and not late else ["-map", "0:a:0", "-vn"])
     labels = [arg for key, value in (tags or {}).items() for arg in ("-metadata", f"{key}={value}")]
     # Written as `.tmp`, renamed once whole (as `_repackage_to_mp4`).
     partial = target.with_name(target.name + ".tmp")
     try:
         process = subprocess.Popen(
-            [str(ffmpeg), "-y", "-i", str(video), *picture, "-c:a", "libmp3lame",
-             *rate, *labels, "-id3v2_version", "3", "-f", "mp3", str(partial)],
+            [str(ffmpeg), "-y", "-i", str(video), *picture, *formats.sound_arguments(kind, quality),
+             *labels, "-f", formats.MUXER[kind], str(partial)],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             stdin=subprocess.DEVNULL, creationflags=_NO_WINDOW,
         )
@@ -1212,14 +1334,24 @@ def _to_mp3(video: Path, target: Path, quality: str = "best", remove: bool = Tru
                 pass
         failure = RunnerError(tr(
             "The video was downloaded ({name}), but FFmpeg could not be started "
-            "({why}), so it could not be turned into an MP3. "
-            "The video is kept.", name=video.name, why=problem.strerror or problem))
-        failure.kept_said = True        # _mp3_not_made: it says what was kept
+            "({why}), so it could not be turned into {format}. "
+            "The video is kept.", name=video.name, why=problem.strerror or problem, format=named))
+        failure.kept_said = True        # _sound_not_made: it says what was kept
         raise failure from problem
     if on_start:
         on_start(process)
     try:
         code = process.wait()
+        if late and code == 0:
+            try:
+                ready = target.with_name(f"{target.stem}.teleloadzai-audio.{kind}")
+                partial.replace(ready)
+                try:
+                    _tagged(ready, _facts(ready), "", _as_jpeg(cover.read_bytes()), [], on_start)
+                finally:
+                    ready.replace(partial)
+            except (OSError, RuntimeError):
+                pass            # "Saved without a cover picture." says it (ytdlp.cover_note)
     finally:
         # Guarded: a held picture raised here after the MP3 was made, and
         # the row failed with Windows' raw words (round 58). It is in our
@@ -1231,9 +1363,9 @@ def _to_mp3(video: Path, target: Path, quality: str = "best", remove: bool = Tru
                 pass
     if code != 0 or not partial.is_file() or partial.stat().st_size == 0:
         _drop(partial)
-        failure = RunnerError(tr("The video was downloaded ({name}), but turning it into an "
-                                 "MP3 failed. The video is kept.", name=video.name))
-        failure.kept_said = True        # _mp3_not_made: it says what was kept
+        failure = RunnerError(tr("The video was downloaded ({name}), but turning it into "
+                                 "{format} failed. The video is kept.", name=video.name, format=named))
+        failure.kept_said = True        # _sound_not_made: it says what was kept
         raise failure
     try:
         partial.replace(target)
@@ -1248,9 +1380,9 @@ def _to_mp3(video: Path, target: Path, quality: str = "best", remove: bool = Tru
         # The MP3 is made: a held video never undoes it -- but it stays
         # beside the MP3, said rather than silent (round 60).
         from . import console
-        console.add("app", tr("{app}: the MP3 is made, but {name} could not be "
+        console.add("app", tr("{app}: the {format} is made, but {name} could not be "
                               "deleted (Windows still holds it). It is in {folder}.",
-                              name=video.name, folder=video.parent), "err")
+                              format=named, name=video.name, folder=video.parent), "err")
     return target
 
 
@@ -1280,18 +1412,18 @@ def _has_sound(path: Path) -> bool:
     return found.returncode != 0 or bool(found.stdout.strip())
 
 
-def _mp3_not_made(problem: Exception) -> str:
-    """A kept recording whose MP3 could not be made: the reason, washed, and
+def _sound_not_made(problem: Exception, named: str) -> str:
+    """A kept recording whose sound could not be made: the reason, washed, and
     what was kept, said once (`_sound_of`'s own sentence may say it)."""
     said = cookies.redact(str(problem))[:200].strip()
     # A flag, not the word "kept" looked for: translated, it is another word.
     if getattr(problem, "kept_said", False):
         return said
     if not said:
-        return tr("The MP3 could not be made. The recording was kept as it was.")
+        return tr("The {format} could not be made. The recording was kept as it was.", format=named)
     if not said.endswith((".", "!", "?", "。", "！", "？")):
         said += "."
-    return tr("The MP3 could not be made. {why} The recording was kept as it was.", why=said)
+    return tr("The {format} could not be made. {why} The recording was kept as it was.", format=named, why=said)
 
 
 def _joined(recorded: list[Path]) -> tuple[list[Path], str]:
@@ -1342,7 +1474,7 @@ def _joined(recorded: list[Path]) -> tuple[list[Path], str]:
 def _sound_of(written: list[Path], request: Request,
               on_start: Callable[[subprocess.Popen], None] | None,
               on_step: Callable[[str], None] | None = None) -> list[tuple[Path, str]]:
-    """MP3 for the tools that only hand back a video (streamlink, XHS-Downloader,
+    """The sound for the tools that only hand back a video (streamlink, XHS-Downloader,
     N_m3u8DL-RE): our FFmpeg keeps the sound, at the kbps the user chose.
 
     Everything here is in the run's own work folder (`_work_folder`), so the
@@ -1350,30 +1482,56 @@ def _sound_of(written: list[Path], request: Request,
     in the user's folder and took every new video there as the tool's -- a
     YouTube MP4 downloading at the same time was turned into an MP3 and
     deleted (silent-failure hunt, reproduced with a fake tool).
-    Returns (MP3 in the work folder, the name it should have in the user's).
+    Returns (sound in the work folder, the name it should have in the user's).
     """
     candidates = [p for p in written if p.suffix.lower() in _SOUND_SUFFIXES and p.is_file()]
     if not candidates:
         raise RunnerError(tr(
-            "The program downloaded no video or sound file, so there is no MP3 to "
-            "make."))
+            "The program downloaded no video or sound file, so there is no sound to "
+            "keep."))
     # A track with no sound is a step, not a source: N_m3u8DL-RE hands back
     # the picture and the sound as two files, and the picture failed first --
     # the row said "the MP3 failed" beside a real MP3 (round 8, real tool).
     sources = [p for p in candidates if _has_sound(p)]
     if not sources:
         raise RunnerError(tr("The program downloaded a video with no sound, so there is "
-                             "no MP3 to make."))
+                             "no sound to keep."))
     # The "Save as" name fits one file; several keep the tool's own names.
     chosen = request.out_name if len(sources) == 1 else ""
     final = [(p, p.name) for p in written if p not in candidates]
     for source in sources:
         # These tools hand back a file and no data: the title only, the
         # card's, else the name -- no artist, no cover (none is known).
-        made = _to_mp3(source, source.with_name(free_name(source.parent, source.stem, "mp3") + ".mp3"),
-                       request.quality, on_start=on_start, on_step=on_step,
-                       tags=_tags(request.title or chosen or source.stem))
-        final.append((made, (chosen or source.stem) + ".mp3"))
+        kind = request.ending
+        made = _to_sound(source, source.with_name(free_name(source.parent, source.stem, kind) + f".{kind}"),
+                         request.quality, on_start=on_start, on_step=on_step,
+                         tags=_tags(request.title or chosen or source.stem))
+        final.append((made, (chosen or source.stem) + f".{kind}"))
+    return final
+
+
+def _films_of(written: list[Path], request: Request,
+              on_start: Callable[[subprocess.Popen], None] | None,
+              on_step: Callable[..., None] | None) -> list[tuple[Path, str]]:
+    """The work folder's videos in the format asked (formats.make_video);
+    everything else as it is. What `_move_out` takes."""
+    final: list[tuple[Path, str]] = []
+    for path in written:
+        if not request.fmt or path.suffix.lower() not in _SOUND_SUFFIXES or ytdlp.has_video(path) is False:
+            final.append((path, path.name))
+            continue
+        made = path.with_name(f"{path.stem}.{request.fmt}")
+        if made == path:
+            final.append((path, path.name))
+            continue
+        try:
+            _make(path, made, request, on_start, on_step)
+        except formats.FormatError as problem:
+            raise _not_made(problem, request, path.name) from problem
+        if not _drop(path):
+            # Held: it goes with the work folder, never into the user's.
+            pass
+        final.append((made, made.name))
     return final
 
 
@@ -1685,7 +1843,7 @@ def _file_name(request: Request, found: str = "") -> str:
     name = found or _clean_name({"desc": request.title})
     if name:
         return fit_name(request.out_dir, name)
-    return free_name(request.out_dir, UNKNOWN, "mp3" if request.mode == "mp3" else "mp4")
+    return free_name(request.out_dir, UNKNOWN, request.ending)
 
 
 def _fetch(address: str, target: Path, site: str,
@@ -2196,15 +2354,28 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
                 pairs = _sound_of(recorded, request, children.bind, on_step)
             except RunnerError as problem:
                 pairs = [(p, p.name) for p in _finished(work, recipe, top_only=True)]
-                # Said, as on yt-dlp's road (jobs._as_mp3): a "Recorded" row
+                # Said, as on yt-dlp's road (jobs._as_sound): a "Recorded" row
                 # beside a .ts video, the reason dropped (round 33 of the hunt).
-                mp3_problem = _mp3_not_made(problem)
+                mp3_problem = _sound_not_made(problem, request.named)
         else:
             if recipe.after is _repackage_to_mp4 or len(recorded) > 1:
-                _say(on_step, tr("making the MP4"))     # as below (round 13)
+                _say(on_step, tr("making the {format}", format="MP4"))     # as below (round 13)
             recorded, apart = _joined(recorded)
             holes = " ".join(filter(None, [holes, apart]))
-            pairs = [(p, p.name) for p in (recipe.after(recorded) if recipe.after else recorded)]
+            recorded = recipe.after(recorded) if recipe.after else recorded
+            pairs = [(p, p.name) for p in recorded]
+            if request.fmt:
+                # Stop is pressed already: nothing could end a conversion of
+                # hours. Copied, a recording takes seconds; else it stays.
+                mp3_problem = tr("The recording was kept as an MP4: making a {format} takes long.",
+                                 format=request.named)
+                try:
+                    if all(formats.only_copies(p, request.fmt) for p in recorded):
+                        pairs = _films_of(recorded, dataclasses.replace(request, stop=None), children.bind, on_step)
+                        mp3_problem = ""
+                except (RunnerError, formats.FormatError) as problem:
+                    pairs = [(p, p.name) for p in _finished(work, recipe, top_only=True)]
+                    mp3_problem = _sound_not_made(problem, request.named)
         moved, _ = _move_out(pairs, request, own_names)
         # The stopped recording too (round 5 of the hunt): as the note below.
         stayed_ts = (recipe.after is _repackage_to_mp4 and request.mode != "mp3"
@@ -2265,11 +2436,18 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
             problem.keep_work = getattr(failure, "keep_work", False)
         raise problem
 
-    if request.mode == "mp3":
+    if request.mode == "mp3" or request.fmt:
         # The sound only, straight from what the tool wrote: a .ts recording
-        # is not repackaged to .mp4 first.
+        # is not repackaged to .mp4 first. The same for a video asked in
+        # another format: it is made from the .ts itself.
         try:
-            pairs = _sound_of(written, request, on_start, on_step)
+            if request.mode == "mp3":
+                pairs = _sound_of(written, request, on_start, on_step)
+            else:
+                if live and len(written) > 1:
+                    written, apart = _joined(written)
+                    holes = " ".join(filter(None, [holes, apart]))
+                pairs = _films_of(written, request, on_start, on_step)
         except RunnerError as problem:
             # "The video is kept" must be true: the video sat in the work
             # folder and went with it (round 3, 2026-10-18). Not after a
@@ -2283,19 +2461,19 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
                 kept = getattr(failure, "saved", [])
                 problem.keep_work = getattr(failure, "keep_work", False)
             if _stopped(request):
-                return RunResult(kept, tail, note=_mp3_not_made(problem))
+                return RunResult(kept, tail, note=_sound_not_made(problem, request.named))
             problem.saved = kept
             raise
     else:
         if live and len(written) > 1:
-            _say(on_step, tr("making the MP4"))
+            _say(on_step, tr("making the {format}", format="MP4"))
             written, apart = _joined(written)
             holes = " ".join(filter(None, [holes, apart]))
         if recipe.after:
             # Up to 30 minutes for a long recording: the row said nothing and
             # kept its last speed (round 13 of the hunt; decision 33).
             if recipe.after is _repackage_to_mp4:
-                _say(on_step, tr("making the MP4"))
+                _say(on_step, tr("making the {format}", format="MP4"))
             written = recipe.after(written)
         # A recording's name is the one we built ("Save as" or the title).
         pairs = [(p, p.name) for p in written]
@@ -2318,7 +2496,7 @@ def _run_in(work: Path, recipe: Recipe, exe: Path, head: list[str], tool_id: str
                     "{n} files were already in this folder and not downloaded again (“{name}”, …).",
                     name=already[0])
         note = f"{note} {kept}".strip()
-    if recipe.after is _repackage_to_mp4 and _ts_alone(moved):
+    if recipe.after is _repackage_to_mp4 and not request.fmt and _ts_alone(moved):
         # The MP4 could not be made (FFmpeg missing or failed): the .ts was
         # kept with no word (round 4 of the hunt, 2026-11-22).
         note = " ".join(filter(None, [note, tr(

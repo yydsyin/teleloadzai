@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 from typing import Callable
 
+from . import formats
 from .texts import N, tr
 
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -130,8 +131,6 @@ $parent.Dispose()
 """
 
 _FILTERS = {
-    "mp3": (N("MP3 audio"), "*.mp3"),
-    "mp4": (N("MP4 video"), "*.mp4"),
     # A cookie export is almost always literally named cookies.txt.
     "cookies": (N("Cookie file"), "*.txt"),
     # An MP3's cover (2026-12-20), as runners.PICTURES reads them.
@@ -144,9 +143,16 @@ _FILTERS = {
 def _filter(kind: str, default: str) -> str:
     """Windows' list of file types, in the chosen language. A "|" ends a
     field in it, so none may come from a translation."""
-    name, pattern = _FILTERS.get(kind, _FILTERS[default])
     words = lambda text: text.replace("|", " ")
-    return f"{words(tr(name))} ({pattern})|{pattern}|{words(tr('All files'))} (*.*)|*.*"
+    if kind not in _FILTERS:
+        kind = kind if kind in formats.NAMES else default
+        said = tr("{format} audio", format=formats.NAMES[kind]) if kind in formats.SOUND \
+            else tr("{format} video", format=formats.NAMES[kind])
+        pattern = f"*.{kind}"
+    else:
+        name, pattern = _FILTERS[kind]
+        said = tr(name)
+    return f"{words(said)} ({pattern})|{pattern}|{words(tr('All files'))} (*.*)|*.*"
 
 
 # A title that already ends like a file: "UHDTV TEST 8K VIDEO.mp4" is a real
@@ -183,7 +189,7 @@ UNKNOWN = "unknown"
 # or directory". Counted in UTF-16 units, Windows' own unit: an emoji is two.
 PATH_LIMIT = 259
 # Kept free after a name for what the programs add to it. The longest seen
-# (2026-10-24): our ".teleloadzai-audio.mp4.cover" (28), N_m3u8DL-RE's
+# (2026-10-24): our ".teleloadzai-webm.mp4.cover" (28 at most), N_m3u8DL-RE's
 # "<name>\meta_selected.json" (19), yt-dlp's ".tlz<hex>" tag (10) and
 # ".part" pieces, a "name (12)" number (5).
 NAME_ENDING = 40
@@ -358,7 +364,7 @@ def save_file(suggested_name: str, mode: str, start: Path,
     about a file that a download in the list has not written yet (`taken`):
     that name is never suggested.
     """
-    extension = mode if mode in ("mp3", "txt") else "mp4"
+    extension = mode if mode == "txt" or mode in formats.NAMES else "mp4"
     base = safe_filename(without_media_ending(suggested_name), fallback="")
     if base:
         # The name offered must be one we accept: in a deep folder, a long

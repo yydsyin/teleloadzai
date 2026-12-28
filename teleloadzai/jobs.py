@@ -21,7 +21,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from . import children, console, cookies, explain, login, needs, notify, runners, ytdlp
+from . import children, console, cookies, explain, formats, login, needs, notify, runners, ytdlp
 from .config import APP_NAME
 from .texts import tr, tr_n
 
@@ -103,7 +103,7 @@ def target_clashes(target: str, taken: set[str]) -> bool:
 # The list survives closing (Phase 2 item 2, 2026-10-24): these fields of
 # each row are kept in data/jobs.json. Never a cookie: not the cookie file's
 # path, not its note -- the error words are already washed (decision 37).
-_KEPT = ("id", "url", "mode", "quality", "title", "folder", "target", "tool",
+_KEPT = ("id", "url", "mode", "fmt", "quality", "title", "folder", "target", "tool",
          "platform", "skipped", "skip_reason", "state", "files", "error",
          "error_from_tool", "limit_minutes", "live", "interrupted", "note", "pieces",
          "subs", "sub_lang", "cover", "cover_file", "artist", "items", "group", "group_title", "group_index", "post_part",
@@ -317,9 +317,9 @@ def _drop_covers(writing: list[Path]) -> list[Path]:
     return left
 
 
-def _as_mp3(kept: list[Path], job: "Job", on_files: Callable[[list[Path]], None],
-            writing: list[Path] = ()) -> tuple[list[Path], str]:
-    """A kept live recording, when the user asked for an MP3: its sound at
+def _as_sound(kept: list[Path], job: "Job", on_files: Callable[[list[Path]], None],
+              writing: list[Path] = ()) -> tuple[list[Path], str]:
+    """A kept live recording, when the user asked for its sound: its sound at
     the kbps chosen. Until 2026-10-18 the row said "128 kbps" beside a .ts
     video (round 8). If FFmpeg fails, the recording stays as it is -- and
     the second value says so: a done row with a .ts and no word was the same
@@ -331,13 +331,13 @@ def _as_mp3(kept: list[Path], job: "Job", on_files: Callable[[list[Path]], None]
         try:
             # Inside the try: a folder Windows refuses to list raised here, the
             # worker died and its row stayed "making" for good (round 34).
-            target = path.with_name(free_name(path.parent, path.stem, "mp3") + ".mp3")
-            final.append(runners._to_mp3(path, target, job.quality, on_start=children.bind))
+            target = path.with_name(free_name(path.parent, path.stem, job.ending) + f".{job.ending}")
+            final.append(runners._to_sound(path, target, job.quality, on_start=children.bind))
         except Exception as exc:
             final.append(path)
-            problem = tr("The MP3 could not be made ({why}): the recording was kept as it was ({ending}).",
-                         why=cookies.redact(str(exc))[:160], ending=path.suffix)
-    on_files(final)     # the MP3 took the .ts's place: named before its cover is written
+            problem = tr("The {format} could not be made ({why}): the recording was kept as it was ({ending}).",
+                         format=job.format_name, why=cookies.redact(str(exc))[:160], ending=path.suffix)
+    on_files(final)     # the sound took the .ts's place: named before its cover is written
     # The usual cover: the picture yt-dlp had fetched for this recording. It
     # was deleted unused, and the row said nothing (hunt of 2026-12-23).
     cover, cover_file = job.cover, job.cover_file
@@ -348,23 +348,24 @@ def _as_mp3(kept: list[Path], job: "Job", on_files: Callable[[list[Path]], None]
             except Exception:
                 continue                # said below: "Saved without a cover picture."
             cover, cover_file = "mine", str(picture)
-    own = runners.own_tags(final, cover, cover_file, job.artist)
+    own = runners.own_tags(final, cover, cover_file, job.artist, fmt=job.fmt)
     bare = ytdlp.cover_note(final) if not job.cover else ""
     return final, " ".join(filter(None, [problem, own, bare]))
 
 
-def _drop_half_mp3(row: dict) -> None:
-    """The MP3 half made when Teleloadzai closed, `<recording>.mp3.tmp` beside
-    the .ts its row names: only that exact name, never the recording."""
+def _drop_half_sound(row: dict) -> None:
+    """The sound half made when Teleloadzai closed, `<recording>.mp3.tmp`
+    beside the .ts its row names: only that exact name, never the recording."""
     from .dialogs import free_name
     for name in row.get("files") or []:
         path = Path(name)
         if path.suffix != ".ts" or row.get("mode") != "mp3":
             continue
+        kind = formats.ending("mp3", formats.clean("mp3", row.get("fmt")) or "")
         try:
-            path.with_name(free_name(path.parent, path.stem, "mp3") + ".mp3.tmp").unlink(missing_ok=True)
+            path.with_name(free_name(path.parent, path.stem, kind) + f".{kind}.tmp").unlink(missing_ok=True)
         except OSError as problem:
-            console.add("app", f"{APP_NAME}: {path.stem}.mp3.tmp: {problem}", "err")
+            console.add("app", f"{APP_NAME}: {path.stem}.{kind}.tmp: {problem}", "err")
 
 
 def _drop_half_tags(job: "Job") -> None:
@@ -399,8 +400,14 @@ def _still_owed(job: "Job") -> bool:
 
 def _not_tagged(kept: list[Path], job: "Job") -> str:
     """A live recording kept as .ts cannot hold the MP4's cover and artist
-    the user chose: said on its row ("" when he chose none)."""
-    return runners.own_tags(kept, job.cover, job.cover_file, job.artist, mode="mp4") if job.mode == "mp4" else ""
+    the user chose: said on its row ("" when he chose none). Nor is it in the
+    format asked: made into it, a recording of hours would take hours."""
+    if job.mode != "mp4":
+        return ""
+    other = tr("A live recording stays a {ending} file: it was not made into {format}.",
+               ending=kept[0].suffix, format=job.format_name) if job.fmt and kept else ""
+    return " ".join(filter(None, [other, runners.own_tags(
+        kept, job.cover, job.cover_file, job.artist, mode="mp4")]))
 
 
 def _keep_recording(destinations: list[Path]) -> list[Path]:
@@ -501,6 +508,8 @@ class Job:
     cookie_header: bool = False   # may this job use cookies as a header?
     no_login_given: bool = False  # allowed, but the run had none to give (yutto)
     platform: str = ""          # which site, so a failure can offer its log-in
+    # The format of that kind, "" for the usual one, MP3 / MP4 (formats.py).
+    fmt: str = ""
     # Subtitles (Phase 2 item 7): "" off, "embed" inside the MP4, "file" a
     # .srt beside it; `sub_lang` the track's code ("en", "fr", "en-orig").
     subs: str = ""
@@ -576,6 +585,7 @@ class Job:
     # When that step began: "Making the MP3… 30 s" counted from the start of
     # the whole row, while the MP3 itself had taken 2 s (seen 2026-10-31).
     step_started: float = 0.0
+    step_percent: float | None = None       # of that step, when it is measured (decision 33)
     # The files yt-dlp said it was writing, for this job only. After a Stop,
     # their unfinished pieces are removed -- and nothing else (`_leftovers`).
     destinations: list[Path] = field(default_factory=list, repr=False)
@@ -615,10 +625,18 @@ class Job:
         """What the disk questions need, copied (asked outside the lock)."""
         return self.state, list(self.files), list(self.pieces)
 
+    @property
+    def ending(self) -> str:
+        return formats.ending(self.mode, self.fmt)
+
+    @property
+    def format_name(self) -> str:
+        return formats.name(self.mode, self.fmt)
+
     def as_dict(self, disk: bool = True) -> dict:
         """What the UI sees. The process handle never leaves this module."""
         return {
-            "id": self.id, "url": self.url, "mode": self.mode, "quality": self.quality,
+            "id": self.id, "url": self.url, "mode": self.mode, "format": self.ending, "format_name": self.format_name, "quality": self.quality,
             "title": self.title, "folder": self.folder, "target": self.target,
             "tool": self.tool, "force": self.force, "skipped": self.skipped,
             "skip_reason": self.skip_reason, "skip_kind": self.skip_kind,
@@ -660,6 +678,7 @@ class Job:
                        if self.state == RUNNING and self.started else 0,
             "part": self.part,
             "step": self.step,
+            "step_percent": self.step_percent if self.step else None,
             "step_elapsed": int(time.time() - self.step_started)
                             if (self.state == RUNNING or _making(self)) and self.step
                             and self.step_started else 0,
@@ -715,7 +734,7 @@ class Queue:
             for row in rows:
                 kept = {k: row[k] for k in _KEPT if k in row}
                 if kept.get("cut_making"):
-                    _drop_half_mp3(kept)
+                    _drop_half_sound(kept)
                 if not isinstance(kept.get("ended_at", 0.0), (int, float)):
                     del kept["ended_at"]        # a damaged date: counted from now
                 job = Job(**kept)
@@ -916,8 +935,8 @@ class Queue:
                 job.note = (tr("{app} closed during this download: only what came before is saved.")
                             if job.tool in runners.LIVE_RECORDERS
                             else tr("Saved from the download cut off last time."))
-                if job.mode == "mp3" and path.suffix.lower() != ".mp3":
-                    job.note += " " + tr("The MP3 was not made.")
+                if (job.mode == "mp3" or job.fmt) and path.suffix.lower() != f".{job.ending}":
+                    job.note += " " + tr("The {format} was not made.", format=job.format_name)
         self.save()
 
     def unfinished(self) -> int:
@@ -952,7 +971,7 @@ class Queue:
             elif job.title:
                 stem = safe_filename(without_media_ending(job.title), fallback="")
                 if stem:
-                    taken.add(_same_path(str(Path(job.folder) / f"{stem}.{job.mode}")))
+                    taken.add(_same_path(str(Path(job.folder) / f"{stem}.{job.ending}")))
         return taken
 
     # -- public ------------------------------------------------------------
@@ -965,7 +984,7 @@ class Queue:
             replace: str = "", subs: str = "", sub_lang: str = "",
             cover: str = "", cover_file: str = "", artist: str | None = None,
             items: list[str] | None = None,
-            group: tuple[str, str, int] | None = None) -> Job | None:
+            group: tuple[str, str, int] | None = None, fmt: str = "") -> Job | None:
         """Queue a download. With ``replace``, it takes the place of that
         finished job -- same id, same spot in the list -- instead of adding a
         row: a Retry used to leave the failed row behind, one more each time.
@@ -982,7 +1001,7 @@ class Queue:
             cookie_file=str(cookie_file) if cookie_file else "",
             cookie_note=cookie_note, platform=platform,
             cookie_header=cookie_header, subs=subs, sub_lang=sub_lang,
-            cover=cover, cover_file=cover_file, artist=artist,
+            cover=cover, cover_file=cover_file, artist=artist, fmt=fmt,
         )
         if group:
             job.group, job.group_title, job.group_index = group
@@ -1000,7 +1019,7 @@ class Queue:
             # name: both runs would name the file from the title and write it
             # at once (round 8 of the hunt, 2026-11-22).
             if not target and any(j.state in ACTIVE_STATES and j.id != replace and not j.target
-                                  and _same_video(j, job) and j.mode == mode and j.folder == job.folder
+                                  and _same_video(j, job) and (j.mode, j.fmt) == (mode, fmt) and j.folder == job.folder
                                   for j in self._jobs.values()):
                 raise SameVideoBusy()
             if replace:
@@ -1032,7 +1051,8 @@ class Queue:
                 job.pieces = list(old.pieces)       # what its last try left (drop_cut_pieces)
                 job.totals = dict(old.totals)
                 if (not force and old.state != DONE
-                        and (old.tool, old.mode, old.quality) == (job.tool, job.mode, job.quality)):
+                        and (old.tool, old.mode, old.fmt, old.quality)
+                        == (job.tool, job.mode, job.fmt, job.quality)):
                     # Finished by a run cut later: this row's, not files that
                     # were "already there" (audit of 2026-12-22, round 6).
                     job.made, job.made_whole, job.about = list(old.made), old.made_whole, dict(old.about)
@@ -1052,7 +1072,8 @@ class Queue:
                 # another size, its pieces are another file's: not taken up.
                 for other in (*self._gone, *self._jobs.values()):
                     if (other.state not in ACTIVE_STATES and _same_video(other, job)
-                            and (other.folder, other.mode, other.quality) == (job.folder, job.mode, job.quality)):
+                            and (other.folder, other.mode, other.fmt, other.quality)
+                            == (job.folder, job.mode, job.fmt, job.quality)):
                         job.pieces += other.pieces
                         job.totals.update(other.totals)
                 self._jobs[job.id] = job
@@ -1081,8 +1102,8 @@ class Queue:
                 ours = {_same_path(re.sub(r"\.(?:part|ytdl)$", "", p)) for p in job.pieces}
                 # Never the pieces of this video in another size, for an MP4:
                 # taken up, half a sound was finished as "Done" (seen
-                # 2026-12-23). An MP3's own files carry a tag: nothing mixes.
-                if job.mode == "mp3":
+                # 2026-12-23). The other formats' files carry a tag: nothing mixes.
+                if job.ending != "mp4":
                     ours |= {_same_path(re.sub(r"\.(?:part|ytdl)$", "", p))
                              for other in (*self._gone, *self._jobs.values())
                              if other.id != job.id and other.state not in ACTIVE_STATES and _same_video(other, job)
@@ -1119,7 +1140,7 @@ class Queue:
         with self._lock:
             if not job.target and any(
                     j.state in ACTIVE_STATES and j.id != job.id and not j.target and j.claims
-                    and _same_video(j, job) and (j.mode, j.folder) == (job.mode, job.folder)
+                    and _same_video(j, job) and (j.mode, j.fmt, j.folder) == (job.mode, job.fmt, job.folder)
                     for j in self._jobs.values()):
                 # Two "Share" links of one video, added before either was read.
                 raise ytdlp.DownloadFailed(tr(
@@ -1130,7 +1151,7 @@ class Queue:
                 return
 
             def paths(number: int) -> list[Path]:
-                return [Path(job.folder) / f"{numbered(s, number)}.{job.mode}" for s in stems]
+                return [Path(job.folder) / f"{numbered(s, number)}.{job.ending}" for s in stems]
 
             job.copy = copy_number(paths, lambda path: self._owner(job, path), job.copy)
             job.claims = {_same_path(str(path)) for path in paths(job.copy)}
@@ -1183,7 +1204,7 @@ class Queue:
         job.files, job.title = files[:1], Path(files[0]).stem
         at = self._order.index(job.id)
         for k, path in enumerate(files[1:], start=2):
-            part = Job(id=uuid.uuid4().hex[:12], url=job.url, mode=job.mode, quality=job.quality,
+            part = Job(id=uuid.uuid4().hex[:12], url=job.url, mode=job.mode, fmt=job.fmt, quality=job.quality,
                        title=Path(path).stem, folder=job.folder, tool=job.tool,
                        platform=job.platform, state=DONE, percent="100%", files=[path],
                        group=job.group, group_title=job.group_title, group_index=k,
@@ -1488,11 +1509,14 @@ class Queue:
                 job.done_bytes, job.total_bytes = progress.done, progress.total
                 job.estimated = progress.estimated
 
-        def on_step(step: str) -> None:
+        def on_step(step: str, percent: float | None = None) -> None:
             with self._lock:
-                if step != job.step:
+                same = step == job.step
+                if not same:
                     job.step_started = time.time()
-                job.step = step
+                job.step, job.step_percent = step, percent
+                if same and percent is not None:
+                    return          # its measure moved: no second line, nothing to save
                 made_now = _making(job)
             if made_now:
                 # The list says it now, not at the end: the PC switched off
@@ -1572,7 +1596,8 @@ class Queue:
 
         def end_live() -> None:
             with self._lock:
-                if job.state != RUNNING:
+                # Ended by itself, its file being made: nothing left to end.
+                if job.state != RUNNING or job.step:
                     return
                 job.limit_reached = True
                 process = job.process
@@ -1654,6 +1679,10 @@ class Queue:
                     job.title = info.names[0]
             self.save()
 
+        def stopped_by_user() -> bool:
+            with self._lock:
+                return job.state == CANCELLED
+
         def run_tool(cookie_file: Path | None):
             if job.made_whole and job.made and all(os.path.isfile(f) for f in job.made):
                 # Only the cover and the artist were left: nothing to download.
@@ -1669,7 +1698,7 @@ class Queue:
                 self._take_name(job)
                 self._drop_cut_pieces(job)
                 return ytdlp.download(
-                    job.url, job.mode, Path(job.folder), copy=job.copy,
+                    job.url, job.mode, Path(job.folder), copy=job.copy, fmt=job.fmt, stopped=stopped_by_user,
                     on_progress=on_progress, quality=job.quality, on_start=on_start,
                     out_path=Path(job.target) if job.target else None,
                     force=job.force, replaces=[Path(f) for f in job.replaces],
@@ -1700,7 +1729,7 @@ class Queue:
                         out_name=target.stem if target else "",
                         out_file=target.name if target else "",
                         title=job.title,
-                        mode=job.mode, quality=job.quality,
+                        mode=job.mode, quality=job.quality, fmt=job.fmt,
                         limit_minutes=job.limit_minutes, force=job.force,
                         cookie_file=cookie_file,
                         # TikTokDownloader wants a cookie STRING, not a file,
@@ -1764,7 +1793,7 @@ class Queue:
                 said = runners.own_tags(
                     made, job.cover, job.cover_file, job.artist, on_step,
                     None if ended_by_stop else on_start, about=getattr(result, "about", None),
-                    page=job.url, stopped=stopped_now, mode=job.mode)
+                    page=job.url, stopped=stopped_now, mode=job.mode, fmt=job.fmt)
                 if stopped_now() and said:
                     cut_tags.append(said)
                 return said
@@ -1916,8 +1945,9 @@ class Queue:
                 mp3_problem = _not_tagged(kept, job)
                 if job.mode == "mp3":
                     on_files(kept)
-                    on_step(tr("making the MP3"))   # the row said "60 of 60 min" meanwhile (round 34)
-                    kept, mp3_problem = _as_mp3(kept, job, on_files, writing)
+                    # the row said "60 of 60 min" meanwhile (round 34)
+                    on_step(tr("making the {format}", format=job.format_name))
+                    kept, mp3_problem = _as_sound(kept, job, on_files, writing)
                 with self._lock:
                     job.files = [str(p) for p in kept]
                     if mp3_problem:     # added to a note already there, never over it
@@ -1987,7 +2017,9 @@ class Queue:
             # error alone, and hours of recording stayed a .part nobody named
             # (hunt of 2026-12-23).
             lost = failed and live and not job.limit_reached
-            before = list(job.files) if lost else []
+            # Stopped while the ended recording was put in its format: the MP4
+            # kept is on the row already, and no .part is left.
+            before = [f for f in job.files if Path(f).is_file()] if lost or (stopped and live) else []
             if (stopped and live) or lost:
                 kept = _keep_recording(destinations)
                 held = "" if kept else _held_parts(destinations)
@@ -2000,8 +2032,8 @@ class Queue:
                     # The .ts first: closing the app during the MP3 left a row
                     # with no pointer to it (round 35).
                     on_files(kept)
-                    on_step(tr("making the MP3"))   # minutes for a long one (round 33)
-                    kept, mp3_problem = _as_mp3(kept, job, on_files, writing)
+                    on_step(tr("making the {format}", format=job.format_name))  # minutes for a long one (round 33)
+                    kept, mp3_problem = _as_sound(kept, job, on_files, writing)
                 with self._lock:
                     job.files = before + [str(p) for p in kept if str(p) not in before]
                     if mp3_problem:     # added to a note already there, never over it

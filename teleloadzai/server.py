@@ -26,7 +26,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from . import appupdate, commands, console, cookies, dialogs, explain, login, needs, notify, runners, signs, texts, themes, toolservers, tools, ytdlp
+from . import appupdate, commands, console, cookies, dialogs, explain, formats, login, needs, notify, runners, signs, texts, themes, toolservers, tools, ytdlp
 from .config import APP_NAME, APP_REPO, APP_VERSION
 from .detect import Detection, detect
 from .jobs import CANCELLED, DONE, ERROR, Queue, SameVideoBusy, TargetInUse, target_clashes
@@ -659,7 +659,7 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
                    subs: str = "", sub_lang: str = "",
                    cover: str = "", cover_file: str = "", artist: str | None = None,
                    items: list[str] | None = None,
-                   group: tuple[str, str, int] | None = None) -> tuple[dict, int]:
+                   group: tuple[str, str, int] | None = None, fmt: str = "") -> tuple[dict, int]:
     """Check a download request and put it in the queue. Returns (json, status).
 
     ``replace`` is the id of a finished job this one takes the place of --
@@ -669,7 +669,8 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
     (found 2026-09-23 -- the old Retry copied the failed attempt's choice).
     """
     allowed = ytdlp.AUDIO_QUALITIES if mode == "mp3" else ytdlp.VIDEO_QUALITIES
-    if mode not in ("mp3", "mp4") or quality not in allowed:
+    fmt = formats.clean(mode, fmt)
+    if mode not in ("mp3", "mp4") or quality not in allowed or fmt is None:
         return {"error": "bad mode or quality"}, 400
     # Only a tool we know how to drive, and only one that is here.
     if not runners.can_run(tool):
@@ -683,11 +684,15 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
     # never receives is not carried as if it were: "best" is what happens.
     can = runners.CHOICES.get(tool, {})
     if mode not in can:
-        return {"error": tr("{tool} cannot make an MP3. Choose MP4, or another program.",
+        return {"error": tr("{tool} cannot make a sound file. Choose Video, or another program.",
                             tool=tool_name(tool))}, 400
     # What is dropped is said (the answer's note): "Try with yutto" on a
     # failed row lost its subtitles and its 720p with no word (round 45).
-    lost_quality, lost_subs = "", False
+    lost_quality, lost_subs, lost_format, no_subs_inside = "", False, "", False
+    if mode == "mp4" and fmt and can.get("label"):
+        lost_format, fmt = formats.name(mode, fmt), ""  # the post's own files, as they are
+    if mode == "mp3" and formats.ending(mode, fmt) in formats.NO_RATE:
+        quality = "best"            # nothing is thrown away: a kbps would mean nothing
     if not can[mode]:
         if quality != "best":
             lost_quality = quality + ("p" if mode == "mp4" else " kbps")
@@ -715,6 +720,8 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
     if subs not in ("embed", "file") or mode != "mp4" or not can.get("subs") \
             or not ytdlp.SUB_LANG.fullmatch(sub_lang or ""):
         subs, sub_lang = "", ""
+    if subs == "embed" and formats.ending(mode, fmt) not in formats.SUBS_INSIDE:
+        subs, sub_lang, no_subs_inside = "", "", True
     # The file's cover and artist (an MP3's 2026-12-20, an MP4's 2026-12-22).
     # A picture moved since is not refused here: the run says it, and the
     # file still comes. "" is the usual: the video's picture. "video" is the
@@ -733,6 +740,10 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
     lost_name = ""
     if target and mode in runners.NAMES_ITSELF.get(tool, ()):
         lost_name, folder, target = Path(target).stem, str(Path(target).parent), ""
+    elif target and lost_format:        # the name Windows asked about was another file's
+        chosen = Path(target)
+        target = str(chosen.with_name(dialogs.free_name(
+            chosen.parent, chosen.stem, mode, QUEUE.targets_in_use(besides=replace)) + f".{mode}"))
     # Several links go to ONE folder chosen in the Windows window (the user's
     # choice, 2026-10-24), and a Retry goes back to where its first try
     # went. Only a folder that exists: never one made up by a page.
@@ -762,7 +773,7 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
                         cookie_header=on and cookies.takes_site_cookies(tool),
                         replace=replace, subs=subs, sub_lang=sub_lang, items=items,
                         cover=cover, cover_file=cover_file, artist=artist,
-                        group=group)
+                        group=group, fmt=fmt)
     except TargetInUse as taken:
         return {"error": tr("Another download in the list is already saving to “{name}”. "
                             "Choose another name.", name=taken)}, 409
@@ -781,6 +792,13 @@ def queue_download(url: str, mode: str, quality: str, title: str, target: str,
                             tool=tool_name(tool), quality=lost_quality)
     elif lost_subs:
         answer["note"] = tr("{tool} makes no subtitles. The download starts without them.", tool=tool_name(tool))
+    if lost_format:
+        said = tr("{tool} gives the original files, so {format} is not used.", tool=tool_name(tool), format=lost_format)
+        answer["note"] = f"{answer.get('note', '')} {said}".strip()
+    if no_subs_inside:
+        said = tr("An {format} cannot hold subtitles. The download starts without them.",
+                  format=formats.name(mode, fmt))
+        answer["note"] = f"{answer.get('note', '')} {said}".strip()
     if lost_cover or lost_artist:
         # A typed artist left out was never said (audit of 2026-12-22).
         said = (tr("{tool} gives the original files, so no cover or artist is added.", tool=tool_name(tool))
@@ -812,7 +830,7 @@ def other_tool(job: dict) -> dict | None:
         if (tid != job.get("tool") and runners.unavailable_reason(tid) is None
                 and tools.installed_path(tid) is not None
                 and runners.reads_link(tid, job.get("url", ""))
-                # an MP3 job is never sent to a tool that makes no MP3
+                # a sound is never asked of a tool that makes none
                 and job.get("mode") in runners.CHOICES.get(tid, {})):
             return {"id": tid, "name": tool_name(tid)}
     return None
@@ -1423,6 +1441,7 @@ class Handler(BaseHTTPRequestHandler):
 
             if path == "/api/qualities":
                 self._json({
+                    "formats": formats.for_page(),
                     "mp3": list(ytdlp.AUDIO_QUALITIES),
                     "mp4": list(ytdlp.VIDEO_QUALITIES),
                 })
@@ -1669,8 +1688,9 @@ class Handler(BaseHTTPRequestHandler):
             # The "Save as" window. It runs when the job is ADDED, never when
             # it starts, so a queue left alone never blocks on a dialog.
             mode = body.get("mode") or "mp4"
+            ending = formats.ending(mode, formats.clean(mode, body.get("format")) or "")
             try:
-                chosen = dialogs.save_file(body.get("suggested") or "", mode, window_folder(),
+                chosen = dialogs.save_file(body.get("suggested") or "", ending, window_folder(),
                                            taken=QUEUE.targets_in_use())
             except dialogs.DialogError as problem:
                 # Not a cancel. Until 2026-09-22 these looked identical.
@@ -1735,7 +1755,7 @@ class Handler(BaseHTTPRequestHandler):
             answer, status = queue_download(
                 replace=replace if old is not None and old.state == ERROR and not _has_recording(old) else "",
                 url=(body.get("url") or "").strip(),
-                mode=body.get("mode") or "mp4",
+                mode=body.get("mode") or "mp4", fmt=str(body.get("format") or ""),
                 quality=str(body.get("quality") or "best"),
                 title=body.get("title") or "",
                 target=(body.get("target") or "").strip(),
@@ -1891,7 +1911,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"error": tr("that download no longer exists")}, 404)
                 return
             answer, status = queue_download(
-                url=old.url, mode=old.mode, quality=old.quality, title=old.title,
+                url=old.url, mode=old.mode, fmt=old.fmt, quality=old.quality, title=old.title,
                 target=_retry_target(old), tool=(body.get("tool") or "").strip(),
                 platform=old.platform, replace="" if _has_recording(old) else old.id, folder=_retry_folder(old),
                 subs=old.subs, sub_lang=old.sub_lang,
@@ -1965,7 +1985,7 @@ class Handler(BaseHTTPRequestHandler):
             # replaces the old file too, which was given back meanwhile.
             force = bool(body.get("force")) or (old.force and old.state in (ERROR, CANCELLED))
             answer, status = queue_download(
-                url=old.url, mode=old.mode, quality=old.quality, title=old.title,
+                url=old.url, mode=old.mode, fmt=old.fmt, quality=old.quality, title=old.title,
                 target=_retry_target(old, replace_own=force),
                 tool=old.tool, platform=old.platform,
                 force=force, replace="" if recorded_before else old.id,

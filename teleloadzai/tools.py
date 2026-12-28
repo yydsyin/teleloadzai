@@ -133,7 +133,7 @@ SPECS: tuple[ToolSpec, ...] = (
              report_ask=N("First update yt-dlp, then try the link with yt-dlp -v in the Console.")),
 
     ToolSpec("ffmpeg", "FFmpeg", "GyanD/codexffmpeg", "zip",
-             what_for=N("Makes MP3s, and joins picture and sound."), essential=True,
+             what_for=N("Makes the format you choose, and joins picture and sound."), essential=True,
              exe_name="ffmpeg.exe", asset_keywords=("essentials_build.zip",),
              asset_exclude=("shared",), extract_only=("ffmpeg.exe", "ffprobe.exe"),
              # The build's repository has no licence file (GitHub: 404); the

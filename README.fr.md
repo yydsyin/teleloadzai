@@ -47,11 +47,11 @@ Teleloadzai n'est publié que sur GitHub. Ailleurs, ce sont des copies faites pa
 
 1. Ouvrez Teleloadzai et cochez les sites que vous utilisez. L'application installe leurs programmes.
 2. Copiez le lien d'une vidéo, puis cliquez sur **Coller**.
-3. Choisissez MP4 ou MP3 et la qualité, puis cliquez sur **Télécharger**.
+3. Choisissez vidéo ou son, le format et la qualité, puis cliquez sur **Télécharger**.
 
 ## Fonctions
 
-- **Vidéo ou son.** En MP4, dans les tailles que la vidéo a vraiment, ou en MP3 avec la pochette et l'artiste. D'autres formats (MKV, WebM, M4A, FLAC, Opus, WAV) sont prévus.
+- **Vidéo ou son.** La vidéo en MP4, MKV, WebM, MOV ou AVI, dans les tailles qu'elle a vraiment. Le son en MP3, M4A, Opus, OGG, FLAC ou WAV, avec l'artiste, et la pochette quand le format peut la contenir.
 - **Plus rapide sur certains sites.** Quand un site envoie sa vidéo en petits morceaux, l'application en prend 4 à la fois. Dans mon test sur Dailymotion : 4,7 Mo/s au lieu de 2,3. Aucun changement sur YouTube ni Bilibili.
 - **Sous-titres**, dans la vidéo ou dans un fichier à part.
 - **Plusieurs liens à la fois**, playlists et directs.

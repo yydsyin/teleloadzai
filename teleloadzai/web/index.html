@@ -236,11 +236,12 @@
   .each-title.reading { color: var(--soft); }
   .each-choices {
     display: grid; align-items: center; gap: 8px 12px; justify-content: start;
-    grid-template-columns: 7.5rem 6.5rem minmax(0, 12rem) auto;
+    grid-template-columns: minmax(14.5rem, auto) 6.5rem minmax(0, 12rem) auto;
   }
   .each-choices > .each-best, .each-choices > .each-none { font-size: 14px; color: var(--soft); }
   .each-choices .seg-track button { min-height: 28px; padding: 0 10px; font-size: 14px; }
   .each-choices select { font-size: 14px; }
+  .each-choices .each-kind { display: flex; align-items: center; gap: 8px; }
   .each-choices .prog { color: var(--soft); }
   #batch-skipped { margin-top: 8px; line-height: 1.6; }
   /* Over the list: filters with counts. ("6 of 6 finished · 3 failed" went
@@ -972,7 +973,7 @@
   }
   /* Icons drawn here, not inside the buttons: the page rewrites the MP4
      button's text ("You get: original files"), which would erase them. */
-  .opt-icon::after, .choice[data-mode]:not(.only)::before, .bchoice::before, #go:not(.ghost)::before, #batch-go::before {
+  .opt-icon::after, .choice[data-mode]:not(.only)::before, .bchoice::before, .tchoice::before, #go:not(.ghost)::before, #batch-go::before {
     content: ""; width: 17px; height: 17px; flex: none; background: currentColor;
     -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
   }
@@ -983,8 +984,8 @@
   #batch-row-format:has(.bchoice[data-bmode="mp3"][aria-pressed="true"]) .opt-icon {
     --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E");
   }
-  .icon-film, .choice[data-mode="mp4"], .bchoice[data-bmode="mp4"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4'/%3E%3C/svg%3E"); }
-  .choice[data-mode="mp3"], .bchoice[data-bmode="mp3"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E"); }
+  .icon-film, .choice[data-mode="mp4"], .bchoice[data-bmode="mp4"], .tchoice[data-tmode="mp4"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4'/%3E%3C/svg%3E"); }
+  .choice[data-mode="mp3"], .bchoice[data-bmode="mp3"], .tchoice[data-tmode="mp3"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E"); }
   .icon-sliders { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'/%3E%3C/svg%3E"); }
   .icon-tool { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z'/%3E%3C/svg%3E"); }
   .icon-terminal { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M7 9l3 3-3 3M13 15h4'/%3E%3C/svg%3E"); }
@@ -1137,6 +1138,34 @@
     font-weight: 500; padding: 0; cursor: default;
   }
   .controls select { height: 36px; min-width: 130px; padding: 0 10px; font-size: 14px; }
+  /* The list of formats: one more button of the switch, its list drawn in the
+     card's colours. A real <select>: the keyboard and a screen reader know it,
+     and an older WebView2 shows Windows' own list instead. */
+  .controls select.format-list, .each-choices select.each-format {
+    appearance: base-select; display: inline-flex; align-items: center; justify-content: space-between; gap: 6px;
+    height: 40px; min-width: 84px; padding: 0 13px; border: 0; border-radius: 10px; cursor: pointer;
+    background: color-mix(in srgb, var(--ink) 8%, var(--card)); color: var(--ink); font-size: 14px; font-weight: 600;
+  }
+  .each-choices select.each-format { height: 34px; min-width: 78px; padding: 0 10px; }
+  .controls select.format-list:hover, .each-choices select.each-format:hover { background: color-mix(in srgb, var(--ink) 13%, var(--card)); }
+  .format-list::picker-icon, .each-format::picker-icon {
+    content: ""; width: 14px; height: 14px; flex: none; background: currentColor;
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+  }
+  .format-list::picker(select), .each-format::picker(select) {
+    appearance: base-select; margin: 6px 0; padding: 6px; border: 1px solid var(--line-strong); border-radius: 10px;
+    background: var(--card); color: var(--ink); box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
+    min-width: 116px;
+    /* Its right side under the button's: opened to the right it left the card. */
+    position-area: block-end span-inline-start; position-try-fallbacks: flip-block;
+  }
+  .format-list option, .each-format option { padding: 7px 10px; border-radius: 7px; font-size: 14px; font-weight: 600; min-height: 0; }
+  .format-list option:hover, .format-list option:focus-visible, .each-format option:hover, .each-format option:focus-visible {
+    background: color-mix(in srgb, var(--ink) 8%, var(--card)); outline: none;
+  }
+  .format-list option:checked, .each-format option:checked { background: color-mix(in srgb, var(--ink) 14%, var(--card)); }
+  .format-list option::checkmark, .each-format option::checkmark { display: none; }
   #quality-why { text-align: right; }
   /* An icon says there is something; its sentence shows on hover or when
      the keyboard reaches it (the user, 2026-11-16: the lines wedged under
@@ -1508,14 +1537,19 @@
       <div class="opt-row" id="row-format">
         <span class="opt-icon icon-film" aria-hidden="true"></span>
         <span class="opt-name" data-t>Format</span>
-        <span class="opt-control seg-track" role="group" aria-label="Format" data-t-attr="aria-label">
-          <button class="choice" data-mode="mp3" aria-pressed="false">MP3</button>
-          <button class="choice" data-mode="mp4" aria-pressed="true">MP4</button>
+        <!-- Video or Sound, then a list with the formats of that kind, names
+             only (the user's model C, 2026-12-28; formats.py). -->
+        <span class="opt-control">
+          <span class="seg-track" role="group" aria-label="Format" data-t-attr="aria-label">
+            <button class="choice" data-mode="mp4" aria-pressed="true" data-t>Video</button>
+            <button class="choice" data-mode="mp3" aria-pressed="false" data-t>Sound</button>
+          </span>
+          <select class="format-list" id="format-list" aria-label="File format" data-t-attr="aria-label"></select>
         </span>
       </div>
       <div class="opt-row" id="row-quality">
         <span class="opt-icon icon-sliders" aria-hidden="true"></span>
-        <span class="opt-name" aria-hidden="true" data-t>Quality</span>
+        <span class="opt-name" id="quality-name" aria-hidden="true" data-t>Quality</span>
         <span class="opt-control">
           <!-- A real <label>: a screen reader announced the list with no name
                (critique of 2026-09-26). The row's name is drawn beside it. -->
@@ -1661,16 +1695,19 @@
       <div class="opt-row" id="batch-row-format">
         <span class="opt-icon icon-film" aria-hidden="true"></span>
         <span class="opt-name" data-t>Format</span>
-        <span class="opt-control seg-track" role="group" aria-label="Format for all these links" data-t-attr="aria-label">
-          <button class="bchoice" data-bmode="mp3" aria-pressed="false">MP3</button>
-          <button class="bchoice" data-bmode="mp4" aria-pressed="true">MP4</button>
+        <span class="opt-control">
+          <span class="seg-track" role="group" aria-label="Format for all these links" data-t-attr="aria-label">
+            <button class="bchoice" data-bmode="mp4" aria-pressed="true" data-t>Video</button>
+            <button class="bchoice" data-bmode="mp3" aria-pressed="false" data-t>Sound</button>
+          </span>
+          <select class="format-list" id="batch-format-list" aria-label="File format" data-t-attr="aria-label"></select>
         </span>
       </div>
       <div class="opt-row" id="batch-row-quality">
         <span class="opt-icon icon-sliders" aria-hidden="true"></span>
-        <span class="opt-name" aria-hidden="true" data-t>Quality</span>
+        <span class="opt-name" id="batch-quality-name" aria-hidden="true" data-t>Quality</span>
         <span class="opt-control">
-          <label class="sr-only" for="batch-quality" data-t>Quality</label>
+          <label class="sr-only" id="batch-quality-label" for="batch-quality" data-t>Quality</label>
           <select id="batch-quality" class="hidden"></select>
           <span class="hint" id="batch-quality-why" data-t>Best for each video</span>
         </span>
@@ -1777,7 +1814,7 @@
     <div class="controls">
       <div id="tour-choices">
         <div class="opt-row"><span class="opt-icon icon-film" aria-hidden="true"></span><span class="opt-name" data-t>Format</span>
-          <span class="opt-control seg-track"><button type="button" aria-pressed="false">MP3</button><button type="button" aria-pressed="true">MP4</button></span></div>
+          <span class="opt-control"><span class="seg-track"><button type="button" class="tchoice" data-tmode="mp4" aria-pressed="true" data-t>Video</button><button type="button" class="tchoice" data-tmode="mp3" aria-pressed="false" data-t>Sound</button></span><select class="format-list" tabindex="-1" aria-label="File format" data-t-attr="aria-label"><option>MP4</option></select></span></div>
         <div class="opt-row"><span class="opt-icon icon-sliders" aria-hidden="true"></span><span class="opt-name" data-t>Quality</span>
           <span class="opt-control"><span class="tip-icon icon-lock" aria-hidden="true"></span><select tabindex="-1" aria-label="Quality" data-t-attr="aria-label" id="tour-quality"></select></span></div>
       </div>
@@ -2457,7 +2494,10 @@ function lostSentence(added, total) {
     + " " + tr("Reload the page (F5) and paste the others again.");
 }
 
+// "mp4" = a video, "mp3" = its sound (the names are older than the other
+// formats), and the format chosen in each of the two lists (formats.py).
 let mode = "mp4";
+const kinds = { mp4: "mp4", mp3: "mp3" };
 let currentUrl = "";
 // The link box's text when the card was read: Ctrl+Enter downloads only
 // what the box still shows, never an older card under a new link.
@@ -2645,6 +2685,30 @@ function unknownNameText(tool) {
   return tool ? tr("If {tool} can download it, it names the file itself.", { tool: tool.name }) : "";
 }
 
+/** What a format can take: {name, cover, embed, rate} (formats.for_page). */
+function formatInfo(kind, id) {
+  return ((qualityLists.formats || {})[kind] || []).find((f) => f.id === id)
+    || { id, name: id.toUpperCase(), cover: true, embed: true, rate: true };
+}
+
+/** The list beside Video | Sound, for this kind; hidden where the program
+ *  gives the post's own files. */
+function fillFormats(select, kind, chosen, shown) {
+  const list = (qualityLists.formats || {})[kind] || [formatInfo(kind, kind)];
+  if (select.dataset.kind !== kind || select.options.length !== list.length) {
+    select.replaceChildren(...list.map((f) => new Option(f.name, f.id)));
+    select.dataset.kind = kind;
+  }
+  select.value = chosen;
+  select.classList.toggle("hidden", !shown);
+}
+
+/** A sound's quality has its own name (the user, 2026-12-28): Chinese has two
+ *  words, 画质 for a picture and 音质 for a sound, and an MP3 said 画质. */
+function nameQuality(sound, ...ids) {
+  for (const id of ids) $(id).textContent = sound ? tr("Sound quality") : tr("Quality");
+}
+
 /**
  * Only the buttons the chosen tool really honours (server: runners.CHOICES).
  * Until 2026-09-26 the Quality list showed for every tool, and five of them
@@ -2675,16 +2739,19 @@ function applyChoices(tool) {
   const label = back ? (back.choices || {}).label : can.label;
   // "Original files" comes from runners.CHOICES, marked there for the table.
   mp4.textContent = only && label ? tr("You get: {what}", { what: tr(label).toLowerCase() })
-    : label ? tr(label) : "MP4";
+    : label ? tr(label) : tr("Video");
   if (!(mode in can)) {                 // MP3 was chosen, this tool makes none
     mode = "mp4";
     mp3.setAttribute("aria-pressed", "false");
     mp4.setAttribute("aria-pressed", "true");
     fillQualities();
   }
+  nameQuality(mode === "mp3", "quality-name", "quality-label");
+  fillFormats($("format-list"), mode, kinds[mode], mode === "mp3" || !label);
+  const made = formatInfo(mode, mode === "mp4" && label ? "mp4" : kinds[mode]);
   // While the link is read the list holds "Best" alone and is shown anyway
   // (model A): the user sees the choice is there, the sizes come after.
-  const hasQuality = Boolean(can[mode]) && ($("quality").dataset.single !== "true" || titleReading);
+  const hasQuality = Boolean(can[mode]) && made.rate && ($("quality").dataset.single !== "true" || titleReading);
   // An MP3 is made from the site's own sound: asking more gives a bigger
   // file, never better sound.
   $("quality").title = mode === "mp3"
@@ -2698,7 +2765,7 @@ function applyChoices(tool) {
   // A tool that takes no size and names no format (TikTokDownloader,
   // KS-Downloader: runners.CHOICES) left the place blank, while yt-dlp
   // explained it -- the line came and went with the switch (loop round 3).
-  const why = mode !== "mp4" ? ""
+  const why = mode !== "mp4" ? (made.rate ? "" : tr("Same as the site"))
     : can.mp4 ? (!hasQuality ? qualityWhy() : "")
     : !can.label && tool && !deadEnd(tool) ? tr("Best · {tool} has no size choice", { tool: tool.name }) : "";
   // The row already says "Quality" (style H, 2026-10-23): not twice -- the
@@ -2713,7 +2780,7 @@ function applyChoices(tool) {
   $("quality-info").classList.toggle("hidden", !note);
   paintSubs(tool);
   paintLive(tool);
-  oneTags.paint(mode === "mp3" ? "mp3" in can : Boolean(can.tags), mode === "mp3" || can.picture);
+  oneTags.paint(mode === "mp3" ? "mp3" in can : Boolean(can.tags), mode === "mp3" || can.picture, made.cover);
 }
 
 // ---- How long a live is recorded (the user, 2026-12-23) -------------------
@@ -2805,7 +2872,9 @@ function fillSubLangs() {
 function paintSubs(tool) {
   const shown = mode === "mp4" && videoSubs.length > 0 && !titleReading && !probeProblem
     && (makesSubs(tool) || Boolean(subsMaker()));
-  const now = shown && makesSubs(tool) ? subsChoice : "";
+  const inside = mode !== "mp4" || formatInfo("mp4", formatNow(tool)).embed;       // an AVI holds none
+  const now = shown && makesSubs(tool) && (inside || subsChoice !== "embed") ? subsChoice : "";
+  $("subs-pick").querySelector('[data-subs="embed"]').classList.toggle("hidden", !inside);
   // While the title is read, a program that makes subtitles keeps the row's
   // room, unseen: the row arriving after the read pushed Download 57 px down
   // as the hand went to it (review of 2026-10-25).
@@ -2827,11 +2896,14 @@ function coverAndArtist(pre) {
   // `chosen`: null until a button is pressed -- the video's picture ("") then,
   // on an MP3 and an MP4 (the user, 2026-12-22: "I prefer to have cover").
   // `picture`: this program gives the video's own picture; else none.
-  let chosen = null, mine = null, typed = false, card = 0, video = "", picture = true;
+  // `holds`: the format chosen can hold a cover (not a WAV); the artist's
+  // name goes in all of them.
+  let chosen = null, mine = null, typed = false, card = 0, video = "", picture = true, holds = true;
   const picked = () => (chosen || (picture ? "" : "none"));
-  function paint(shown, newPicture) {
+  function paint(shown, newPicture, newHolds = true) {
     if (shown !== undefined) {
-      el("cover-control").classList.toggle("hidden", !shown);
+      holds = newHolds;
+      el("cover-control").classList.toggle("hidden", !shown || !holds);
       el("artist-control").classList.toggle("hidden", !shown);
       picture = Boolean(newPicture);
       el("cover-pick").querySelector('[data-cover=""]').classList.toggle("hidden", !picture);
@@ -2885,11 +2957,12 @@ function coverAndArtist(pre) {
      *  mix both). null = the program's own artist. The video's picture is ""
      *  by itself, "video" on an MP4 when pressed: then a program that cannot
      *  add it says so. */
-    request(fmt) {
+    request(fmt, canHold = holds) {
       // The box hidden (this program adds no artist): only a name the user
       // typed is sent, so nothing is said of a choice never made.
       const unseen = !typed && el("artist-control").classList.contains("hidden");
       const artist = unseen ? "" : el("artist").value.trim(), pick = picked();
+      if (!canHold) return { cover: "", cover_file: "", artist: artist || (typed && !several ? "" : null) };
       return { cover: chosen === "" && pick === "" && fmt === "mp4" ? "video" : pick, cover_file: pick === "mine" ? mine.path : "",
         artist: artist || (typed && !several ? "" : null) };
     },
@@ -2898,11 +2971,15 @@ function coverAndArtist(pre) {
 const oneTags = coverAndArtist("");
 const batchTags = coverAndArtist("batch-");
 
+/** The format in force: a program that gives the post's own files has none to
+ *  choose, whatever was picked for the link before (tier A, 2026-12-28). */
+const formatNow = (tool) => mode === "mp4" && ownFiles(tool) ? "mp4" : kinds[mode];
+
 /** What Download sends: nothing unless the row is shown and on. */
 function subsRequest() {
   const tool = chosenTool();
   const on = !$("subs-pick").classList.contains("hidden") && $("row-subs").style.visibility !== "hidden"
-    && makesSubs(tool) && subsChoice;
+    && makesSubs(tool) && subsChoice && (subsChoice !== "embed" || formatInfo("mp4", formatNow(tool)).embed);
   return on ? { subs: subsChoice, sub_lang: $("sub-lang").value } : { subs: "", sub_lang: "" };
 }
 
@@ -3110,9 +3187,9 @@ function showChosenTool() {
   // silently; MP4 gives the user's tool back.
   const from = formatFrom && currentTools.find((t) => t.id === formatFrom);
   const subsOf = subsFrom && currentTools.find((t) => t.id === subsFrom);
-  const whyText = (why + (from ? " " + tr("Chosen for the MP3: {tool} makes none.", { tool: from.name }) : "")
+  const whyText = (why + (from ? " " + tr("Chosen for the sound: {tool} cannot make a sound file.", { tool: from.name }) : "")
     + (subsOf ? " " + tr("Chosen for the subtitles: {tool} makes none.", { tool: subsOf.name }) : "")
-    + (mp3Waiting && chosen ? " " + tr("{tool} makes no MP3.", { tool: chosen.name }) : "")).trim();
+    + (mp3Waiting && chosen ? " " + tr("{tool} cannot make a sound file.", { tool: chosen.name }) : "")).trim();
   // The line kept its room in MP3 while MP4 showed the program's claim, or
   // Download jumped 26 px (review of 2026-10-05). The claim is now on the
   // buttons, so neither format shows a line: no room to keep.
@@ -3296,6 +3373,11 @@ document.addEventListener("keydown", (e) => {
   e.preventDefault();
   e.stopImmediatePropagation();
 }, true);
+// The same for an open list of formats: drawn in the page, its Esc reached the
+// card too and closed it (seen 2026-12-28). The list still closes by itself.
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.querySelector("select:open")) e.stopImmediatePropagation();
+}, true);
 // Scrolling: a box opened by the keyboard follows its element -- Tab to a
 // row lower down scrolls the page AFTER the focus, and the box vanished at
 // once (seen 2026-11-16); a box opened by the mouse closes.
@@ -3425,6 +3507,12 @@ for (const button of document.querySelectorAll(".choice")) {
     showChosenTool();                     // the switch, the needs, the choices
   });
 }
+
+$("format-list").addEventListener("change", () => {
+  mp3Waiting = false;
+  kinds[mode] = $("format-list").value;
+  showChosenTool();             // the cover, the subtitles, the quality it can take
+});
 
 // Each read gets a number. Pasting a second link while the first is still
 // being read must not let the first one's late answer overwrite the card.
@@ -4015,7 +4103,7 @@ function reportLink(url) {
  *  already washed by the server (decision 37). */
 function failReport(job) {
   const tool = job.tool_name || job.tool;
-  const format = job.mode === "mp3" ? "MP3" : "MP4";
+  const format = job.format_name;
   const quality = !job.quality || job.quality === "best" ? "Best"
     : job.mode === "mp3" ? `${job.quality} kbps` : `${job.quality}p`;
   return [
@@ -4136,6 +4224,8 @@ function jobProgress(job) {
   else if (job.step) {
     line = tr("{step}…", { step: job.step[0].toUpperCase() + job.step.slice(1) });
     right = formatElapsed(job.step_elapsed ?? job.elapsed ?? 0);
+    // A measured step (a video made into another format) says how far it is.
+    if (typeof job.step_percent === "number") right = `${job.step_percent}% · ${right}`;
   }
   // A tool with no percentage whose file grows in the folder: what has
   // arrived, never a guessed size (gallery-dl, streamlink, N_m3u8DL-RE).
@@ -4459,7 +4549,7 @@ function jobRow(job) {
   // A name with its ending already says the format -- "name 1.mp4 and 2
   // more" too, which the ending test missed (review of 2026-09-28).
   const kind = files.length > 1 || /\.[a-z0-9]{2,4}$/i.test(shown) ? ""
-    : job.mode === "mp4" && original ? original : job.mode.toUpperCase();
+    : job.mode === "mp4" && original ? original : job.format_name;
   row.querySelector(".job-name").textContent =
     [shown, [kind, quality].filter(Boolean).join(" ")].filter(Boolean).join("  ·  ");
   {
@@ -4472,7 +4562,7 @@ function jobRow(job) {
     const name = row.querySelector(".job-name");
     const tag = document.createElement("span");
     tag.className = "ftag";
-    tag.textContent = [original && job.mode === "mp4" ? tr("Files") : job.mode.toUpperCase(), quality]
+    tag.textContent = [original && job.mode === "mp4" ? tr("Files") : job.format_name, quality]
       .filter(Boolean).join(" · ");
     // Only a file's name loses its ending: a link shown while waiting keeps
     // its ".com" or ".tv".
@@ -6079,7 +6169,7 @@ const TOUR_LINK = "https://www.youtube.com/watch?v=example";
 const TOUR = [
   { view: "main", on: ".linkbox", title: () => tr("Paste a link"), text: () => tr("Copy the address of a video and paste it here. Then press Continue. You can paste several links at once.") },
   { view: "main", on: "#tour-choices", title: () => tr("Choose"),
-    text: () => tr("MP4 is the video, MP3 is only the sound. A lock means that the bigger sizes need a log-in.") },
+    text: () => tr("Video, or only the sound. The list beside it has the formats. A lock means that the bigger sizes need a log-in.") },
   { view: "main", on: "#tour-cover", title: () => tr("Cover and artist"),
     text: () => tr("Keep the video's picture, take your own, or none. You can change the artist's name too.") },
   { view: "main", on: "#tour-tools", title: () => tr("This sign is a warning"),
@@ -6103,7 +6193,7 @@ const TOUR_FOLLOW = TOUR.findIndex((step) => step.on === "#tour-jobs");
 
 function tourJob(percent) {
   const ended = percent >= 100;
-  $("tour-jobs").replaceChildren(jobRow({ id: "tour", url: TOUR_LINK, title: tr("An example video"), mode: "mp4", quality: "1080",
+  $("tour-jobs").replaceChildren(jobRow({ id: "tour", url: TOUR_LINK, title: tr("An example video"), mode: "mp4", format: "mp4", format_name: "MP4", quality: "1080",
     tool: "yt-dlp", tool_name: "yt-dlp", platform: "youtube", state: ended ? "done" : "running", on_disk: ended ? 1 : 0, disk_bytes: 48653900, error: "", note: "",
     percent: `${percent}%`, part: "", done_bytes: Math.round(percent * 486539), total_bytes: 48653900, size: 48653900,
     elapsed: 5, eta: null, files: ended ? [tr("An example video")] : [] }));
@@ -6985,7 +7075,7 @@ async function goPressed(mine) {
   const tool = chosenTool();
   const pressed = { read: readNumber, box: $("url").value };
   const asked = {
-    url: currentUrl, mode, title,
+    url: currentUrl, mode, format: formatNow(tool), title,
     // A hidden list is a choice the tool never receives: say so, send "best".
     quality: $("quality").classList.contains("hidden") ? "best" : $("quality").value,
     tool: (tool || {}).id || "yt-dlp",
@@ -7006,7 +7096,7 @@ async function goPressed(mine) {
     folder = chosen.folder;
   } else if (askWhere) {
     setStatus(tr("Choose where to save it…"));
-    const chosen = await api("/api/save-as", { suggested: title, mode: asked.mode });
+    const chosen = await api("/api/save-as", { suggested: title, mode: asked.mode, format: asked.format });
     if (chosen.error) { setStatus(tr("Error: {error}", { error: chosen.error })); return; }
     if (chosen.cancelled || !chosen.path) { setStatus(tr("Cancelled.")); return; }
     target = chosen.path;
@@ -7071,6 +7161,12 @@ function unreadSentence() {
     : bare ? " · " + tr("Videos not read yet come without subtitles.") : "";
 }
 let batchMode = "mp4";
+let batchKinds = { ...kinds };
+/** A row's program gives the post's own files: its video has no format to choose. */
+const ownFiles = (tool) => Boolean(((tool || {}).choices || {}).label);
+/** What the format of a row can take. */
+const rowFormat = (item) => formatInfo(item.fmt,
+  item.fmt === "mp4" && ownFiles(rowTool(item)) ? "mp4" : item.kinds[item.fmt]);
 // "same": one Format / Quality / folder for all. "each": a row of choices per
 // video -- the user's own pick, kept in Settings (asked 2026-10-24).
 let severalMode = "same";
@@ -7115,7 +7211,7 @@ function rowTool(item) {
 function rowQualities(item) {
   const tool = rowTool(item);
   const takes = ((tool && tool.choices) || {})[item.fmt];
-  if (item.fmt === "mp3") return takes === "kbps" ? (qualityLists.mp3 || ["best"]) : ["best"];
+  if (item.fmt === "mp3") return takes === "kbps" && rowFormat(item).rate ? (qualityLists.mp3 || ["best"]) : ["best"];
   const info = item.info || {};
   if (takes !== "height" || !info.max_height) return ["best"];
   // Never above what the program gives now (yutto without a log-in: 480p).
@@ -7128,6 +7224,7 @@ function rowQualities(item) {
 function startRow(item) {
   if (item.fmt) return;
   item.fmt = batchMode;
+  item.kinds = { ...batchKinds };
   item.toolId = item.tool ? item.tool.id : "";
   item.quality = batchMode === "mp3" ? $("batch-quality").value || "best" : "best";
 }
@@ -7230,13 +7327,13 @@ function eachRow(item) {
   seg.className = "seg-track";
   seg.setAttribute("role", "group");
   seg.setAttribute("aria-label", tr("Format for {name}", { name: label }));
-  const formats = rowTools(item).some((t) => "mp3" in (t.choices || {})) ? ["mp3", "mp4"] : ["mp4"];
+  const formats = rowTools(item).some((t) => "mp3" in (t.choices || {})) ? ["mp4", "mp3"] : ["mp4"];
   for (const f of formats) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "fchoice";
     b.dataset.fmt = f;
-    b.textContent = f === "mp3" ? "MP3" : (choices.label ? tr(choices.label) : "MP4");
+    b.textContent = f === "mp3" ? tr("Sound") : (choices.label ? tr(choices.label) : tr("Video"));
     b.setAttribute("aria-pressed", String(item.fmt === f));
     b.addEventListener("click", () => {
       item.fmt = f;
@@ -7251,14 +7348,26 @@ function eachRow(item) {
     });
     seg.appendChild(b);
   }
-  box.appendChild(seg);
+  const kindBox = document.createElement("span");
+  kindBox.className = "each-kind";
+  kindBox.appendChild(seg);
+  if (item.fmt === "mp3" || !choices.label) {
+    const f = document.createElement("select");
+    f.className = "each-format";
+    f.setAttribute("aria-label", tr("File format for {name}", { name: label }));
+    fillFormats(f, item.fmt, item.kinds[item.fmt], true);
+    f.addEventListener("change", () => { item.kinds[item.fmt] = f.value; redrawRow(item); });
+    kindBox.appendChild(f);
+  }
+  box.appendChild(kindBox);
 
   // Quality: drawn only when there is a real choice.
   const sizes = rowQualities(item);
   if (sizes.length > 1) {
     const q = document.createElement("select");
     q.className = "each-quality";
-    q.setAttribute("aria-label", tr("Quality for {name}", { name: label }));
+    q.setAttribute("aria-label", item.fmt === "mp3" ? tr("Sound quality for {name}", { name: label })
+      : tr("Quality for {name}", { name: label }));
     // The row's own format, not the one-link card's (`qualityLabel` reads that).
     for (const v of sizes) {
       q.add(new Option(v === "best" ? tr("Best") : item.fmt === "mp3" ? tr("{n} kbps", { n: v }) : v + "p", v));
@@ -7271,7 +7380,7 @@ function eachRow(item) {
     item.quality = "best";
     const best = document.createElement("span");
     best.className = "each-best";
-    best.textContent = tr("Best");        // the word the lists use
+    best.textContent = rowFormat(item).rate ? tr("Best") : tr("Same as the site");      // the words the lists use
     box.appendChild(best);
   }
 
@@ -7293,7 +7402,14 @@ function eachRow(item) {
     // list stays, on "None with yutto": a language picked moves the row.
     const makes = makesSubs(rowTool(item));
     if (!makes) item.subs = "";
-    if (how) {
+    const inside = how !== "embed" || rowFormat(item).embed;
+    if (!inside) item.subs = "";
+    if (how && !inside) {
+      const none = document.createElement("span");
+      none.className = "each-none";
+      none.textContent = tr("not in an {format}", { format: rowFormat(item).name });
+      box.appendChild(none);
+    } else if (how) {
       const s = document.createElement("select");
       s.className = "each-subs";
       s.setAttribute("aria-label", tr("Subtitle language for {name}", { name: label }));
@@ -7353,7 +7469,9 @@ function paintBatchTags() {
   const each = severalMode === "each";
   const mp3 = each ? batch.some((i) => i.tool && i.fmt === "mp3") : batchMode === "mp3";
   const takers = batch.filter((i) => i.tool).map((i) => ((each ? rowTool(i) : i.tool) || {}).choices || {});
-  batchTags.paint(mp3 || takers.some((c) => c.tags), mp3 || takers.some((c) => c.picture));
+  const holds = each ? batch.some((i) => i.tool && i.kinds && rowFormat(i).cover)
+    : formatInfo(batchMode, batchKinds[batchMode]).cover;
+  batchTags.paint(mp3 || takers.some((c) => c.tags), mp3 || takers.some((c) => c.picture), holds);
   $("batch-live-minutes").classList.toggle("hidden", !batch.some((i) => i.tool
     && recordsLive(each ? rowTool(i) : i.tool, Boolean(i.info && i.info.live), i.info === null)));
 }
@@ -7482,7 +7600,7 @@ function batchTool(found, wanted) {
   }
   if (wanted === "mp3" && !("mp3" in (tool.choices || {}))) {
     const maker = usable.find((t) => "mp3" in (t.choices || {}));
-    if (!maker) return { why: tr("no program here makes an MP3 of it.") };
+    if (!maker) return { why: tr("no program here can make a sound file of it.") };
     return { tool: maker, from: tool, away: away && away.id !== maker.id ? away : null, missing };
   }
   return { tool, away, missing };
@@ -7526,6 +7644,7 @@ async function readMany(links) {
   batchStray = $("url").value === strayFor ? strayLines : [];
   eachSubs = null;
   batchTags.reset();
+  batchKinds = { ...kinds };
   batchMode = mode;           // MP3 stays from one paste to the next, as on the card
   $("batch").classList.remove("hidden");
   $("read").disabled = true;
@@ -7647,7 +7766,7 @@ function renderBatch() {
     // and program, shown on the row (round 15 of the hunt).
     + (each ? "" : [...loginAway].map(([usual, used]) => " · " + tr("Using {used}: {usual} needs a log-in", { used, usual })).join(""))
     + (each ? "" : [...notInstalled].map(([usual, used]) => " · " + tr("Using {used}: {usual} is not installed", { used, usual })).join(""))
-    + (movedFrom.size && !each ? " · " + tr_n(movedFrom.size, "Chosen for the MP3: {tools} makes none", "Chosen for the MP3: {tools} make none",
+    + (movedFrom.size && !each ? " · " + tr_n(movedFrom.size, "Chosen for the sound: {tools} makes none", "Chosen for the sound: {tools} make none",
       { tools: [...movedFrom].join(", ") }) : "");
   // The program on each line only when they differ: "yt-dlp" on every line
   // told a beginner nothing.
@@ -7733,6 +7852,11 @@ function renderBatch() {
   // MP3: our own FFmpeg settings, the whole list (decision 13, point 3).
   // MP4: each video's own best -- no size is known before reading each one.
   const mp3 = batchMode === "mp3";
+  nameQuality(mp3, "batch-quality-name", "batch-quality-label");
+  // Every link here from programs that give the post's own files: no format.
+  const own = !mp3 && batch.some((i) => i.tool) && batch.every((i) => !i.tool || ownFiles(i.tool));
+  fillFormats($("batch-format-list"), batchMode, batchKinds[batchMode], !own);
+  const rate = formatInfo(batchMode, batchKinds[batchMode]).rate;
   const select = $("batch-quality");
   if (mp3 && select.dataset.filled !== "mp3") {
     const keep = select.value;
@@ -7741,8 +7865,9 @@ function renderBatch() {
     if (keep) select.value = keep;
     select.dataset.filled = "mp3";
   }
-  select.classList.toggle("hidden", !mp3);
-  $("batch-quality-why").classList.toggle("hidden", mp3);
+  select.classList.toggle("hidden", !mp3 || !rate);
+  $("batch-quality-why").classList.toggle("hidden", mp3 && rate);
+  $("batch-quality-why").textContent = rate ? tr("Best for each video") : tr("Same as the site");
   paintBatchTags();
   // The folder itself, and a way to change it: the row said "You choose it
   // when you press Download" (the user, 2026-11-05). Not drawn when each
@@ -7790,6 +7915,10 @@ for (const b of document.querySelectorAll(".smode")) {
 for (const b of document.querySelectorAll(".bchoice")) {
   b.addEventListener("click", () => { batchMode = b.dataset.bmode; renderBatch(); });
 }
+$("batch-format-list").addEventListener("change", () => {
+  batchKinds[batchMode] = $("batch-format-list").value;
+  renderBatch();
+});
 
 // For these downloads only: the Settings folder is not changed (Browse… does
 // that). Cancel leaves the row as it was.
@@ -7830,7 +7959,7 @@ $("batch-go").addEventListener("click", async () => {
   adding.add(startBatch);
   // As they are at the press, for every video: a link pasted during the
   // adding draws another card, with its own format (audit of 2026-12-22).
-  const fmt = batchMode, list = batchPlaylist;
+  const fmt = batchMode, kind = batchKinds[batchMode], list = batchPlaylist;
   const quality = fmt === "mp3" ? $("batch-quality").value : "best";
   const tags = batchTags.request(fmt);
   const notes = new Set();               // what a program leaves out, said once
@@ -7853,7 +7982,7 @@ $("batch-go").addEventListener("click", async () => {
   for (const item of jobs) {
     sayAdding(startBatch, tr("Adding {done} of {total}…", { done: added + refused.length + 1, total: jobs.length }));
     const answer = await loopCall("/api/download", {
-      url: item.url, mode: fmt, title: item.title || "", target: "",
+      url: item.url, mode: fmt, format: kind, title: item.title || "", target: "",
       quality,
       tool: item.tool.id, platform: item.found.platform_id || "", folder,
       ...(item.group || {}),
@@ -7925,7 +8054,8 @@ async function downloadEach(ready) {
   const cancelled = [];
   // As they are at the press, for every row.
   const folderNow = batchFolder;
-  const tags = { mp3: batchTags.request("mp3"), mp4: batchTags.request("mp4") };
+  const tags = { mp3: batchTags.request("mp3", true), mp4: batchTags.request("mp4", true),
+                 mp3bare: batchTags.request("mp3", false), mp4bare: batchTags.request("mp4", false) };
   const notes = new Set();               // what a program leaves out, said once
   await limitSaving;
   let added = 0;
@@ -7944,7 +8074,7 @@ async function downloadEach(ready) {
       setStatus(own ? tr("Choose the folder for “{name}”: {tool} names the file…", { name: label, tool: tool.name })
         : tr("Choose where to save “{name}”…", { name: label }));
       const chosen = own ? await loopCall("/api/pick-folder", {})
-        : await loopCall("/api/save-as", { suggested: item.title || "", mode: item.fmt });
+        : await loopCall("/api/save-as", { suggested: item.title || "", mode: item.fmt, format: rowFormat(item).id });
       if (!chosen) { lost = true; break; }
       if (chosen.error) { refused.push(`${label}: ${chosen.error}`); continue; }
       if (chosen.cancelled || !(chosen.path || chosen.folder)) { cancelled.push(label); continue; }
@@ -7953,14 +8083,14 @@ async function downloadEach(ready) {
     }
     sayAdding(startBatch, tr("Adding {done} of {total}…", { done: n + 1, total: ready.length }));
     const answer = await loopCall("/api/download", {
-      url: item.url, mode: item.fmt, title: item.title || "", target,
+      url: item.url, mode: item.fmt, format: rowFormat(item).id, title: item.title || "", target,
       quality: item.quality || "best",
       tool: tool.id, platform: item.found.platform_id || "", folder,
       ...(pl ? { ...pl, group_index: startBatch.indexOf(item) + 1 } : {}),
       // Only a choice its row really showed (item 7, "Choose for each").
       ...(item.fmt === "mp4" && item.subs && makesSubs(tool)
         ? { subs: item.subs, sub_lang: item.subLang } : {}),
-      ...tags[item.fmt],
+      ...tags[item.fmt + (rowFormat(item).cover ? "" : "bare")],
     });
     if (!answer) { lost = true; break; }
     if (answer.note) notes.add(answer.note);

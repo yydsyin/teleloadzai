@@ -164,7 +164,7 @@ PLATFORMS: tuple[Platform, ...] = (
     Platform("weibo", N("Weibo"),
              ("weibo.com", "weibo.cn"),
              (ToolOption("gallery-dl", N("Videos and photos, as posted")),
-              ToolOption("yt-dlp", N("Videos, or MP3"))),
+              ToolOption("yt-dlp", N("Videos, or only the sound"))),
              links=("weibo.com/…/…", "m.weibo.cn/status/…", "weibo.com/tv/show/…"),
              links_note=N("For a weibo.com/tv/show/… link, choose yt-dlp.")),
     Platform("twitter", N("X (Twitter)"),
