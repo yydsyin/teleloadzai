@@ -201,13 +201,16 @@ def run(tool_id: str, text: str, folder: Path) -> None:
             raise CommandError(tr("A command is already running. Stop it first."))
         console.add(LINE, f"> {shown} {subprocess.list2cmdline(words)}".rstrip(), "head")
         module = (tools.spec(tool_id).module if tools.spec(tool_id) else "") or ""
+        env = _child_environment(module)
+        if tool_id == "yt-dlp":
+            env = children.ytdlp_environment(env)
         try:
             _process = subprocess.Popen(
                 head + words,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                 stdin=subprocess.DEVNULL,        # nothing can wait for a typed answer
                 text=True, encoding=_encoding(RUNNABLE[tool_id][1]), errors="replace", bufsize=1,
-                env=_child_environment(module), cwd=str(folder), creationflags=_NO_WINDOW)
+                env=env, cwd=str(folder), creationflags=_NO_WINDOW)
         except OSError as problem:
             _process = None
             said = tr("{tool} could not start: {why}.", tool=shown, why=problem.strerror or problem)

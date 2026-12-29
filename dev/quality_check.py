@@ -1531,6 +1531,7 @@ def _ytdlp_version() -> str:
     # helper (round 3, as _git and ytdlp._run already do).
     process = subprocess.Popen([str(ytdlp.require_ytdlp()), "--version"], stdin=subprocess.DEVNULL,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                               env=children.ytdlp_environment(),
                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     children.bind(process)
     try:
@@ -3729,6 +3730,10 @@ def main() -> int:
                 leftover.unlink()
             except OSError as problem:
                 problems.append(f"a cookie copy from an earlier run could not be deleted: {problem.strerror or problem}")
+    # What a forced stop of yt-dlp left on the disk, here or in the app.
+    kept = children.clear_ytdlp_leftovers()
+    if kept:
+        notes.append(f"{kept} temporary folder(s) of yt-dlp could not be removed: the next run tries again")
     # The same for a download test cut off mid-file.
     if DOWNLOADS.is_dir():
         for leftover in DOWNLOADS.iterdir():

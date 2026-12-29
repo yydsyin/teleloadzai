@@ -20,9 +20,14 @@ second process within those few microseconds would leave that one outside
 
 from __future__ import annotations
 
+import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import threading
+import time
+from pathlib import Path
 
 _job = None
 _lock = threading.Lock()
@@ -91,6 +96,85 @@ def stop_tree(process: subprocess.Popen) -> None:
         pass                    # the check below still stops what we hold
     if process.poll() is None:
         process.kill()
+
+
+# ---- What a forced stop of yt-dlp leaves on the disk ----
+# yt-dlp.exe is one file: its launcher unpacks it into a new `_MEI…` folder
+# at each start (29 MB), and deletes it when the real yt-dlp ends. A Stop, or
+# the job above, ends the launcher too: the folder stayed for good (606 of
+# them, 15 GB, on one PC, 2026-12-29). So it unpacks into a folder of ours,
+# and what nobody uses any more is removed at the next start.
+LEFTOVER_AGE = 3600     # seconds: far longer than unpacking (1 to 2 s)
+
+
+def _ytdlp_temp() -> Path:
+    """In Windows' temporary folder, never beside the app: from a USB key,
+    each start would write 29 MB to the key."""
+    return Path(tempfile.gettempdir()) / "Teleloadzai-yt-dlp"
+
+
+def ytdlp_environment(env: dict | None = None) -> dict:
+    """``env`` (ours by default) for a yt-dlp that unpacks in our folder."""
+    env = dict(os.environ if env is None else env)
+    try:
+        folder = _ytdlp_temp()
+        folder.mkdir(exist_ok=True)
+    except OSError:
+        # yt-dlp does not start at all when this folder is missing (seen
+        # 2026-12-29): the usual one is kept, as before.
+        return env
+    env["TEMP"] = env["TMP"] = str(folder)
+    return env
+
+
+def clear_ytdlp_leftovers() -> int:
+    """Remove the unpacked folders no yt-dlp uses. How many could not be.
+
+    Two guards, each seen 2026-12-29. Windows refuses to rename the folder of
+    a RUNNING yt-dlp (its files are loaded): 2,931 tries, 2,931 refused. It
+    does not refuse for one still UNPACKING (12 starts of 12 broken), so a
+    folder changed less than an hour ago is left alone. Deleting without the
+    rename took 98 of the 142 files of a running one.
+    """
+    try:
+        folder = _ytdlp_temp()
+        found = list(os.scandir(folder)) if folder.is_dir() else []
+    except OSError:
+        return 0
+    unused = []
+    for entry in found:
+        path = Path(entry.path)
+        try:
+            if entry.name.startswith("_MEI"):
+                dates = path.stat()
+                born = getattr(dates, "st_birthtime", dates.st_ctime)
+                if time.time() - max(born, dates.st_mtime) < LEFTOVER_AGE:
+                    continue
+                path = path.rename(path.with_name(f"old-{entry.name}"))
+            elif not entry.name.startswith("old-_MEI"):     # half removed last time
+                continue
+        except OSError:
+            continue            # in use, or already gone
+        shutil.rmtree(path, ignore_errors=True)
+        unused.append(path)
+    unused = [path for path in unused if _still_there(path)]
+    if unused:
+        # The daily check and the app may clean together: the other one is
+        # perhaps in the middle of this folder. Asked again before it is said.
+        time.sleep(5)
+        for path in unused:
+            shutil.rmtree(path, ignore_errors=True)
+    return sum(map(_still_there, unused))
+
+
+def _still_there(path: Path) -> bool:
+    try:
+        path.stat()
+    except FileNotFoundError:
+        return False
+    except OSError:
+        pass                # refused to us: it is there
+    return True
 
 
 def bind(process: subprocess.Popen) -> bool:

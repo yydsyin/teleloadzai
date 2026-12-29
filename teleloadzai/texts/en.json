@@ -1,13 +1,13 @@
 {
  "(no title)": {
   "where": [
-   "ytdlp.py:719",
-   "ytdlp.py:693"
+   "ytdlp.py:720",
+   "ytdlp.py:694"
   ]
  },
  "1 copy of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start.": {
   "where": [
-   "__main__.py:471"
+   "__main__.py:481"
   ],
   "other": "{n} copies of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start."
  },
@@ -158,7 +158,7 @@
  },
  "a program is installing, so unused packages are kept for now. They go the next time a program is removed.": {
   "where": [
-   "tools.py:1772"
+   "tools.py:1774"
   ]
  },
  "A quote (\") is not closed.": {
@@ -300,7 +300,7 @@
  },
  "an older copy, {folder}, could not be deleted. The installed {tool} was kept: close {app}, delete that folder, and try again.": {
   "where": [
-   "tools.py:1356"
+   "tools.py:1358"
   ]
  },
  "an unknown error": {
@@ -362,7 +362,7 @@
  },
  "asking python.org for the newest Python": {
   "where": [
-   "tools.py:356"
+   "tools.py:357"
   ]
  },
  "Auto-scroll": {
@@ -449,7 +449,7 @@
  },
  "Bilibili: 1080p with your log-in, 480p without.": {
   "where": [
-   "tools.py:216"
+   "tools.py:217"
   ]
  },
  "Bluesky": {
@@ -503,13 +503,13 @@
  },
  "cannot reach GitHub (tried less than an hour ago)": {
   "where": [
-   "tools.py:831",
-   "tools.py:834"
+   "tools.py:833",
+   "tools.py:836"
   ]
  },
  "cannot reach GitHub ({why})": {
   "where": [
-   "tools.py:797"
+   "tools.py:799"
   ]
  },
  "Change the folder for these downloads": {
@@ -539,7 +539,7 @@
  },
  "Check the internet connection and try again.": {
   "where": [
-   "tools.py:1500"
+   "tools.py:1502"
   ]
  },
  "Check the link and your internet connection.": {
@@ -581,10 +581,10 @@
  },
  "Chinese": {
   "where": [
-   "tools.py:172",
-   "tools.py:184",
-   "tools.py:193",
-   "tools.py:221"
+   "tools.py:173",
+   "tools.py:185",
+   "tools.py:194",
+   "tools.py:222"
   ]
  },
  "Choices": {
@@ -931,22 +931,22 @@
  },
  "data/{file} could not be read ({why}); left as it is. Program versions are asked again.": {
   "where": [
-   "tools.py:709"
+   "tools.py:711"
   ]
  },
  "data/{file} could not be read ({why}); set aside as {aside}. Program versions are asked again.": {
   "where": [
-   "tools.py:706"
+   "tools.py:708"
   ]
  },
  "data/{file} could not be saved ({why}); a version record was not kept this time.": {
   "where": [
-   "tools.py:741"
+   "tools.py:743"
   ]
  },
  "data/{file} is held by another program; a version record was not saved this time.": {
   "where": [
-   "tools.py:761"
+   "tools.py:763"
   ]
  },
  "Direct stream link": {
@@ -961,7 +961,7 @@
  },
  "done": {
   "where": [
-   "tools.py:1129"
+   "tools.py:1131"
   ]
  },
  "Done": {
@@ -1082,12 +1082,12 @@
  },
  "downloading pip for Python": {
   "where": [
-   "tools.py:408"
+   "tools.py:409"
   ]
  },
  "downloading Python {version} for {app}": {
   "where": [
-   "tools.py:406"
+   "tools.py:407"
   ]
  },
  "Downloading the picture": {
@@ -1108,8 +1108,8 @@
  "downloading {tool}": {
   "where": [
    "appupdate.py:436",
-   "tools.py:1195",
-   "tools.py:1273"
+   "tools.py:1197",
+   "tools.py:1275"
   ]
  },
  "Downloads": {
@@ -1140,7 +1140,7 @@
  },
  "Downloads from almost every site.": {
   "where": [
-   "tools.py:130"
+   "tools.py:131"
   ]
  },
  "Download…": {
@@ -1258,7 +1258,7 @@
  },
  "FFmpeg, which every download needs, could not be installed: {why}": {
   "where": [
-   "tools.py:1082"
+   "tools.py:1084"
   ]
  },
  "FFprobe is not installed. It comes with FFmpeg: install FFmpeg on Programs.": {
@@ -1304,27 +1304,27 @@
  },
  "First check your internet, then try the link with yutto --debug in the Console.": {
   "where": [
-   "tools.py:221"
+   "tools.py:222"
   ]
  },
  "First try the link with gallery-dl -v in the Console.": {
   "where": [
-   "tools.py:209"
+   "tools.py:210"
   ]
  },
  "First try the link with N_m3u8DL-RE --log-level DEBUG in the Console.": {
   "where": [
-   "tools.py:156"
+   "tools.py:157"
   ]
  },
  "First try the link with streamlink --loglevel debug in the Console.": {
   "where": [
-   "tools.py:202"
+   "tools.py:203"
   ]
  },
  "First update yt-dlp, then try the link with yt-dlp -v in the Console.": {
   "where": [
-   "tools.py:137"
+   "tools.py:138"
   ]
  },
  "Folder": {
@@ -1407,7 +1407,7 @@
  },
  "GitHub answered with an error (HTTP {code})": {
   "where": [
-   "tools.py:794"
+   "tools.py:796"
   ]
  },
  "GitHub answered {code}": {
@@ -1432,17 +1432,17 @@
  },
  "GitHub's answer could not be read": {
   "where": [
-   "tools.py:796"
+   "tools.py:798"
   ]
  },
  "GitHub's hourly limit is used up (it opens again at {time})": {
   "where": [
-   "tools.py:790"
+   "tools.py:792"
   ]
  },
  "GitHub's hourly limit is used up (try again in an hour)": {
   "where": [
-   "tools.py:793"
+   "tools.py:795"
   ]
  },
  "Go to the Sites page to turn them on.": {
@@ -1592,7 +1592,7 @@
  },
  "Instagram and Pinterest photos and videos.": {
   "where": [
-   "tools.py:205"
+   "tools.py:206"
   ]
  },
  "Instagram gave nothing for this post without a log-in.": {
@@ -1692,7 +1692,7 @@
  },
  "installing {tool} with pip": {
   "where": [
-   "tools.py:1468"
+   "tools.py:1470"
   ]
  },
  "Installing…": {
@@ -1784,7 +1784,7 @@
  },
  "Its last line: {line}": {
   "where": [
-   "ytdlp.py:1527"
+   "ytdlp.py:1529"
   ]
  },
  "Its last words: {words}": {
@@ -1829,7 +1829,7 @@
  },
  "Kept from downloads cut off last time: {files}": {
   "where": [
-   "__main__.py:485"
+   "__main__.py:495"
   ]
  },
  "KS-Downloader found the post (type: {kind}) but gave no single video file to download.": {
@@ -1844,7 +1844,7 @@
  },
  "Kuaishou.": {
   "where": [
-   "tools.py:180"
+   "tools.py:181"
   ]
  },
  "Lake Bondhus": {
@@ -2044,7 +2044,7 @@
  },
  "Makes the format you choose, and joins picture and sound.": {
   "where": [
-   "tools.py:140"
+   "tools.py:141"
   ]
  },
  "making the {format}": {
@@ -2058,7 +2058,7 @@
    "runners.py:2362",
    "runners.py:2476",
    "ytdlp.py:76",
-   "ytdlp.py:1599"
+   "ytdlp.py:1601"
   ]
  },
  "Manual": {
@@ -2228,7 +2228,7 @@
  },
  "no reason given": {
   "where": [
-   "tools.py:433",
+   "tools.py:434",
    "toolservers.py:482",
    "index.html:9672"
   ]
@@ -2262,7 +2262,7 @@
  },
  "no Windows file in the {tool} release": {
   "where": [
-   "tools.py:876"
+   "tools.py:878"
   ]
  },
  "None": {
@@ -2665,9 +2665,9 @@
  },
  "Paste this row's report, and say what you expected.": {
   "where": [
-   "tools.py:172",
-   "tools.py:184",
-   "tools.py:193"
+   "tools.py:173",
+   "tools.py:185",
+   "tools.py:194"
   ]
  },
  "Photo: {who}": {
@@ -2693,12 +2693,12 @@
  },
  "pip failed": {
   "where": [
-   "tools.py:1496"
+   "tools.py:1498"
   ]
  },
  "pip took more than 15 minutes to install {tool} and was stopped. Check the internet connection and try again.": {
   "where": [
-   "tools.py:1484"
+   "tools.py:1486"
   ]
  },
  "Playlist": {
@@ -2847,7 +2847,7 @@
  },
  "Python for {app} is not there after its install. Try again.": {
   "where": [
-   "tools.py:1446"
+   "tools.py:1448"
   ]
  },
  "Python is missing": {
@@ -2857,22 +2857,22 @@
  },
  "Python is ready": {
   "where": [
-   "tools.py:464"
+   "tools.py:465"
   ]
  },
  "Python was unpacked but does not run ({why}). Nothing was installed.": {
   "where": [
-   "tools.py:432"
+   "tools.py:433"
   ]
  },
  "Python's settings file is not in the downloaded package. Nothing was installed.": {
   "where": [
-   "tools.py:418"
+   "tools.py:419"
   ]
  },
  "python.org gave no usable answer: taking Python {version}": {
   "where": [
-   "tools.py:379"
+   "tools.py:380"
   ]
  },
  "Quality": {
@@ -2993,12 +2993,12 @@
  },
  "received {done} bytes out of {total}": {
   "where": [
-   "tools.py:987"
+   "tools.py:989"
   ]
  },
  "received {done} bytes, the release has {total}": {
   "where": [
-   "tools.py:992"
+   "tools.py:994"
   ]
  },
  "Recommended": {
@@ -3033,7 +3033,7 @@
  },
  "Records live streams.": {
   "where": [
-   "tools.py:196"
+   "tools.py:197"
   ]
  },
  "Reddit": {
@@ -3117,7 +3117,7 @@
  },
  "removed {n} package no program needs any more: {names}": {
   "where": [
-   "tools.py:1793"
+   "tools.py:1795"
   ],
   "other": "removed {n} packages no program needs any more: {names}"
  },
@@ -3539,13 +3539,18 @@
  },
  "Some files of downloads cut off last time could not be moved (still in use?). They stay in {folders}. {app} tries again at the next start.": {
   "where": [
-   "__main__.py:489"
+   "__main__.py:499"
   ]
  },
  "Some of this program's files are missing.": {
   "where": [
    "explain.py:62",
    "explain.py:72"
+  ]
+ },
+ "Some temporary files of yt-dlp could not be removed. {app} tries again at the next start.": {
+  "where": [
+   "__main__.py:302"
   ]
  },
  "Some videos need your account. Press Log in beside the site, and its own page opens.": {
@@ -3667,7 +3672,7 @@
  },
  "Stream links (.m3u8, .mpd).": {
   "where": [
-   "tools.py:151"
+   "tools.py:152"
   ]
  },
  "Streamlink cannot read this page.": {
@@ -3911,7 +3916,7 @@
  },
  "The cookies of sites no longer supported could not be removed ({why}). {app} tries again at the next start.": {
   "where": [
-   "__main__.py:506"
+   "__main__.py:516"
   ]
  },
  "the copied text could not be read just now": {
@@ -3953,7 +3958,7 @@
  },
  "the download broke off {times} times ({why}). Check the internet connection and try again": {
   "where": [
-   "tools.py:1028"
+   "tools.py:1030"
   ]
  },
  "The download came back empty.": {
@@ -3973,32 +3978,32 @@
  },
  "the downloaded Python file is damaged. Try again.": {
   "where": [
-   "tools.py:450"
+   "tools.py:451"
   ]
  },
  "the downloaded {file} is not the expected file (its fingerprint differs), so it was not used. Try again.": {
   "where": [
-   "tools.py:345"
+   "tools.py:346"
   ]
  },
  "the downloaded {tool} could not be opened (Windows says: {why}); the installed one was kept": {
   "where": [
-   "tools.py:1174"
+   "tools.py:1176"
   ]
  },
  "the downloaded {tool} file is damaged or is not a zip (something on the network may have answered instead of GitHub). The installed one was kept: try again.": {
   "where": [
-   "tools.py:1390"
+   "tools.py:1392"
   ]
  },
  "the downloaded {tool} is built for another kind of processor (code {code}); the installed one was kept": {
   "where": [
-   "tools.py:1187"
+   "tools.py:1189"
   ]
  },
  "the downloaded {tool} is not a Windows program; the installed one was kept": {
   "where": [
-   "tools.py:1184"
+   "tools.py:1186"
   ]
  },
  "the file has no picture": {
@@ -4049,7 +4054,7 @@
  },
  "The folder data/cookie-runs could not be read, so copies of your log-ins may be left in it. {app} tries again at the next start.": {
   "where": [
-   "__main__.py:467"
+   "__main__.py:477"
   ]
  },
  "The folder of download copies (data/cookie-runs) could not be read: copies of your log-ins may be left in it. {app} tries again at the next start.": {
@@ -4221,57 +4226,57 @@
  },
  "The new one is in the folder as “{new}”.": {
   "where": [
-   "ytdlp.py:1690"
+   "ytdlp.py:1692"
   ]
  },
  "the new Python could not be put in place ({why}). Try again in a moment.": {
   "where": [
-   "tools.py:445"
+   "tools.py:446"
   ]
  },
  "the new {file} disappeared from the disk before it could be put in place": {
   "where": [
-   "tools.py:1316"
+   "tools.py:1318"
   ]
  },
  "the new {file} is held by another program": {
   "where": [
-   "tools.py:1318"
+   "tools.py:1320"
   ]
  },
  "The new {format} is held by another program, so it could not replace “{old}”. It is in the folder as “{new}”. Try again in a moment.": {
   "where": [
-   "ytdlp.py:1684"
+   "ytdlp.py:1686"
   ]
  },
  "the new {tool} could not be put in place ({why}). The installed one was kept: try again in a moment.": {
   "where": [
-   "tools.py:1382"
+   "tools.py:1384"
   ]
  },
  "the new {tool} could not be put in place, and the installed one could not be put back: it is saved as {folder}. Close {app}, rename that folder to {name}, and try again.": {
   "where": [
-   "tools.py:1376"
+   "tools.py:1378"
   ]
  },
  "The new {tool} disappeared from the disk before it could be put in place. The installed one was kept: try again.": {
   "where": [
-   "tools.py:1222"
+   "tools.py:1224"
   ]
  },
  "The new {tool} is held by another program and could not be put in place. The installed one was kept: try again in a moment.": {
   "where": [
-   "tools.py:1232"
+   "tools.py:1234"
   ]
  },
  "The newest version of {tool} cannot be installed yet, and an older one could not be found: {why}. Try again later.": {
   "where": [
-   "tools.py:1148"
+   "tools.py:1150"
   ]
  },
  "The newest version of {tool} cannot be installed yet. It was not installed.": {
   "where": [
-   "tools.py:1109"
+   "tools.py:1111"
   ]
  },
  "The picture and the sound could not be joined: they are in separate files.": {
@@ -4345,7 +4350,7 @@
  "The recording was kept as an MP4: making a {format} takes long.": {
   "where": [
    "runners.py:2370",
-   "ytdlp.py:1589"
+   "ytdlp.py:1591"
   ]
  },
  "The server says this stream does not exist (error 404).": {
@@ -4400,14 +4405,14 @@
  },
  "The unfinished downloads of last time could not be cleaned up ({why}). {app} tries again at the next start.": {
   "where": [
-   "__main__.py:496"
+   "__main__.py:506"
   ]
  },
  "The unfinished pieces of the last try could not be removed ({why}): {name}. Try again in a moment.": {
   "where": [
-   "ytdlp.py:1245",
-   "ytdlp.py:1274",
-   "ytdlp.py:1295"
+   "ytdlp.py:1246",
+   "ytdlp.py:1275",
+   "ytdlp.py:1296"
   ]
  },
  "The update did not change {tool}: {version} is kept.": {
@@ -4496,7 +4501,7 @@
  "The video was downloaded, but the {format} could not be made ({why}). It is kept as “{name}”.": {
   "where": [
    "runners.py:796",
-   "ytdlp.py:1614"
+   "ytdlp.py:1616"
   ]
  },
  "The warning on {tool} is gone.": {
@@ -4526,7 +4531,7 @@
  },
  "The {format} was already in this folder and was not replaced, but the new copy could not be removed (another program holds it): it is in the folder as {names}.": {
   "where": [
-   "ytdlp.py:1707"
+   "ytdlp.py:1709"
   ]
  },
  "The {format} was not made.": {
@@ -4563,17 +4568,17 @@
  },
  "there is not enough space on the disk to unpack Python. Free some space and try again.": {
   "where": [
-   "tools.py:454"
+   "tools.py:455"
   ]
  },
  "there is not enough space on the disk to unpack {tool}. The installed one was kept: free some space and try again.": {
   "where": [
-   "tools.py:1396"
+   "tools.py:1398"
   ]
  },
  "there is not enough space on the disk. Free some space and try again.": {
   "where": [
-   "tools.py:1011"
+   "tools.py:1013"
   ]
  },
  "These do not": {
@@ -4588,7 +4593,7 @@
  },
  "these packages no program needs could not be removed: {names}": {
   "where": [
-   "tools.py:1797"
+   "tools.py:1799"
   ]
  },
  "This command is too long (8,000 characters at most).": {
@@ -4715,7 +4720,7 @@
  },
  "This video has several parts, but their list could not be read: {why}": {
   "where": [
-   "ytdlp.py:687"
+   "ytdlp.py:688"
   ]
  },
  "This video is already downloading to this folder. Wait for it to end, or choose another folder.": {
@@ -4746,7 +4751,7 @@
  },
  "TikTok and Douyin.": {
   "where": [
-   "tools.py:163"
+   "tools.py:164"
   ]
  },
  "TikTok does not show this video on your internet connection.": {
@@ -4863,7 +4868,7 @@
  },
  "unknown error": {
   "where": [
-   "ytdlp.py:1800",
+   "ytdlp.py:1802",
    "index.html:5659"
   ]
  },
@@ -4884,18 +4889,18 @@
  },
  "unpacking Python": {
   "where": [
-   "tools.py:411"
+   "tools.py:412"
   ]
  },
  "unpacking {tool}": {
   "where": [
-   "tools.py:1275",
-   "tools.py:1413"
+   "tools.py:1277",
+   "tools.py:1415"
   ]
  },
  "unused packages were kept: a program's install record is missing, so what it needs is not known. Remove that program and install it again to tidy up.": {
   "where": [
-   "tools.py:1651"
+   "tools.py:1653"
   ]
  },
  "update": {
@@ -5150,17 +5155,17 @@
  },
  "waiting for another program's pip install to finish": {
   "where": [
-   "tools.py:1457"
+   "tools.py:1459"
   ]
  },
  "waiting for FFmpeg's install to finish": {
   "where": [
-   "tools.py:1047"
+   "tools.py:1049"
   ]
  },
  "waiting for Python's install to finish": {
   "where": [
-   "tools.py:390"
+   "tools.py:391"
   ]
  },
  "Waiting for the Console's command to finish. Then {app} closes and opens again.": {
@@ -5350,7 +5355,7 @@
  },
  "Windows did not let {app} write {file} ({why}). Try again in a moment.": {
   "where": [
-   "tools.py:1026"
+   "tools.py:1028"
   ]
  },
  "Windows did not show {app}'s icon near the clock, so the window stays open.": {
@@ -5452,7 +5457,7 @@
  },
  "Xiaohongshu, video and photos.": {
   "where": [
-   "tools.py:189"
+   "tools.py:190"
   ]
  },
  "You are logged in now: press “Read again” to read the link with your log-in.": {
@@ -5574,7 +5579,7 @@
  },
  "Your log-ins from the last run could not be forgotten ({why}). They are still saved: forget them on the Sites page.": {
   "where": [
-   "__main__.py:458"
+   "__main__.py:466"
   ]
  },
  "Your log-ins were forgotten after this download was added. Press Retry to download without them.": {
@@ -5690,7 +5695,7 @@
  },
  "your {tool} is saved as {folder} and could not be put back. Close {app}, rename that folder to {name}, and try again.": {
   "where": [
-   "tools.py:1268"
+   "tools.py:1270"
   ]
  },
  "YouTube": {
@@ -5710,12 +5715,12 @@
  },
  "yt-dlp did not answer within {seconds} seconds.": {
   "where": [
-   "ytdlp.py:538"
+   "ytdlp.py:539"
   ]
  },
  "yt-dlp finished without downloading anything.": {
   "where": [
-   "ytdlp.py:1525"
+   "ytdlp.py:1527"
   ]
  },
  "yt-dlp found no video in this post.": {
@@ -5725,7 +5730,7 @@
  },
  "yt-dlp stopped without saying why.": {
   "where": [
-   "ytdlp.py:1770"
+   "ytdlp.py:1772"
   ]
  },
  "yt-dlp version": {
@@ -5810,7 +5815,7 @@
  },
  "{app} could not forget your log-ins ({why}). They are still saved: forget them on the Sites page.": {
   "where": [
-   "__main__.py:352"
+   "__main__.py:360"
   ]
  },
  "{app} could not start.": {
@@ -6007,12 +6012,12 @@
  },
  "{app}: another program holds “{new}”, your old copy of “{old}”. It is put right at the next start.": {
   "where": [
-   "ytdlp.py:1223"
+   "ytdlp.py:1224"
   ]
  },
  "{app}: link given to yt-dlp without its language part, which yt-dlp cannot read yet: {url}": {
   "where": [
-   "ytdlp.py:1120"
+   "ytdlp.py:1121"
   ]
  },
  "{app}: link given to {tool} without its language part, which {tool} cannot read yet: {url}": {
@@ -6027,12 +6032,12 @@
  },
  "{app}: the card's reading could not be used ({why}); reading the link again.": {
   "where": [
-   "ytdlp.py:1153"
+   "ytdlp.py:1154"
   ]
  },
  "{app}: the card's reading had expired; reading the link again.": {
   "where": [
-   "ytdlp.py:1494"
+   "ytdlp.py:1496"
   ]
  },
  "{app}: the copy of your Bilibili log-in given to yutto could not be deleted yet; it is deleted at the next start.": {
@@ -6063,23 +6068,23 @@
  },
  "{app}: the rest of {tool}'s words could not be read ({why}).": {
   "where": [
-   "commands.py:237"
+   "commands.py:240"
   ]
  },
  "{app}: the site now gives another file than last time: starting again from zero.": {
   "where": [
-   "ytdlp.py:1477"
+   "ytdlp.py:1479"
   ]
  },
  "{app}: the {format} is made, but {name} could not be deleted (Windows still holds it). It is in {folder}.": {
   "where": [
    "runners.py:1383",
-   "ytdlp.py:1628"
+   "ytdlp.py:1630"
   ]
  },
  "{app}: Windows refused to tie this command to {app}. Stop it before closing: if {app} crashes, it goes on.": {
   "where": [
-   "commands.py:220"
+   "commands.py:223"
   ]
  },
  "{app}: Windows refused to tie {tool}'s server to {app}. It is stopped as usual when its job ends; if {app} crashes, it may stay open until the PC restarts.": {
@@ -6140,12 +6145,12 @@
  },
  "{files} not found in the archive": {
   "where": [
-   "tools.py:1289"
+   "tools.py:1291"
   ]
  },
  "{files} was updated, but {why}. Update {tool} again in a moment.": {
   "where": [
-   "tools.py:1321"
+   "tools.py:1323"
   ],
   "other": "{files} were updated, but {why}. Update {tool} again in a moment."
  },
@@ -6186,12 +6191,12 @@
  },
  "{file} is in use by another program": {
   "where": [
-   "tools.py:1320"
+   "tools.py:1322"
   ]
  },
  "{file} is not in the downloaded archive; the installed {tool} was kept": {
   "where": [
-   "tools.py:1334"
+   "tools.py:1336"
   ]
  },
  "{file} was damaged. It was kept as {kept}; the Sites page starts again from what {app} knew before.": {
@@ -6201,7 +6206,7 @@
  },
  "{file} was in the downloaded archive but is not on the disk after unpacking (something on this PC removed it); the installed {tool} was kept": {
   "where": [
-   "tools.py:1346"
+   "tools.py:1348"
   ]
  },
  "{format} audio": {
@@ -6678,7 +6683,7 @@
  },
  "{step} · connection lost, trying again ({this} of {total})": {
   "where": [
-   "tools.py:1015"
+   "tools.py:1017"
   ]
  },
  "{step}…": {
@@ -6794,7 +6799,7 @@
  },
  "{tool} could not start: {why}.": {
   "where": [
-   "commands.py:213"
+   "commands.py:216"
   ]
  },
  "{tool} did not answer: {why}": {
@@ -6810,7 +6815,7 @@
  },
  "{tool} ended with code {code}.": {
   "where": [
-   "commands.py:249"
+   "commands.py:252"
   ]
  },
  "{tool} failed on this site in our last check ({date}), but it may be a short problem.": {
@@ -6888,13 +6893,13 @@
  },
  "{tool} is in use by another program. The installed one was kept: try again in a moment.": {
   "where": [
-   "tools.py:1241",
-   "tools.py:1364"
+   "tools.py:1243",
+   "tools.py:1366"
   ]
  },
  "{tool} is in use by {app}'s quality check, running right now. The installed one was kept: try again in a few minutes.": {
   "where": [
-   "tools.py:1238"
+   "tools.py:1240"
   ]
  },
  "{tool} is not installed": {
@@ -6973,7 +6978,7 @@
  },
  "{tool} needs Python {need} or newer, and {app}'s Python is {have}.": {
   "where": [
-   "tools.py:1452"
+   "tools.py:1454"
   ]
  },
  "{tool} needs you to be logged in to {site}.": {
@@ -7040,12 +7045,12 @@
  },
  "{tool}: done.": {
   "where": [
-   "commands.py:247"
+   "commands.py:250"
   ]
  },
  "{tool}: stopped.": {
   "where": [
-   "commands.py:245"
+   "commands.py:248"
   ]
  },
  "“Same for all” takes the whole playlist.": {
@@ -7082,7 +7087,7 @@
  },
  "“{name}” is open in another program (a video or music player?) or is read-only, so it could not be replaced. Close it, or allow changes to it, then try again.": {
   "where": [
-   "ytdlp.py:1741"
+   "ytdlp.py:1743"
   ]
  },
  "“{name}” was downloaded, but could not be put in the folder: {why}. It is moved there at the next start.": {
@@ -7092,7 +7097,7 @@
  },
  "“{old}” was made, but could not be given its name: {why}. It is in the folder as “{new}”.": {
   "where": [
-   "ytdlp.py:1693"
+   "ytdlp.py:1695"
   ]
  },
  "“{text}”: not a link.": {

@@ -819,6 +819,7 @@
  "The file window could not open: {why}": "La fenêtre de choix n’a pas pu s’ouvrir : {why}",
  "The file window stayed open for five minutes with no answer, so it was closed. Try again.": "La fenêtre de choix est restée ouverte cinq minutes sans réponse, elle a donc été fermée. Réessayez.",
  "The finished downloads could not be removed from the list ({why}).": "Les téléchargements terminés n’ont pas pu être retirés de la liste ({why}).",
+ "Some temporary files of yt-dlp could not be removed. {app} tries again at the next start.": "Certains fichiers temporaires de yt-dlp n’ont pas pu être supprimés. {app} réessaiera au prochain démarrage.",
  "The folder data/cookie-runs could not be read, so copies of your log-ins may be left in it. {app} tries again at the next start.": "Le dossier data/cookie-runs n’a pas pu être lu : il contient peut-être encore des copies de vos cookies de connexion. {app} réessaiera au prochain démarrage.",
  "The folder of download copies (data/cookie-runs) could not be read: copies of your log-ins may be left in it. {app} tries again at the next start.": "Le dossier des copies de téléchargement (data/cookie-runs) n’a pas pu être lu : il contient peut-être encore des copies de vos cookies de connexion. {app} réessaiera au prochain démarrage.",
  "The folder {folder} does not exist. If it was on a drive that was removed, plug it back in; otherwise choose another folder.": "Le dossier {folder} n’existe pas. S’il était sur un disque débranché, rebranchez-le ; sinon, choisissez un autre dossier.",

@@ -37,6 +37,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Iterable
 
+from . import children
 from .config import APP_NAME
 from .paths import BIN_DIR, DATA_DIR, ensure_dirs
 from .texts import N, tr, tr_n
@@ -624,6 +625,7 @@ def _ask_program(tool: ToolSpec, path: Path) -> str:
             [str(path), *tool.version_args],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             stdin=subprocess.DEVNULL,
+            env=children.ytdlp_environment() if tool.id == "yt-dlp" else None,
             timeout=15, creationflags=_NO_WINDOW,
         )
         text = finished.stdout or finished.stderr or ""

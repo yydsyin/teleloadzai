@@ -525,6 +525,7 @@ def _run(command: list[str], timeout: float,
         text=True,
         encoding="utf-8",
         errors="replace",
+        env=children.ytdlp_environment(),
         creationflags=_NO_WINDOW,
     )
     children.bind(process)
@@ -1314,6 +1315,7 @@ def _run_download(command, asked, info_file, mode, tag, out_path, force, subs, s
         encoding="utf-8",
         errors="replace",
         bufsize=1,
+        env=children.ytdlp_environment(),
         creationflags=_NO_WINDOW,
     )
     if on_start:

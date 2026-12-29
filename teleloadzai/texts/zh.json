@@ -801,6 +801,7 @@
  "The file window could not open: {why}": "无法打开文件选择窗口：{why}",
  "The file window stayed open for five minutes with no answer, so it was closed. Try again.": "文件选择窗口打开五分钟没有操作，已自动关闭。请重试。",
  "The finished downloads could not be removed from the list ({why}).": "无法从列表中清除已完成的下载（{why}）。",
+ "Some temporary files of yt-dlp could not be removed. {app} tries again at the next start.": "yt-dlp 的部分临时文件无法删除。{app} 会在下次启动时再试。",
  "The folder data/cookie-runs could not be read, so copies of your log-ins may be left in it. {app} tries again at the next start.": "无法读取文件夹 data/cookie-runs：其中可能还有你的登录 Cookie 副本。{app} 会在下次启动时再试。",
  "The folder of download copies (data/cookie-runs) could not be read: copies of your log-ins may be left in it. {app} tries again at the next start.": "无法读取下载用的副本文件夹（data/cookie-runs）：其中可能还有你的登录 Cookie 副本。{app} 会在下次启动时再试。",
  "The folder {folder} does not exist. If it was on a drive that was removed, plug it back in; otherwise choose another folder.": "文件夹 {folder} 不存在。如果它在已拔出的磁盘上，请重新连接；否则请选择其他文件夹。",

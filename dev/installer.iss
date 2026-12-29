@@ -551,9 +551,29 @@ begin
   end;
 end;
 
+{ What a forced stop of yt-dlp left in Windows' temporary folder (children.py:
+  29 MB each, 2026-12-29). Renamed first: Windows refuses while a yt-dlp still
+  runs from it, and deleting without that breaks it. '' = nothing left. }
+function YtDlpLeftovers: String;
+var
+  Folder: String;
+begin
+  Result := '';
+  if GetEnv('TEMP') = '' then exit;
+  Folder := GetEnv('TEMP') + '\Teleloadzai-yt-dlp';
+  { An earlier uninstall that could not finish: its name must be free. }
+  if not FolderGone(Folder + '-old') then
+    Result := Folder + '-old'
+  else if DirExists(Folder) then
+    if not RenameFile(Folder, Folder + '-old') then
+      Log('In use, left there: ' + Folder)
+    else if not FolderGone(Folder + '-old') then
+      Result := Folder + '-old';
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
-  App, Left: String;
+  App, Left, Temporary: String;
 begin
   if CurUninstallStep <> usPostUninstall then exit;
   App := ExpandConstant('{app}');
@@ -570,6 +590,12 @@ begin
         if Left <> '' then Left := Left + #13#10;
         Left := Left + App + '\data';
       end;
+  Temporary := YtDlpLeftovers;
+  if Temporary <> '' then
+  begin
+    if Left <> '' then Left := Left + #13#10;
+    Left := Left + Temporary;
+  end;
   if Left <> '' then
     Log('Not deleted: ' + Left);
   if Left <> '' then

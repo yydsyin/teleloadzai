@@ -15,7 +15,7 @@ import sys
 import threading
 import time
 
-from . import appupdate, closing, commands, console, cookies, login, notify, runners, toolservers
+from . import appupdate, children, closing, commands, console, cookies, login, notify, runners, toolservers
 from .config import APP_NAME, APP_VERSION
 from .paths import ensure_dirs
 from .server import QUEUE, claim, forget_if_once, holder_is_us, serve, start_background, tidy_list
@@ -296,6 +296,14 @@ def _tidy(between_runs: bool = True) -> None:
         console.add("app", f"{APP_NAME}: {text}", "err")
 
 
+def _clear_ytdlp_leftovers() -> None:
+    """In the background: hundreds of folders would hold the start back."""
+    if children.clear_ytdlp_leftovers():
+        console.add("app", f"{APP_NAME}: " + tr(
+            "Some temporary files of yt-dlp could not be removed. "
+            "{app} tries again at the next start."), "err")
+
+
 def _tidy_each_hour() -> None:
     """"After 1 day" must come true in a window left open for days too."""
     while True:
@@ -459,6 +467,8 @@ def main() -> int:
                   "They are still saved: forget them on the Sites page.", why=problem)
         print(text)
         console.add("app", f"{APP_NAME}: {text}", "err")
+    # What a forced stop of yt-dlp left on the disk (children.py).
+    threading.Thread(target=_clear_ytdlp_leftovers, daemon=True).start()
     # The per-run cookie copies a crash left behind (cookies.for_one_run).
     # One that cannot be deleted is a copy of a log-in left on the disk:
     # said, not passed over (round 17 of the hunt).
