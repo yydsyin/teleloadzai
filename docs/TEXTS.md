@@ -1,6 +1,6 @@
 # Texts shown by Teleloadzai
 
-> Made 2026-12-28 by a script that reads the code (`web/index.html` and the Python files).
+> Made 2026-12-29 by a script that reads the code (`web/index.html` and the Python files).
 > It is the list for translation: every sentence the window, its messages and its errors can show.
 > It is made by reading the code, so a line may still be a word nobody sees: check before translating.
 > `{…}` or `${…}` marks a value put in by the program (a name, a number).
@@ -770,7 +770,7 @@
 | 9780 | Works with {sites} and {n} other site. |
 | 9780 | Works with {sites} and {n} other sites. |
 
-## `__main__.py` (43)
+## `__main__.py` (44)
 
 | Line | Text |
 |---|---|
@@ -790,33 +790,34 @@
 | 167 | {app}: 1 download running |
 | 167 | {app}: {n} downloads not finished |
 | 168 | {app}: no download running |
-| 319 | {…} download(s) stopped. |
-| 398 | open a browser tab instead of the app window |
-| 400 | only run the server, open nothing |
-| 402 | for the installer: install the programs of these sites, then exit |
-| 404 | with --install-tools: where the installer reads the progress |
-| 406 | for the installer: the window asking which sites, then exit |
+| 327 | {…} download(s) stopped. |
+| 406 | open a browser tab instead of the app window |
+| 408 | only run the server, open nothing |
+| 410 | for the installer: install the programs of these sites, then exit |
+| 412 | with --install-tools: where the installer reads the progress |
+| 414 | for the installer: the window asking which sites, then exit |
 | 105 | {app} is still working |
 | 154 | Windows did not show {app}'s icon near the clock, so the window stays open. |
 | 161 | {app} is hidden |
 | 161 | Click its icon near the clock to open it. |
 | 182 | The window engine (pywebview) is missing -- using the browser. |
 | 294 | The finished downloads could not be removed from the list ({why}). |
-| 324 | The Console's command was stopped. |
-| 333 | {…}'s server stopped. |
-| 458 | Your log-ins from the last run could not be forgotten ({why}). They are still saved: forget them on the Sites page. |
-| 489 | Some files of downloads cut off last time could not be moved (still in use?). They stay in {folders}. {app} tries again at the next start. |
-| 496 | The unfinished downloads of last time could not be cleaned up ({why}). {app} tries again at the next start. |
-| 504 | {…} cookies of sites no longer supported were removed. |
-| 506 | The cookies of sites no longer supported could not be removed ({why}). {app} tries again at the next start. |
+| 332 | The Console's command was stopped. |
+| 341 | {…}'s server stopped. |
+| 466 | Your log-ins from the last run could not be forgotten ({why}). They are still saved: forget them on the Sites page. |
+| 499 | Some files of downloads cut off last time could not be moved (still in use?). They stay in {folders}. {app} tries again at the next start. |
+| 506 | The unfinished downloads of last time could not be cleaned up ({why}). {app} tries again at the next start. |
+| 514 | {…} cookies of sites no longer supported were removed. |
+| 516 | The cookies of sites no longer supported could not be removed ({why}). {app} tries again at the next start. |
 | 180 | The window engine (pywebview) is missing: no setup window. |
-| 326 | Could not stop the Console's command: |
-| 342 | Could not forget the log-ins: |
-| 468 | The folder data/cookie-runs could not be read, so copies of your log-ins may be left in it. {app} tries again at the next start. |
+| 303 | Some temporary files of yt-dlp could not be removed. {app} tries again at the next start. |
+| 334 | Could not stop the Console's command: |
+| 350 | Could not forget the log-ins: |
+| 478 | The folder data/cookie-runs could not be read, so copies of your log-ins may be left in it. {app} tries again at the next start. |
 | 131 | Stop and close |
-| 352 | {app} could not forget your log-ins ({why}). They are still saved: forget them on the Sites page. |
-| 473 | 1 copy of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start. |
-| 475 | {n} copies of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start. |
+| 360 | {app} could not forget your log-ins ({why}). They are still saved: forget them on the Sites page. |
+| 483 | 1 copy of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start. |
+| 485 | {n} copies of your log-ins in data/cookie-runs could not be deleted (held by another program). {app} tries again at the next start. |
 
 ## `appupdate.py` (8)
 
@@ -866,14 +867,14 @@
 | 179 | The Console runs only {app}'s own programs. |
 | 189 | Type the options first. --help lists them. |
 | 192 | The Console runs one program, with no shell: “{word}” is not supported. |
-| 220 | {app}: Windows refused to tie this command to {app}. Stop it before closing: if {app} crashes, it goes on. |
-| 237 | {app}: the rest of {tool}'s words could not be read ({why}). |
+| 223 | {app}: Windows refused to tie this command to {app}. Stop it before closing: if {app} crashes, it goes on. |
+| 240 | {app}: the rest of {tool}'s words could not be read ({why}). |
 | 133 | FFprobe is not installed. It comes with FFmpeg: install FFmpeg on Programs. |
 | 144 | This program needs Python: see Programs. |
 | 196 | The download folder cannot be used: {why}. |
 | 201 | A command is already running. Stop it first. |
-| 213 | {tool} could not start: {why}. |
-| 249 | {tool} ended with code {code}. |
+| 216 | {tool} could not start: {why}. |
+| 252 | {tool} ended with code {code}. |
 
 ## `cookies.py` (17)
 
@@ -1357,83 +1358,83 @@
 
 | Line | Text |
 |---|---|
-| 62 | Teleloadzai tool manager |
-| 797 | cannot reach GitHub ({why}) |
-| 148 | GPL-3.0 or later |
-| 706 | data/{file} could not be read ({why}); set aside as {aside}. Program versions are asked again. |
-| 794 | GitHub answered with an error (HTTP {code}) |
-| 796 | GitHub's answer could not be read |
-| 1028 | the download broke off {times} times ({why}). Check the internet connection and try again |
-| 1241 | {tool} is in use by another program. The installed one was kept: try again in a moment. |
-| 130 | Downloads from almost every site. |
-| 137 | First update yt-dlp, then try the link with yt-dlp -v in the Console. |
-| 140 | Makes the format you choose, and joins picture and sound. |
-| 151 | Stream links (.m3u8, .mpd). |
-| 156 | First try the link with N_m3u8DL-RE --log-level DEBUG in the Console. |
-| 163 | TikTok and Douyin. |
-| 172 | Paste this row's report, and say what you expected. |
-| 189 | Xiaohongshu, video and photos. |
-| 196 | Records live streams. |
-| 202 | First try the link with streamlink --loglevel debug in the Console. |
-| 205 | Instagram and Pinterest photos and videos. |
-| 209 | First try the link with gallery-dl -v in the Console. |
-| 216 | Bilibili: 1080p with your log-in, 480p without. |
-| 221 | First check your internet, then try the link with yutto --debug in the Console. |
-| 345 | the downloaded {file} is not the expected file (its fingerprint differs), so it was not used. Try again. |
-| 356 | asking python.org for the newest Python |
-| 408 | downloading pip for Python |
-| 464 | Python is ready |
-| 656 | from importlib.metadata import version; print(version('{…}')) |
-| 709 | data/{file} could not be read ({why}); left as it is. Program versions are asked again. |
-| 742 | data/{file} could not be saved ({why}); a version record was not kept this time. |
-| 831 | cannot reach GitHub (tried less than an hour ago) |
-| 1026 | Windows did not let {app} write {file} ({why}). Try again in a moment. |
-| 1184 | the downloaded {tool} is not a Windows program; the installed one was kept |
-| 1187 | the downloaded {tool} is built for another kind of processor (code {code}); the installed one was kept |
-| 1238 | {tool} is in use by {app}'s quality check, running right now. The installed one was kept: try again in a few minutes. |
-| 1446 | Python for {app} is not there after its install. Try again. |
-| 1453 | {tool} needs Python {need} or newer, and {app}'s Python is {have}. |
-| 1468 | installing {tool} with pip |
-| 390 | waiting for Python's install to finish |
-| 418 | Python's settings file is not in the downloaded package. Nothing was installed. |
-| 432 | Python was unpacked but does not run ({why}). Nothing was installed. |
-| 450 | the downloaded Python file is damaged. Try again. |
-| 454 | there is not enough space on the disk to unpack Python. Free some space and try again. |
-| 790 | GitHub's hourly limit is used up (it opens again at {time}) |
-| 876 | no Windows file in the {tool} release |
-| 1047 | waiting for FFmpeg's install to finish |
-| 1148 | The newest version of {tool} cannot be installed yet, and an older one could not be found: {why}. Try again later. |
-| 1174 | the downloaded {tool} could not be opened (Windows says: {why}); the installed one was kept |
-| 1232 | The new {tool} is held by another program and could not be put in place. The installed one was kept: try again in a moment. |
-| 1390 | the downloaded {tool} file is damaged or is not a zip (something on the network may have answered instead of GitHub). The installed one was kept: try again. |
-| 1396 | there is not enough space on the disk to unpack {tool}. The installed one was kept: free some space and try again. |
-| 1457 | waiting for another program's pip install to finish |
-| 1499 | No matching distribution found |
-| 1499 | Could not find a version |
-| 1652 | unused packages were kept: a program's install record is missing, so what it needs is not known. Remove that program and install it again to tidy up. |
-| 762 | data/{file} is held by another program; a version record was not saved this time. |
-| 793 | GitHub's hourly limit is used up (try again in an hour) |
-| 1222 | The new {tool} disappeared from the disk before it could be put in place. The installed one was kept: try again. |
-| 1269 | your {tool} is saved as {folder} and could not be put back. Close {app}, rename that folder to {name}, and try again. |
-| 1484 | pip took more than 15 minutes to install {tool} and was stopped. Check the internet connection and try again. |
-| 1773 | a program is installing, so unused packages are kept for now. They go the next time a program is removed. |
-| 1011 | there is not enough space on the disk. Free some space and try again. |
-| 1109 | The newest version of {tool} cannot be installed yet. It was not installed. |
-| 1289 | {files} not found in the archive |
-| 1334 | {file} is not in the downloaded archive; the installed {tool} was kept |
-| 1356 | an older copy, {folder}, could not be deleted. The installed {tool} was kept: close {app}, delete that folder, and try again. |
-| 1500 | Check the internet connection and try again. |
-| 445 | the new Python could not be put in place ({why}). Try again in a moment. |
-| 1015 | {step} · connection lost, trying again ({this} of {total}) |
-| 1346 | {file} was in the downloaded archive but is not on the disk after unpacking (something on this PC removed it); the installed {tool} was kept |
-| 1382 | the new {tool} could not be put in place ({why}). The installed one was kept: try again in a moment. |
-| 1316 | the new {file} disappeared from the disk before it could be put in place |
-| 1322 | {files} was updated, but {why}. Update {tool} again in a moment. |
-| 1323 | {files} were updated, but {why}. Update {tool} again in a moment. |
-| 1318 | the new {file} is held by another program |
-| 1320 | {file} is in use by another program |
-| 433 | no reason given |
-| 1377 | the new {tool} could not be put in place, and the installed one could not be put back: it is saved as {folder}. Close {app}, rename that folder to {name}, and try again. |
+| 63 | Teleloadzai tool manager |
+| 799 | cannot reach GitHub ({why}) |
+| 149 | GPL-3.0 or later |
+| 708 | data/{file} could not be read ({why}); set aside as {aside}. Program versions are asked again. |
+| 796 | GitHub answered with an error (HTTP {code}) |
+| 798 | GitHub's answer could not be read |
+| 1030 | the download broke off {times} times ({why}). Check the internet connection and try again |
+| 1243 | {tool} is in use by another program. The installed one was kept: try again in a moment. |
+| 131 | Downloads from almost every site. |
+| 138 | First update yt-dlp, then try the link with yt-dlp -v in the Console. |
+| 141 | Makes the format you choose, and joins picture and sound. |
+| 152 | Stream links (.m3u8, .mpd). |
+| 157 | First try the link with N_m3u8DL-RE --log-level DEBUG in the Console. |
+| 164 | TikTok and Douyin. |
+| 173 | Paste this row's report, and say what you expected. |
+| 190 | Xiaohongshu, video and photos. |
+| 197 | Records live streams. |
+| 203 | First try the link with streamlink --loglevel debug in the Console. |
+| 206 | Instagram and Pinterest photos and videos. |
+| 210 | First try the link with gallery-dl -v in the Console. |
+| 217 | Bilibili: 1080p with your log-in, 480p without. |
+| 222 | First check your internet, then try the link with yutto --debug in the Console. |
+| 346 | the downloaded {file} is not the expected file (its fingerprint differs), so it was not used. Try again. |
+| 357 | asking python.org for the newest Python |
+| 409 | downloading pip for Python |
+| 465 | Python is ready |
+| 658 | from importlib.metadata import version; print(version('{…}')) |
+| 711 | data/{file} could not be read ({why}); left as it is. Program versions are asked again. |
+| 744 | data/{file} could not be saved ({why}); a version record was not kept this time. |
+| 833 | cannot reach GitHub (tried less than an hour ago) |
+| 1028 | Windows did not let {app} write {file} ({why}). Try again in a moment. |
+| 1186 | the downloaded {tool} is not a Windows program; the installed one was kept |
+| 1189 | the downloaded {tool} is built for another kind of processor (code {code}); the installed one was kept |
+| 1240 | {tool} is in use by {app}'s quality check, running right now. The installed one was kept: try again in a few minutes. |
+| 1448 | Python for {app} is not there after its install. Try again. |
+| 1455 | {tool} needs Python {need} or newer, and {app}'s Python is {have}. |
+| 1470 | installing {tool} with pip |
+| 391 | waiting for Python's install to finish |
+| 419 | Python's settings file is not in the downloaded package. Nothing was installed. |
+| 433 | Python was unpacked but does not run ({why}). Nothing was installed. |
+| 451 | the downloaded Python file is damaged. Try again. |
+| 455 | there is not enough space on the disk to unpack Python. Free some space and try again. |
+| 792 | GitHub's hourly limit is used up (it opens again at {time}) |
+| 878 | no Windows file in the {tool} release |
+| 1049 | waiting for FFmpeg's install to finish |
+| 1150 | The newest version of {tool} cannot be installed yet, and an older one could not be found: {why}. Try again later. |
+| 1176 | the downloaded {tool} could not be opened (Windows says: {why}); the installed one was kept |
+| 1234 | The new {tool} is held by another program and could not be put in place. The installed one was kept: try again in a moment. |
+| 1392 | the downloaded {tool} file is damaged or is not a zip (something on the network may have answered instead of GitHub). The installed one was kept: try again. |
+| 1398 | there is not enough space on the disk to unpack {tool}. The installed one was kept: free some space and try again. |
+| 1459 | waiting for another program's pip install to finish |
+| 1501 | No matching distribution found |
+| 1501 | Could not find a version |
+| 1654 | unused packages were kept: a program's install record is missing, so what it needs is not known. Remove that program and install it again to tidy up. |
+| 764 | data/{file} is held by another program; a version record was not saved this time. |
+| 795 | GitHub's hourly limit is used up (try again in an hour) |
+| 1224 | The new {tool} disappeared from the disk before it could be put in place. The installed one was kept: try again. |
+| 1271 | your {tool} is saved as {folder} and could not be put back. Close {app}, rename that folder to {name}, and try again. |
+| 1486 | pip took more than 15 minutes to install {tool} and was stopped. Check the internet connection and try again. |
+| 1775 | a program is installing, so unused packages are kept for now. They go the next time a program is removed. |
+| 1013 | there is not enough space on the disk. Free some space and try again. |
+| 1111 | The newest version of {tool} cannot be installed yet. It was not installed. |
+| 1291 | {files} not found in the archive |
+| 1336 | {file} is not in the downloaded archive; the installed {tool} was kept |
+| 1358 | an older copy, {folder}, could not be deleted. The installed {tool} was kept: close {app}, delete that folder, and try again. |
+| 1502 | Check the internet connection and try again. |
+| 446 | the new Python could not be put in place ({why}). Try again in a moment. |
+| 1017 | {step} · connection lost, trying again ({this} of {total}) |
+| 1348 | {file} was in the downloaded archive but is not on the disk after unpacking (something on this PC removed it); the installed {tool} was kept |
+| 1384 | the new {tool} could not be put in place ({why}). The installed one was kept: try again in a moment. |
+| 1318 | the new {file} disappeared from the disk before it could be put in place |
+| 1324 | {files} was updated, but {why}. Update {tool} again in a moment. |
+| 1325 | {files} were updated, but {why}. Update {tool} again in a moment. |
+| 1320 | the new {file} is held by another program |
+| 1322 | {file} is in use by another program |
+| 434 | no reason given |
+| 1379 | the new {tool} could not be put in place, and the installed one could not be put back: it is saved as {folder}. Close {app}, rename that folder to {name}, and try again. |
 
 ## `toolservers.py` (23)
 
@@ -1467,11 +1468,11 @@
 
 | Line | Text |
 |---|---|
-| 983 | [info] Writing video subtitles to: |
-| 570 | HTTP Error (403\|404\|410) |
+| 984 | [info] Writing video subtitles to: |
+| 571 | HTTP Error (403\|404\|410) |
 | 432 | {n} of {total} files was saved without a cover picture. |
 | 433 | {n} of {total} files were saved without a cover picture. |
-| 1741 | “{name}” is open in another program (a video or music player?) or is read-only, so it could not be replaced. Close it, or allow changes to it, then try again. |
+| 1743 | “{name}” is open in another program (a video or music player?) or is read-only, so it could not be replaced. Close it, or allow changes to it, then try again. |
 | 75 | joining picture and sound |
 | 79 | adding the subtitles |
 | 84 | finishing the file |
@@ -1484,21 +1485,21 @@
 | 457 | {n} of {total} videos was saved without subtitles. |
 | 458 | {n} of {total} videos were saved without subtitles. |
 | 498 | Saved at {real} kbps, not {asked}. |
-| 1475 | HTTP Error 416 |
-| 1589 | The recording was kept as an MP4: making a {format} takes long. |
+| 1477 | HTTP Error 416 |
+| 1591 | The recording was kept as an MP4: making a {format} takes long. |
 | 495 | Saved at {real} kbps, not {asked}: the site's own MP3, kept as it is. |
-| 538 | yt-dlp did not answer within {seconds} seconds. |
-| 1246 | The unfinished pieces of the last try could not be removed ({why}): {name}. Try again in a moment. |
-| 1477 | {app}: the site now gives another file than last time: starting again from zero. |
-| 1525 | yt-dlp finished without downloading anything. |
-| 1708 | The {format} was already in this folder and was not replaced, but the new copy could not be removed (another program holds it): it is in the folder as {names}. |
-| 1770 | yt-dlp stopped without saying why. |
-| 1223 | {app}: another program holds “{new}”, your old copy of “{old}”. It is put right at the next start. |
-| 1494 | {app}: the card's reading had expired; reading the link again. |
-| 1153 | {app}: the card's reading could not be used ({why}); reading the link again. |
-| 1615 | The video was downloaded, but the {format} could not be made ({why}). It is kept as “{name}”. |
-| 1694 | “{old}” was made, but could not be given its name: {why}. It is in the folder as “{new}”. |
-| 1628 | {app}: the {format} is made, but {name} could not be deleted (Windows still holds it). It is in {folder}. |
-| 1685 | The new {format} is held by another program, so it could not replace “{old}”. It is in the folder as “{new}”. Try again in a moment. |
-| 1691 | The new one is in the folder as “{new}”. |
-| 1407 | [download] Downloading item |
+| 539 | yt-dlp did not answer within {seconds} seconds. |
+| 1247 | The unfinished pieces of the last try could not be removed ({why}): {name}. Try again in a moment. |
+| 1479 | {app}: the site now gives another file than last time: starting again from zero. |
+| 1527 | yt-dlp finished without downloading anything. |
+| 1710 | The {format} was already in this folder and was not replaced, but the new copy could not be removed (another program holds it): it is in the folder as {names}. |
+| 1772 | yt-dlp stopped without saying why. |
+| 1224 | {app}: another program holds “{new}”, your old copy of “{old}”. It is put right at the next start. |
+| 1496 | {app}: the card's reading had expired; reading the link again. |
+| 1154 | {app}: the card's reading could not be used ({why}); reading the link again. |
+| 1617 | The video was downloaded, but the {format} could not be made ({why}). It is kept as “{name}”. |
+| 1696 | “{old}” was made, but could not be given its name: {why}. It is in the folder as “{new}”. |
+| 1630 | {app}: the {format} is made, but {name} could not be deleted (Windows still holds it). It is in {folder}. |
+| 1687 | The new {format} is held by another program, so it could not replace “{old}”. It is in the folder as “{new}”. Try again in a moment. |
+| 1693 | The new one is in the folder as “{new}”. |
+| 1409 | [download] Downloading item |
