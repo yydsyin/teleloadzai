@@ -1519,6 +1519,7 @@
  "{tool} gives the original files, so no cover or artist is added.": "{tool} donne les fichiers d’origine : ni pochette ni artiste ne sont ajoutés.",
  "{tool} gives the original files, so {format} is not used.": "{tool} donne les fichiers d’origine : le format {format} n’est donc pas utilisé.",
  "{tool} gives {size}p at most without your log-in to this site. Choose {size}p or less, or log in on the Sites page.": "{tool} donne {size}p au maximum sans votre compte sur ce site. Choisissez {size}p ou moins, ou connectez-vous sur la page Sites.",
+ "{tool} works on some days and fails on others here. Last failure in our tests: {date}.": "{tool} marche certains jours et échoue d’autres jours ici. Dernier échec dans nos tests : {date}.",
  "{tool} has failed on this site since {since}. Last check: {date}.": "{tool} échoue sur ce site depuis le {since}. Dernière vérification : {date}.",
  "{tool} installed.": "{tool} installé.",
  "{tool} installed: {version}.": "{tool} installé : {version}.",

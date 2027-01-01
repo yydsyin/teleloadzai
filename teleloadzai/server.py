@@ -353,7 +353,8 @@ def tool_choices() -> list[dict]:
             "default": usable_default,
             "tools": [{"id": o.tool_id, "name": tool_name(o.tool_id), "why": tr(o.why) if o.why else "",
                        # The warning sign of the reviewed download test, as on the card.
-                       "fails_note": needs.fails_note(platform.id, o.tool_id)}
+                       "fails_note": needs.fails_note(platform.id, o.tool_id),
+                       "unstable": needs.unstable(platform.id, o.tool_id)}
                       for o in platform.tools
                       if runners.unavailable_reason(o.tool_id) is None],
         })
@@ -1245,6 +1246,8 @@ def detection_json(result: Detection) -> dict:
                 # The reviewed download test saw it fail here: a warning sign
                 # on its button, never a block (the user, 2026-11-16).
                 "fails_note": needs.fails_note(platform.id, option.tool_id),
+                # On some days only: the wave sign, not the triangle (2027-01-01).
+                "unstable": needs.unstable(platform.id, option.tool_id),
                 # Why the sizes above `top` are locked (grey, not selectable).
                 "lock_note": _lock_note(platform, option.tool_id, cookies_on, site_logged_in),
                 # Formats where it names the file itself: asked a folder.

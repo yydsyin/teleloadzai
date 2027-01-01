@@ -51,7 +51,6 @@ ON_PURPOSE = {
         "Joshua Strang, US Air Force": "a photographer's name, as the photo's licence asks",
         "Alchemist-hp, Free Art License": "a photographer's name and the licence's own name",
         "Ivan Radic, CC BY 2.0": "a photographer's name and the licence's own name",
-        "tip-icon icon-warn": CODE,
         '<option value="${v}" disabled>\\u{1F512}︎ ${qualityLabel(v)}</option>': CODE,
         '<option value="${v}">${qualityLabel(v)}</option>': CODE,
         "${text} ${Math.round((Date.now() - started) / 1000)} s": "a sentence already translated, then seconds",
@@ -129,7 +128,7 @@ ON_PURPOSE = {
     },
     "signs.py": {
         "neither a warning nor a codec from the list": SIGN_RULE, "not a set of fields": SIGN_RULE,
-        "its evidence is not a short text": SIGN_RULE, "a bad 'codec_why'": SIGN_RULE, "a bad height": SIGN_RULE,
+        "its evidence is not a short text": SIGN_RULE, "a bad 'codec_why'": SIGN_RULE, "a bad 'unstable'": SIGN_RULE, "a bad height": SIGN_RULE,
         "an unknown need": SIGN_RULE, "an unknown link fix": SIGN_RULE, "no short text": SIGN_RULE, "a bad '{…}'": SIGN_RULE,
         "the part '{…}' is missing": SIGN_RULE, "{…}: not a list": SIGN_RULE, "it is too big": SIGN_RULE,
         "not a snapshot": SIGN_RULE, "an unknown site": SIGN_RULE, "it could not be read ({…})": SIGN_RULE,

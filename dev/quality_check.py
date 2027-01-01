@@ -57,6 +57,14 @@ recorded ("Claude agrees") -- nothing is published before the user's yes,
 then a later daily run publishes it (publish_accepted: signs.json, one
 commit, a push); ASK THE DEVELOPER waits for him too.
 
+NOT STABLE, DOES NOT WORK (the user, 2027-01-01): these two warnings no longer
+wait for anybody. The daily run publishes and removes them by itself
+(steady_signs): "not stable" the day a site fails twice, minutes apart; "does
+not work" after 3 bad days in a row, back to "not stable" on the first good
+day; nothing after 7 good days in a row. The days are in
+data/quality-check/stability.json. Needs, qualities and codecs still wait for
+the user's yes.
+
 Run from the project folder:
   python dev/quality_check.py                every site (the first table, or by hand)
   python dev/quality_check.py --site reddit  one site (can repeat)
@@ -2463,7 +2471,8 @@ def _sign_now(kind: str, site: str, program: str, listed: dict) -> str:
     an edit made here does not change until it is pushed (hunt 2026-11-18)."""
     line = lambda part, tool: (listed.get(part) or {}).get(f"{site}|{tool}")
     if kind == "fails":
-        return "fails" if (needs.applies(line("download_fails", program), program) or {}).get("fails") else "works"
+        entry = needs.applies(line("download_fails", program), program) or {}
+        return ("unstable" if entry.get("unstable") else "fails") if entry.get("fails") else "works"
     if kind == "codec":
         entry = needs.applies(line("download_fails", "yt-dlp"), "yt-dlp") or {}
         return _codec_value(entry) if entry.get("prefer") else "none"
@@ -2600,8 +2609,11 @@ def signs_to_review(new: dict, new_programs: dict, today: str,
                 # message said "not published" (round 2, probed).
                 problems.append(f"a sign Claude accepted was seen the other way today, so it is not "
                                 f"published: {key} ({line.get('value')} → {value})")
+            # The user's own no outlives a good day: the next failure would
+            # put the warning they refused in front of every user.
+            refused = kind == "fails" and _user_said_no(line)
             data[key] = {"value": value, "count": 1, "first": today, "last": today, "evidence": evidence,
-                         **({"version": version} if version else {})}
+                         **({"version": version} if version else {}), **({"refused": True} if refused else {})}
     # A site read today undoes "no link could be read": the days counted
     # need not follow each other, and a site flaking once a week (Odysee's
     # timeouts, 2026-11-30) would reach 2 days and a warning for every user
@@ -2610,7 +2622,7 @@ def signs_to_review(new: dict, new_programs: dict, today: str,
         key = f"fails|{site}|yt-dlp"
         line = data.get(key)
         if (now.get("broken") or key in seen or not line or line.get("value") != "fails"
-                or not line.get("evidence", "").startswith(_NO_LINK_READ)):
+                or not line.get("evidence", "").startswith(_NO_LINK_READ) or _user_said_no(line)):
             continue
         if line.get("accepted") and not line.get("declined"):
             problems.append(f"a sign Claude accepted was seen the other way today, so it is not "
@@ -2625,6 +2637,8 @@ def signs_to_review(new: dict, new_programs: dict, today: str,
             for field in ("told", "declined", "declined_by", "accepted", "accepted_by", "reviewed_evidence",
                           "rechecked", "refused_before"):
                 line.pop(field, None)
+        elif kind == "fails" and FAILS_BY_ITSELF:
+            continue        # steady_signs publishes these two signs, nobody is asked
         elif not line.get("declined"):
             # From the first day (the user, 2026-12-13): the second look is
             # Claude's re-check, at once, not a second day.
@@ -2659,6 +2673,274 @@ def signs_to_review(new: dict, new_programs: dict, today: str,
     _write(REVIEW_FILE, "\n".join(text) + "\n")
     _write(PROPOSALS_FILE, json.dumps(data, ensure_ascii=False, indent=1))
     return waiting, fresh, problems
+
+
+# ---------------------------------------------- "not stable" and "does not work"
+
+# The user, 2027-01-01: "it's for people can receive the warning as earlier as
+# possible, but right now with our hesitating we need to wait for long time".
+# Rumble failed on half the days of December; its warning came late, went away
+# after 3 good days, and it failed the next morning. So the daily run now
+# publishes these two signs BY ITSELF (the user's yes to the whole plan):
+#   unstable -- the day it fails, when a second test minutes later fails too;
+#               gone after GOOD_DAYS good days in a row
+#   fails    -- after BAD_DAYS bad days in a row; the first good day turns it
+#               back to unstable
+# Each pair's days are kept in stability.json: "bad" (failed twice), "good",
+# "mixed" (failed, then worked minutes later: it ends both counts). A day with
+# no real result is not there, and does not count either way.
+FAILS_BY_ITSELF = True          # False: these signs wait for the user's yes, as before 2027
+BAD_DAYS, GOOD_DAYS = 3, 7
+TOGETHER = 3                    # this many sites that normally work, failing in one run: our network
+SECOND_TEST_GAP = 180.0         # seconds between a failure and its second test, at least
+KEEP_DAYS = 60
+_BY_ITSELF = "the check itself (a second test minutes later, and the days counted)"
+
+
+def _stability_file() -> Path:
+    """Beside the other results, wherever they are now: a test that moves
+    OUT_DIR must never count its days in the real file (2027-01-01)."""
+    return OUT_DIR / "stability.json"
+
+
+def _streak(days: dict[str, str], what: str) -> list[str]:
+    """The last days in a row with the result `what`, oldest first."""
+    out: list[str] = []
+    for day in sorted(days, reverse=True):
+        if days[day] != what:
+            break
+        out.append(day)
+    return out[::-1]
+
+
+def steady_state(days: dict[str, str], now: str) -> str:
+    """What the list should say after these days, when it says `now`. Only
+    the last day moves it: no result today, no change (the caller's rule)."""
+    last = days[max(days)] if days else ""
+    if last == "bad":
+        return "fails" if now == "fails" or len(_streak(days, "bad")) >= BAD_DAYS else "unstable"
+    if last == "good" and now != "works":
+        return "works" if now == "unstable" and len(_streak(days, "good")) >= GOOD_DAYS else "unstable"
+    return now
+
+
+def _read_stability() -> tuple[dict, str]:
+    """(the days of each pair, "" or what was wrong with the file)."""
+    try:
+        data = json.loads(_stability_file().read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError("not a list of sites")
+    except FileNotFoundError:
+        return {}, ""
+    except (ValueError, RecursionError) as problem:
+        aside = OUT_DIR / f"stability.bad-{time.strftime('%Y%m%d-%H%M%S')}.json"
+        os.replace(_stability_file(), aside)       # an OSError goes to the caller: nothing is counted then
+        return {}, f"the days of each site could not be read ({problem}): set aside as {aside.name}, counted again from today"
+    good = {}
+    for pair, line in data.items():
+        days = line.get("days") if isinstance(line, dict) else None
+        if isinstance(days, dict) and pair.count("|") == 1:
+            good[pair] = {**line, "days": {d: v for d, v in days.items()
+                                           if re.fullmatch(r"\d{4}-\d\d-\d\d", d) and v in ("bad", "good", "mixed")}}
+    return good, ""
+
+
+def _user_said_no(line: dict | None) -> bool:
+    """The user's own no to a failure's warning (never Claude's): it stays a
+    no, also after the site worked ("refused", kept by signs_to_review)."""
+    line = line or {}
+    return line.get("refused") is True or (bool(line.get("declined")) and line.get("value") == "fails"
+                                           and not str(line.get("declined_by", "")).startswith(_BY_REVIEW))
+
+
+def _refused_by_user(pair: str) -> bool:
+    try:
+        return _user_said_no(_read_proposals().get(f"fails|{pair}"))
+    except (OSError, ValueError):
+        return False
+
+
+def _second_tests(pairs: list[str], first: dict[str, str], links: dict, cookies_on: bool | None,
+                  listed: dict, read_failed: set[str], used: dict[str, int]) -> dict[str, tuple[str, str]]:
+    """{"site|program": (what the second test saw, its evidence)}, each at least
+    SECOND_TEST_GAP after the first. A pair with no time left, or no real
+    result, is not there. `read_failed`: the pairs whose page could not be
+    read on any link; for the others one FILE failed, the one of link
+    `used[site]` -- check_site tries the other links only when a read fails,
+    so the second test starts with the other video: one bad video is not a
+    broken site (the tier A check, probed)."""
+    def ago(pair: str) -> float:
+        try:
+            return time.time() - time.mktime(time.strptime(first[pair], "%Y-%m-%d %H:%M"))
+        except (KeyError, TypeError, ValueError):
+            return 0.0
+    out: dict[str, tuple[str, str]] = {}
+    for pair in sorted(pairs, key=ago, reverse=True):
+        wait = min(max(0.0, SECOND_TEST_GAP - ago(pair)), SECOND_TEST_GAP)
+        left = _time_left()
+        if left is not None and left < 5 * 60 + wait:
+            continue
+        if wait:
+            time.sleep(wait)
+        site, _, tool = pair.partition("|")
+        sites, programs = {}, {}
+        print(f"second test of {pair}:", flush=True)
+        if tool == "yt-dlp":
+            cut = 0 if pair in read_failed else used.get(site, 1) % len(links[site])
+            sites[site] = check_site(site, links[site][cut:] + links[site][:cut], cookies_on, True, None,
+                                     "tested a second time")
+            print(f"{site:12} {'BROKEN' if sites[site].get('broken') else _said(sites[site].get('no_cookies'))}", flush=True)
+        else:
+            _run_one_program(pair, links, cookies_on, programs)
+        seen = _observe(sites, programs, listed).get(f"fails|{pair}")
+        # A page read answers a failed read, never a failed file (the same).
+        if seen is None and pair in read_failed and _only_read(sites.get(site)):
+            seen = ("works", "its page was read")
+        if seen is None:
+            listed_way = _works_as_listed(pair, sites, programs, listed, pair in read_failed)
+            seen = ("works", listed_way) if listed_way else None
+        if seen:
+            out[pair] = seen
+    return out
+
+
+def _works_as_listed(pair: str, new: dict, new_programs: dict, listed: dict, read: bool) -> str:
+    """The evidence that a program works the way the list says it must be
+    used: with a visit or a log-in. _observe says "works" only without
+    cookies, so a warning on Douyin or TikTok + TikTokDownloader, which need a
+    visit, would never leave (the tier A check, probed). "" when it says
+    nothing. `read`: its failure was a page that could not be read."""
+    if not ((listed.get("before_download") or {}).get(pair) or {}).get("need"):
+        return ""                       # a need the list does not know is a sign of its own
+    site, _, tool = pair.partition("|")
+    now = (new.get(site) if tool == "yt-dlp" else new_programs.get(pair)) or {}
+    plain, mine = now.get("no_cookies") or {}, now.get("your_cookies") or {}
+    if tool != "yt-dlp":
+        return "worked with cookies, as the list says" if now.get("link") and mine.get("ok") \
+            and not mine.get("login_unused") else ""
+    if now.get("broken"):
+        return ""
+    if read:
+        return "its page answers as the list says" if mine.get("ok") or plain.get("needs_login") else ""
+    d = mine.get("download") or {}
+    return "its file came whole with cookies, as the list says" if d.get("ok") \
+        and not d.get("same") and not d.get("from") and not d.get("partial") else ""
+
+
+def _only_read(now: dict | None) -> bool:
+    """Did yt-dlp read this site's page with no cookies, no file tried?"""
+    return bool(now) and not now.get("broken") and bool((now.get("no_cookies") or {}).get("ok"))
+
+
+def steady_signs(new: dict, new_programs: dict, today: str, links: dict, cookies_on: bool | None,
+                 ) -> tuple[list[tuple[str, dict]], dict[tuple[str, str], bool], list[str], list[str]]:
+    """(the signs to publish as [(key, line)], the "not stable" lines that
+    failed again and only get today's date, problems, notes). Writes
+    stability.json. The daily run only."""
+    listed, _ = signs.shipped()
+    if not listed:
+        return [], {}, [], []           # said by signs_to_review
+    try:
+        kept, problem = _read_stability()
+    except OSError as error:
+        return [], {}, [f"the days of each site could not be read ({error.strerror or error}): "
+                        "no warning was added or removed today"], []
+    problems, notes = ([problem] if problem else []), []
+    seen = {k.partition("|")[2]: v for k, v in _observe(new, new_programs, listed).items()
+            if k.startswith("fails|")}
+    state = lambda pair: _sign_now("fails", *pair.split("|"), listed)
+    days_of = lambda pair: (kept.get(pair) or {}).get("days") or {}
+    bad = [p for p, (value, _) in seen.items() if value == "fails"]
+    if bad and not _online():
+        bad = []                        # said by signs_to_review
+    # Sites that normally work, failing together: this PC's network (every site
+    # failed on 2026-12-01), or one program broken everywhere. Nothing is
+    # published, and it is said: a person looks.
+    usual = {p.partition("|")[0] for p in bad if state(p) == "works"
+             and "bad" not in [v for d, v in days_of(p).items() if d >= _days_ago(7)]}
+    if len(usual) >= TOGETHER:
+        problems.append(f"{len(usual)} sites that normally work failed together ({', '.join(sorted(usual))}): "
+                        "no warning was added today (this PC's network, or one program broken everywhere) — look")
+        bad = []
+    # A program at another version than its days: counted again from today.
+    # Not yt-dlp: it changes every few weeks and its lines carry no version;
+    # these failures come from the site.
+    version = {p: _real_version(p.partition("|")[2]) for p in {*seen} if not p.endswith("|yt-dlp")}
+    for pair, its in version.items():
+        if its and (kept.get(pair) or {}).get("version") not in (None, its):
+            kept.pop(pair)
+    first = {f"{s}|yt-dlp": n.get("checked") for s, n in new.items()} | {k: n.get("checked") for k, n in new_programs.items()}
+    # Already "does not work": one failure a day is enough, as before.
+    again = [p for p in bad if state(p) != "fails"]
+    read_failed = {p for p in bad if seen[p][1].startswith(_NO_LINK_READ)}
+    used = {s: n.get("link_number") or 1 for s, n in new.items()}
+    second = _second_tests(again, first, links, cookies_on, listed, read_failed, used) if again else {}
+    result: dict[str, tuple[str, str]] = {}
+    for pair in bad:
+        if state(pair) == "fails":
+            result[pair] = ("bad", seen[pair][1])
+        elif pair not in second:
+            notes.append(f"{pair.replace('|', ' · ')} failed, and its second test gave no result: no warning today")
+        else:
+            value, evidence = second[pair]
+            result[pair] = ("bad", evidence) if value == "fails" else ("mixed", evidence)
+            if value != "fails":
+                notes.append(f"{pair.replace('|', ' · ')} " + (
+                    "failed once and worked minutes later" if pair in read_failed or not pair.endswith("|yt-dlp")
+                    else "failed on one test video and worked on a second test (the other video, when there is one)")
+                    + ": no warning added today")
+    for pair, (value, evidence) in seen.items():
+        if value == "works":
+            result[pair] = ("good", evidence)
+    for pair in [p for p in kept if p not in seen]:
+        # Its last failure was "no link could be read": a page read is then a
+        # good day (most days read only: the full test is weekly).
+        read = kept[pair].get("kind") == "read"
+        if read and pair.endswith("|yt-dlp") and _only_read(new.get(pair.partition("|")[0])):
+            result[pair] = ("good", "its page was read")
+        elif listed_way := _works_as_listed(pair, new, new_programs, listed, read):
+            result[pair] = ("good", listed_way)
+    items, dates = [], {}
+    for pair, (day, evidence) in result.items():
+        if day == "good" and pair not in kept and state(pair) == "works":
+            continue                    # never failed: nothing to count
+        line = kept.setdefault(pair, {"days": {}})
+        line["days"] = {d: v for d, v in line["days"].items() if d > _days_ago(KEEP_DAYS) and d <= today}
+        # A second run the same day: it failed this morning and works now.
+        if day == "good" and line["days"].get(today) in ("bad", "mixed"):
+            day = "mixed"
+        line["days"][today] = day
+        if version.get(pair):
+            line["version"] = version[pair]
+        if day == "bad":
+            line["kind"] = "read" if evidence.startswith(_NO_LINK_READ) else "download"
+        was = state(pair)
+        wanted = steady_state(line["days"], was)
+        if wanted == was:
+            if was == "unstable" and day != "good":     # "mixed" failed today too: the date users read
+                dates["download_fails", pair] = True
+            continue
+        if was == "works" and _refused_by_user(pair):
+            notes.append(f"{pair.replace('|', ' · ')} fails, but you refused its warning before: not added")
+            continue
+        bads = [d for d, v in sorted(line["days"].items()) if v != "good"]
+        row = _streak(line["days"], "bad")
+        items.append((f"fails|{pair}", {
+            "value": wanted, "count": len(row) if wanted == "fails" else len(bads) or 1,
+            # "does not work": since the first of its days in a row; else the
+            # days that failed (the list's own date when none was counted).
+            "first": (row or bads or [today])[0] if wanted == "fails" else (bads or [""])[0],
+            "last": today, "evidence": evidence, "accepted_by": _BY_ITSELF,
+            "last_bad": bads[-1] if bads else "",
+            **({"version": version[pair]} if version.get(pair) else {})}))
+    # Written last: a day is counted only once everything above worked.
+    try:
+        _write(_stability_file(), json.dumps(kept, ensure_ascii=False, indent=1))
+    except OSError as error:
+        problems.append(f"the days of each site could not be saved ({error.strerror or error}): "
+                        "no warning was added or removed today")
+        return [], {}, problems, notes
+    return items, dates, problems, notes
 
 
 def _write(path: Path, text: str) -> None:
@@ -2958,13 +3240,32 @@ def sign_change(key: str, line: dict, data: dict, by: str) -> str:
         entry = fails.get(pair)
         codec_only = (isinstance(entry, dict) and entry.get("prefer") and "fails" not in entry
                       and "version" not in entry and not isinstance(line.get("version"), str))
-        if value == "fails":
+        if value in ("fails", "unstable"):
+            # "unstable" (steady_signs, 2027-01-01) stands beside "fails": an
+            # app older than 0.1.6 shows its warning sign. Its two dates are
+            # the last failure: those apps then say "may be a short problem",
+            # never "has failed since".
+            flag = {"fails": True, **({"unstable": True} if value == "unstable" else {})}
+            if value == "unstable":
+                since = seen = line.get("last_bad") or seen
+            its = entry.get("version") if isinstance(entry, dict) else None
+            if (isinstance(entry, dict) and entry.get("fails") is True and bool(entry.get("unstable")) != (value == "unstable")
+                    and (its is None or line.get("version") in (None, its))):
+                # The same warning, steadier or less steady: its next step and
+                # its codec part stay.
+                kept = {k: v for k, v in entry.items() if k != "unstable"}
+                if value == "unstable":     # it worked today: the evidence of its failures stays
+                    day = max(str(line.get("last_bad") or ""), entry["seen"])
+                    fails[pair] = {**kept, **flag, "since": day, "seen": day}
+                else:
+                    fails[pair] = {**kept, "since": since, "seen": seen, "why": why}
+                return ""
             if codec_only:
                 # The warning ADDED to the codec line, never in its place: the
                 # app reads "fails" and "prefer" apart, and Bilibili's H.264
                 # rule must stay (2026-12-06, the user's yes). The codec's own
                 # date and evidence are kept beside it, put back by "works".
-                fails[pair] = {**entry, "fails": True, "since": since, "seen": seen, "next": FAILS_NEXT, "why": why,
+                fails[pair] = {**entry, **flag, "since": since, "seen": seen, "next": FAILS_NEXT, "why": why,
                                "codec_seen": entry.get("seen"), "codec_why": entry.get("why")}
                 return ""
             new_version = line.get("version")
@@ -2980,12 +3281,12 @@ def sign_change(key: str, line: dict, data: dict, by: str) -> str:
                          if k in ("avoid", "prefer", "height", "codec_seen", "codec_why")}
                 # "since" is the new version's first failure: the program may
                 # have worked for weeks between the two (tier A, probed).
-                fails[pair] = {**codec, "fails": True, "since": since, "seen": seen, "next": FAILS_NEXT, "why": why,
+                fails[pair] = {**codec, **flag, "since": since, "seen": seen, "next": FAILS_NEXT, "why": why,
                                "version": new_version}
                 return ""
             if entry is not None:
                 return "a line for this program is already there (another version, or a codec with one)"
-            fails[pair] = {"fails": True, "since": since, "seen": seen, "next": FAILS_NEXT, "why": why,
+            fails[pair] = {**flag, "since": since, "seen": seen, "next": FAILS_NEXT, "why": why,
                            **({"version": line["version"]} if isinstance(line.get("version"), str) else {})}
             return ""
         if value == "works":
@@ -2994,7 +3295,7 @@ def sign_change(key: str, line: dict, data: dict, by: str) -> str:
             if entry.get("prefer"):
                 # Only the warning goes: the codec line stays as it was.
                 kept = {k: v for k, v in entry.items()
-                        if k not in ("fails", "next", "since", "codec_seen", "codec_why", "seen", "why")}
+                        if k not in ("fails", "unstable", "next", "since", "codec_seen", "codec_why", "seen", "why")}
                 fails[pair] = {**kept, "seen": entry.get("codec_seen") or entry["seen"],
                                **({"why": entry["codec_why"]} if entry.get("codec_why") else {})}
                 return ""
@@ -3320,7 +3621,9 @@ def _publish(today: str, data: dict, due: dict, dates: dict[tuple[str, str], boo
     """The one way to GitHub, with all its guards: the accepted signs `due`,
     or the `dates` of seen_again (publish_dates). Same answer as
     publish_accepted; the dates come back as one line with the key "dates"."""
-    held = "accepted signs were not published" if due else "the dates of the last check were not published"
+    alone = bool(due) and all(l.get("accepted_by") == _BY_ITSELF for l in due.values())
+    held = ("the check's own warnings were not published" if alone else
+            "accepted signs were not published" if due else "the dates of the last check were not published")
     left = _hard_left()
     if left is not None and left < 12 * 60:
         # Up to a dozen git steps of 2 minutes each must end before Windows'
@@ -3448,6 +3751,9 @@ def _publish(today: str, data: dict, due: dict, dates: dict[tuple[str, str], boo
 
     message = (f"Sign list: {summary}\n\nThe same results were seen again: only the dates moved, by the "
                "quality check (dev/quality_check.py, decision 43)." if dates else
+               f"Sign list: {summary}\n\nPublished by the quality check (dev/quality_check.py) by itself: "
+               "\"unstable\" the day it fails, and again in a second test minutes later; \"fails\" after "
+               f"{BAD_DAYS} bad days in a row, removed after {GOOD_DAYS} good ones (decision 43)." if alone else
                f"Sign list: {summary}\n\nPublished by the quality check (dev/quality_check.py), "
                f"accepted by {made[0][1].get('accepted_by') or 'Claude'} and not declined "
                f"by the developer (decision 43).")
@@ -3522,8 +3828,8 @@ def seen_again(new: dict, new_programs: dict, old: dict, old_programs: dict) -> 
     seen, again = _observe(new, new_programs, listed), {}
     for pair, entry in listed.get("download_fails", {}).items():
         site, _, program = pair.partition("|")
-        if not entry.get("fails") or not needs.applies(entry, program):
-            continue
+        if not entry.get("fails") or entry.get("unstable") or not needs.applies(entry, program):
+            continue                # "unstable": its date is its last failure, moved by steady_signs
         if program == "yt-dlp":
             failed = seen.get(f"fails|{pair}", ("", ""))[0] == "fails"
             before = old.get(site)
@@ -4280,12 +4586,33 @@ def main() -> int:
         header.append("- **Published to every user's app:** " + "; ".join(s for _, s in published))
         waiting = [w for w in waiting if w[0] not in {k for k, _ in published}]
         fresh = [w for w in fresh if w[0] not in {k for k, _ in published}]
+    # "Not stable" and "does not work": published by the check itself, at once
+    # (the user, 2027-01-01). The daily run only, as above.
+    failed_again: dict[tuple[str, str], bool] = {}
+    if FAILS_BY_ITSELF and args.due and not partial and counted and not args.no_download:
+        try:
+            steady, failed_again, said, told = steady_signs(new, new_programs, time.strftime("%Y-%m-%d"),
+                                                            links, cookies_on)
+            problems += said
+            notes += told
+            if steady:
+                by_itself, why_not = _publish(time.strftime("%Y-%m-%d"), {}, dict(steady), {})
+                if by_itself:
+                    log_run("SIGN CHANGED BY ITSELF for every user's app: " + "; ".join(s for _, s in by_itself))
+                    header.append("- **Changed by the check itself, for every user's app:** "
+                                  + "; ".join(s for _, s in by_itself))
+                    published += by_itself
+                if why_not:
+                    problems.append(why_not)
+        except Exception as problem:    # said; the day's results are worth more than a sign
+            problems.append(f"⚠️ the check's own warnings: {type(problem).__name__}: {str(problem)[:160]}")
     # The dates users read under a warning or a need: said in the log and the
     # report only -- no Windows message each day, and no reason to run the day
     # again (tomorrow's run moves them).
     if args.due and not partial and counted:
         try:
-            dated, not_dated = publish_dates(time.strftime("%Y-%m-%d"), seen_again(new, new_programs, old, old_programs))
+            dated, not_dated = publish_dates(time.strftime("%Y-%m-%d"), {
+                **seen_again(new, new_programs, old, old_programs), **failed_again})
         except Exception as problem:    # said; the day's results below are worth more than the dates
             dated, not_dated = "", f"⚠️ the dates of the last check: {type(problem).__name__}: {str(problem)[:120]}"
         if "⚠️" in not_dated:           # something left behind on this PC or unknown on GitHub: a real problem
@@ -4472,6 +4799,7 @@ def _waiting_keys(data: dict) -> list[str]:
     "waits for your yes" the same minute)."""
     return [k for k, l in data.items() if isinstance(l, dict) and l.get("told") and not l.get("declined")
             and not isinstance(l.get("accepted"), str)
+            and not (FAILS_BY_ITSELF and k.startswith("fails|"))
             and not (l.get("published") and str(l["published"]) >= str(l["told"]))]
 
 

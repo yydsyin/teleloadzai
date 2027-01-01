@@ -22,6 +22,9 @@
     /* "Visited" on Sites (2026-10-25): a blue, 6.36:1 on a card (7.31:1
        for the dark one), measured. */
     --visit: #2f5f9e;
+    /* "Not stable" (2027-01-01): an orange, 4.9:1 on a card (7.1:1 for the
+       dark one), computed. */
+    --unstable: #b45309;
     --radius: 12px;
     /* Windows' own parts (scrollbar, list pop-up, checkbox) follow the theme:
        in dark mode they were drawn light (round 1, 2026-09-26). */
@@ -40,6 +43,7 @@
     --line: #3a3630; --line-strong: #4e483f; --accent: #e3bb4f; --ok: #5cc28a; --bad: #f07a6a;
     --ok-text: #5cc28a;
     --visit: #8fb3e8;
+    --unstable: #f2995a;
     --accent-fill: #ede8dd; --on-fill: #1b1a17;
   }
   * { box-sizing: border-box; }
@@ -682,12 +686,12 @@
   .sign-gone b { color: var(--ok-text); font-weight: 600; }
   .flash-red-row { animation: flash-red-row 1.2s ease-in-out 3; }
   .flash-green { animation: flash-green 1.2s ease-in-out 3; }
-  .icon-warn.flash-red { animation: flash-red 1.2s ease-in-out 3; color: var(--bad); }
+  .icon-warn.flash-red, .icon-wave.flash-red { animation: flash-red 1.2s ease-in-out 3; color: var(--bad); }
   @media (prefers-reduced-motion: reduce) {
     /* Less motion asked: a still colour (an outline on the sign) for the same few seconds. */
     .flash-green { animation: none; background: color-mix(in srgb, var(--ok) 18%, transparent); }
     .flash-red-row { animation: none; background: color-mix(in srgb, var(--bad) 14%, transparent); }
-    .icon-warn.flash-red { animation: none; outline: 2px solid var(--bad); outline-offset: 2px; border-radius: 50%; }
+    .icon-warn.flash-red, .icon-wave.flash-red { animation: none; outline: 2px solid var(--bad); outline-offset: 2px; border-radius: 50%; }
   }
   .icon-check { color: var(--ok); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E"); }
   #sites-table .program-pick { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; }
@@ -1178,6 +1182,8 @@
   .tip-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   button .tip-icon, .tool-solo .tip-icon { width: 15px; height: 15px; margin-left: 5px; }
   .icon-warn { color: var(--accent); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E"); }
+  /* "Not stable": works on some days only (the user's choice B3, 2027-01-01). */
+  .icon-wave { color: var(--unstable); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 13C3 13 3.3 9 4.8 9C6.6 9 6.6 16 8.4 16C10.6 16 10.4 4 12.6 4C15 4 14.6 20 17 20C19 20 18.8 11 20.4 11C21.3 11 21.6 12 22.5 12'/%3E%3C/svg%3E"); }
   .icon-lock { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z'/%3E%3Cpath d='M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0'/%3E%3Cpath d='M8 11v-4a4 4 0 1 1 8 0v4'/%3E%3C/svg%3E"); }
   .icon-github { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5'/%3E%3C/svg%3E"); }
   .icon-bug { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 9v-1a3 3 0 0 1 6 0v1'/%3E%3Cpath d='M8 9h8a6 6 0 0 1 1 3v3a5 5 0 0 1 -10 0v-3a6 6 0 0 1 1 -3'/%3E%3Cpath d='M3 13h4'/%3E%3Cpath d='M17 13h4'/%3E%3Cpath d='M12 20v-6'/%3E%3Cpath d='M4 19l3.35 -2'/%3E%3Cpath d='M20 19l-3.35 -2'/%3E%3Cpath d='M4 7l3.75 2.4'/%3E%3Cpath d='M20 7l-3.75 2.4'/%3E%3C/svg%3E"); }
@@ -3387,9 +3393,11 @@ addEventListener("scroll", () => {
 }, true);
 
 /** The warning sign put on a program's button (the reviewed download test). */
-function warnSign() {
+/** The sign beside a program: the wave when it fails on some days only, else
+    the triangle. */
+function warnSign(tool = {}) {
   const sign = document.createElement("span");
-  sign.className = "tip-icon icon-warn";
+  sign.className = "tip-icon " + (tool.unstable ? "icon-wave" : "icon-warn");
   sign.setAttribute("aria-hidden", "true");
   return sign;
 }
@@ -3688,7 +3696,7 @@ async function readLink(url, mine) {
     // What it gives, and the warning of the reviewed download test, on
     // hover or focus -- in our box, not Windows' black tooltip (2026-11-16).
     button.dataset.tip = toolTip(tool);
-    if (tool.fails_note) button.appendChild(warnSign());
+    if (tool.fails_note) button.appendChild(warnSign(tool));
     button.addEventListener("click", () => {
       const makesMp3 = "mp3" in (tool.choices || {});
       // MP3 is kept from link to link on purpose; a program pressed by hand
@@ -3715,7 +3723,7 @@ async function readLink(url, mine) {
   $("tool-pick").classList.toggle("hidden", currentTools.length < 2);
   // One program and a warning: its name and the sign, where the switch would be.
   const solo = currentTools.length === 1 && currentTools[0].fails_note ? currentTools[0] : null;
-  $("tool-solo").replaceChildren(...(solo ? [solo.name, warnSign()] : []));
+  $("tool-solo").replaceChildren(...(solo ? [solo.name, warnSign(solo)] : []));
   $("tool-solo").dataset.tip = solo ? solo.fails_note : "";
   $("tool-solo").classList.toggle("hidden", !solo);
   // Said as a choice: the switch sat among the tags and read as one more tag
@@ -8831,7 +8839,7 @@ function startSignFlash() {
   signGone = signNews.filter((c) => !c.added);
   renderSites();
   // A changed row below the visible part of the list: brought into view.
-  const first = document.querySelector("#sites-table .flash-green, #sites-table .flash-red-row, #sites-table .icon-warn.flash-red");
+  const first = document.querySelector("#sites-table .flash-green, #sites-table .flash-red-row, #sites-table .tip-icon.flash-red");
   if (first) first.scrollIntoView({ block: "nearest", behavior: "smooth" });
   flashTimer = setTimeout(async () => {
     flashTimer = null;
@@ -9029,7 +9037,7 @@ function renderSites() {
         // Its logo before its name (the user, 2026-11-27); a letter only on Programs.
         if (tool.id === "ffmpeg" || TOOL_LOGO_FILES[tool.id]) button.insertAdjacentHTML("afterbegin", toolLogo(tool.id, tool.name));
         button.dataset.tip = toolTip(tool);
-        if (tool.fails_note) button.appendChild(flashWarn(warnSign(), flashes, tool.id, flashDelay));
+        if (tool.fails_note) button.appendChild(flashWarn(warnSign(tool), flashes, tool.id, flashDelay));
         button.setAttribute("aria-pressed", String(tool.id === site.tools.chosen));
         button.addEventListener("click", async () => {
           if (button.getAttribute("aria-pressed") === "true") return;
@@ -9064,7 +9072,7 @@ function renderSites() {
       solo.className = "tool-solo";
       solo.tabIndex = 0;
       solo.dataset.tip = tools[0].fails_note;
-      solo.append(tools[0].name, flashWarn(warnSign(), flashes, tools[0].id, flashDelay));
+      solo.append(tools[0].name, flashWarn(warnSign(tools[0]), flashes, tools[0].id, flashDelay));
       program.append(solo);
     }
     // One program: no name. A choice the user cannot make was a word to

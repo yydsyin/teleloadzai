@@ -52,7 +52,8 @@ def quality_note(site: str, program: str) -> str:
 #   "avoid" + "height" -- yt-dlp: a codec family its "Best" (or that height
 #                         chosen) must not take while another file of the
 #                         same height exists
-#   "fails"            -- another program: it fails on this site
+#   "fails"            -- the program fails on this site
+#   "unstable"         -- beside "fails": on some days only (the wave sign)
 # An entry with "version" applies only while the program is at that version:
 # an update may fix it, and the check tests it again (a new version is due).
 # The lines and their evidence: the "download_fails" part of the sign list
@@ -132,6 +133,10 @@ def fails_note(site: str, program: str) -> str:
         return ""
     from .platforms import tool_name
     who = entry.get("who") or tool_name(program)
+    if entry.get("unstable"):
+        # "seen" is its last failure here: a good day does not move it.
+        return tr("{tool} works on some days and fails on others here. Last failure in our tests: {date}.",
+                  tool=who, date=day(entry["seen"]))
     since = entry.get("since") or entry["seen"]
     return " ".join(filter(None, [
         # The first days the warning can be wrong: one failure, re-checked minutes
@@ -143,6 +148,13 @@ def fails_note(site: str, program: str) -> str:
         tr("{tool} has failed on this site since {since}. Last check: {date}.",
            tool=who, since=day(since), date=day(entry["seen"])),
         tr(entry["next"]) if entry.get("next") else ""]))
+
+
+def unstable(site: str, program: str) -> bool:
+    """Is its warning only "not stable" (the wave, not the triangle)? It failed
+    in our last tests and worked on a day near it (the user, 2027-01-01)."""
+    entry = download_fail(site, program) or {}
+    return bool(entry.get("fails") and entry.get("unstable"))
 
 
 _lock = threading.Lock()

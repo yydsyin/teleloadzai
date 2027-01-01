@@ -1446,6 +1446,7 @@
  "{tool} gives the original files, so no cover or artist is added.": "{tool} 提供的是原始文件，因此不会添加封面或艺术家。",
  "{tool} gives the original files, so {format} is not used.": "{tool} 提供原始文件，因此不使用 {format}。",
  "{tool} gives {size}p at most without your log-in to this site. Choose {size}p or less, or log in on the Sites page.": "未登录此网站时，{tool} 最高提供 {size}p。请选择 {size}p 或更低，或在“网站”页面登录。",
+ "{tool} works on some days and fails on others here. Last failure in our tests: {date}.": "{tool} 在这里有时能用，有时失败。我们测试中最近一次失败：{date}。",
  "{tool} has failed on this site since {since}. Last check: {date}.": "{tool} 从{since}起在此网站上一直失败。最近一次检查：{date}。",
  "{tool} installed.": "{tool} 已安装。",
  "{tool} installed: {version}.": "{tool} 已安装：{version}。",

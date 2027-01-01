@@ -9,7 +9,9 @@ reviewed before it is published (the user's plan, 2026-11-18):
                      Sites page ("visit", "none", "account"; needs.all_needs)
   quality         -- what a log-in does not unlock, beside Quality
   download_fails  -- a program that fails on a site (a warning sign, never a
-                     block), or a yt-dlp file to avoid at one height
+                     block; "unstable" beside "fails": it works on some days,
+                     a wave instead of the triangle, app 0.1.6), or a yt-dlp
+                     file to avoid at one height
 
 The list ships with the app (teleloadzai/signs.json) and every user's app
 reads the newer one from GitHub with the update check, every CACHE_HOURS:
@@ -108,6 +110,11 @@ def _line(section: str, entry) -> str:
     for field in ("since",):                # the first day it failed
         if field in entry and not (isinstance(entry[field], str) and _DATE.fullmatch(entry[field])):
             return f"a bad '{field}'"
+    # "unstable": it fails on some days only (the user, 2027-01-01) -- a kind of
+    # warning, never a line of its own: an app older than 0.1.6 does not know
+    # the field and shows its warning sign.
+    if "unstable" in entry and not (entry["unstable"] is True and entry.get("fails") is True):
+        return "a bad 'unstable'"
     # A codec part is checked whenever it is there: a warning beside it (the
     # Bilibili line since 2026-12-07) returned before these checks, and any
     # "prefer" text from GitHub reached yt-dlp's command line (round 30, probed).
