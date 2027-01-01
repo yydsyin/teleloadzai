@@ -77,7 +77,7 @@ Teleloadzai is published only on GitHub. Anywhere else, it is a copy made by som
 
 **These 28 are the ones I test myself.** In theory, Teleloadzai supports more than 1,000 sites, because yt-dlp knows them. I have not tested the others: paste the link and try.
 
-**On 31 December 2026:** Kuaishou, Reddit and Vimeo need a log-in, Douyin needs one visit to the site from the app, and Snapchat does not work until its program is repaired. The app's **Sites** page always has the newest state.
+**On 1 January 2027:** Kuaishou, Reddit and Vimeo need a log-in, Douyin needs one visit to the site from the app, and Snapchat does not work until its program is repaired. Rumble works on some days and fails on others. The app's **Sites** page always has the newest state: an orange wave means "not stable", a triangle means "does not work".
 
 **Never supported:** Netflix, Disney+, Prime Video and Spotify. They protect their videos and music against copying, and Teleloadzai does not break that.
 
