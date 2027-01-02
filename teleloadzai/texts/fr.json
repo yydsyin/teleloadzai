@@ -44,8 +44,6 @@
  "A quote (\") is not closed.": "Un guillemet (\") n’est pas fermé.",
  "A small window shows the install. Then {app} opens again.": "Une petite fenêtre montre l’installation. Ensuite, {app} se rouvre.",
  "A visit is enough": "Une visite suffit",
- "A window has opened on {site}. Log in there as usual. It closes by itself once you are in.": "Une fenêtre s’est ouverte sur {site}. Connectez-vous comme d’habitude. Elle se ferme toute seule une fois que vous êtes connecté.",
- "A window has opened on {site}. Log in there. It closes by itself once you are in.": "Une fenêtre s’est ouverte sur {site}. Connectez-vous. Elle se ferme toute seule une fois que vous êtes connecté.",
  "A {format} file cannot hold a cover, so it has none.": "Un fichier {format} ne peut pas contenir de pochette : il n’en a pas.",
  "About": "À propos",
  "About the quality": "À propos de la qualité",
@@ -176,6 +174,7 @@
  "Continue them": "Les continuer",
  "Cookie file": "Fichier de cookies",
  "Cookies forgotten.": "Cookies oubliés.",
+ "Cookies saved for {site}.": "Cookies de {site} enregistrés.",
  "Copy all": "Tout copier",
  "Copy all of it: some posts do not open without the end.": "Copiez-le en entier : sans la fin, certaines publications ne s’ouvrent pas.",
  "Copy report": "Copier le rapport",
@@ -396,15 +395,13 @@
  "Log in to Vimeo, then try again.": "Connectez-vous à Vimeo, puis réessayez.",
  "Log in to YouTube here, then try again. YouTube sometimes asks this of one internet connection and not another.": "Connectez-vous à YouTube ici, puis réessayez. YouTube le demande parfois à une connexion Internet et pas à une autre.",
  "Log in to {site}": "Se connecter à {site}",
+ "Log in to {site} in the new window.": "Connectez-vous à {site} dans la nouvelle fenêtre.",
  "Log in with an e-mail or a phone number: a Facebook or Google log-in would open in your browser, where {app} cannot see it.": "Connectez-vous avec un e-mail ou un numéro de téléphone : une connexion Facebook ou Google s’ouvrirait dans votre navigateur, où {app} ne peut pas la voir.",
  "Log in, then press Retry.": "Connectez-vous, puis cliquez sur « Réessayer ».",
  "Log-in": "Connexion",
  "Log-in expired on {date}.": "Connexion expirée le {date}.",
  "Logged in": "Connecté",
- "Logged in to {site}: {n} cookie saved. If a download failed, press Retry on it.": {
-  "one": "Connecté à {site} : {n} cookie enregistré. Si un téléchargement a échoué, cliquez sur son bouton « Réessayer ».",
-  "other": "Connecté à {site} : {n} cookies enregistrés. Si un téléchargement a échoué, cliquez sur son bouton « Réessayer »."
- },
+ "Logged in to {site}.": "Connecté à {site}.",
  "Logged in {ago}, until {date}.": "Connecté {ago}, jusqu’au {date}.",
  "Logged in {ago}.": "Connecté {ago}.",
  "Logged in, until {date}.": "Connecté, jusqu’au {date}.",
@@ -432,7 +429,6 @@
  "Niconico": "Niconico",
  "no answer about this post": "aucune réponse pour cette publication",
  "no answer about this video": "aucune réponse pour cette vidéo",
- "No cookies came back: the log-in may not have finished. Try again.": "Aucun cookie reçu : la connexion n’est peut-être pas allée au bout. Réessayez.",
  "No cookies were found in that file. It should start with \"# Netscape HTTP Cookie File\" and have one cookie per line.": "Aucun cookie trouvé dans ce fichier. Il doit commencer par \"# Netscape HTTP Cookie File\" et contenir un cookie par ligne.",
  "no date of update": "pas de date de mise à jour",
  "No download running": "Aucun téléchargement en cours",
@@ -440,6 +436,7 @@
  "No limit": "Sans limite",
  "No link in what you copied.": "Aucun lien dans ce que vous avez copié.",
  "no list in the answer": "aucune liste dans la réponse",
+ "No log-in found. Try again.": "Aucune connexion trouvée. Réessayez.",
  "No log-in saved yet. Some videos need one: press Log in beside a site below. Kept on this PC only.": "Aucun compte enregistré pour l’instant. Certaines vidéos en demandent un : cliquez sur « Se connecter » à côté d’un site ci-dessous. Tout reste sur ce PC.",
  "no log-in window is open": "aucune fenêtre de connexion n’est ouverte",
  "No preview for {site} links: {tool} reads it when it downloads.": "Pas d’aperçu pour les liens {site} : {tool} les lit pendant le téléchargement.",
@@ -848,7 +845,6 @@
  "The list of your last downloads could not be read ({why}). It was kept as {file}.": "La liste de vos derniers téléchargements n’a pas pu être lue ({why}). Elle a été gardée sous le nom {file}.",
  "the list was not used ({why})": "la liste n’a pas été utilisée ({why})",
  "The live recording reached its time limit, but its file could not be renamed. Look for a .part file in the folder.": "L’enregistrement en direct a atteint sa limite de temps, mais son fichier n’a pas pu être renommé. Cherchez un fichier .part dans le dossier.",
- "The log-in window closed, but no {site} cookies were found. Nothing was saved. Try again.": "La fenêtre de connexion s’est fermée, mais aucun cookie de {site} n’a été trouvé. Rien n’a été enregistré. Réessayez.",
  "The log-in window could not be read: {why}": "La fenêtre de connexion n’a pas pu être lue : {why}",
  "The log-in window could not open: {why}": "La fenêtre de connexion n’a pas pu s’ouvrir : {why}",
  "The name chosen in “Save as” is too long for Windows.": "Le nom choisi dans « Enregistrer sous » est trop long pour Windows.",
@@ -910,6 +906,7 @@
  "The video was downloaded ({name}), but turning it into {format} failed. The video is kept.": "La vidéo a été téléchargée ({name}), mais sa transformation en {format} a échoué. La vidéo est gardée.",
  "The video was downloaded, but the {format} could not be made ({why}). It is kept as “{name}”.": "La vidéo a été téléchargée, mais le fichier {format} n’a pas pu être créé ({why}). Elle est gardée sous le nom « {name} ».",
  "The warning on {tool} is gone.": "L’avertissement sur {tool} a disparu.",
+ "The window closes by itself once you are logged in.": "La fenêtre se ferme toute seule une fois connecté.",
  "the window engine is not installed, so {app} cannot open a log-in window. Import a cookies.txt instead": "le moteur de fenêtre n’est pas installé, {app} ne peut donc pas ouvrir de fenêtre de connexion. Importez plutôt un cookies.txt",
  "The {format} could not be made ({why}): the recording was kept as it was ({ending}).": "Le fichier {format} n’a pas pu être créé ({why}) : l’enregistrement a été gardé tel quel ({ending}).",
  "The {format} could not be made. The recording was kept as it was.": "Le fichier {format} n’a pas pu être créé. L’enregistrement a été gardé tel quel.",
@@ -1036,6 +1033,7 @@
  "Videos, or only the sound": "Vidéos, ou seulement le son",
  "Vimeo": "Vimeo",
  "Vimeo shows this video only to a logged-in account.": "Vimeo ne montre cette vidéo qu’à un compte connecté.",
+ "Visit to {site} saved. You are not logged in.": "Visite de {site} enregistrée. Vous n’êtes pas connecté.",
  "Visited": "Visité",
  "Visited, no account.": "Visité, sans compte.",
  "Waiting": "En attente",
@@ -1078,14 +1076,7 @@
  "Which links work?": "Quels liens marchent ?",
  "Which sites do you use?": "Quels sites utilisez-vous ?",
  "Which version is installed": "Quelle version est installée",
- "Window closed. {n} cookie saved, but no log-in was seen. If a download needs an account, open the window again and log in.": {
-  "one": "Fenêtre fermée. {n} cookie enregistré, mais aucune connexion n’a été vue. Si un téléchargement demande un compte, rouvrez la fenêtre et connectez-vous.",
-  "other": "Fenêtre fermée. {n} cookies enregistrés, mais aucune connexion n’a été vue. Si un téléchargement demande un compte, rouvrez la fenêtre et connectez-vous."
- },
- "Window closed: {n} cookie saved. If a download failed, press Retry on it.": {
-  "one": "Fenêtre fermée : {n} cookie enregistré. Si un téléchargement a échoué, cliquez sur son bouton « Réessayer ».",
-  "other": "Fenêtre fermée : {n} cookies enregistrés. Si un téléchargement a échoué, cliquez sur son bouton « Réessayer »."
- },
+ "Window closed. Nothing was saved.": "Fenêtre fermée. Rien n’a été enregistré.",
  "Windows could not open it: {why}": "Windows n’a pas pu l’ouvrir : {why}",
  "Windows could not start the setup ({why})": "Windows n’a pas pu lancer l’installation ({why})",
  "Windows could not write the file: {why}": "Windows n’a pas pu écrire le fichier : {why}",
@@ -1114,12 +1105,11 @@
  "XHS-Downloader only takes a cookie typed on the command line, where another program on this PC could read it": "XHS-Downloader ne prend un cookie que sur la ligne de commande, où un autre programme de ce PC pourrait le lire",
  "Xiaohongshu": "Xiaohongshu",
  "Xiaohongshu, video and photos.": "Xiaohongshu, vidéos et photos.",
- "You are logged in now: press “Read again” to read the link with your log-in.": "Vous êtes maintenant connecté : cliquez sur « Relire » pour lire le lien avec votre compte.",
+ "You are logged in now. Press “Read again”.": "Vous êtes maintenant connecté. Appuyez sur « Relire ».",
  "You can also install a program later, on the Programs page.": "Vous pouvez aussi installer un programme plus tard, sur la page Programmes.",
  "You can change it later in Settings.": "Vous pourrez le changer plus tard dans les Paramètres.",
  "You can paste all the text: {app} finds the link in it.": "Vous pouvez coller tout le texte : {app} y trouve le lien.",
  "You can take the tour later, in About.": "Vous pourrez faire la visite plus tard, dans À propos.",
- "You closed the window before {app} could take anything from {site}. Nothing was saved. Try again, and close it only once you are logged in.": "Vous avez fermé la fenêtre avant que {app} puisse récupérer quoi que ce soit de {site}. Rien n’a été enregistré. Réessayez, et fermez-la seulement une fois connecté.",
  "You get: {what}": "Vous obtenez : {what}",
  "You have the newest version. Checked on {date}.": "Vous avez la dernière version. Vérifié le {date}.",
  "You have the newest version. Checked today at {time}.": "Vous avez la dernière version. Vérifié aujourd’hui à {time}.",
@@ -1321,18 +1311,6 @@
  "{n} cookie kept.": {
   "one": "{n} cookie gardé.",
   "other": "{n} cookies gardés."
- },
- "{n} cookie saved from the log-in.": {
-  "one": "{n} cookie de connexion enregistré.",
-  "other": "{n} cookies de connexion enregistrés."
- },
- "{n} cookie saved from {site}. {app} cannot tell yet if you are logged in. If a download failed because of a log-in, press Retry on it.": {
-  "one": "{n} cookie de {site} enregistré. {app} ne sait pas encore si vous êtes connecté. Si un téléchargement a échoué faute de connexion, cliquez sur son bouton « Réessayer ».",
-  "other": "{n} cookies de {site} enregistrés. {app} ne sait pas encore si vous êtes connecté. Si un téléchargement a échoué faute de connexion, cliquez sur son bouton « Réessayer »."
- },
- "{n} cookie saved, but {app} saw no log-in to {site}. If a download needs an account, open the window again and log in.": {
-  "one": "{n} cookie enregistré, mais {app} n’a pas vu de connexion à {site}. Si un téléchargement demande un compte, rouvrez la fenêtre et connectez-vous.",
-  "other": "{n} cookies enregistrés, mais {app} n’a pas vu de connexion à {site}. Si un téléchargement demande un compte, rouvrez la fenêtre et connectez-vous."
  },
  "{n} damaged line was skipped: export the file again if a log-in is missing.": {
   "one": "{n} ligne abîmée ignorée : exportez à nouveau le fichier s’il manque une connexion.",
@@ -1562,7 +1540,7 @@
  "{tool}: done.": "{tool} : terminé.",
  "{tool}: stopped.": "{tool} : arrêté.",
  "“Same for all” takes the whole playlist.": "« Identique pour tous » prend toute la playlist.",
- "“Use my log-ins” is now on: your saved log-ins are used for downloads.": "« Utiliser mes comptes » est maintenant activé : vos comptes enregistrés servent aux téléchargements.",
+ "“Use my log-ins” is now on.": "« Utiliser mes comptes » est maintenant activé.",
  "“Use my log-ins” was switched off": "« Utiliser mes comptes » a été désactivé",
  "“{name}” appeared in this folder during the download. It was kept, and nothing was saved over it. To replace it, press Retry, then Download again.": "« {name} » est apparu dans ce dossier pendant le téléchargement. Il a été gardé, et rien n’a été enregistré par-dessus. Pour le remplacer, cliquez sur « Réessayer », puis sur « Télécharger à nouveau ».",
  "“{name}” cannot be a cover: {why}": "« {name} » ne peut pas servir de pochette : {why}",

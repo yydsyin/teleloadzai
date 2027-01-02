@@ -219,6 +219,27 @@ def need(platform_id: str, tool_id: str, cookies_on: bool) -> dict | None:
     kind = (signs.get("before_download", platform_id, tool_id) or {}).get("need")
     if kind is None:
         return None
+    return _need_state(platform_id, kind, cookies_on)
+
+
+def if_refused(platform_id: str, cookies_on: bool) -> dict | None:
+    """The same answer for a site that normally needs nothing, used by the
+    card only once the site has refused this very link and asked for a log-in
+    (YouTube's robot check): its card said "log in here" with no button (the
+    user, 2027-01-02). None for a site with no log-in page."""
+    if not login_url(platform_id):
+        return None
+    try:
+        return _need_state(platform_id, "asked", cookies_on)
+    except (OSError, ValueError):
+        # The cookie file is damaged or held: asked for EVERY link, this must
+        # never stop one from being read. Not logged in as far as anyone can
+        # tell; the Sites page says what is wrong with the file.
+        return {"kind": "asked", "logged_in": False, "cookies_on": cookies_on,
+                "visited": False, "met": False, "tried": False}
+
+
+def _need_state(platform_id: str, kind: str, cookies_on: bool) -> dict:
     platform = next((p for p in PLATFORMS if p.id == platform_id), None)
     dates = cookies.site_dates()
     state = (_sign(platform, dates, _history().get(platform_id, {}), time.time())[0]
@@ -694,9 +715,14 @@ def open_for(platform_id: str) -> dict:
     # left a dead handle that refused the next log-in ("already open"). Seen
     # 2026-09-23: the user logged in to Kuaishou, closed the window, and no
     # cookie file existed afterwards. The watcher below is the answer.
-    closed = threading.Event()
-    window.events.closed += closed.set
-    threading.Thread(target=_watch, args=(window, platform_id, url, closed),
+    closed, taken = threading.Event(), threading.Event()
+
+    def by_hand() -> None:
+        closed.set()
+        _closed_by_hand(window, platform_id, taken)
+
+    window.events.closed += by_hand     # pywebview runs it in a thread of its own
+    threading.Thread(target=_watch, args=(window, platform_id, url, closed, taken),
                      daemon=True).start()
     return {"platform": platform_id, "url": url,
             "popups_in_browser": popups_go_to_browser,
@@ -835,7 +861,40 @@ def _left_login_page(here: str, start: str) -> bool:
 _LOGIN_WORDS = re.compile(r"log[-_]?in|sign[-_]?in", re.IGNORECASE)
 
 
-def _watch(window, platform_id: str, start: str, closed: threading.Event) -> None:
+def _closed_by_hand(window, platform_id: str, taken: threading.Event) -> None:
+    """The window is gone: keep what its watcher had read, say it, and let the
+    next log-in open -- at once.
+
+    The watcher used to do this, but every pywebview call waits up to 20 s
+    for a page to load, also in a window already closed: closed while its
+    page was loading, "Log in" was refused ("already open") for 19 to 20 s
+    (measured 2027-01-02, the user: "for repressing I need to wait").
+
+    Nothing when the app closed it itself: `close` lets go of it first. The
+    result is published BEFORE the next window may open, or the next log-in's
+    page would take it for its own."""
+    global _window, _open_for
+    with _lock:
+        if _window is not window:
+            return
+        taken.set()             # the watcher, maybe still stuck, says nothing more
+        read = list(_last_read)
+    try:
+        # Caught: a save that raised here left the page on its "waiting" box
+        # with no word (silent-failure hunt, 2026-10-18).
+        try:
+            kept = cookies.merge_lines(read) if read else 0
+        except Exception as problem:
+            _report(platform_id, 0, "closed", cookies.redact(str(problem)))
+        else:
+            _report(platform_id, kept, "closed")
+    finally:
+        with _lock:
+            if _window is window:
+                _window, _open_for = None, ""
+
+
+def _watch(window, platform_id: str, start: str, closed: threading.Event, taken: threading.Event) -> None:
     """Look at the log-in window every moment it is open.
 
     Two jobs:
@@ -851,11 +910,10 @@ def _watch(window, platform_id: str, start: str, closed: threading.Event) -> Non
     * **Keep what it has.** While the window is on ANY address of the site,
       its cookies are copied in memory -- never on another site such as
       accounts.google.com (decision 36). If the user closes the window, that
-      copy is saved: closing is how most people say "done".
+      copy is saved (`_closed_by_hand`): closing is how most people say "done".
     * **Press the site's own log-in button** where the log-in is a pop-up
       (`_PRESS_LOGIN`), once, so the user lands on it instead of hunting.
     """
-    global _window, _open_for
     latest: list[str] = []
     automatic = login_url(platform_id) != home_url(platform_id)
     press = _PRESS_LOGIN.get(platform_id)
@@ -874,21 +932,7 @@ def _watch(window, platform_id: str, start: str, closed: threading.Event) -> Non
                 return          # finished, or cancelled, by someone else
 
         if closed.is_set():
-            with _lock:
-                mine = _window is window
-                if mine:
-                    _window, _open_for = None, ""
-            if mine:
-                # Caught like the automatic road: a save that raised here
-                # ended this watcher with no result, and the page kept its
-                # "waiting" box with no word (silent-failure hunt, 2026-10-18).
-                try:
-                    kept = cookies.merge_lines(latest) if latest else 0
-                except Exception as problem:
-                    _report(platform_id, 0, "closed", cookies.redact(str(problem)))
-                else:
-                    _report(platform_id, kept, "closed")
-            return
+            return              # `_closed_by_hand` keeps the cookies and says it
 
         try:
             here = window.get_current_url() or ""
@@ -925,6 +969,8 @@ def _watch(window, platform_id: str, start: str, closed: threading.Event) -> Non
                 try:
                     kept = finish()
                 except Exception as problem:
+                    if taken.is_set():
+                        return      # said already; another window may be open now
                     # Closed by hand at that very instant: the cookies already
                     # read are kept, as when it is closed by hand (round 27).
                     if closed.is_set() and latest:
@@ -935,7 +981,8 @@ def _watch(window, platform_id: str, start: str, closed: threading.Event) -> Non
                             pass
                     _report(platform_id, 0, "auto", cookies.redact(str(problem)))
                     return
-                _report(platform_id, kept, "auto")
+                if not taken.is_set():
+                    _report(platform_id, kept, "auto")
                 return
 
         closed.wait(WATCH_EVERY)
@@ -998,7 +1045,7 @@ def finish() -> int:
         fresh = _only_site(_netscape_lines(jar), platform_id)
         kept = cookies.merge_lines(fresh) if fresh else 0
     finally:
-        close()
+        close(window)           # never the next one, opened while this was stuck
 
     # "I have logged in" is the user's own word. When the watcher called
     # this, its _report("auto") overwrites it right after -- same meaning.
@@ -1119,10 +1166,13 @@ def drop_window_files(wait: float = 6.0) -> bool:
     return True
 
 
-def close() -> bool:
-    """Shut the log-in window, taking nothing. Returns True if one was open."""
+def close(only=None) -> bool:
+    """Shut the log-in window, taking nothing. Returns True if one was open.
+    `only`: that window, and no other that took its place."""
     global _window, _open_for
     with _lock:
+        if only is not None and _window is not only:
+            return False
         window, _window, _open_for = _window, None, ""
     if window is None:
         return False

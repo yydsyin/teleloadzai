@@ -2642,7 +2642,7 @@ function updateGoLabel() {
     // logged-in account" over a box saying "has your log-in" (loop round 2).
     const site = currentPlatform;
     const refusedLoggedIn = knownHere && probeExplain.action === "login"
-      && chosen && chosen.need && chosen.need.met;
+      && chosen && (needOf(chosen) || {}).met && readWithLogIn;
     // An unknown error too: what happened is the headline, not "No title
     // found" (loop round 2: TED).
     $("title").textContent = refusedLoggedIn ? tr("{site} refused this video, even with your {site} log-in.", { site })
@@ -3052,12 +3052,20 @@ function stillRefused(tool) {
     && readBy && tool && tool.id === readBy.id);
 }
 
+/** What this tool needs here: the proven need, or -- where nothing is needed
+ *  normally -- a log-in once the site refused this very link and asked for
+ *  one. YouTube's robot check said "log in here" with no button (the user,
+ *  2027-01-02). */
+function needOf(tool) {
+  return tool && (tool.need || (stillRefused(tool) ? tool.if_refused : null)) || null;
+}
+
 /**
  * What the chosen tool needs on this site BEFORE Download, or "" -- only
  * what the 2026-09-26 audit proved (the server sends it, the sign list's before_download).
  */
 function needText(tool) {
-  const n = tool && tool.need;
+  const n = needOf(tool);
   if (!n) return "";
   const site = currentPlatform;
   // Logged in, and the site refused anyway: said as a fact, with no "log
@@ -3066,7 +3074,7 @@ function needText(tool) {
   // The title says the refusal; the box gives the one thing to try --
   // advice, not a cause (decision 38).
   if (n.met && stillRefused(tool) && !readWithLogIn) {
-    return tr("You are logged in now: press “Read again” to read the link with your log-in.");
+    return tr("You are logged in now. Press “Read again”.");
   }
   if (n.met) return stillRefused(tool) ? tr("If you can watch it on {site}, log in again here.", { site }) : "";
   // Logged in in the window, not proven yet (blue until proven, round 20):
@@ -3112,6 +3120,10 @@ function needText(tool) {
     // account") -- it was hidden behind this box (review of 2026-09-28).
     // "may": a download with a log-in has not been seen yet (decision 38).
     if (probeKnown && probeExplain.action === "login" && probeReason) {
+      // A site that normally needs nothing: the error's own advice says more
+      // ("YouTube sometimes asks this of one internet connection…"). Not one
+      // that speaks of Retry: the card has none.
+      if (!tool.need && probeExplain.next_step && !probeExplain.says_retry) return probeExplain.next_step;
       // The title already says it when this tool is the one that read.
       return (readBy && tool.id === readBy.id ? "" : probeReason + " ")
         + tr("Logging in may let you download it.");
@@ -3216,7 +3228,7 @@ function showChosenTool() {
   // the log-in another tool of the site needs is the way out.
   const n = dead
     ? currentTools.map((t) => t.need).find((x) => x && x.kind === "login" && !x.met)
-    : (stepped || chosen) && (stepped || chosen).need;
+    : needOf(stepped || chosen);
   const wouldHelp = Boolean(need && n && !(n.logged_in && !n.cookies_on));
   // Never offered when the log-in window cannot open here at all (the
   // failed-job button already checked this through loginOffer) -- but SAID:
@@ -3786,7 +3798,7 @@ async function readLink(url, mine) {
   // and the card says so rather than wait seconds for a red herring.
   readBy = found.read_by || null;
   const readTool = (found.tools || []).find((t) => readBy && t.id === readBy.id);
-  readWithLogIn = Boolean(readTool && readTool.need && readTool.need.met);
+  readWithLogIn = Boolean(readTool && ((readTool.need || readTool.if_refused) || {}).met);
   if (!readBy) {
     titleReading = false;     // nobody reads it: no sizes will come
     endReadingShapes();       // a shape left by the link before
@@ -9163,12 +9175,14 @@ async function openLogin(platform) {
   }
   $("login-waiting-title").textContent = tr("Log in to {site}", { site: platform.name });
   $("login-waiting-text").textContent =
-    tr("A window has opened on {site}. Log in there as usual. It closes by itself once you are in.", { site: platform.name })
+    tr("The window closes by itself once you are logged in.")
     + (result.hint ? " " + result.hint : "");
   $("login-waiting").classList.remove("hidden");
+  $("login-done").disabled = false;           // grey from a press on the window before
   // Said in the status line too, which every screen shows: the button on a
   // failed download opens this window without leaving the download page.
-  setStatus(tr("A window has opened on {site}. Log in there. It closes by itself once you are in.", { site: platform.name })
+  // One short sentence each, never a paragraph (the user, 2027-01-02).
+  setStatus(tr("Log in to {site} in the new window.", { site: platform.name })
     + (result.hint ? " " + result.hint : "")
     // Said only when the pop-up fix could not be put in place (see
     // login._keep_popups_inside): then "Continue with Facebook" or Google
@@ -9204,12 +9218,12 @@ async function watchLogin(name) {
   let closedLooks = 0;
   let missed = 0;
   for (;;) {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await new Promise((resolve) => setTimeout(resolve, 250));
     if (mine !== loginWatch) return;
     const state = await loopCall("/api/login/state", {});
     if (mine !== loginWatch) return;
     if (!state) {
-      if (++missed > 5) { lost(); return; }
+      if (++missed > 20) { lost(); return; }      // about 5 s, as before
       continue;
     }
     missed = 0;
@@ -9229,71 +9243,45 @@ async function watchLogin(name) {
     // gone a moment before its result is out (the cookies are kept first):
     // a few more looks, or it ended with no word (hunt of 2026-11-08).
     // Closed by "Forget them": the box went on saying a window is open.
-    if (!state.open && ++closedLooks > 5) { $("login-waiting").classList.add("hidden"); return; }
+    if (!state.open && ++closedLooks > 20) { $("login-waiting").classList.add("hidden"); return; }
   }
 }
 
+/** How a log-in ended, in one short sentence (the user, 2027-01-02: "the
+ *  notification seems one paragraph"). No cookie counts, no "if a download…". */
 function loginMessage(result, name) {
   if (result.error) return tr("{app} could not take the cookies: {why}", { why: result.error });
-  if (result.kept) {
-    const n = result.kept;
-    // "Logged in" only when the site's sign is green: for a site with no
-    // known log-in cookie, the window closing when the page left the log-in
-    // address proved nothing -- the logo or "Forgot password" closed it too
-    // (round 20 of the hunt; the user's choice: blue until proven).
-    if (result.how === "auto" && result.signed !== "logged_in") {
-      return tr_n(n, "{n} cookie saved from {site}. {app} cannot tell yet if you are logged in. If a download failed because of a log-in, press Retry on it.",
-        "{n} cookies saved from {site}. {app} cannot tell yet if you are logged in. If a download failed because of a log-in, press Retry on it.", { site: name });
-    }
-    // The app does not know this site's log-in cookie: "no log-in seen" was
-    // said after a real one, each time (audit of 2026-12-22, round 6).
-    if (result.how !== "auto" && result.signed === "visited" && result.knows === false) {
-      return tr_n(n, "{n} cookie saved from {site}. {app} cannot tell yet if you are logged in. If a download failed because of a log-in, press Retry on it.",
-        "{n} cookies saved from {site}. {app} cannot tell yet if you are logged in. If a download failed because of a log-in, press Retry on it.", { site: name });
-    }
-    // Closed by hand, and no log-in seen: "press Retry" only failed again
-    // (round 43 of the hunt). Said as the sign says it.
-    if (result.how === "button" && result.signed === "logged_in") {
-      return tr_n(n, "{n} cookie saved from the log-in.", "{n} cookies saved from the log-in.");
-    }
-    if (result.how === "button") {
-      return tr_n(n, "{n} cookie saved, but {app} saw no log-in to {site}. If a download needs an account, open the window again and log in.",
-        "{n} cookies saved, but {app} saw no log-in to {site}. If a download needs an account, open the window again and log in.", { site: name });
-    }
-    if (result.how !== "auto" && result.signed === "visited") {
-      return tr_n(n, "Window closed. {n} cookie saved, but no log-in was seen. If a download needs an account, open the window again and log in.",
-        "Window closed. {n} cookies saved, but no log-in was seen. If a download needs an account, open the window again and log in.");
-    }
-    return result.how === "auto"
-      ? tr_n(n, "Logged in to {site}: {n} cookie saved. If a download failed, press Retry on it.",
-        "Logged in to {site}: {n} cookies saved. If a download failed, press Retry on it.", { site: name })
-      : tr_n(n, "Window closed: {n} cookie saved. If a download failed, press Retry on it.",
-        "Window closed: {n} cookies saved. If a download failed, press Retry on it.");
-  }
-  // The window closed BY ITSELF (the site left its log-in page) and found
-  // nothing: the user did not close it (round 2 of the hunt, 2026-11-22).
-  if (result.how === "auto") {
-    return tr("The log-in window closed, but no {site} cookies were found. Nothing was saved. Try again.", { site: name });
-  }
-  // Closed before a single copy was taken: another site's page (Google for
-  // YouTube), or the site's own page still loading. Which one is not known
-  // here, so it is not claimed (seen 2026-09-23: "before it reached
-  // Kuaishou" was said of a window that WAS on kuaishou.com, still loading).
-  return tr("You closed the window before {app} could take anything from {site}. Nothing was saved. Try again, and close it only once you are logged in.", { site: name });
+  // "Logged in" only when the site's sign is green, however the window
+  // closed (round 20 of the hunt; the user's choice: blue until proven).
+  if (result.kept && result.signed === "logged_in") return tr("Logged in to {site}.", { site: name });
+  // The app does not know this site's log-in cookie: "not logged in" was
+  // said after a real log-in, each time (audit of 2026-12-22, round 6).
+  if (result.kept && result.knows === false) return tr("Cookies saved for {site}.", { site: name });
+  // A visit: enough for Douyin and TikTok, not for an account.
+  if (result.kept) return tr("Visit to {site} saved. You are not logged in.", { site: name });
+  // Closed BY ITSELF with nothing: the user did not close it (round 2 of
+  // the hunt, 2026-11-22).
+  if (result.how === "auto") return tr("No log-in found. Try again.");
+  return tr("Window closed. Nothing was saved.");
 }
 
 $("login-done").addEventListener("click", async () => {
   $("login-done").disabled = true;
   $("login-waiting-text").textContent = tr("Taking the cookies…");
+  // The window closed by hand meanwhile: its end is said already, and the box
+  // may belong to the next log-in (hunt of 2027-01-02).
+  const watch = loginWatch, seen = loginSeen;
+  const late = () => watch !== loginWatch || seen !== loginSeen;
   let result;
   try { result = await api("/api/login/finish", {}); }
   finally {                                   // a lost answer left it on "Taking the cookies…" (round 26)
     $("login-done").disabled = false;
-    $("login-waiting").classList.add("hidden");
+    if (!late()) $("login-waiting").classList.add("hidden");
   }
+  if (late()) return;
   if (result.error) { cookieError(result.error); return; }
   if (!result.kept) {
-    cookieError(tr("No cookies came back: the log-in may not have finished. Try again."));
+    cookieError(tr("No log-in found. Try again."));
     return;
   }
   renderCookies(result.cookies);
@@ -9312,7 +9300,7 @@ async function refreshNeeds() {
     const fresh = (found.tools || []).find((t) => t.id === tool.id);
     // The locked sizes and the padlock follow the log-in too: they stayed
     // grey after a log-in until the link was pasted again (round 26).
-    if (fresh) Object.assign(tool, { need: fresh.need, top: fresh.top, lock_note: fresh.lock_note });
+    if (fresh) Object.assign(tool, { need: fresh.need, if_refused: fresh.if_refused, top: fresh.top, lock_note: fresh.lock_note });
   }
   pickWorkingTool();        // logged in now: back to the usual tool
   showChosenTool();

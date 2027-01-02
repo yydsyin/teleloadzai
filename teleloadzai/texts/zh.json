@@ -40,8 +40,6 @@
  "A quote (\") is not closed.": "引号 (\") 没有成对。",
  "A small window shows the install. Then {app} opens again.": "会有一个小窗口显示安装进度，之后 {app} 会重新打开。",
  "A visit is enough": "访问一次即可",
- "A window has opened on {site}. Log in there as usual. It closes by itself once you are in.": "已打开 {site} 窗口。请像平时一样登录，登录成功后窗口会自动关闭。",
- "A window has opened on {site}. Log in there. It closes by itself once you are in.": "已打开 {site} 窗口。请登录，登录成功后窗口会自动关闭。",
  "A {format} file cannot hold a cover, so it has none.": "{format} 文件不能包含封面，所以没有封面。",
  "About": "关于",
  "About the quality": "画质说明",
@@ -170,6 +168,7 @@
  "Continue them": "继续下载",
  "Cookie file": "Cookie 文件",
  "Cookies forgotten.": "Cookie 已清除。",
+ "Cookies saved for {site}.": "已保存 {site} 的 Cookie。",
  "Copy all": "全部复制",
  "Copy all of it: some posts do not open without the end.": "请复制完整链接：缺少后面的部分，有些笔记打不开。",
  "Copy report": "复制报告",
@@ -387,14 +386,13 @@
  "Log in to Vimeo, then try again.": "请登录 Vimeo 后重试。",
  "Log in to YouTube here, then try again. YouTube sometimes asks this of one internet connection and not another.": "请在这里登录 YouTube 后重试。YouTube 有时只对某些网络提出这个要求。",
  "Log in to {site}": "登录 {site}",
+ "Log in to {site} in the new window.": "请在新窗口中登录 {site}。",
  "Log in with an e-mail or a phone number: a Facebook or Google log-in would open in your browser, where {app} cannot see it.": "请用邮箱或手机号登录：Facebook 或 Google 登录会在浏览器中打开，{app} 无法获取。",
  "Log in, then press Retry.": "请先登录，再点击“重试”。",
  "Log-in": "登录",
  "Log-in expired on {date}.": "登录已于 {date} 过期。",
  "Logged in": "已登录",
- "Logged in to {site}: {n} cookie saved. If a download failed, press Retry on it.": {
-  "other": "已登录 {site}：保存了 {n} 个 Cookie。如果有下载失败，请点击它的“重试”。"
- },
+ "Logged in to {site}.": "已登录 {site}。",
  "Logged in {ago}, until {date}.": "{ago}登录，有效期至 {date}。",
  "Logged in {ago}.": "{ago}登录。",
  "Logged in, until {date}.": "已登录，有效期至 {date}。",
@@ -422,7 +420,6 @@
  "Niconico": "Niconico",
  "no answer about this post": "没有此帖子的响应",
  "no answer about this video": "没有此视频的响应",
- "No cookies came back: the log-in may not have finished. Try again.": "没有收到 Cookie：登录可能没有完成。请重试。",
  "No cookies were found in that file. It should start with \"# Netscape HTTP Cookie File\" and have one cookie per line.": "这个文件中没有找到 Cookie。它应以 \"# Netscape HTTP Cookie File\" 开头，每行一个 Cookie。",
  "no date of update": "没有更新日期",
  "No download running": "没有正在进行的下载",
@@ -430,6 +427,7 @@
  "No limit": "不限",
  "No link in what you copied.": "你复制的内容中没有链接。",
  "no list in the answer": "响应中没有列表",
+ "No log-in found. Try again.": "没有检测到登录，请重试。",
  "No log-in saved yet. Some videos need one: press Log in beside a site below. Kept on this PC only.": "还没有登录任何账号。有些视频需要登录：点击下方网站旁边的“登录”即可。信息只保存在这台电脑上。",
  "no log-in window is open": "没有打开的登录窗口",
  "No preview for {site} links: {tool} reads it when it downloads.": "{site} 链接没有预览：{tool} 会在下载时读取。",
@@ -830,7 +828,6 @@
  "The list of your last downloads could not be read ({why}). It was kept as {file}.": "无法读取上次的下载列表（{why}）。它已保留为 {file}。",
  "the list was not used ({why})": "未使用该列表（{why}）",
  "The live recording reached its time limit, but its file could not be renamed. Look for a .part file in the folder.": "直播录制已达到时长上限，但无法重命名文件。请在文件夹中查找 .part 文件。",
- "The log-in window closed, but no {site} cookies were found. Nothing was saved. Try again.": "登录窗口已关闭，但没有找到 {site} 的 Cookie。未保存任何内容，请重试。",
  "The log-in window could not be read: {why}": "无法读取登录窗口：{why}",
  "The log-in window could not open: {why}": "无法打开登录窗口：{why}",
  "The name chosen in “Save as” is too long for Windows.": "在“另存为”中输入的名称对 Windows 来说太长了。",
@@ -891,6 +888,7 @@
  "The video was downloaded ({name}), but turning it into {format} failed. The video is kept.": "视频已下载（{name}），但转换为 {format} 失败。视频已保留。",
  "The video was downloaded, but the {format} could not be made ({why}). It is kept as “{name}”.": "视频已下载，但无法生成 {format}（{why}）。它已保留为“{name}”。",
  "The warning on {tool} is gone.": "对 {tool} 的提醒已取消。",
+ "The window closes by itself once you are logged in.": "登录成功后，窗口会自动关闭。",
  "the window engine is not installed, so {app} cannot open a log-in window. Import a cookies.txt instead": "未安装窗口组件，因此 {app} 无法打开登录窗口。请改为导入 cookies.txt",
  "The {format} could not be made ({why}): the recording was kept as it was ({ending}).": "无法生成 {format}（{why}）：录制内容已按原样保留（{ending}）。",
  "The {format} could not be made. The recording was kept as it was.": "无法生成 {format}。录制内容已按原样保留。",
@@ -1015,6 +1013,7 @@
  "Videos, or only the sound": "视频，或只要声音",
  "Vimeo": "Vimeo",
  "Vimeo shows this video only to a logged-in account.": "Vimeo 只向已登录的账号提供此视频。",
+ "Visit to {site} saved. You are not logged in.": "已保存对 {site} 的访问，但尚未登录。",
  "Visited": "已访问",
  "Visited, no account.": "已访问，未登录账号。",
  "Waiting": "等待中",
@@ -1055,12 +1054,7 @@
  "Which links work?": "支持哪些链接？",
  "Which sites do you use?": "你常用哪些网站？",
  "Which version is installed": "查看已安装的版本",
- "Window closed. {n} cookie saved, but no log-in was seen. If a download needs an account, open the window again and log in.": {
-  "other": "窗口已关闭。已保存 {n} 个 Cookie，但没有检测到登录。如果下载需要账号，请重新打开窗口并登录。"
- },
- "Window closed: {n} cookie saved. If a download failed, press Retry on it.": {
-  "other": "窗口已关闭：保存了 {n} 个 Cookie。如果有下载失败，请点击它的“重试”。"
- },
+ "Window closed. Nothing was saved.": "窗口已关闭，未保存任何内容。",
  "Windows could not open it: {why}": "Windows 无法打开它：{why}",
  "Windows could not start the setup ({why})": "Windows 无法启动安装程序（{why}）",
  "Windows could not write the file: {why}": "Windows 无法写入文件：{why}",
@@ -1088,12 +1082,11 @@
  "XHS-Downloader only takes a cookie typed on the command line, where another program on this PC could read it": "XHS-Downloader 只能通过命令行接收 Cookie，这台电脑上的其他程序可能会读到它",
  "Xiaohongshu": "小红书",
  "Xiaohongshu, video and photos.": "小红书，视频和照片",
- "You are logged in now: press “Read again” to read the link with your log-in.": "你已登录：点击“重新读取”，用你的账号读取此链接。",
+ "You are logged in now. Press “Read again”.": "已登录。请点击“重新读取”。",
  "You can also install a program later, on the Programs page.": "以后也可以在“程序”页面安装程序。",
  "You can change it later in Settings.": "之后可以在“设置”中更改。",
  "You can paste all the text: {app} finds the link in it.": "可以粘贴整段文字，{app} 会从中找到链接。",
  "You can take the tour later, in About.": "以后可以在“关于”页面查看导览。",
- "You closed the window before {app} could take anything from {site}. Nothing was saved. Try again, and close it only once you are logged in.": "{app} 还没来得及从 {site} 获取信息，窗口就被关闭了。未保存任何内容。请重试，并在登录成功后再关闭窗口。",
  "You get: {what}": "你将得到：{what}",
  "You have the newest version. Checked on {date}.": "已是最新版本。检查于 {date}。",
  "You have the newest version. Checked today at {time}.": "已是最新版本。今天 {time} 检查过。",
@@ -1283,15 +1276,6 @@
  },
  "{n} cookie kept.": {
   "other": "保留了 {n} 个 Cookie。"
- },
- "{n} cookie saved from the log-in.": {
-  "other": "已保存 {n} 个登录 Cookie。"
- },
- "{n} cookie saved from {site}. {app} cannot tell yet if you are logged in. If a download failed because of a log-in, press Retry on it.": {
-  "other": "已保存 {site} 的 {n} 个 Cookie。{app} 还无法确认你是否已登录。如果有下载因未登录而失败，请点击它的“重试”。"
- },
- "{n} cookie saved, but {app} saw no log-in to {site}. If a download needs an account, open the window again and log in.": {
-  "other": "已保存 {n} 个 Cookie，但 {app} 没有检测到 {site} 的登录。如果下载需要账号，请重新打开窗口并登录。"
  },
  "{n} damaged line was skipped: export the file again if a log-in is missing.": {
   "other": "跳过了 {n} 行损坏的内容：如果缺少某个登录，请重新导出文件。"
@@ -1489,7 +1473,7 @@
  "{tool}: done.": "{tool}：已完成。",
  "{tool}: stopped.": "{tool}：已停止。",
  "“Same for all” takes the whole playlist.": "“统一设置”可下载整个播放列表。",
- "“Use my log-ins” is now on: your saved log-ins are used for downloads.": "“使用我的账号”已开启：下载时会使用你已保存的登录。",
+ "“Use my log-ins” is now on.": "“使用我的账号”已开启。",
  "“Use my log-ins” was switched off": "“使用我的账号”已关闭",
  "“{name}” appeared in this folder during the download. It was kept, and nothing was saved over it. To replace it, press Retry, then Download again.": "下载过程中，文件夹里出现了“{name}”。它已保留，没有被覆盖。如需替换，请点击“重试”，再点击“重新下载”。",
  "“{name}” cannot be a cover: {why}": "“{name}”不能用作封面：{why}",

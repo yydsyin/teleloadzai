@@ -546,7 +546,7 @@ def _login_saved(kept: int) -> str:
     if problem or was_on:
         return problem
     # No "again": a first log-in ever turns it on from off too (round 44).
-    return tr("“Use my log-ins” is now on: your saved log-ins are used for downloads.")
+    return tr("“Use my log-ins” is now on.")
 
 
 def _switch_cookies_on() -> str:
@@ -1233,6 +1233,9 @@ def detection_json(result: Detection) -> dict:
                 # A log-in or a visit this tool needs here, said BEFORE the
                 # download (the 2026-09-26 audit). None when nothing is proven.
                 "need": login.need(platform.id, option.tool_id, cookies_on),
+                # Used only once the site refused this link for want of a
+                # log-in, where nothing is needed normally (YouTube).
+                "if_refused": login.if_refused(platform.id, cookies_on),
                 # The buttons the window may show for this tool, and no other.
                 "choices": runners.CHOICES.get(option.tool_id, {"mp4": ""}),
                 # It records this link up to a time limit: the card's line.
